@@ -66,6 +66,54 @@ iPhone ve iPad’de koyu modda klasör listesi, klasör içi, hafıza detayı ve
 - **Kilit ekranı widget’ı.** Saatin altındaki dikdörtgen alanda anahtar kelimeyi küçük, değeri daha büyük ve belirgin göster. Widget’ın rengi kilit ekranına uyum sağlar. Varsayılan düzen Alt alta; beş düzen arasından kilit ekranında seçim yapılabilir. Dörtlü ızgarada ilk değer sütuna sığmadığında tam genişlikte göster ve altta iki kayda yer ver. Widget’a dokununca Yığın’ı aç. Kilit ekranı ve Ana Ekran widget’ları için kaynak, Mindrop’un Yığın’dan ürettiği salt okunur veri kopyasıdır. [Beş widget düzeni](FOLDERS-AND-WIDGETS.md#kilit-ekranı-düzenleri)
 - **Apple Watch widget’ı.** Uygun saat kadranlarında dikdörtgen komplikasyon ilk uygun kaydı gösterir. Akıllı Gruplama’da ilk iki uygun kayıt alt alta, anahtar kelimeler küçük ve değerler belirgin görünür. Akıllı Gruplama’nın zemini Yığın gradient’ini, komplikasyon kadranın sistem görünümünü kullanır. Widget’a dokunulduğunda saatte tam değerlerin okunabildiği Yığın ekranını aç. [Apple Watch düzenleri](FOLDERS-AND-WIDGETS.md#apple-watch)
 
+### Bağlantı önizlemeleri — ilk uygulama için alınan kararlar
+
+İlk test sürümü, değeri tek bir URL olan kayıtların **detay ekranında** harita, YouTube ve genel web kartlarını kapsar. Üç örnek de **Bağlantı** kategorisinde kalır. Kullanıcının verdiği anahtar kelime üstte, bağlantının götürdüğü içeriğin önizlemesi mevcut değer kartında görünür. Kartın altında bağlantıya uygun, metni görünür bir açma eylemi yer alır. Kart ve kontroller için uygulamanın mevcut kategori rengini, cam yüzeylerini ve kapsül düğmelerini kullan. Taslaklar içerik yerleşimini örnekler. Renk, düğme biçimi ve kontrast için kaynak çalışan uygulamadır. [Harita taslağı](Design/LinkPreviews/map.jpg) · [YouTube taslağı](Design/LinkPreviews/youtube.jpg) · [Web taslağı](Design/LinkPreviews/web.jpg)
+
+| Kaydedilen bağlantı | Detay kartı | Ana eylem |
+| --- | --- | --- |
+| Konum · `Pazar buluşması` | Bağlantıdaki hedefin veya bölgenin Apple Haritalar’dan geniş uydu önizlemesi. Yer işareti görüntünün merkezinde, harita etiketleri mümkünse kapalı. Yer adı ve varsa adres veya semt bilgisi haritanın altında okunur. | Harita servisi hedefe yol tarifi açabiliyorsa **Yol tarifi al**. Diğer harita paylaşımları **Haritada aç** ile açılır. |
+| YouTube videosu · `Öğütücü ayarı` | Videonun kendi küçük resmi, başlığı, kanal adı ve varsa süresi. | **YouTube’da izle**. URL’de başlangıç zamanı varsa örneğin **03:42’den itibaren izle** yaz ve videoyu kaydedilen andan başlat. İlk aşamada oynatma YouTube’da açılır. |
+| Web sayfası · `Yaz tatili rotası` | Alan adı ve sayfa başlığı önde. Sayfanın sunduğu kısa açıklamayı ve küçük önizleme görselini varsa ekle. | **Sayfayı aç** ile kaydedilen URL’yi varsayılan tarayıcıda aç. |
+
+**Tasarım ilkesi.** Kartı seçerken URL’nin işaret ettiği içeriği ve kullanıcının o içeriğe döndüğünde yapmak isteyeceği işi birlikte düşün. Aynı alışveriş sitesindeki bir ürün sayfası ile bir rehber yazısı farklı kartlara karşılık gelebilir. İçerik türü belirlenemediğinde genel web kartını kullan.
+
+**Kart seçimi**
+
+1. Kısa bağlantıda yönlendirme sonrası hedefi incele. Bilinen sağlayıcılarda alan adıyla birlikte yol ve içerik kimliğine bak. YouTube video kimliği video kartını, mağazadaki uygulama kimliği uygulama kartını destekler. Harita bağlantısında belirli bir yer, rota veya sadece görüntülenen bölge arasındaki ayrımı koru. IMDb yapım kimliğinde film, dizi veya bölüm ayrımını sağlayıcı verisiyle doğrula.
+2. Diğer sitelerde sayfanın kendi tanımladığı ana içeriği kullan. Örneğin yapılandırılmış veride sayfaya bağlı bir `Product` ve o ürüne ait satış teklifi, ürün kartını destekler. Bir rehberin altında önerilen ürünler veya bir makalenin içine gömülmüş harita, sayfanın ana içeriğini değiştirmez. [Schema.org ana içerik tanımı](https://schema.org/mainEntity)
+3. Başlık, görsel veya kullanıcının anahtar kelimesi tek başına özel kart seçtirmez. Kanıt zayıfsa, çelişiyorsa ya da o türe ait kart henüz uygulanmadıysa genel web kartını göster. Bu akış için Apple Intelligence gerekmez. Kayıt kategorisi ve özgün URL, kart seçiminden bağımsızdır.
+
+**Ayrıca tasarlanacak senaryolar.** Uygulama ve ürün bağlantıları da değerlendirilecek. Aşağıdaki yerleşimler tasarım önerisidir.
+
+- **Uygulama bağlantısı.** Mağaza sayfasında uygulama simgesi, ad ve geliştirici öne çıkabilir. Eylem **Mağazada aç** olabilir. Doğrudan bir uygulamanın içeriğine giden bağlantıda eylem o içeriği açmalı.
+- **Alışveriş sitesindeki ürün.** Ürün fotoğrafı, ürün adı ve satıcı öne çıkabilir. Eylem **Ürünü aç** olabilir. Fiyat gösterimi ayrıca kararlaştırılmalı; kaydedildiği anda alınan fiyatın güncel fiyat gibi okunması önlenmeli.
+
+**Kopyala** ve **Paylaş** kaydedilen özgün URL’yi, zaman damgası ve diğer parametreleriyle birlikte kullanır. Önizleme alınamazsa kartta okunabilir URL ve açma eylemi görünür. Hassas kayıtlarda mevcut kilit davranışı geçerlidir.
+
+**Detay ekranının durumları.** Kayıt hemen kaydedilir. Önizleme detay açıldığında yüklenir. Sonuç beklenirken URL görünür ve açma, kopyalama, paylaşma eylemleri kullanılabilir. Görsel veya açıklama gelmezse mevcut alanlarla daha küçük bir kart göster. Bağlantı düzenlenirse önizleme yeni değere ait olmalı. Hassas kayıtlarda otomatik dış sorguyu atla. Kullanıcının özgün bağlantısını dışarıda açması mevcut kilit açma akışını izler.
+
+Başlık, açıklama, görsel URL’si ve varsa video süresi ya da harita konumu, kaydın isteğe bağlı önizleme alanında yerel diske yazılır. Uygulama yeniden başlasa da kaydın değeri değişene kadar bu bilgiler kullanılır. Hassas olarak işaretlenen kaydın önizlemesi silinir. Görseller gerektiğinde alınır ve geçici olarak bellekte tutulur. Aynı kayıt için süren bir meta veri isteği varsa detay onu kullanır. İstek başarısız olursa kayıt bir dakika sonra yeniden açıldığında tekrar denenebilir.
+
+Meta veri hazır olduğunda görsel ayrı yüklenir. Görsel beklenirken kendi boyutunda bir yer tutucu görünür. Sonuç geldiğinde görsel aynı alanda yumuşakça belirir. Hareketi Azalt açıkken görsel doğrudan gösterilir. Görsel alınamazsa kart kalan bilgilerle küçülür.
+
+Apple Haritalar, Google Maps, Waze, Yandex Haritalar, HERE WeGo, OsmAnd ve OpenStreetMap bağlantılarında önizleme, paylaşımda belirtilen hedefi veya bölgeyi temel alır. Yer bağlantısında pinin koordinatı, rota bağlantısında hedefin koordinatı kullanılır. Bölgede kaydedilen harita görünümü esas alınır. Harita görseli, YouTube küçük resmiyle aynı genişlikte ve 16:9 oranında gösterilir. Hedef veya bölge belirlenemediğinde **Haritada aç** kullanılabilir.
+
+**Uygulamada başlangıç noktaları.** Değer kartı, dokunarak kopyalama, kategori rengi ve kapsül eylem grubu detay görünümündedir. Tek başına web adresini algılama ve açma davranışı mevcut eylem kodundadır. Yeni kartı aynı detay akışına bağla. [MemoryDetailView.swift](Mindrop/Features/MemoryDetail/MemoryDetailView.swift) · [MemoryAction.swift](Mindrop/Features/MemoryDetail/MemoryAction.swift)
+
+#### İlk uygulamadan sonra denenecekler
+
+| Deneme | Beklenen sonuç |
+| --- | --- |
+| Apple Haritalar’dan önce belirli bir yeri, sonra yalnızca bir harita bölgesini kaydet. | Yer kaydında uydu görüntüsü üzerinde ortalanmış pin görünür ve **Yol tarifi al** doğru hedefe gider. Bölge kaydında **Haritada aç** kaydedilen görünümü açar. |
+| Aynı YouTube videosunu önce düz bağlantıyla, sonra paylaş menüsünden 3 dakika 42 saniye başlangıç zamanıyla kaydet. | İkisinde de aynı video görseli ve başlık görünür. İkinci kayıtta düğme **03:42’den itibaren izle** der ve videoyu o anda açar. Kopyalanan ve paylaşılan değerler her kaydın özgün URL’sidir. |
+| Bir yazıyı görselli ve görselsiz sayfa örnekleriyle dene. İçinde harita veya video bulunan bir yazı da seç. | Kartın odağı kaydedilen sayfanın başlığıdır. Küçük görsel mevcutsa görünür. **Sayfayı aç** yazıya gider. |
+| Anahtar kelimeyi `film önerisi` yapıp bir YouTube fragmanı ve ayrı bir IMDb yapım sayfası kaydet. | Fragman video kartını açar. İlk sürümde IMDb sayfası genel web kartıyla kullanılabilir. Aynı fallback, özel kartı henüz uygulanmamış ürün ve uygulama bağlantıları için de geçerlidir. |
+| Çevrimdışıyken bir kaydı aç. Bağlantıyı düzenle. Hassas bir URL kaydını kilitliyken aç. | İlk iki durumda güncel URL okunup kopyalanabilir. Hassas kayıtta kilitliyken URL veya önizleme görünmez ve otomatik dış istek yapılmaz. |
+| Eski bir kaydı ve paylaşım menüsünden yeni kaydedilmiş bir URL’yi aç. Dar iPhone ekranında, büyük yazıda ve geniş detay sütununda kontrol et. | Her iki kayıt aynı kart kurallarını kullanır. Koyu ve açık görünümde kategori rengi okunur, uzun eylem etiketi erişilebilir ve kapsül düğmeler mevcut yerleşime uyar. |
+
+**Sonraki Medya çalışması.** Doğrudan IMDb yapım bağlantısında sağlayıcının film, dizi veya bölüm kimliği kullanılabilir. Serbest metinde anahtar kelime ile değer birlikte yorumlanır. `Bilim kurgu önerisi → Arrival` için TMDB adayı **Bunu mu kastettin?** önerisiyle sunulur. Onayla birlikte değer **Arrival (2016)** olur ve yapım kimliği kayda bağlanır. Birden fazla güçlü adayda yıl ve afişle seçim sunulur. Film detayında süre ve yönetmen, dizide sezon ve bölüm sayısı ile açılabilir bölüm listesi öne çıkar. Bu akış ayrı bir geliştirme aşamasıdır.
+
 ## Cihazlar arasında erişim
 
 iCloud senkronizasyonu açık ve kullanılabilir olduğunda, aynı iCloud hesabındaki desteklenen iPhone, iPad ve Mac’ler arasında güncel kayıtlara erişilebilir. Bir cihazda kaydedip diğerinde bulmayı gösterirken tamamlanmış senkronizasyon durumunu ve o cihazdaki gerçek sonuç görünümünü kullan. iCloud yedeklemesini geri yüklenebilen tarihli bir kopya olarak anlat.

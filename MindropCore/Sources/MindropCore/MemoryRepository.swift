@@ -152,10 +152,37 @@ public final class MemoryRepository {
         memories.first { $0.id == id }
     }
 
+    /// Saves a derived preview without changing edit dates, Spotlight, or iCloud sync.
+    public func saveLinkPreview(_ preview: MemoryLinkPreview, for original: Memory) throws {
+        guard let position = memories.firstIndex(where: { $0.id == original.id }),
+              memories[position].value == original.value,
+              !memories[position].isSensitive, !memories[position].isDeleted,
+              memories[position].linkPreview == original.linkPreview,
+              memories[position].linkPreview != preview
+        else { return }
+
+        let updated = try store.update { stored in
+            guard let position = stored.firstIndex(where: { $0.id == original.id }),
+                  stored[position].value == original.value,
+                  !stored[position].isSensitive, !stored[position].isDeleted,
+                  stored[position].linkPreview == original.linkPreview
+            else { return nil }
+            var stored = stored
+            stored[position].linkPreview = preview
+            return stored
+        }
+        if updated != nil { memories[position].linkPreview = preview }
+    }
+
     /// Captures the active library, including saves from the share extension.
     public func memoriesForBackup() throws -> [Memory] {
         let now = now()
-        return try store.load().filter { !$0.isDeleted && !$0.isExpired(at: now) }
+        return try store.load().compactMap { memory in
+            guard !memory.isDeleted, !memory.isExpired(at: now) else { return nil }
+            var copy = memory
+            copy.linkPreview = nil
+            return copy
+        }
     }
 
     #if os(iOS) || os(macOS)
@@ -574,15 +601,17 @@ public final class MemoryRepository {
         expiresAt: Date?,
         isSensitive: Bool
     ) throws -> Memory {
-        let edited = try memory.updating(
+        let position = memories.firstIndex(where: { $0.id == memory.id })
+        let current = position.map { memories[$0] } ?? memory
+        let edited = try current.updating(
             keyword: keyword,
             value: value,
             expiresAt: expiresAt,
             isSensitive: isSensitive,
             now: now()
         )
-        guard edited != memory, let position = memories.firstIndex(where: { $0.id == memory.id }) else {
-            return memory
+        guard edited != current, let position else {
+            return current
         }
         var updated = memories
         updated[position] = edited

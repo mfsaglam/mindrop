@@ -14,8 +14,10 @@ struct MemoryDetailView: View {
     @State private var copyCount = 0
     @State private var changeFailed = false
     @State private var contentWidth: CGFloat = 0
+    @State private var unsavedPreview: (request: LinkPreview.Request, metadata: MemoryLinkPreview)?
     @ScaledMetric(relativeTo: .body) private var minimumActionWidth: CGFloat = 280
     @Environment(\.self) private var environment
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.sensitiveAccess) private var sensitiveAccess
 
     private var memory: Memory? {
@@ -45,17 +47,34 @@ struct MemoryDetailView: View {
     /// display, the value on the leading page and what to do with it on the trailing one.
     private func content(for memory: Memory) -> some View {
         let narrowsActions = narrowsActions
+        let canShow = sensitiveAccess.canShow(memory)
+        let url = canShow ? MemoryAction.webAddress(in: memory.value) : nil
+        let previewURL = memory.isSensitive || memory.deletedAt != nil ? nil : url
+        let storedPreview = previewURL.flatMap { LinkPreview.storedPreview(for: memory, url: $0) }
+        let request = storedPreview == nil ? previewURL.map { LinkPreview.Request(memory: memory, url: $0) } : nil
+        let preview = storedPreview ?? (unsavedPreview?.request == request ? unsavedPreview?.metadata : nil)
         return ScrollView {
             FoldSpread(spacing: 18) {
                 header(for: memory)
 
                 expiry(for: memory)
 
-                valueCard(for: memory)
+                valueCard(for: memory, url: url, preview: preview?.card)
             } secondary: {
-                if sensitiveAccess.canShow(memory) {
-                    actions(for: memory)
-                        .frame(width: actionWidth, alignment: .leading)
+                if canShow {
+                    Group {
+                        if let url {
+                            let action = LinkPreview.OpenAction(
+                                originalURL: url,
+                                kind: memory.isSensitive ? .web : MemoryLink(url: preview?.destination ?? url),
+                                directions: preview?.directions
+                            )
+                            linkActions(for: memory, action: action)
+                        } else {
+                            actions(for: memory)
+                        }
+                    }
+                    .frame(width: actionWidth, alignment: .leading)
                 }
 
                 if repository.isEligibleForStack(memory) {
@@ -92,6 +111,17 @@ struct MemoryDetailView: View {
         .task(id: memoryID) {
             repository.recordUse(of: memory)
             if memory.isSensitive { await sensitiveAccess.unlock() }
+        }
+        .task(id: request) {
+            guard !Task.isCancelled else { return }
+            guard let request else {
+                unsavedPreview = nil
+                return
+            }
+            guard let preview = await LinkPreview.load(request, in: repository), !Task.isCancelled,
+                  let current = repository.memory(id: request.id),
+                  LinkPreview.storedPreview(for: current, url: request.url) == nil else { return }
+            unsavedPreview = (request, preview)
         }
         .sensoryFeedback(.success, trigger: copyCount)
         .alert("Couldn’t save", isPresented: $changeFailed) {
@@ -152,28 +182,43 @@ struct MemoryDetailView: View {
 
     /// Tapping the value copies it too, as it always has; the button below says so.
     @ViewBuilder
-    private func valueCard(for memory: Memory) -> some View {
+    private func valueCard(for memory: Memory, url: URL?, preview: LinkPreview.Card?) -> some View {
         let category = memory.category?.category
         Group {
             if sensitiveAccess.canShow(memory) {
-                VStack(alignment: .leading, spacing: 18) {
-                    // Shown laid out, copied exactly as saved.
+                if let preview, let url {
                     Button {
                         copy(memory.value)
                     } label: {
-                        MemoryValueView(value: memory.value, category: category, highlight: highlight)
+                        LinkPreviewView(card: preview, savedValue: memory.value, highlight: highlight)
+                            .id(url)
                             .foregroundStyle(.primary)
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Value")
-                    .accessibilityValue(memory.value)
                     .accessibilityHint("Double tap to copy to the clipboard")
+                } else {
+                    VStack(alignment: .leading, spacing: 18) {
+                        // Shown laid out, copied exactly as saved.
+                        Button {
+                            copy(memory.value)
+                        } label: {
+                            MemoryValueView(value: memory.value, category: url == nil ? category : .link, highlight: highlight)
+                                .foregroundStyle(.primary)
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Value")
+                        .accessibilityValue(memory.value)
+                        .accessibilityHint("Double tap to copy to the clipboard")
 
-                    if category == .network, let credentials = WiFiCredentials(value: memory.value) {
-                        WiFiQRCodeView(credentials: credentials)
+                        if url == nil, category == .network, let credentials = WiFiCredentials(value: memory.value) {
+                            WiFiQRCodeView(credentials: credentials)
+                        }
                     }
                 }
             } else {
@@ -198,7 +243,70 @@ struct MemoryDetailView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(.category(category), in: .rect(cornerRadius: 32, style: .continuous))
+        .glassEffect(.category(category ?? (url == nil ? nil : .link)), in: .rect(cornerRadius: 32, style: .continuous))
+    }
+
+    private func linkActions(for memory: Memory, action: LinkPreview.OpenAction) -> some View {
+        let tint = (memory.category?.category ?? .link).tint
+        let labelColor = tint.contrastingForeground(in: environment)
+        return GlassEffectContainer(spacing: 10) {
+            VStack(spacing: 10) {
+                Link(destination: action.url) {
+                    Label { Text(action.title) } icon: { Image(systemName: action.symbol) }
+                        .font(.headline)
+                        .foregroundStyle(labelColor)
+                        .frame(maxWidth: .infinity)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 6)
+                }
+                .buttonStyle(.glassProminent)
+                .tint(tint)
+
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(spacing: 10) { linkSecondaryActions(for: memory) }
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { linkSecondaryActions(for: memory, singleLine: true) }
+                        VStack(spacing: 10) { linkSecondaryActions(for: memory) }
+                    }
+                }
+            }
+        }
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+    }
+
+    @ViewBuilder
+    private func linkSecondaryActions(for memory: Memory, singleLine: Bool = false) -> some View {
+        Button {
+            copy(memory.value)
+        } label: {
+            copyLabel
+                .fixedSize(horizontal: singleLine, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+        }
+        .buttonStyle(.glass)
+
+        ShareLink(item: memory.value) {
+            Label("Share", systemImage: "square.and.arrow.up")
+                .font(.headline)
+                .fixedSize(horizontal: singleLine, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+        }
+        .buttonStyle(.glass)
+    }
+
+    private var copyLabel: some View {
+        Group {
+            if didCopy {
+                Label("Copied", systemImage: "checkmark.circle")
+            } else {
+                Label("Copy", systemImage: "document.on.document")
+            }
+        }
+        .font(.headline)
     }
 
     /// Copy, in the category's colour, says "Copied" for a moment after copying.
@@ -210,17 +318,10 @@ struct MemoryDetailView: View {
                 Button {
                     copy(memory.value)
                 } label: {
-                    Group {
-                        if didCopy {
-                            Label("Copied", systemImage: "checkmark.circle")
-                        } else {
-                            Label("Copy", systemImage: "document.on.document")
-                        }
-                    }
-                    .font(.headline)
-                    .foregroundStyle(labelColor)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+                    copyLabel
+                        .foregroundStyle(labelColor)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
                 }
                 .buttonStyle(.glassProminent)
                 .tint(copyTint)

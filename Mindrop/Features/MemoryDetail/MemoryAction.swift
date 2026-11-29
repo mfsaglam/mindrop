@@ -2,12 +2,9 @@ import Foundation
 import MindropCore
 import SwiftUI
 
-/// The one thing a value lets you do besides copy and share it, when there is one: open a
-/// web address, get directions to a place, or call a number. Offered beside Copy on the
-/// detail screen.
+/// A secondary action for a value that contains a street address or phone number.
 struct MemoryAction {
     enum Kind {
-        case open
         case directions
         case call
     }
@@ -22,10 +19,8 @@ struct MemoryAction {
 
     init?(memory: Memory) {
         let value = memory.value
-        if let url = Self.webAddress(in: value) {
-            (kind, self.url) = (.open, url)
-        } else if let address = ValueDetector.address(in: value, category: memory.category?.category),
-                  let url = Self.directions(to: address) {
+        if let address = ValueDetector.address(in: value, category: memory.category?.category),
+           let url = Self.directions(to: address) {
             (kind, self.url) = (.directions, url)
         } else if let number = ValueDetector.phoneNumber(
                       in: value,
@@ -41,7 +36,6 @@ struct MemoryAction {
 
     var title: LocalizedStringResource {
         switch kind {
-        case .open: "Open"
         case .directions: "Directions"
         case .call: "Call"
         }
@@ -49,14 +43,18 @@ struct MemoryAction {
 
     var symbolName: String {
         switch kind {
-        case .open: "globe"
         case .directions: "arrow.triangle.turn.up.right.diamond"
         case .call: "phone"
         }
     }
 
     /// A value that is a web address and nothing else; "example.com/menu" counts.
-    private static func webAddress(in value: String) -> URL? {
+    static func webAddress(in value: String) -> URL? {
+        guard !value.contains(where: \.isWhitespace) else { return nil }
+        if let url = URL(string: value), url.host() != nil,
+           ["http", "https"].contains(url.scheme?.lowercased()) {
+            return url
+        }
         guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue),
               let match = detector.firstMatch(in: value, range: NSRange(value.startIndex..., in: value)),
               match.range == NSRange(value.startIndex..., in: value),

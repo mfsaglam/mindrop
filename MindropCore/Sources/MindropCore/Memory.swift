@@ -4,7 +4,9 @@ import Foundation
 public struct Memory: Identifiable, Codable, Sendable, Hashable {
     public let id: UUID
     public var keyword: String
-    public var value: String
+    public var value: String {
+        didSet { if value != oldValue { linkPreview = nil } }
+    }
     public var createdAt: Date
     public var updatedAt: Date
     /// Optional, so files written before categories existed still decode.
@@ -14,7 +16,10 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
     public var expiresAt: Date?
     /// Kept out of Spotlight and hidden in the app until the user unlocks it. Off unless
     /// the user turns it on.
-    public var isSensitive: Bool
+    public var isSensitive: Bool {
+        didSet { if isSensitive { linkPreview = nil } }
+    }
+    public internal(set) var linkPreview: MemoryLinkPreview?
     /// When the memory last changed in any way, its text or anything about it. What iCloud
     /// sync compares: the later change wins. `updatedAt` is the text edit alone.
     public var modifiedAt: Date
@@ -56,6 +61,9 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
         category = try container.decodeIfPresent(CategoryAssignment.self, forKey: .category)
         expiresAt = try container.decodeIfPresent(Date.self, forKey: .expiresAt)
         isSensitive = try container.decodeIfPresent(Bool.self, forKey: .isSensitive) ?? false
+        if !isSensitive {
+            linkPreview = try? container.decodeIfPresent(MemoryLinkPreview.self, forKey: .linkPreview)
+        }
         modifiedAt = try container.decodeIfPresent(Date.self, forKey: .modifiedAt) ?? updatedAt
         deletedAt = try container.decodeIfPresent(Date.self, forKey: .deletedAt)
     }
@@ -187,6 +195,7 @@ public extension Memory {
             if winner.category?.source != .manual { winner.category = other.category }
         }
         winner.createdAt = min(local.createdAt, remote.createdAt)
+        winner.linkPreview = !winner.isSensitive && winner.value == local.value ? local.linkPreview : nil
         return winner
     }
 
