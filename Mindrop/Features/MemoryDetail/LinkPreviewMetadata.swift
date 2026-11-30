@@ -158,7 +158,7 @@ nonisolated enum LinkPreviewHTTP {
         endpoint.host = "www.youtube.com"
         endpoint.path = "/oembed"
         endpoint.queryItems = [.init(name: "url", value: videoURL.absoluteString), .init(name: "format", value: "json")]
-        guard let url = endpoint.url, let data = await data(at: url, limit: 32 * 1024) else { return nil }
+        guard let url = endpoint.url, let (data, _) = await data(at: url, limit: 32 * 1024) else { return nil }
         return try? JSONDecoder().decode(YouTubeDetails.self, from: data)
     }
 
@@ -174,18 +174,42 @@ nonisolated enum LinkPreviewHTTP {
         }
     }
 
-    @concurrent static func image(at url: URL) async -> CGImage? {
-        guard let data = await data(at: url, limit: 5 * 1024 * 1024),
+    @concurrent static func image(at url: URL) async -> LinkArtworkImage? {
+        guard let (data, response) = await data(at: url, limit: 5 * 1024 * 1024),
               let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: 1400,
         ]
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        let directives = response.value(forHTTPHeaderField: "Cache-Control")?.lowercased()
+            .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) } ?? []
+        let now = Date.now
+        if directives.contains("no-store") || directives.contains(where: { $0 == "no-cache" || $0.hasPrefix("no-cache=") })
+            || response.value(forHTTPHeaderField: "Vary")?.trimmingCharacters(in: .whitespaces) == "*" {
+            return LinkArtworkImage(image: image, expiration: now)
+        }
+        let maxAge = directives.first { $0.hasPrefix("max-age=") }
+            .flatMap { TimeInterval($0.dropFirst("max-age=".count).trimmingCharacters(in: CharacterSet(charactersIn: "\" "))) }
+        let latest = now.addingTimeInterval(7 * 24 * 3600)
+        let expiration: Date?
+        if let maxAge, maxAge.isFinite {
+            let age = response.value(forHTTPHeaderField: "Age").flatMap(Int.init) ?? 0
+            expiration = min(latest, now.addingTimeInterval(max(0, maxAge - Double(max(0, age)))))
+        } else if let expires = response.value(forHTTPHeaderField: "Expires") {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.timeZone = TimeZone(secondsFromGMT: 0)
+            formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
+            expiration = formatter.date(from: expires).map { min(latest, $0) }
+        } else {
+            expiration = nil
+        }
+        return LinkArtworkImage(image: image, expiration: expiration)
     }
 
-    private static func data(at url: URL, limit: Int) async -> Data? {
+    private static func data(at url: URL, limit: Int) async -> (Data, HTTPURLResponse)? {
         guard let requestURL = requestURL(for: url),
               let (bytes, response) = try? await session.bytes(from: requestURL, delegate: Redirects(stopsAtSpecializedLink: false))
         else { return nil }
@@ -193,7 +217,7 @@ nonisolated enum LinkPreviewHTTP {
         guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode),
               response.expectedContentLength <= Int64(limit),
               let data = try? await read(bytes, limit: limit + 1), data.count <= limit else { return nil }
-        return data
+        return (data, response)
     }
 
     private static func read(_ bytes: URLSession.AsyncBytes, limit: Int, endMarker: Data? = nil) async throws -> Data {

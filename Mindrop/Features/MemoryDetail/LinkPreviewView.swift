@@ -1,4 +1,3 @@
-import MapKit
 import MindropCore
 import SwiftUI
 
@@ -26,13 +25,6 @@ struct LinkPreviewView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var artwork: (source: LinkPreview.Card.Artwork?, phase: ArtworkPhase)
 
-    private static let cache = LinkPreviewCache<CGImage?>(
-        countLimit: 32,
-        costLimit: 32 * 1024 * 1024,
-        retention: { .seconds($0 == nil ? 60 : 3600) },
-        cost: { image in image.map { $0.bytesPerRow * $0.height } ?? 0 }
-    )
-
     init(card: LinkPreview.Card, savedValue: String, highlight: String? = nil) {
         self.card = card
         self.savedValue = savedValue
@@ -42,7 +34,7 @@ struct LinkPreviewView: View {
 
     private static func initialPhase(for source: LinkPreview.Card.Artwork?) -> ArtworkPhase {
         guard let source else { return .unavailable }
-        if let cached = cache.cachedValue(for: source.cacheKey) { return ArtworkPhase(image: cached) }
+        if let cached = LinkPreviewArtwork.cachedDetail(for: source) { return ArtworkPhase(image: cached) }
         return .loading
     }
 
@@ -60,11 +52,10 @@ struct LinkPreviewView: View {
         }
         .task(id: card.artwork) {
             guard let source = card.artwork, !Task.isCancelled else { return }
-            let key = source.cacheKey
-            if Self.cache.cachedValue(for: key) == nil {
+            if LinkPreviewArtwork.cachedDetail(for: source) == nil {
                 artwork = (source, .loading)
             }
-            let image = await Self.cache.load(for: key) { await Self.loadArtwork(source) }
+            let image = await LinkPreviewArtwork.detail(for: source)
             guard !Task.isCancelled else { return }
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.28)) {
                 artwork = (source, ArtworkPhase(image: image))
@@ -128,8 +119,7 @@ struct LinkPreviewView: View {
                 artworkContents(phase, contentMode: card.layout == .map ? .fit : .fill)
             }
             .overlay {
-                if case .ready = phase, case .map(let url, _, _) = card.artwork,
-                   let kind = MapLink(url: url)?.kind, kind == .place || kind == .route {
+                if case .ready = phase, card.artwork?.showsMapPin == true {
                     Image(systemName: "mappin")
                         .font(.title.weight(.bold))
                         .foregroundStyle(.red)
@@ -177,45 +167,6 @@ struct LinkPreviewView: View {
                     .transition(.opacity)
                     .zIndex(1)
             }
-        }
-    }
-
-    private static func loadArtwork(_ artwork: LinkPreview.Card.Artwork) async -> CGImage? {
-        switch artwork {
-        case .thumbnail(let url):
-            return await LinkPreviewHTTP.image(at: url)
-        case .map(let url, let latitude, let longitude):
-            let coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
-            guard let map = MapLink(url: url), map.kind != .unspecified, CLLocationCoordinate2DIsValid(coordinate) else { return nil }
-            let options = MKMapSnapshotter.Options()
-            options.preferredConfiguration = MKImageryMapConfiguration(elevationStyle: .flat)
-            options.size = CGSize(width: 640, height: 360)
-            if map.kind == .region, let distance = map.distance {
-                options.camera = MKMapCamera(lookingAtCenter: coordinate, fromDistance: distance, pitch: 0, heading: 0)
-            } else if map.kind == .region, let span = map.span {
-                options.region = MKCoordinateRegion(center: coordinate, span: span)
-            } else {
-                let height: CLLocationDistance = map.kind == .region ? 2400 : 600
-                options.region = MKCoordinateRegion(center: coordinate, latitudinalMeters: height, longitudinalMeters: height * 16 / 9)
-            }
-            let snapshotter = MKMapSnapshotter(options: options)
-            guard let snapshot = try? await snapshotter.start() else { return nil }
-            #if os(macOS)
-            return snapshot.image.cgImage(forProposedRect: nil, context: nil, hints: nil)
-            #else
-            return snapshot.image.cgImage
-            #endif
-        }
-    }
-}
-
-private extension MemoryLinkPreview.Card.Artwork {
-    var cacheKey: String {
-        switch self {
-        case .thumbnail(let url):
-            return url.absoluteString
-        case .map(let url, let latitude, let longitude):
-            return "\(url.absoluteString)\n\(latitude),\(longitude)"
         }
     }
 }

@@ -1,0 +1,200 @@
+import CoreGraphics
+import CryptoKit
+import Foundation
+import ImageIO
+import MapKit
+import MindropCore
+import UniformTypeIdentifiers
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
+
+nonisolated struct LinkArtworkImage: Sendable {
+    let image: CGImage
+    var expiration: Date? = nil
+
+    static func retention(of result: Self?) -> Duration {
+        guard let result else { return .seconds(60) }
+        return .seconds(max(0, min(3600, result.expiration?.timeIntervalSinceNow ?? 3600)))
+    }
+
+    static func cost(of result: Self?) -> Int {
+        result.map { $0.image.bytesPerRow * $0.image.height } ?? 0
+    }
+}
+
+@MainActor
+enum LinkPreviewArtwork {
+    typealias Source = MemoryLinkPreview.Card.Artwork
+
+    private static let detailCache = LinkPreviewCache<LinkArtworkImage?>(
+        countLimit: 32, costLimit: 32 * 1024 * 1024, retention: LinkArtworkImage.retention, cost: LinkArtworkImage.cost
+    )
+    private static let thumbnailCache = LinkPreviewCache<LinkArtworkImage?>(
+        countLimit: 128, costLimit: 8 * 1024 * 1024, retention: LinkArtworkImage.retention, cost: LinkArtworkImage.cost
+    )
+    private static let disk = FolderThumbnailDiskCache()
+
+    static func cachedDetail(for source: Source) -> CGImage?? {
+        detailCache.cachedValue(for: source.cacheKey).map { $0?.image }
+    }
+
+    static func detail(for source: Source) async -> CGImage? {
+        await detailImage(for: source)?.image
+    }
+
+    private static func detailImage(for source: Source) async -> LinkArtworkImage? {
+        await detailCache.load(for: source.cacheKey) {
+            switch source {
+            case .thumbnail(let url):
+                return await LinkPreviewHTTP.image(at: url)
+            case .map:
+                let image = await snapshot(for: source, size: CGSize(width: 640, height: 360))
+                return image.map { LinkArtworkImage(image: $0) }
+            }
+        }
+    }
+
+    static func cachedThumbnail(for source: Source) -> CGImage? {
+        (thumbnailCache.cachedValue(for: source.cacheKey) ?? nil)?.image
+    }
+
+    static func thumbnail(for source: Source) async -> CGImage? {
+        await thumbnailCache.load(for: source.cacheKey) {
+            switch source {
+            case .thumbnail(let url):
+                if let fullSize = detailCache.cachedValue(for: source.cacheKey) ?? nil {
+                    return await makeThumbnail(from: fullSize, url: url)
+                }
+                if let saved = await disk.load(for: url) { return saved }
+                guard let fullSize = await detailImage(for: source) else { return nil }
+                return await makeThumbnail(from: fullSize, url: url)
+            case .map:
+                let image = await snapshot(for: source, size: CGSize(width: 44, height: 44), thumbnail: true)
+                return image.map { LinkArtworkImage(image: $0) }
+            }
+        }?.image
+    }
+
+    private static func makeThumbnail(from original: LinkArtworkImage, url: URL) async -> LinkArtworkImage? {
+        guard let square = await squareThumbnail(original.image) else { return nil }
+        let thumbnail = LinkArtworkImage(image: square, expiration: original.expiration)
+        await disk.save(thumbnail, for: url)
+        return thumbnail
+    }
+
+    @concurrent private static func squareThumbnail(_ image: CGImage) async -> CGImage? {
+        let side = min(image.width, image.height)
+        let rect = CGRect(x: (image.width - side) / 2, y: (image.height - side) / 2, width: side, height: side)
+        guard let cropped = image.cropping(to: rect), let context = CGContext(
+            data: nil, width: 132, height: 132, bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return nil }
+        context.interpolationQuality = .high
+        context.draw(cropped, in: CGRect(x: 0, y: 0, width: 132, height: 132))
+        return context.makeImage()
+    }
+
+    private static func snapshot(for source: Source, size: CGSize, thumbnail: Bool = false) async -> CGImage? {
+        guard case .map(let url, let latitude, let longitude) = source,
+              let map = MapLink(url: url), map.kind != .unspecified else { return nil }
+        let coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+        guard CLLocationCoordinate2DIsValid(coordinate) else { return nil }
+        let options = MKMapSnapshotter.Options()
+        options.preferredConfiguration = MKImageryMapConfiguration(elevationStyle: .flat)
+        options.size = size
+        #if os(iOS)
+        if thumbnail { options.traitCollection = UITraitCollection(displayScale: 3) }
+        #endif
+        if map.kind == .region, let distance = map.distance {
+            options.camera = MKMapCamera(lookingAtCenter: coordinate, fromDistance: distance, pitch: 0, heading: 0)
+        } else if map.kind == .region, let span = map.span {
+            options.region = MKCoordinateRegion(center: coordinate, span: span)
+        } else {
+            let height: CLLocationDistance = map.kind == .region ? 2400 : 600
+            options.region = MKCoordinateRegion(center: coordinate, latitudinalMeters: height,
+                                                longitudinalMeters: height * size.width / size.height)
+        }
+        let snapshotter = MKMapSnapshotter(options: options)
+        guard let snapshot = try? await snapshotter.start() else { return nil }
+        #if os(macOS)
+        return snapshot.image.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        #else
+        return snapshot.image.cgImage
+        #endif
+    }
+}
+
+private actor FolderThumbnailDiskCache {
+    private let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+        .appending(path: "Mindrop/FolderThumbnails", directoryHint: .isDirectory)
+    private let maxFiles = 200
+
+    func load(for url: URL) -> LinkArtworkImage? {
+        guard let file = cacheFile(for: url),
+              let expiry = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate else { return nil }
+        guard expiry > .now, let source = CGImageSourceCreateWithURL(file as CFURL, nil),
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
+            try? FileManager.default.removeItem(at: file)
+            return nil
+        }
+        return LinkArtworkImage(image: image, expiration: expiry)
+    }
+
+    func save(_ thumbnail: LinkArtworkImage, for url: URL) {
+        guard let expiry = thumbnail.expiration, expiry > .now,
+              let directory, let file = cacheFile(for: url) else { return }
+        let data = NSMutableData()
+        guard let encoder = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else { return }
+        CGImageDestinationAddImage(encoder, thumbnail.image, nil)
+        guard CGImageDestinationFinalize(encoder) else { return }
+        let files = FileManager.default
+        do {
+            try files.createDirectory(at: directory, withIntermediateDirectories: true)
+            try (data as Data).write(to: file, options: .atomic)
+            // The file's modification date records the server's freshness deadline.
+            try files.setAttributes([.modificationDate: expiry], ofItemAtPath: file.path)
+            prune(in: directory)
+        } catch {
+            // A thumbnail is still usable in memory when the disk cache is unavailable.
+        }
+    }
+
+    private func cacheFile(for url: URL) -> URL? {
+        let digest = SHA256.hash(data: Data(url.absoluteString.utf8))
+        let name = digest.map { String(format: "%02x", $0) }.joined()
+        return directory?.appending(path: "\(name).png")
+    }
+
+    private func prune(in directory: URL) {
+        let files = FileManager.default
+        let keys: [URLResourceKey] = [.contentModificationDateKey]
+        guard let entries = try? files.contentsOfDirectory(at: directory, includingPropertiesForKeys: keys) else { return }
+        let dated = entries.compactMap { file -> (URL, Date)? in
+            guard let expiry = try? file.resourceValues(forKeys: Set(keys)).contentModificationDate else { return nil }
+            return (file, expiry)
+        }.sorted { $0.1 > $1.1 }
+        let now = Date.now
+        for (index, (file, expiry)) in dated.enumerated() where index >= maxFiles || expiry <= now {
+            try? files.removeItem(at: file)
+        }
+    }
+}
+
+extension MemoryLinkPreview.Card.Artwork {
+    fileprivate var cacheKey: String {
+        switch self {
+        case .thumbnail(let url):
+            return url.absoluteString
+        case .map(let url, let latitude, let longitude):
+            return "\(url.absoluteString)\n\(latitude),\(longitude)"
+        }
+    }
+
+    var showsMapPin: Bool {
+        guard case .map(let url, _, _) = self, let kind = MapLink(url: url)?.kind else { return false }
+        return kind == .place || kind == .route
+    }
+}

@@ -1,0 +1,148 @@
+import MindropCore
+import SwiftUI
+
+struct CompactFolderRow: View {
+    let title: Text
+    let count: Int
+    let artwork: [MemoryLinkPreview.Card.Artwork]
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 8) {
+                Image(systemName: "folder")
+                    .font(.title3)
+                    .foregroundStyle(Color(.folderAccent))
+                    .accessibilityHidden(true)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    title
+                        .font(.headline)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+
+                    FolderRowCount(count: count, inline: true)
+                        .font(.subheadline)
+                        .fixedSize(horizontal: true, vertical: false)
+                }
+            }
+            .layoutPriority(1)
+
+            if artwork.isEmpty {
+                Spacer(minLength: 0)
+            } else {
+                FolderThumbnailStrip(sources: artwork)
+            }
+        }
+        .padding(.leading, 18)
+        .padding(.trailing, 8)
+        .padding(.vertical, 8)
+        .frame(minHeight: 68)
+        .contentShape(.rect(cornerRadius: 18))
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct FolderRowCount: View {
+    let count: Int
+    var inline = false
+
+    var body: some View {
+        HStack(spacing: inline ? 4 : 12) {
+            Text(count, format: .number)
+                .monospacedDigit()
+                .foregroundStyle(Color.primary.opacity(inline ? 1 : 0.78))
+                .accessibilityLabel(Text("Memory Count"))
+                .accessibilityValue(Text(count, format: .number))
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(inline ? HierarchicalShapeStyle.primary : .tertiary)
+                .accessibilityHidden(true)
+        }
+        .opacity(inline ? 0.5 : 1)
+    }
+}
+
+private struct FolderThumbnailStrip: View {
+    typealias Source = MemoryLinkPreview.Card.Artwork
+    let sources: [Source]
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var loadedImages: [Source: CGImage] = [:]
+
+    private let side: CGFloat = 38
+    private let overlap: CGFloat = 11
+    private let overhang: CGFloat = 3
+    private let fadeWidth: CGFloat = 12
+
+    var body: some View {
+        GeometryReader { geometry in
+            let width = geometry.size.width
+            let fitting = max(0, 1 + Int(((width - side - 2 * overhang) / (side - overlap)).rounded(.down)))
+            let limit = dynamicTypeSize.isAccessibilitySize ? 1 : 4
+            let visible = Array(sources.prefix(min(fitting, limit)))
+            let images = visible.compactMap { source in
+                (loadedImages[source] ?? LinkPreviewArtwork.cachedThumbnail(for: source)).map { (source, $0) }
+            }
+            let occupied = side + CGFloat(max(0, images.count - 1)) * (side - overlap) + 2 * overhang
+
+            HStack(spacing: -overlap) {
+                ForEach(Array(images.enumerated().reversed()), id: \.element.0) { index, entry in
+                    tile(entry.1, source: entry.0)
+                        .rotationEffect(.degrees(index.isMultiple(of: 2) ? -8 : 8))
+                        .shadow(color: .black.opacity(0.24), radius: 2, x: 0, y: 1)
+                }
+            }
+            .padding(.horizontal, overhang)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+            .mask {
+                if !images.isEmpty && width - occupied < fadeWidth {
+                    HStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                            .frame(width: fadeWidth)
+                        Rectangle()
+                    }
+                } else {
+                    Rectangle()
+                }
+            }
+            .task(id: visible) { await load(visible) }
+        }
+        .frame(height: 44)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    private func tile(_ image: CGImage, source: Source) -> some View {
+        Color.clear
+            .overlay {
+                Image(decorative: image, scale: 1)
+                    .resizable()
+                    .scaledToFill()
+            }
+            .frame(width: side, height: side)
+            .overlay {
+                if source.showsMapPin {
+                    Image(systemName: "mappin")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.red)
+                        .shadow(color: .black.opacity(0.5), radius: 1)
+                        .offset(y: -4)
+                }
+            }
+            .clipShape(.rect(cornerRadius: 7))
+    }
+
+    private func load(_ visible: [Source]) async {
+        loadedImages = loadedImages.filter { visible.contains($0.key) }
+        await withTaskGroup(of: (Source, CGImage?).self) { group in
+            for source in visible where loadedImages[source] == nil {
+                group.addTask { (source, await LinkPreviewArtwork.thumbnail(for: source)) }
+            }
+            for await (source, image) in group {
+                guard !Task.isCancelled else { return }
+                loadedImages[source] = image
+            }
+        }
+    }
+}

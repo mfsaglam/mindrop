@@ -247,26 +247,42 @@ struct MemoryListView: View {
         }
     }
 
+    private struct FolderSummary {
+        var count = 0
+        var artwork: [MemoryLinkPreview.Card.Artwork] = []
+    }
+
     private var folderList: some View {
-        let counts = repository.results(for: "").reduce(into: [UUID: Int]()) { counts, memory in
-            counts[repository.folders.folderID(for: memory.id), default: 0] += 1
+        let summaries = repository.results(for: "").reduce(into: [UUID: FolderSummary]()) { summaries, memory in
+            let id = repository.folders.folderID(for: memory.id)
+            var summary = summaries[id, default: FolderSummary()]
+            summary.count += 1
+            if summary.artwork.count < 4, !memory.isSensitive, memory.linkPreview?.card?.artwork != nil,
+               let url = MemoryAction.webAddress(in: memory.value),
+               let artwork = LinkPreview.storedPreview(for: memory, url: url)?.card?.artwork,
+               !summary.artwork.contains(artwork) {
+                summary.artwork.append(artwork)
+            }
+            summaries[id] = summary
         }
+        let general = summaries[MemoryFolders.generalID, default: FolderSummary()]
         let deletedCount = repository.deletedMemories.count
         return LazyVStack(spacing: 10) {
             stackPreview(repository.stackMemories)
                 .padding(.bottom, 6)
             NavigationLink(value: LibraryRoute.folder(MemoryFolders.generalID)) {
-                folderLabel(Text("General"), count: counts[MemoryFolders.generalID, default: 0])
+                CompactFolderRow(title: Text("General"), count: general.count, artwork: general.artwork)
             }
             .buttonStyle(.plain)
             ForEach(repository.folders.custom) { folder in
+                let summary = summaries[folder.id, default: FolderSummary()]
                 Menu {
                     FolderMenuActions(
                         rename: { sheet = .folderEditor(.rename(folder.id)) },
                         delete: { pendingFolderDeletion = folder }
                     )
                 } label: {
-                    folderLabel(Text(folder.name), count: counts[folder.id, default: 0])
+                    CompactFolderRow(title: Text(folder.name), count: summary.count, artwork: summary.artwork)
                 } primaryAction: {
                     session.path.append(.folder(folder.id))
                 }
@@ -364,15 +380,7 @@ struct MemoryListView: View {
                 .font(.headline)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             Spacer(minLength: 0)
-            Text(count, format: .number)
-                .monospacedDigit()
-                .foregroundStyle(Color.primary.opacity(0.78))
-                .accessibilityLabel(Text("Memory Count"))
-                .accessibilityValue(Text(count, format: .number))
-            Image(systemName: "chevron.forward")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
+            FolderRowCount(count: count)
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 6)
