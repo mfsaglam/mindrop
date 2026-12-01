@@ -87,6 +87,12 @@ swift Tools/RenderAppIcon.swift
 swift Tools/RenderAppIcon.swift --check
 ```
 
+### Film and TV lookup
+
+Set `MINDROP_TMDB_READ_TOKEN` to your TMDB API Read Access Token in the local Xcode Run scheme to test direct lookup in a Debug build. Keep the token in your local scheme. For builds that use a server, set the `MINDROP_TMDB_PROXY_URL` build setting to an HTTPS base URL that serves the TMDB v3 `search/movie`, `search/tv`, `find/{id}`, `movie/{id}`, and `tv/{id}` routes. The server supplies its licensed TMDB credentials. A build without either setting can still save and display records.
+
+Use a keyword such as `film önerisi`, `dizi önerisi`, `movie`, or `TV series`, or save an IMDb title link. Verify that an exact title with a unique match updates itself and that an ambiguous title offers up to three choices in its detail. An edit made during lookup should survive the old response. Sensitive records should keep their original value. See the [TMDB license and attribution terms](https://developer.themoviedb.org/docs/faq).
+
 ## Spotlight: what is indexed, and why
 
 Per memory:

@@ -11,6 +11,26 @@
         }
       }
     },
+    "%lld episodes" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld bölüm"
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dk"
+          }
+        }
+      }
+    },
     "%lld selected" : {
       "localizations" : {
         "ar" : {
@@ -196,6 +216,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 天"
+          }
+        }
+      }
+    },
+    "1 episode" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 bölüm"
           }
         }
       }
@@ -2312,6 +2342,16 @@
         }
       }
     },
+    "Choose a match" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir eşleşme seç"
+          }
+        }
+      }
+    },
     "Choose Memories" : {
       "localizations" : {
         "ar" : {
@@ -3435,6 +3475,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "建立"
+          }
+        }
+      }
+    },
+    "Credits" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaynaklar"
           }
         }
       }
@@ -9447,6 +9497,16 @@
         }
       }
     },
+    "Movie" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Film"
+          }
+        }
+      }
+    },
     "New Folder" : {
       "localizations" : {
         "ar" : {
@@ -14952,6 +15012,16 @@
         }
       }
     },
+    "The Movie Database" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Movie Database"
+          }
+        }
+      }
+    },
     "The selected backups will be permanently deleted from iCloud on all your devices." : {
       "comment" : "Confirmation before deleting the CloudKit backup archive.",
       "localizations" : {
@@ -15280,6 +15350,16 @@
         }
       }
     },
+    "This product uses the TMDB API but is not endorsed or certified by TMDB." : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ürün TMDB API’sini kullanır. TMDB tarafından onaylanmamış veya sertifikalandırılmamıştır."
+          }
+        }
+      }
+    },
     "Toggle Sidebar" : {
       "comment" : "Toggles the visibility of the folder sidebar on Mac.",
       "localizations" : {
@@ -15500,6 +15580,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu cihazda iCloud Drive’ı açıp tekrar dene."
+          }
+        }
+      }
+    },
+    "TV Series" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dizi"
           }
         }
       }

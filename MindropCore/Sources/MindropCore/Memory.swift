@@ -3,9 +3,16 @@ import Foundation
 /// A single keyword → value pair, optionally filed under a category.
 public struct Memory: Identifiable, Codable, Sendable, Hashable {
     public let id: UUID
-    public var keyword: String
+    public var keyword: String {
+        didSet { if keyword != oldValue, case .suggestions = media { media = nil } }
+    }
     public var value: String {
-        didSet { if value != oldValue { linkPreview = nil } }
+        didSet {
+            if value != oldValue {
+                linkPreview = nil
+                media = nil
+            }
+        }
     }
     public var createdAt: Date
     public var updatedAt: Date
@@ -17,9 +24,15 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
     /// Kept out of Spotlight and hidden in the app until the user unlocks it. Off unless
     /// the user turns it on.
     public var isSensitive: Bool {
-        didSet { if isSensitive { linkPreview = nil } }
+        didSet {
+            if isSensitive {
+                linkPreview = nil
+                media = nil
+            }
+        }
     }
     public internal(set) var linkPreview: MemoryLinkPreview?
+    public internal(set) var media: MemoryMedia?
     /// When the memory last changed in any way, its text or anything about it. What iCloud
     /// sync compares: the later change wins. `updatedAt` is the text edit alone.
     public var modifiedAt: Date
@@ -63,6 +76,7 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
         isSensitive = try container.decodeIfPresent(Bool.self, forKey: .isSensitive) ?? false
         if !isSensitive {
             linkPreview = try? container.decodeIfPresent(MemoryLinkPreview.self, forKey: .linkPreview)
+            media = try? container.decodeIfPresent(MemoryMedia.self, forKey: .media)
         }
         modifiedAt = try container.decodeIfPresent(Date.self, forKey: .modifiedAt) ?? updatedAt
         deletedAt = try container.decodeIfPresent(Date.self, forKey: .deletedAt)
@@ -196,6 +210,13 @@ public extension Memory {
         }
         winner.createdAt = min(local.createdAt, remote.createdAt)
         winner.linkPreview = !winner.isSensitive && winner.value == local.value ? local.linkPreview : nil
+        winner.media = nil
+        if !winner.isSensitive, winner.value == local.value {
+            switch local.media {
+            case .suggestions where winner.keyword != local.keyword: break
+            default: winner.media = local.media
+            }
+        }
         return winner
     }
 

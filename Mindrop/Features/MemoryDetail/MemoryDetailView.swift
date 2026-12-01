@@ -1,4 +1,5 @@
 import MindropCore
+import Observation
 import SwiftUI
 
 struct MemoryDetailView: View {
@@ -9,6 +10,7 @@ struct MemoryDetailView: View {
     var highlight: String?
     var narrowsActions = false
 
+    @State private var displayedMemory: Memory?
     @State private var isEditing = false
     @State private var didCopy = false
     @State private var copyCount = 0
@@ -21,7 +23,7 @@ struct MemoryDetailView: View {
     @Environment(\.sensitiveAccess) private var sensitiveAccess
 
     private var memory: Memory? {
-        repository.memory(id: memoryID)
+        displayedMemory?.id == memoryID ? displayedMemory : repository.memory(id: memoryID)
     }
 
     private var actionWidth: CGFloat? {
@@ -30,14 +32,23 @@ struct MemoryDetailView: View {
     }
 
     var body: some View {
-        if let memory {
-            content(for: memory)
-        } else {
-            // Reachable from a Spotlight result whose memory has since been deleted.
-            ContentUnavailableView {
-                Label("Memory Not Found", systemImage: "info.circle")
-            } description: {
-                Text("This memory is no longer saved in Mindrop.")
+        Group {
+            if let memory {
+                content(for: memory)
+            } else {
+                // Reachable from a Spotlight result whose memory has since been deleted.
+                ContentUnavailableView {
+                    Label("Memory Not Found", systemImage: "info.circle")
+                } description: {
+                    Text("This memory is no longer saved in Mindrop.")
+                }
+            }
+        }
+        .task(id: memoryID) {
+            // Keep the open page in step with enrichment and edits from outside this screen.
+            for await updated in Observations({ repository.memory(id: memoryID) }) {
+                guard !Task.isCancelled else { return }
+                displayedMemory = updated
             }
         }
     }
@@ -60,6 +71,11 @@ struct MemoryDetailView: View {
                 expiry(for: memory)
 
                 valueCard(for: memory, url: url, preview: preview?.card)
+
+                if !memory.isDeleted, !memory.isSensitive, (memory.expiresAt ?? .distantFuture) > .now,
+                   case .suggestions(let titles) = memory.media, !titles.isEmpty {
+                    mediaSuggestions(titles, for: memory)
+                }
             } secondary: {
                 if canShow {
                     Group {
@@ -186,7 +202,17 @@ struct MemoryDetailView: View {
         let category = memory.category?.category
         Group {
             if sensitiveAccess.canShow(memory) {
-                if let preview, let url {
+                if case .matched(let title, let details) = memory.media {
+                    Button {
+                        copy(memory.value)
+                    } label: {
+                        MediaTitleRow(title: title, details: details, highlight: highlight)
+                            .foregroundStyle(.primary)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Double tap to copy to the clipboard")
+                } else if let preview, let url {
                     Button {
                         copy(memory.value)
                     } label: {
@@ -244,6 +270,36 @@ struct MemoryDetailView: View {
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassEffect(.category(category ?? (url == nil ? nil : .link)), in: .rect(cornerRadius: 32, style: .continuous))
+    }
+
+    private func mediaSuggestions(_ titles: [MemoryMedia.Title], for memory: Memory) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Choose a match")
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(titles.prefix(3)) { title in
+                Button {
+                    do {
+                        try MediaLookup.select(title, for: memory, in: repository)
+                    } catch {
+                        changeFailed = true
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        MediaTitleRow(title: title)
+                        Image(systemName: "chevron.forward")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(12)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 16))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func linkActions(for memory: Memory, action: LinkPreview.OpenAction) -> some View {

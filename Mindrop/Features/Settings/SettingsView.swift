@@ -70,6 +70,21 @@ struct SettingsView: View {
                     Link("Support", destination: URL(string: "https://mfsaglam.github.io/mindrop/support.html")!)
                 }
 
+                if TMDBClient.configured != nil || repository.memories.contains(where: { $0.media != nil }) {
+                    Section("Credits") {
+                        Link(destination: URL(string: "https://www.themoviedb.org")!) {
+                            Image(.tmdbLogo)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 88)
+                                .accessibilityLabel("The Movie Database")
+                        }
+                        Text("This product uses the TMDB API but is not endorsed or certified by TMDB.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
                 #if DEBUG
                 Section {
                     if let categorizationLog = session.categorizationLog {
@@ -85,6 +100,12 @@ struct SettingsView: View {
                             .settingsBackButton()
                     } label: {
                         Label { Text(verbatim: "Spotlight Experiments") } icon: { Image(systemName: "magnifyingglass") }
+                    }
+                    NavigationLink {
+                        TMDBRequestLogView()
+                            .settingsBackButton()
+                    } label: {
+                        Label { Text(verbatim: "TMDB Requests") } icon: { Image(systemName: "network") }
                     }
                 } header: {
                     Text(verbatim: "Debug")

@@ -112,7 +112,11 @@ Apple Haritalar, Google Maps, Waze, Yandex Haritalar, HERE WeGo, OsmAnd ve OpenS
 | Çevrimdışıyken bir kaydı aç. Bağlantıyı düzenle. Hassas bir URL kaydını kilitliyken aç. | İlk iki durumda güncel URL okunup kopyalanabilir. Hassas kayıtta kilitliyken URL veya önizleme görünmez ve otomatik dış istek yapılmaz. |
 | Eski bir kaydı ve paylaşım menüsünden yeni kaydedilmiş bir URL’yi aç. Dar iPhone ekranında, büyük yazıda ve geniş detay sütununda kontrol et. | Her iki kayıt aynı kart kurallarını kullanır. Koyu ve açık görünümde kategori rengi okunur, uzun eylem etiketi erişilebilir ve kapsül düğmeler mevcut yerleşime uyar. |
 
-**Sonraki Medya çalışması.** Doğrudan IMDb yapım bağlantısında sağlayıcının film, dizi veya bölüm kimliği kullanılabilir. Serbest metinde anahtar kelime ile değer birlikte yorumlanır. `Bilim kurgu önerisi → Arrival` için TMDB adayı **Bunu mu kastettin?** önerisiyle sunulur. Onayla birlikte değer **Arrival (2016)** olur ve yapım kimliği kayda bağlanır. Birden fazla güçlü adayda yıl ve afişle seçim sunulur. Film detayında süre ve yönetmen, dizide sezon ve bölüm sayısı ile açılabilir bölüm listesi öne çıkar. Bu akış ayrı bir geliştirme aşamasıdır.
+**Sonraki Medya çalışması.** Doğrudan IMDb yapım bağlantısında sağlayıcının film veya dizi kimliği kullanılabilir. Serbest metinde anahtar kelime ile değer birlikte yorumlanır. Tek güçlü eşleşme varsa kayıt değerini otomatik güncelle ve yapım kimliğini aynı işlemde kayda bağla. Örneğin `Bilim kurgu önerisi → Arrival` kaydının değeri **Arrival (2016)** olur. Birden fazla güçlü eşleşme varsa en güçlüden başlayarak en fazla üç aday göster ve değeri kullanıcı seçim yaptığında güncelle. Film ve dizi adaylarını yıl ve varsa afişle ayırt et. Güçlü eşleşme yoksa kullanıcının yazdığı değerle devam et. Sonucu yalnızca aranan değer hâlâ güncelse uygula.
+
+İlk sürümde film detayında yapım adını ve süreyi, dizi detayında yapım adını ve toplam bölüm sayısını göster. Sezon ve bölüm listeleri, bölüm adları ve bunlara ait ayrıntılar sonraki bir sürüme bırakılır.
+
+Kayıt hemen kullanılabilir. Mindrop, film veya diziye işaret eden anahtar kelimeleri yerelde değerlendirir. Aramaya başlığı ve kullanıcı yazdıysa yılı dahil eder. Özgün veya yerelleştirilmiş başlık ile verilen yıl uyuştuğunda eşleşme güçlü sayılır. IMDb bağlantısında kimliği kullan ve özgün URL’yi koru. Hassas kayıtlarda medya sorgusu yapma. Eşleşmeyi ve ayrıntıları yerel diskte tut. Süreyi veya toplam bölüm sayısını yapım kimliğiyle al ve afişi ayrı olarak önbelleğe yükle.
 
 ### Klasör içindeki küçük kayıt kartları
 

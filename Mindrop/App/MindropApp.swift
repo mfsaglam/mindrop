@@ -112,7 +112,7 @@ final class MindropSession {
     let cloudBackups = SavedCloudBackups()
     private let driveBackupQuery = NSMetadataQuery()
     @ObservationIgnored private var driveBackupObservers: [NSObjectProtocol] = []
-    @ObservationIgnored private var linkPreviewTask: Task<Void, Never>?
+    @ObservationIgnored private var previewPreparationTask: Task<Void, Never>?
     private var driveBackupTask: Task<Void, Never>?
     private var driveBackupRefreshRequested = false
     private var memoryFileURL: URL?
@@ -163,7 +163,7 @@ final class MindropSession {
     }
 
     isolated deinit {
-        linkPreviewTask?.cancel()
+        previewPreparationTask?.cancel()
         for observer in driveBackupObservers {
             NotificationCenter.default.removeObserver(observer)
         }
@@ -215,7 +215,7 @@ final class MindropSession {
             try? repository.purge()
             // Show the list first: reconciling the Spotlight index can take seconds.
             phase = .ready(repository)
-            prepareLinkPreviews(in: repository)
+            preparePreviews(in: repository)
             startCloudSync(for: repository)
             repository.onLocalChange = { [weak self] in
                 self?.cloudSync?.sendLocalChanges()
@@ -262,13 +262,15 @@ final class MindropSession {
 
     func refreshOnActivation() {
         refresh(checksDriveBackup: true)
-        if let repository { prepareLinkPreviews(in: repository) }
+        if let repository { preparePreviews(in: repository) }
     }
 
-    private func prepareLinkPreviews(in repository: MemoryRepository) {
-        linkPreviewTask?.cancel()
-        linkPreviewTask = Task(priority: .utility) {
-            await LinkPreview.prepareMissing(in: repository)
+    private func preparePreviews(in repository: MemoryRepository) {
+        previewPreparationTask?.cancel()
+        previewPreparationTask = Task(priority: .utility) {
+            async let links: Void = LinkPreview.prepareMissing(in: repository)
+            async let media: Void = MediaLookup.prepare(in: repository)
+            _ = await (links, media)
         }
     }
 

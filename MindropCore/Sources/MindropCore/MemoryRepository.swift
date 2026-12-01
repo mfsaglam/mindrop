@@ -174,6 +174,42 @@ public final class MemoryRepository {
         if updated != nil { memories[position].linkPreview = preview }
     }
 
+    /// Stores a lookup result and, for a selected title, changes the value in the same write.
+    /// Rechecks storage because a different process can edit the record while a lookup is running.
+    @discardableResult
+    public func saveMedia(_ media: MemoryMedia, for original: Memory, replacingValueWith value: String? = nil) throws -> Memory? {
+        let date = now()
+        var saved: Memory?
+        guard let updated = try store.update({ stored in
+            guard let position = stored.firstIndex(where: { $0.id == original.id }) else { return nil }
+            let current = stored[position]
+            guard current.keyword == original.keyword, current.value == original.value,
+                  // The JSON store encodes timestamps at whole-second precision.
+                  current.updatedAt.timeIntervalSince1970.rounded(.down) == original.updatedAt.timeIntervalSince1970.rounded(.down),
+                  current.media == original.media,
+                  !current.isSensitive, !current.isDeleted, !current.isExpired(at: date) else { return nil }
+
+            var next = current
+            if let value, value != current.value {
+                next = try current.updating(keyword: current.keyword, value: value, now: date)
+            }
+            next.media = media
+            guard next != current else { return nil }
+            saved = next
+            var updated = stored
+            updated[position] = next
+            return next.value == current.value ? updated : updated.sorted(by: Self.isOrderedBefore)
+        }), let saved else { return nil }
+
+        memories = updated
+        if saved.value != original.value {
+            onLocalChange?()
+            indexInBackground([saved])
+            categorizePending()
+        }
+        return saved
+    }
+
     /// Captures the active library, including saves from the share extension.
     public func memoriesForBackup() throws -> [Memory] {
         let now = now()
@@ -181,6 +217,7 @@ public final class MemoryRepository {
             guard !memory.isDeleted, !memory.isExpired(at: now) else { return nil }
             var copy = memory
             copy.linkPreview = nil
+            copy.media = nil
             return copy
         }
     }

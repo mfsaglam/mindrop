@@ -15,6 +15,8 @@
 	</array>
 	<key>CoreSpotlightContinuation</key>
 	<true/>
+	<key>MindropTMDBProxyURL</key>
+	<string>$(MINDROP_TMDB_PROXY_URL)</string>
 	<key>UIApplicationShortcutItems</key>
 	<array>
 		<dict>
