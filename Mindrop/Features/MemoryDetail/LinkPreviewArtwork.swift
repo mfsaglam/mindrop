@@ -37,6 +37,22 @@ enum LinkPreviewArtwork {
     )
     private static let disk = FolderThumbnailDiskCache()
 
+    static func storedSource(for memory: Memory) -> Source? {
+        guard !memory.isSensitive, !memory.isDeleted else { return nil }
+        if case .matched(let title, _) = memory.media, let poster = title.posterURL {
+            return .thumbnail(poster)
+        }
+        guard memory.linkPreview?.card?.artwork != nil,
+              let url = MemoryAction.webAddress(in: memory.value) else { return nil }
+        return LinkPreview.storedPreview(for: memory, url: url)?.card?.artwork
+    }
+
+    static func prepare(_ source: Source) async {
+        async let detail = Self.detail(for: source)
+        async let thumbnail = Self.thumbnail(for: source)
+        _ = await (detail, thumbnail)
+    }
+
     static func cachedDetail(for source: Source) -> CGImage?? {
         detailCache.cachedValue(for: source.cacheKey).map { $0?.image }
     }

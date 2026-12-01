@@ -68,12 +68,6 @@ enum LinkPreview {
         return preview
     }
 
-    static func storedArtwork(for memory: Memory) -> MemoryLinkPreview.Card.Artwork? {
-        guard !memory.isSensitive, memory.linkPreview?.card?.artwork != nil,
-              let url = MemoryAction.webAddress(in: memory.value) else { return nil }
-        return storedPreview(for: memory, url: url)?.card?.artwork
-    }
-
     /// Runs independently of navigation. A foreground pass tries each unresolved value once.
     static func prepareMissing(in repository: MemoryRepository) async {
         var attempted: Set<Request> = []
@@ -102,9 +96,7 @@ enum LinkPreview {
               (current.expiresAt ?? .distantFuture) > .now,
               storedPreview(for: current, url: request.url)?.card?.artwork == artwork else { return }
 
-        async let detail = LinkPreviewArtwork.detail(for: artwork)
-        async let thumbnail = LinkPreviewArtwork.thumbnail(for: artwork)
-        _ = await (detail, thumbnail)
+        await LinkPreviewArtwork.prepare(artwork)
     }
 
     static func load(_ request: Request, in repository: MemoryRepository) async -> MemoryLinkPreview? {

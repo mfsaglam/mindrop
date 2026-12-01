@@ -257,7 +257,7 @@ struct MemoryListView: View {
             let id = repository.folders.folderID(for: memory.id)
             var summary = summaries[id, default: FolderSummary()]
             summary.count += 1
-            if summary.artwork.count < 4, let artwork = LinkPreview.storedArtwork(for: memory),
+            if summary.artwork.count < 4, let artwork = LinkPreviewArtwork.storedSource(for: memory),
                !summary.artwork.contains(artwork) {
                 summary.artwork.append(artwork)
             }
@@ -550,7 +550,7 @@ struct MemoryListView: View {
     private func memoryCard(_ memory: Memory, showsCategory: Bool, isSelected: Bool? = nil) -> some View {
         MemoryCard(
             memory: memory, showsCategory: showsCategory, query: query,
-            isSelected: isSelected, showsLinkArtwork: folderID != nil
+            isSelected: isSelected, showsArtwork: folderID != nil
         )
     }
 
@@ -604,7 +604,7 @@ struct MemoryCard: View {
     var query: String = ""
     /// A checkmark is shown when the card is in selection mode.
     var isSelected: Bool?
-    var showsLinkArtwork = false
+    var showsArtwork = false
 
     @Environment(\.sensitiveAccess) private var sensitiveAccess
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -612,7 +612,7 @@ struct MemoryCard: View {
     @ScaledMetric(relativeTo: .body) private var selectionMarkSpace: CGFloat = 26
 
     var body: some View {
-        let source = showsLinkArtwork ? LinkPreview.storedArtwork(for: memory) : nil
+        let source = showsArtwork ? LinkPreviewArtwork.storedSource(for: memory) : nil
         let image = source.flatMap { source in
             loadedArtwork?.source == source ? loadedArtwork?.image : LinkPreviewArtwork.cachedDetail(for: source) ?? nil
         }

@@ -120,7 +120,7 @@ Kayıt hemen kullanılabilir. Mindrop, film veya diziye işaret eden anahtar kel
 
 ### Klasör içindeki küçük kayıt kartları
 
-Görseli yüklenen kartlarda anahtar kelimeyi ve değeri iki ayrı satırda göster. İlk satırda anahtar kelime, ikinci satırda değer yer alır. Her biri tek satırla sınırlıdır. Görseli olmayan, bekleyen veya yüklenemeyen kartlar mevcut cam düzenini kullanır.
+Web ve YouTube küçük resimleri, harita görselleri ve eşleşmiş film veya dizi afişleri aynı kart düzenini kullanır. Görseli yüklenen kartlarda anahtar kelimeyi ve değeri iki ayrı satırda göster. İlk satırda anahtar kelime, ikinci satırda değer yer alır. Her biri tek satırla sınırlıdır. Görseli olmayan, bekleyen veya yüklenemeyen kartlar mevcut cam düzenini kullanır.
 
 Kartın yüksekliğini cam kartın ölçüsüne göre koru. Görseli en boy oranını koruyarak kartı kenardan kenara dolduracak şekilde ölçekle (`aspect fill`) ve taşan kısımları kart sınırında kırp. Anahtar kelimeyi ve değeri kartın en altına yerleştir. Karartma alt kenardan kart yüksekliğinin %75’i boyunca yukarı uzansın ve üst çeyreğin başladığı yerde tamamen saydamlaşsın. Metni gölgesiz göster.
 
@@ -132,7 +132,7 @@ Görsel şeridini satırın sağ iç kenarına sabitle ve sola doğru uzat. Sağ
 
 Klasör adına öncelik ver. Görseller başlığa yaklaşınca şeridin yalnızca sol ucunu saydamlaştır, başlığı tam opak ve önde tut. Dar alanda veya büyük yazıda görsel sayısını azalt. Hazır önizleme meta verisi olan en yeni kayıtlardan küçük resimleri seç ve hassas kayıtları şeridin dışında tut. Görselsiz klasör aynı başlık yerleşimini boş şeritle kullanır. Tüm satıra dokunmak klasörü açar.
 
-Klasör listesi, gerekli küçük resmi önce RAM’den veya yerel görsel önbelleğinden yükler. Görünür satırda kaynak URL’si bilinen eksik bir görsel indirilir. Yeni bir küçük resim hazır olduğunda hafifçe yukarıdan inip normal boyutuna küçülürken görünür hâle gelsin. Hareketi Azalt açıkken doğrudan göster. Web ve YouTube küçük resimlerinin 132 × 132 px sıkıştırılmış kopyaları, HTTP yanıtı önbelleğe izin verdiği sürece uygulamanın önbellek dizininde saklanır. Harita görüntüleri kare üretilir ve RAM’de geçici olarak tutulur.
+Klasör listesi, gerekli küçük resmi önce RAM’den veya yerel görsel önbelleğinden yükler. Görünür satırda kaynak URL’si bilinen eksik bir görsel indirilir. Yeni bir küçük resim hazır olduğunda hafifçe yukarıdan inip normal boyutuna küçülürken görünür hâle gelsin. Bir satırdaki girişler arasında en az 65 ms bırak. Bellekte hazır olan görselleri sağdan sola göster. Hareketi Azalt açıkken doğrudan göster. Web ve YouTube küçük resimleri ile eşleşmiş film ve dizi afişlerinin 132 × 132 px sıkıştırılmış kopyaları, HTTP yanıtı önbelleğe izin verdiği sürece uygulamanın önbellek dizininde saklanır. Harita görüntüleri kare üretilir ve RAM’de geçici olarak tutulur.
 
 ## Cihazlar arasında erişim
 

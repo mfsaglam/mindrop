@@ -79,7 +79,7 @@ private struct FolderThumbnailStrip: View {
             let limit = dynamicTypeSize.isAccessibilitySize ? 1 : 4
             let visible = Array(sources.prefix(min(fitting, limit)))
             let images = visible.compactMap { source in
-                (loadedImages[source] ?? LinkPreviewArtwork.cachedThumbnail(for: source)).map { (source, $0) }
+                loadedImages[source].map { (source, $0) }
             }
             let occupied = side + CGFloat(max(0, images.count - 1)) * (side - overlap) + 2 * overhang
 
@@ -136,14 +136,38 @@ private struct FolderThumbnailStrip: View {
     }
 
     private func load(_ visible: [Source]) async {
+        guard !Task.isCancelled else { return }
         loadedImages = loadedImages.filter { visible.contains($0.key) }
+        let pending = visible.filter { loadedImages[$0] == nil }
+        let cached = Dictionary(uniqueKeysWithValues: pending.compactMap { source in
+            LinkPreviewArtwork.cachedThumbnail(for: source).map { (source, $0) }
+        })
+        let clock = ContinuousClock()
+        var nextReveal = clock.now
+
+        func reveal(_ image: CGImage, for source: Source) async throws {
+            if !reduceMotion, nextReveal > clock.now {
+                try await clock.sleep(until: nextReveal)
+            }
+            try Task.checkCancellation()
+            loadedImages[source] = image
+            nextReveal = clock.now + .milliseconds(65)
+        }
+
         await withTaskGroup(of: (Source, CGImage?).self) { group in
-            for source in visible where loadedImages[source] == nil {
+            for source in pending where cached[source] == nil {
                 group.addTask { (source, await LinkPreviewArtwork.thumbnail(for: source)) }
             }
-            for await (source, image) in group {
-                guard !Task.isCancelled else { return }
-                loadedImages[source] = image
+
+            do {
+                for source in pending {
+                    if let image = cached[source] { try await reveal(image, for: source) }
+                }
+                for await (source, image) in group {
+                    if let image { try await reveal(image, for: source) }
+                }
+            } catch {
+                group.cancelAll()
             }
         }
     }

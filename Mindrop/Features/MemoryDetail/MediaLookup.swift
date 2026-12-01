@@ -119,7 +119,7 @@ enum MediaLookup {
             try Task.checkCancellation()
             if try repository.saveMedia(.matched(title, details: details), for: original) != nil,
                let poster = title.posterURL {
-                _ = await LinkPreviewArtwork.detail(for: .thumbnail(poster))
+                await LinkPreviewArtwork.prepare(.thumbnail(poster))
             }
         }
     }
