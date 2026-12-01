@@ -27,11 +27,7 @@ struct CompactFolderRow: View {
             }
             .layoutPriority(1)
 
-            if artwork.isEmpty {
-                Spacer(minLength: 0)
-            } else {
-                FolderThumbnailStrip(sources: artwork)
-            }
+            FolderThumbnailStrip(sources: artwork)
         }
         .padding(.leading, 18)
         .padding(.trailing, 8)
@@ -68,6 +64,7 @@ private struct FolderThumbnailStrip: View {
     let sources: [Source]
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var loadedImages: [Source: CGImage] = [:]
 
     private let side: CGFloat = 38
@@ -91,10 +88,15 @@ private struct FolderThumbnailStrip: View {
                     tile(entry.1, source: entry.0)
                         .rotationEffect(.degrees(index.isMultiple(of: 2) ? -8 : 8))
                         .shadow(color: .black.opacity(0.24), radius: 2, x: 0, y: 1)
+                        .transition(.asymmetric(
+                            insertion: .opacity.combined(with: .scale(scale: 1.1)).combined(with: .offset(y: -5)),
+                            removal: .identity
+                        ))
                 }
             }
             .padding(.horizontal, overhang)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: images.map(\.0))
             .mask {
                 if !images.isEmpty && width - occupied < fadeWidth {
                     HStack(spacing: 0) {

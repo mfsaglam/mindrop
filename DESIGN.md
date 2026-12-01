@@ -128,7 +128,7 @@ Görsel şeridini satırın sağ iç kenarına sabitle ve sola doğru uzat. Sağ
 
 Klasör adına öncelik ver. Görseller başlığa yaklaşınca şeridin yalnızca sol ucunu saydamlaştır, başlığı tam opak ve önde tut. Dar alanda veya büyük yazıda görsel sayısını azalt. Hazır önizleme meta verisi olan en yeni kayıtlardan küçük resimleri seç ve hassas kayıtları şeridin dışında tut. Görselsiz klasör aynı başlık yerleşimini boş şeritle kullanır. Tüm satıra dokunmak klasörü açar.
 
-Klasör listesi, gerekli küçük resmi önce RAM’den veya yerel görsel önbelleğinden yükler. Görünür satırda kaynak URL’si bilinen eksik bir görsel indirilir. Web ve YouTube küçük resimlerinin 132 × 132 px sıkıştırılmış kopyaları, HTTP yanıtı önbelleğe izin verdiği sürece uygulamanın önbellek dizininde saklanır. Harita görüntüleri kare üretilir ve RAM’de geçici olarak tutulur. Sayfa meta verisi detay açıldığında yüklenir.
+Klasör listesi, gerekli küçük resmi önce RAM’den veya yerel görsel önbelleğinden yükler. Görünür satırda kaynak URL’si bilinen eksik bir görsel indirilir. Yeni bir küçük resim hazır olduğunda hafifçe yukarıdan inip normal boyutuna küçülürken görünür hâle gelsin. Hareketi Azalt açıkken doğrudan göster. Web ve YouTube küçük resimlerinin 132 × 132 px sıkıştırılmış kopyaları, HTTP yanıtı önbelleğe izin verdiği sürece uygulamanın önbellek dizininde saklanır. Harita görüntüleri kare üretilir ve RAM’de geçici olarak tutulur.
 
 ## Cihazlar arasında erişim
 
