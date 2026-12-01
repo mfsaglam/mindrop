@@ -112,6 +112,7 @@ final class MindropSession {
     let cloudBackups = SavedCloudBackups()
     private let driveBackupQuery = NSMetadataQuery()
     @ObservationIgnored private var driveBackupObservers: [NSObjectProtocol] = []
+    @ObservationIgnored private var linkPreviewTask: Task<Void, Never>?
     private var driveBackupTask: Task<Void, Never>?
     private var driveBackupRefreshRequested = false
     private var memoryFileURL: URL?
@@ -162,6 +163,7 @@ final class MindropSession {
     }
 
     isolated deinit {
+        linkPreviewTask?.cancel()
         for observer in driveBackupObservers {
             NotificationCenter.default.removeObserver(observer)
         }
@@ -213,6 +215,7 @@ final class MindropSession {
             try? repository.purge()
             // Show the list first: reconciling the Spotlight index can take seconds.
             phase = .ready(repository)
+            prepareLinkPreviews(in: repository)
             startCloudSync(for: repository)
             repository.onLocalChange = { [weak self] in
                 self?.cloudSync?.sendLocalChanges()
@@ -259,6 +262,14 @@ final class MindropSession {
 
     func refreshOnActivation() {
         refresh(checksDriveBackup: true)
+        if let repository { prepareLinkPreviews(in: repository) }
+    }
+
+    private func prepareLinkPreviews(in repository: MemoryRepository) {
+        linkPreviewTask?.cancel()
+        linkPreviewTask = Task(priority: .utility) {
+            await LinkPreview.prepareMissing(in: repository)
+        }
     }
 
     /// Picks up memories the share extension added while the app was in the background,

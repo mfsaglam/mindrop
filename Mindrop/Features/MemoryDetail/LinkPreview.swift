@@ -1,5 +1,6 @@
 import MapKit
 import MindropCore
+import Observation
 import SwiftUI
 
 @MainActor
@@ -71,6 +72,39 @@ enum LinkPreview {
         guard !memory.isSensitive, memory.linkPreview?.card?.artwork != nil,
               let url = MemoryAction.webAddress(in: memory.value) else { return nil }
         return storedPreview(for: memory, url: url)?.card?.artwork
+    }
+
+    /// Runs independently of navigation. A foreground pass tries each unresolved value once.
+    static func prepareMissing(in repository: MemoryRepository) async {
+        var attempted: Set<Request> = []
+        for await memories in Observations({ repository.memories }) {
+            let now = Date.now
+            let pending = memories.compactMap { memory -> Request? in
+                guard !memory.isSensitive, !memory.isDeleted, (memory.expiresAt ?? .distantFuture) > now,
+                      let url = MemoryAction.webAddress(in: memory.value),
+                      storedPreview(for: memory, url: url) == nil else { return nil }
+                return Request(memory: memory, url: url)
+            }
+            attempted.formIntersection(pending)
+            for request in pending where attempted.insert(request).inserted {
+                guard !Task.isCancelled else { return }
+                await prepare(request, in: repository)
+            }
+        }
+    }
+
+    private static func prepare(_ request: Request, in repository: MemoryRepository) async {
+        guard let memory = repository.memory(id: request.id), request.matches(memory),
+              (memory.expiresAt ?? .distantFuture) > .now,
+              let preview = await load(request, in: repository),
+              let artwork = preview.card?.artwork,
+              let current = repository.memory(id: request.id), request.matches(current),
+              (current.expiresAt ?? .distantFuture) > .now,
+              storedPreview(for: current, url: request.url)?.card?.artwork == artwork else { return }
+
+        async let detail = LinkPreviewArtwork.detail(for: artwork)
+        async let thumbnail = LinkPreviewArtwork.thumbnail(for: artwork)
+        _ = await (detail, thumbnail)
     }
 
     static func load(_ request: Request, in repository: MemoryRepository) async -> MemoryLinkPreview? {
