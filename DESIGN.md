@@ -116,9 +116,9 @@ Apple Haritalar, Google Maps, Waze, Yandex Haritalar, HERE WeGo, OsmAnd ve OpenS
 
 ### Klasör içindeki küçük kayıt kartları
 
-Anahtar kelimeyi ve değeri iki ayrı satırda göster. İlk satırda anahtar kelime, ikinci satırda değer yer alır. Her biri tek satırla sınırlıdır.
+Görseli yüklenen kartlarda anahtar kelimeyi ve değeri iki ayrı satırda göster. İlk satırda anahtar kelime, ikinci satırda değer yer alır. Her biri tek satırla sınırlıdır. Görseli olmayan, bekleyen veya yüklenemeyen kartlar mevcut cam düzenini kullanır.
 
-Görseli olan kayıtlarda resmi en boy oranını koruyarak hücrenin arka planını kenardan kenara dolduracak şekilde ölçekle (`aspect fill`). Taşan kısımları hücrenin sınırlarında kırp. Metni görselin üzerine yerleştir ve her iki satırın da okunabilmesi için görsele hafif bir karartma uygula.
+Kartın yüksekliğini cam kartın ölçüsüne göre koru. Görseli en boy oranını koruyarak kartı kenardan kenara dolduracak şekilde ölçekle (`aspect fill`) ve taşan kısımları kart sınırında kırp. Anahtar kelimeyi ve değeri kartın en altına yerleştir. Karartma alt kenardan kart yüksekliğinin %75’i boyunca yukarı uzansın ve üst çeyreğin başladığı yerde tamamen saydamlaşsın. Metni gölgesiz göster.
 
 ### Klasör satırında görsel önizlemeler
 

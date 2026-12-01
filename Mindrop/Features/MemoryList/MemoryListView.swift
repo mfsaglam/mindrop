@@ -257,9 +257,7 @@ struct MemoryListView: View {
             let id = repository.folders.folderID(for: memory.id)
             var summary = summaries[id, default: FolderSummary()]
             summary.count += 1
-            if summary.artwork.count < 4, !memory.isSensitive, memory.linkPreview?.card?.artwork != nil,
-               let url = MemoryAction.webAddress(in: memory.value),
-               let artwork = LinkPreview.storedPreview(for: memory, url: url)?.card?.artwork,
+            if summary.artwork.count < 4, let artwork = LinkPreview.storedArtwork(for: memory),
                !summary.artwork.contains(artwork) {
                 summary.artwork.append(artwork)
             }
@@ -428,7 +426,7 @@ struct MemoryListView: View {
                                 moveMenu(for: memory)
                                 deleteAction(for: memory)
                             } label: {
-                                MemoryCard(memory: memory, showsCategory: !showsSections, query: query)
+                                memoryCard(memory, showsCategory: !showsSections)
                             } primaryAction: {
                                 session.path.append(.memory(memory.id))
                             }
@@ -525,7 +523,7 @@ struct MemoryListView: View {
                     moveMenu(for: memory)
                     deleteAction(for: memory)
                 } label: {
-                    MemoryCard(memory: memory, showsCategory: showsCategory, query: query)
+                    memoryCard(memory, showsCategory: showsCategory)
                 } primaryAction: {
                     session.path.append(.memory(memory.id))
                 }
@@ -543,10 +541,17 @@ struct MemoryListView: View {
                 selectedIDs?.insert(memory.id)
             }
         } label: {
-            MemoryCard(memory: memory, showsCategory: showsCategory, query: query, isSelected: isSelected)
+            memoryCard(memory, showsCategory: showsCategory, isSelected: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func memoryCard(_ memory: Memory, showsCategory: Bool, isSelected: Bool? = nil) -> some View {
+        MemoryCard(
+            memory: memory, showsCategory: showsCategory, query: query,
+            isSelected: isSelected, showsLinkArtwork: folderID != nil
+        )
     }
 
     @ViewBuilder
@@ -590,8 +595,7 @@ struct MemoryListView: View {
 
 }
 
-/// A memory in the grid: the keyword small at the top, the value below as the card's
-/// headline, on regular glass.
+/// A memory in the grid. Folder cards with artwork place compact text over the image.
 struct MemoryCard: View {
     let memory: Memory
     /// The category's symbol beside the keyword, when no section heading names it.
@@ -600,63 +604,119 @@ struct MemoryCard: View {
     var query: String = ""
     /// A checkmark is shown when the card is in selection mode.
     var isSelected: Bool?
+    var showsLinkArtwork = false
 
     @Environment(\.sensitiveAccess) private var sensitiveAccess
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var loadedArtwork: (source: LinkPreviewArtwork.Source, image: CGImage?)?
     @ScaledMetric(relativeTo: .body) private var selectionMarkSpace: CGFloat = 26
 
     var body: some View {
+        let source = showsLinkArtwork ? LinkPreview.storedArtwork(for: memory) : nil
+        let image = source.flatMap { source in
+            loadedArtwork?.source == source ? loadedArtwork?.image : LinkPreviewArtwork.cachedDetail(for: source) ?? nil
+        }
+        let hasArtwork = image != nil
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+
+        // The regular labels still size the card while the compact labels sit over the image.
+        labels(overArtwork: false)
+            .opacity(hasArtwork ? 0 : 1)
+            .accessibilityHidden(hasArtwork)
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
+            .background {
+                if let image {
+                    Color.clear
+                        .overlay { Image(decorative: image, scale: 1).resizable().scaledToFill() }
+                        .overlay {
+                            LinearGradient(
+                                colors: [.clear, .black.opacity(0.40)],
+                                startPoint: UnitPoint(x: 0.5, y: 0.25),
+                                endPoint: .bottom
+                            )
+                        }
+                        .clipShape(shape)
+                        .accessibilityHidden(true)
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                }
+            }
+            .overlay(alignment: .bottomLeading) {
+                if hasArtwork {
+                    labels(overArtwork: true)
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .transition(.opacity)
+                }
+            }
+            .contentShape(shape)
+            .glassEffect(.regular.interactive(), in: shape)
+            .overlay(alignment: .topTrailing) {
+                if let isSelected {
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(hasArtwork ? Color.white : (isSelected ? Color(.folderAccent) : .secondary))
+                        .shadow(color: hasArtwork ? .black.opacity(0.6) : .clear, radius: 2)
+                        .padding(14)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+            .task(id: source) {
+                guard !Task.isCancelled else { return }
+                guard let source else {
+                    loadedArtwork = nil
+                    return
+                }
+                let image = await LinkPreviewArtwork.detail(for: source)
+                guard !Task.isCancelled else { return }
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+                    loadedArtwork = (source, image)
+                }
+            }
+            .accessibilityElement(children: .combine)
+    }
+
+    private func labels(overArtwork: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 5) {
                 if showsCategory, let category = memory.category?.category {
                     Image(systemName: category.symbolName)
                         .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(category.tint)
+                        .foregroundStyle(overArtwork ? Color.white : category.tint)
                         .accessibilityLabel(Text(category.title))
                 }
-                HighlightedText(memory.keyword, query: query)
-                    .foregroundStyle(.secondary)
+                HighlightedText(memory.keyword, query: query, highlightsBackground: !overArtwork)
+                    .foregroundStyle(overArtwork ? Color.white : .secondary)
                     .lineLimit(1)
                 if memory.isSensitive {
                     SensitiveBadge()
                 }
             }
             .font(.footnote.weight(.medium))
-            .padding(.trailing, isSelected == nil ? 0 : selectionMarkSpace)
+            .padding(.trailing, isSelected == nil || overArtwork ? 0 : selectionMarkSpace)
 
-            Spacer(minLength: 0)
+            if !overArtwork { Spacer(minLength: 0) }
 
             Group {
                 if sensitiveAccess.canShow(memory) {
-                    HighlightedText(memory.value, query: query)
+                    HighlightedText(memory.value, query: query, highlightsBackground: !overArtwork)
                 } else {
                     HiddenValue()
                 }
             }
             .font(.headline)
-            .lineLimit(3)
+            .lineLimit(overArtwork ? 1 : 3)
             .multilineTextAlignment(.leading)
 
             if let expiry = ExpiryText(memory: memory) {
                 expiry
                     .font(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(overArtwork ? Color.white : .orange)
             }
         }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
-        .contentShape(.rect(cornerRadius: 22, style: .continuous))
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 22, style: .continuous))
-        .overlay(alignment: .topTrailing) {
-            if let isSelected {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(isSelected ? Color(.folderAccent) : .secondary)
-                    .padding(14)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-        }
-        .accessibilityElement(children: .combine)
+        .foregroundStyle(overArtwork ? Color.white : .primary)
     }
 }
 

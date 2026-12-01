@@ -67,6 +67,12 @@ enum LinkPreview {
         return preview
     }
 
+    static func storedArtwork(for memory: Memory) -> MemoryLinkPreview.Card.Artwork? {
+        guard !memory.isSensitive, memory.linkPreview?.card?.artwork != nil,
+              let url = MemoryAction.webAddress(in: memory.value) else { return nil }
+        return storedPreview(for: memory, url: url)?.card?.artwork
+    }
+
     static func load(_ request: Request, in repository: MemoryRepository) async -> MemoryLinkPreview? {
         await cache.load(for: request.cacheKey) {
             guard let original = repository.memory(id: request.id), request.matches(original) else { return nil }
