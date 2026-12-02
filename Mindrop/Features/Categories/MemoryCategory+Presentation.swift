@@ -17,6 +17,7 @@ extension MemoryCategory {
         case .document: "IDs & Documents"
         case .health: "Health"
         case .link: "Links"
+        case .media: "Media"
         case .other: "Other"
         }
     }
@@ -36,6 +37,7 @@ extension MemoryCategory {
         case .document: "doc.text.fill"
         case .health: "cross.case.fill"
         case .link: "link"
+        case .media: "film"
         case .other: "square.grid.2x2.fill"
         }
     }
@@ -43,7 +45,7 @@ extension MemoryCategory {
     /// For a memory without a category.
     static let uncategorisedSymbolName = "tag"
 
-    /// One system colour per category, all thirteen distinct, so a category can be told
+    /// One distinct system colour per category, so a category can be told
     /// apart at a glance. System colours adapt to light and dark mode on their own.
     var tint: Color {
         switch self {
@@ -59,6 +61,7 @@ extension MemoryCategory {
         case .document: .yellow
         case .health: .red
         case .link: .mint
+        case .media: .red.mix(with: .purple, by: 0.5)
         case .other: .gray
         }
     }

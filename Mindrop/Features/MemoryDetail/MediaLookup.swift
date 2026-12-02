@@ -31,11 +31,12 @@ nonisolated enum MediaInput: Hashable, Sendable {
         let series = !words.isDisjoint(with: ["dizi", "dizisi", "diziler", "series", "tv"])
         let kind: MemoryMedia.Kind? = movie == series ? nil : (movie ? .movie : .series)
         let mediaHint = movie || series || hint.contains("bilim kurgu") || hint.contains("bilimkurgu") || hint.contains("sci fi")
+        let allowsTitleLookup = category == nil || category == .other || category == .media
         if let match = value.wholeMatch(of: /(.+?)\s+\(([0-9]{4})\)/) {
-            guard mediaHint || category == nil || category == .other else { return nil }
+            guard mediaHint || allowsTitleLookup else { return nil }
             return .title(String(match.1), year: Int(match.2), kind: kind, hasContext: true)
         }
-        guard mediaHint || ((category == nil || category == .other) && meaningfulWords(value).count >= 3) else { return nil }
+        guard mediaHint || (allowsTitleLookup && meaningfulWords(value).count >= 3) else { return nil }
         return .title(value, year: nil, kind: kind, hasContext: mediaHint)
     }
 

@@ -805,9 +805,11 @@ screen shows the category and lets the user pick another, or hand it back with *
 Until anything is categorised the list stays flat, so without Apple Intelligence it looks as
 it always did.
 
-- **A colour per category**, from the thirteen system colours (Wi-Fi blue, Banking green,
+- **A colour per category**, from the category palette (Wi-Fi blue, Banking green,
   Health red, …), on section headers, the cards' glass and the detail screen's tile. The
   names stay in the text colour, so they read well whatever the tint.
+- **Media** groups film, series, and book titles. Apple Intelligence can suggest it on-device.
+  A confirmed TMDB match also assigns Media automatically and retains manual category choices.
 - **Fixed, not free-form.** A model naming categories freely produces "Wi-Fi", "WiFi
   Password" and "Network" for the same thing, which defeats a filter and cannot be
   translated. The reply is checked against the raw values.

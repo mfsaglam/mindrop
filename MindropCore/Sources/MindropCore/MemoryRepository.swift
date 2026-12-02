@@ -179,7 +179,9 @@ public final class MemoryRepository {
     @discardableResult
     public func saveMedia(_ media: MemoryMedia, for original: Memory, replacingValueWith value: String? = nil) throws -> Memory? {
         let date = now()
+        let categoryVersion = categorizer?.version
         var saved: Memory?
+        var categoryChanged = false
         guard let updated = try store.update({ stored in
             guard let position = stored.firstIndex(where: { $0.id == original.id }) else { return nil }
             let current = stored[position]
@@ -194,7 +196,12 @@ public final class MemoryRepository {
                 next = try current.updating(keyword: current.keyword, value: value, now: date)
             }
             next.media = media
+            if case .matched = media, next.category?.source != .manual, next.category?.category != .media {
+                next.category = CategoryAssignment(category: .media, source: .automatic, version: categoryVersion)
+                next.modifiedAt = date
+            }
             guard next != current else { return nil }
+            categoryChanged = next.category != current.category
             saved = next
             var updated = stored
             updated[position] = next
@@ -206,6 +213,9 @@ public final class MemoryRepository {
             onLocalChange?()
             indexInBackground([saved])
             categorizePending()
+        } else if categoryChanged {
+            onLocalChange?()
+            if synchronizer.indexesCategory { indexInBackground([saved]) }
         }
         return saved
     }

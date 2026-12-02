@@ -30,6 +30,7 @@ struct MemoryMediaTests {
         #expect(selected.id == original.id)
         #expect(repository.memory(id: original.id)?.value == "Arrival (2016)")
         #expect(repository.memory(id: original.id)?.media == media)
+        #expect(repository.memory(id: original.id)?.category?.category == .media)
         #expect(indexer.attributes(of: original.id)?.displayName.contains("Arrival (2016)") == true)
     }
 
@@ -40,6 +41,7 @@ struct MemoryMediaTests {
         let matches = MemoryMedia.suggestions([arrival])
         let suggested = try repository.saveMedia(matches, for: original)
         let beforeEdit = try #require(suggested)
+        #expect(beforeEdit.category == original.category)
 
         // Write as another process, so the app's in-memory copy still has the suggestions.
         var edited = beforeEdit
@@ -61,12 +63,22 @@ struct MemoryMediaTests {
         let completed = MemoryMedia.matched(arrival, details: .movie(minutes: 116))
         let detailed = try repository.saveMedia(completed, for: selected)
         let saved = try #require(detailed)
-        #expect(saved.modifiedAt == original.modifiedAt)
+        #expect(saved.modifiedAt == selected.modifiedAt)
         #expect(try store.load().first?.media == completed)
         #expect(try repository.memoriesForBackup().first?.media == nil)
 
         try repository.setSensitive(true, for: saved)
         #expect(try store.load().first?.media == nil)
         #expect(try repository.saveMedia(completed, for: selected) == nil)
+    }
+
+    @Test("A confirmed match preserves a manually chosen category")
+    func preservesManualCategory() throws {
+        var memory = makeMemory(keyword: "film önerisi", value: "Arrival")
+        memory.category = CategoryAssignment(category: .link, source: .manual)
+        let (repository, _, _) = try makeRepository(memories: [memory])
+        let saved = try repository.saveMedia(.matched(arrival, details: nil), for: memory,
+                                             replacingValueWith: arrival.formattedName)
+        #expect(saved?.category == memory.category)
     }
 }

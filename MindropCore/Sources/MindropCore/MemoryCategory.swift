@@ -19,6 +19,7 @@ public enum MemoryCategory: String, Codable, Sendable, CaseIterable, Hashable {
     case document
     case health
     case link
+    case media
     case other
 
     /// A category that follows from the value alone, with no model needed. The model

@@ -6,9 +6,8 @@ import MindropCore
 /// iPhone. On a device without Apple Intelligence, or with it turned off, every answer
 /// is nil and memories simply stay uncategorised.
 nonisolated struct AppleIntelligenceCategorizer: MemoryCategorizing {
-    /// 2: added people and home, the name and digits rules, permissive guardrails, and
-    /// the card number rule. Version 1's choices are redone.
-    let version = 2
+    /// 3: Media titles and confirmed TMDB matches.
+    let version = 3
 
     /// Receives every request in Debug builds; nil in Release.
     let log: CategorizationLog?
@@ -35,6 +34,7 @@ nonisolated struct AppleIntelligenceCategorizer: MemoryCategorizing {
         (.address, "postal addresses, locations, directions, parking spots"),
         (.vehicle, "licence plates, VINs, tyre sizes, car or bike details"),
         (.link, "web addresses"),
+        (.media, "films, television series, books, and named works to watch or read"),
         (.other, "anything else"),
     ]
 
@@ -52,6 +52,7 @@ nonisolated struct AppleIntelligenceCategorizer: MemoryCategorizing {
         - Being made of digits does not make something a code. A social security number is \
         a document, a card number is finance, a date is people, a button pattern is home.
         - The note may be in any language.
+        - A saved film, series, or book title belongs in media. For example, "film önerisi → Dune (2021)", +        "dizi → Fringe", and "okunacak kitap → Kürk Mantolu Madonna" are media.
 
         Reply with exactly one word, which must be one of: \
         \(descriptions.map(\.0.rawValue).joined(separator: ", ")).
@@ -73,6 +74,11 @@ nonisolated struct AppleIntelligenceCategorizer: MemoryCategorizing {
                 duration: Date().timeIntervalSince(started), prompt: loggedPrompt,
                 response: response, outcome: outcome
             ))
+        }
+
+        if case .matched = memory.media {
+            await record(.rule(.media))
+            return .media
         }
 
         if let evident = MemoryCategory.evident(fromValue: memory.value) {

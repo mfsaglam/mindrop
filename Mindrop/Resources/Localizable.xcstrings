@@ -8566,6 +8566,16 @@
         }
       }
     },
+    "Media" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medya"
+          }
+        }
+      }
+    },
     "Memories are deleted for good 30 days after you delete them, on all your devices." : {
       "comment" : "Footer of Recently Deleted.",
       "localizations" : {
