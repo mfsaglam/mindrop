@@ -20,12 +20,19 @@ public enum MemoryMedia: Codable, Hashable, Sendable {
         public let name: String
         public let year: Int?
         public let posterURL: URL?
+        public let backdropURL: URL?
+        public let logoURL: URL?
+        public let artworkLookupComplete: Bool?
 
-        public init(kind: Kind, tmdbID: Int, name: String, year: Int?, posterURL: URL? = nil) {
+        public init(kind: Kind, tmdbID: Int, name: String, year: Int?, posterURL: URL? = nil,
+                    backdropURL: URL? = nil, logoURL: URL? = nil, artworkLookupComplete: Bool? = nil) {
             self.id = ID(kind: kind, tmdbID: tmdbID)
             self.name = name
             self.year = year
             self.posterURL = posterURL
+            self.backdropURL = backdropURL
+            self.logoURL = logoURL
+            self.artworkLookupComplete = artworkLookupComplete
         }
 
         public var formattedName: String {

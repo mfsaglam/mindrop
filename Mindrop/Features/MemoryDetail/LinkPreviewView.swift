@@ -23,6 +23,7 @@ struct LinkPreviewView: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.detailArtworkLoader) private var artworkLoader
     @State private var artwork: (source: LinkPreview.Card.Artwork?, phase: ArtworkPhase)
 
     init(card: LinkPreview.Card, savedValue: String, highlight: String? = nil) {
@@ -52,10 +53,14 @@ struct LinkPreviewView: View {
         }
         .task(id: card.artwork) {
             guard let source = card.artwork, !Task.isCancelled else { return }
-            if LinkPreviewArtwork.cachedDetail(for: source) == nil {
+            if artworkLoader != nil || LinkPreviewArtwork.cachedDetail(for: source) == nil {
                 artwork = (source, .loading)
             }
-            let image = await LinkPreviewArtwork.detail(for: source)
+            let image = if let artworkLoader {
+                await artworkLoader(source)
+            } else {
+                await LinkPreviewArtwork.detail(for: source)
+            }
             guard !Task.isCancelled else { return }
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.28)) {
                 artwork = (source, ArtworkPhase(image: image))

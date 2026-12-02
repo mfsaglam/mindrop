@@ -17,10 +17,19 @@ struct MemoryDetailView: View {
     @State private var changeFailed = false
     @State private var contentWidth: CGFloat = 0
     @State private var unsavedPreview: (request: LinkPreview.Request, metadata: MemoryLinkPreview)?
+    private struct HeaderArtwork {
+        let source: LinkPreviewArtwork.Source
+        let image: CGImage
+    }
+
+    @State private var loadedHeader: (sources: [LinkPreviewArtwork.Source], artwork: HeaderArtwork?)?
     @ScaledMetric(relativeTo: .body) private var minimumActionWidth: CGFloat = 280
+    @ScaledMetric(relativeTo: .largeTitle) private var artworkTitleOverlap: CGFloat = 60
     @Environment(\.self) private var environment
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.sensitiveAccess) private var sensitiveAccess
+    @Environment(\.detailArtworkLoader) private var artworkLoader
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var memory: Memory? {
         displayedMemory?.id == memoryID ? displayedMemory : repository.memory(id: memoryID)
@@ -64,44 +73,89 @@ struct MemoryDetailView: View {
         let storedPreview = previewURL.flatMap { LinkPreview.storedPreview(for: memory, url: $0) }
         let request = storedPreview == nil ? previewURL.map { LinkPreview.Request(memory: memory, url: $0) } : nil
         let preview = storedPreview ?? (unsavedPreview?.request == request ? unsavedPreview?.metadata : nil)
+        let media: (title: MemoryMedia.Title, details: MemoryMedia.Details?)? = if canShow,
+            case .matched(let title, let details) = memory.media {
+            (title, details)
+        } else {
+            nil
+        }
+        let backdrop = media?.title.backdropURL.map(LinkPreviewArtwork.Source.thumbnail)
+        let poster = media?.title.posterURL.map(LinkPreviewArtwork.Source.thumbnail)
+        let artworkSources = [backdrop, poster].compactMap { $0 }
+        let headerArtwork = loadedHeader?.sources == artworkSources
+            ? loadedHeader?.artwork
+            : cachedHeaderArtwork(for: artworkSources)
+        let showsMediaTitle = !artworkSources.isEmpty
         return ScrollView {
-            FoldSpread(spacing: 18) {
-                header(for: memory)
-
-                expiry(for: memory)
-
-                valueCard(for: memory, url: url, preview: preview?.card)
-
-                if !memory.isDeleted, !memory.isSensitive, (memory.expiresAt ?? .distantFuture) > .now,
-                   case .suggestions(let titles) = memory.media, !titles.isEmpty {
-                    mediaSuggestions(titles, for: memory)
+            VStack(spacing: 0) {
+                if let headerArtwork, let media {
+                    artworkHeader(headerArtwork.image, isBackdrop: headerArtwork.source == backdrop)
+                    mediaTitleButton(media.title, details: media.details, for: memory)
+                        .padding(.horizontal)
+                        .padding(.top, -artworkTitleOverlap)
                 }
-            } secondary: {
-                if canShow {
-                    Group {
-                        if let url {
-                            let action = LinkPreview.OpenAction(
-                                originalURL: url,
-                                kind: memory.isSensitive ? .web : MemoryLink(url: preview?.destination ?? url),
-                                directions: preview?.directions
-                            )
-                            linkActions(for: memory, action: action)
-                        } else {
-                            actions(for: memory)
-                        }
+                FoldSpread(spacing: 18) {
+                    if showsMediaTitle, headerArtwork == nil, let media {
+                        mediaTitleButton(media.title, details: media.details, for: memory)
                     }
-                    .frame(width: actionWidth, alignment: .leading)
-                }
 
-                if repository.isEligibleForStack(memory) {
-                    stackOption(for: memory)
+                    header(for: memory)
+
+                    expiry(for: memory)
+
+                    if !showsMediaTitle {
+                        valueCard(for: memory, url: url, preview: preview?.card)
+                    }
+
+                    if !memory.isDeleted, !memory.isSensitive, (memory.expiresAt ?? .distantFuture) > .now,
+                       case .suggestions(let titles) = memory.media, !titles.isEmpty {
+                        mediaSuggestions(titles, for: memory)
+                    }
+                } secondary: {
+                    if canShow {
+                        Group {
+                            if let url {
+                                let action = LinkPreview.OpenAction(
+                                    originalURL: url,
+                                    kind: memory.isSensitive ? .web : MemoryLink(url: preview?.destination ?? url),
+                                    directions: preview?.directions
+                                )
+                                linkActions(for: memory, action: action)
+                            } else {
+                                actions(for: memory)
+                            }
+                        }
                         .frame(width: actionWidth, alignment: .leading)
+                    }
+
+                    if repository.isEligibleForStack(memory) {
+                        stackOption(for: memory)
+                            .frame(width: actionWidth, alignment: .leading)
+                    }
                 }
+                .onGeometryChange(for: CGFloat.self) { geometry in
+                    narrowsActions ? geometry.size.width : 0
+                } action: { contentWidth = $0 }
+                .padding()
             }
-            .onGeometryChange(for: CGFloat.self) { geometry in
-                narrowsActions ? geometry.size.width : 0
-            } action: { contentWidth = $0 }
-            .padding()
+        }
+        .scrollBounceBehavior(headerArtwork == nil ? .automatic : .always, axes: .vertical)
+        .ignoresSafeArea(.container, edges: headerArtwork == nil ? [] : .top)
+        #if os(macOS)
+        .toolbarBackgroundVisibility(headerArtwork == nil ? .automatic : .hidden, for: .windowToolbar)
+        #else
+        .toolbarBackgroundVisibility(headerArtwork == nil ? .automatic : .hidden, for: .navigationBar)
+        #endif
+        .task(id: artworkSources) {
+            guard !artworkSources.isEmpty else {
+                loadedHeader = nil
+                return
+            }
+            let artwork = await loadHeaderArtwork(for: artworkSources)
+            guard !Task.isCancelled else { return }
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.28)) {
+                loadedHeader = (artworkSources, artwork)
+            }
         }
         // No navigation title: the keyword is already on screen, above the value.
         .inlineNavigationTitle()
@@ -196,25 +250,77 @@ struct MemoryDetailView: View {
         }
     }
 
-    /// Tapping the value copies it too, as it always has; the button below says so.
-    @ViewBuilder
-    private func valueCard(for memory: Memory, url: URL?, preview: LinkPreview.Card?) -> some View {
-        if sensitiveAccess.canShow(memory), case .matched(let title, let details) = memory.media,
-           let posterURL = title.posterURL {
-            Button {
-                copy(memory.value)
-            } label: {
-                MediaPosterCard(title: title, details: details, posterURL: posterURL, highlight: highlight)
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Double tap to copy to the clipboard")
-            .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            standardValueCard(for: memory, url: url, preview: preview)
+    private func mediaTitleButton(_ title: MemoryMedia.Title, details: MemoryMedia.Details?, for memory: Memory) -> some View {
+        Button {
+            copy(memory.value)
+        } label: {
+            MediaCaption(title: title, details: details, highlight: highlight, prominent: true)
+                .contentShape(.rect)
         }
+        .buttonStyle(.plain)
+        .accessibilityHint("Double tap to copy to the clipboard")
     }
 
-    private func standardValueCard(for memory: Memory, url: URL?, preview: LinkPreview.Card?) -> some View {
+    private func cachedHeaderArtwork(for sources: [LinkPreviewArtwork.Source]) -> HeaderArtwork? {
+        guard artworkLoader == nil else { return nil }
+        for source in sources {
+            guard let cached = LinkPreviewArtwork.cachedDetail(for: source) else { return nil }
+            if let image = cached { return HeaderArtwork(source: source, image: image) }
+        }
+        return nil
+    }
+
+    private func loadHeaderArtwork(for sources: [LinkPreviewArtwork.Source]) async -> HeaderArtwork? {
+        for source in sources {
+            guard !Task.isCancelled else { return nil }
+            let image = if let artworkLoader {
+                await artworkLoader(source)
+            } else {
+                await LinkPreviewArtwork.detail(for: source)
+            }
+            if let image { return HeaderArtwork(source: source, image: image) }
+        }
+        return nil
+    }
+
+    private func artworkHeader(_ image: CGImage, isBackdrop: Bool) -> some View {
+        Color.clear
+            .aspectRatio(isBackdrop ? 4.0 / 3 : 1, contentMode: .fit)
+            .overlay {
+                GeometryReader { geometry in
+                    let pull = max(0, geometry.frame(in: .scrollView(axis: .vertical)).minY)
+                    let fadeHeight = geometry.size.height * 0.65
+                    Image(decorative: image, scale: 1)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(
+                            width: geometry.size.width,
+                            height: geometry.size.height + pull,
+                            alignment: isBackdrop ? .center : .top
+                        )
+                        .clipped()
+                        .mask {
+                            VStack(spacing: 0) {
+                                Rectangle()
+                                LinearGradient(stops: [
+                                    .init(color: .black, location: 0),
+                                    .init(color: .black.opacity(0.90), location: 0.2),
+                                    .init(color: .black.opacity(0.65), location: 0.4),
+                                    .init(color: .black.opacity(0.35), location: 0.6),
+                                    .init(color: .black.opacity(0.10), location: 0.8),
+                                    .init(color: .clear, location: 1)
+                                ], startPoint: .top, endPoint: .bottom)
+                                .frame(height: fadeHeight)
+                            }
+                        }
+                        .offset(y: -pull)
+                }
+            }
+            .accessibilityHidden(true)
+            .transition(.opacity)
+    }
+
+    private func valueCard(for memory: Memory, url: URL?, preview: LinkPreview.Card?) -> some View {
         let category = memory.category?.category
         return Group {
             if sensitiveAccess.canShow(memory) {

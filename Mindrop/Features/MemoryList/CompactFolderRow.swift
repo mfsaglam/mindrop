@@ -4,7 +4,7 @@ import SwiftUI
 struct CompactFolderRow: View {
     let title: Text
     let count: Int
-    let artwork: [MemoryLinkPreview.Card.Artwork]
+    let artwork: [LinkPreviewArtwork.StoredArtwork]
     var localThumbnails: [MemoryLinkPreview.Card.Artwork: CGImage]? = nil
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -61,9 +61,9 @@ struct FolderRowCount: View {
 }
 
 private struct FolderThumbnailStrip: View {
-    typealias Source = MemoryLinkPreview.Card.Artwork
+    typealias Source = LinkPreviewArtwork.StoredArtwork
     let sources: [Source]
-    let localThumbnails: [Source: CGImage]?
+    let localThumbnails: [LinkPreviewArtwork.Source: CGImage]?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -131,7 +131,7 @@ private struct FolderThumbnailStrip: View {
             }
             .frame(width: side, height: side)
             .overlay {
-                if source.showsMapPin {
+                if source.primary.showsMapPin {
                     Image(systemName: "mappin")
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(.red)
@@ -148,7 +148,7 @@ private struct FolderThumbnailStrip: View {
         let pending = visible.filter { loadedImages[$0] == nil }
         var ready = Dictionary(uniqueKeysWithValues: pending.compactMap { source in
             if let localThumbnails {
-                return localThumbnails[source].map { (source, $0) }
+                return localThumbnails[source.primary].map { (source, $0) }
             }
             return LinkPreviewArtwork.cachedThumbnail(for: source).map { (source, $0) }
         })

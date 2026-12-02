@@ -47,7 +47,7 @@ private struct FolderThumbnailAnimationPreview: View {
             CompactFolderRow(
                 title: Text("Media"),
                 count: count,
-                artwork: order.prefix(count).map { Self.sources[$0] },
+                artwork: order.prefix(count).map { .init(primary: Self.sources[$0]) },
                 localThumbnails: Self.thumbnails
             )
             .frame(width: rowWidth)

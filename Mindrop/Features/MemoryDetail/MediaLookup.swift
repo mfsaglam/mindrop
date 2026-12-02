@@ -78,7 +78,7 @@ enum MediaLookup {
         guard !memory.isSensitive, !memory.isDeleted, (memory.expiresAt ?? .distantFuture) > .now else { return nil }
         let action: Action
         switch memory.media {
-        case .matched(let title, details: nil):
+        case .matched(let title, let details) where details == nil || title.artworkLookupComplete != true:
             action = .details(title)
         case nil:
             let hintedTitle = MediaInput.fromTitle(memory.value, keyword: memory.keyword)
@@ -115,11 +115,11 @@ enum MediaLookup {
                 try repository.saveMedia(.suggestions(matches), for: original)
             }
         case .details(let title):
-            let details = try await client.details(for: title)
+            let enriched = try await client.details(for: title)
             try Task.checkCancellation()
-            if try repository.saveMedia(.matched(title, details: details), for: original) != nil,
-               let poster = title.posterURL {
-                await LinkPreviewArtwork.prepare(.thumbnail(poster))
+            if try repository.saveMedia(.matched(enriched.title, details: enriched.details), for: original) != nil,
+               let artwork = enriched.title.backdropURL ?? enriched.title.posterURL {
+                await LinkPreviewArtwork.prepare(.thumbnail(artwork))
             }
         }
     }

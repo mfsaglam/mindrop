@@ -22,60 +22,61 @@ struct MediaTitleRow: View {
     }
 }
 
-struct MediaPosterCard: View {
-    let title: MemoryMedia.Title
-    let details: MemoryMedia.Details?
-    let posterURL: URL
-    let highlight: String?
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 24)
-        Color.clear
-            .aspectRatio(2.0 / 3, contentMode: .fit)
-            .overlay {
-                MediaPoster(source: .thumbnail(posterURL), kind: title.id.kind)
-                    .id(posterURL)
-                    .accessibilityHidden(true)
-            }
-            .overlay(alignment: .bottomLeading) {
-                MediaCaption(title: title, details: details, highlight: highlight, overArtwork: true)
-                    .padding(20)
-                    .background {
-                        let edge = Color.black.opacity(0.82)
-                        LinearGradient(colors: [edge, .black.opacity(0.93)], startPoint: .top, endPoint: .bottom)
-                            .overlay(alignment: .top) {
-                                LinearGradient(colors: [.clear, edge], startPoint: .top, endPoint: .bottom)
-                                    .frame(height: 44)
-                                    .offset(y: -44)
-                            }
-                    }
-            }
-            .clipShape(shape)
-            .contentShape(shape)
-            .frame(maxWidth: 360)
-            .multilineTextAlignment(.leading)
-            .accessibilityElement(children: .combine)
-    }
-}
-
-private struct MediaCaption: View {
+struct MediaCaption: View {
     let title: MemoryMedia.Title
     let details: MemoryMedia.Details?
     let highlight: String?
-    var overArtwork = false
+    var prominent = false
+
+    @Environment(\.detailArtworkLoader) private var artworkLoader
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var loadedLogo: (source: LinkPreviewArtwork.Source, image: CGImage?)?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: overArtwork ? 6 : 4) {
-            HighlightedText(title.formattedName, query: highlight, highlightsBackground: !overArtwork)
-                .font(overArtwork ? .title2.weight(.semibold) : .headline)
-                .lineLimit(overArtwork ? 3 : nil)
-            summary
-                .font(.subheadline)
-                .foregroundStyle(overArtwork ? Color.white.opacity(0.9) : .secondary)
-                .fixedSize(horizontal: false, vertical: overArtwork)
+        let source = prominent ? title.logoURL.map(LinkPreviewArtwork.Source.thumbnail) : nil
+        let logo: CGImage? = source.flatMap { source in
+            if let loadedLogo, loadedLogo.source == source { return loadedLogo.image }
+            return artworkLoader == nil ? LinkPreviewArtwork.cachedDetail(for: source) ?? nil : nil
         }
-        .foregroundStyle(overArtwork ? Color.white : .primary)
+        VStack(alignment: .leading, spacing: 4) {
+            if let logo {
+                Image(decorative: logo, scale: 1)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 240, maxHeight: 76, alignment: .leading)
+                    .accessibilityRepresentation {
+                        Text(verbatim: title.name)
+                    }
+                    .transition(.opacity)
+            } else {
+                HighlightedText(title.formattedName, query: highlight)
+                    .font(prominent ? .largeTitle.bold() : .headline)
+                    .transition(.opacity)
+            }
+            HStack(spacing: 6) {
+                if logo != nil, let year = title.year {
+                    Text(verbatim: String(year))
+                    Text(verbatim: "·").accessibilityHidden(true)
+                }
+                summary
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+        }
+        .foregroundStyle(.primary)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .task(id: source) {
+            guard let source else { return }
+            let image = if let artworkLoader {
+                await artworkLoader(source)
+            } else {
+                await LinkPreviewArtwork.detail(for: source)
+            }
+            guard !Task.isCancelled else { return }
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) {
+                loadedLogo = (source, image)
+            }
+        }
     }
 
     private var summary: some View {
@@ -93,6 +94,7 @@ private struct MediaPoster: View {
     let kind: MemoryMedia.Kind
     @State private var image: CGImage?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.detailArtworkLoader) private var artworkLoader
 
     init(source: LinkPreviewArtwork.Source, kind: MemoryMedia.Kind) {
         self.source = source
@@ -116,7 +118,11 @@ private struct MediaPoster: View {
             }
             .task {
                 guard image == nil else { return }
-                let loaded = await LinkPreviewArtwork.detail(for: source)
+                let loaded = if let artworkLoader {
+                    await artworkLoader(source)
+                } else {
+                    await LinkPreviewArtwork.detail(for: source)
+                }
                 guard !Task.isCancelled else { return }
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { image = loaded }
             }

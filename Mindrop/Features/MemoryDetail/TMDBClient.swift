@@ -63,12 +63,40 @@ nonisolated struct TMDBClient: Sendable {
             .prefix(3))
     }
 
-    func details(for title: MemoryMedia.Title) async throws -> MemoryMedia.Details {
-        let details: TitleDetails = try await get("\(title.id.kind.path)/\(title.id.tmdbID)")
-        switch title.id.kind {
-        case .movie: return .movie(minutes: details.runtime.flatMap { $0 > 0 ? $0 : nil })
-        case .series: return .series(episodes: details.numberOfEpisodes.flatMap { $0 >= 0 ? $0 : nil })
+    func details(for title: MemoryMedia.Title) async throws -> (title: MemoryMedia.Title, details: MemoryMedia.Details) {
+        let preferred = Locale(identifier: language).language.languageCode?.identifier ?? "en"
+        let logoLanguages = preferred == "en" ? ["en", "null"] : [preferred, "en", "null"]
+        let details: TitleDetails = try await get("\(title.id.kind.path)/\(title.id.tmdbID)", query: [
+            URLQueryItem(name: "append_to_response", value: "images"),
+            URLQueryItem(name: "include_image_language", value: logoLanguages.joined(separator: ","))
+        ])
+        let logos = details.images?.logos ?? []
+        let logo = logoLanguages.lazy.compactMap { language in
+            logos.filter { ($0.iso6391 ?? "null") == language }
+                .sorted { ($0.voteAverage ?? 0) > ($1.voteAverage ?? 0) }
+                .lazy.compactMap { logo -> URL? in
+                    guard let path = logo.filePath, path.hasSuffix(".png") else { return nil }
+                    return Self.imageURL(path: path, size: "w500")
+                }
+                .first
+        }.first
+        let updatedTitle = MemoryMedia.Title(
+            kind: title.id.kind, tmdbID: title.id.tmdbID, name: title.name, year: title.year,
+            posterURL: title.posterURL ?? Self.imageURL(path: details.posterPath, size: "w342"),
+            backdropURL: Self.imageURL(path: details.backdropPath, size: "w1280") ?? title.backdropURL,
+            logoURL: logo,
+            artworkLookupComplete: true
+        )
+        let metadata: MemoryMedia.Details = switch title.id.kind {
+        case .movie: .movie(minutes: details.runtime.flatMap { $0 > 0 ? $0 : nil })
+        case .series: .series(episodes: details.numberOfEpisodes.flatMap { $0 >= 0 ? $0 : nil })
         }
+        return (updatedTitle, metadata)
+    }
+
+    private static func imageURL(path: String?, size: String) -> URL? {
+        guard let path, path.wholeMatch(of: /\/[0-9A-Za-z_-]+\.(?:jpg|jpeg|png|webp)/) != nil else { return nil }
+        return URL(string: "https://image.tmdb.org/t/p/\(size)\(path)")
     }
 
     private func search(_ title: String, year: Int?, kind: MemoryMedia.Kind) async throws -> [Candidate] {
@@ -130,6 +158,19 @@ nonisolated struct TMDBClient: Sendable {
     private struct TitleDetails: Decodable {
         let runtime: Int?
         let numberOfEpisodes: Int?
+        let posterPath: String?
+        let backdropPath: String?
+        let images: TitleImages?
+    }
+
+    private struct TitleImages: Decodable {
+        let logos: [Logo]?
+    }
+
+    private struct Logo: Decodable {
+        let filePath: String?
+        let iso6391: String?
+        let voteAverage: Double?
     }
 
     private struct Result: Decodable {
@@ -141,6 +182,7 @@ nonisolated struct TMDBClient: Sendable {
         let releaseDate: String?
         let firstAirDate: String?
         let posterPath: String?
+        let backdropPath: String?
         let popularity: Double?
         let adult: Bool?
 
@@ -155,11 +197,11 @@ nonisolated struct TMDBClient: Sendable {
             guard result.id > 0, result.adult != true,
                   let name = [result.title, result.name, result.originalTitle, result.originalName]
                     .compactMap({ $0?.trimmingCharacters(in: .whitespacesAndNewlines) }).first(where: { !$0.isEmpty }) else { return nil }
-            let poster = result.posterPath.flatMap { path -> URL? in
-                guard path.wholeMatch(of: /\/[0-9A-Za-z_-]+\.(?:jpg|jpeg|png|webp)/) != nil else { return nil }
-                return URL(string: "https://image.tmdb.org/t/p/w342\(path)")
-            }
-            return MemoryMedia.Title(kind: kind, tmdbID: result.id, name: name, year: result.year, posterURL: poster)
+            return MemoryMedia.Title(
+                kind: kind, tmdbID: result.id, name: name, year: result.year,
+                posterURL: TMDBClient.imageURL(path: result.posterPath, size: "w342"),
+                backdropURL: TMDBClient.imageURL(path: result.backdropPath, size: "w1280")
+            )
         }
     }
 }

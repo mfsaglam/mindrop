@@ -249,7 +249,7 @@ struct MemoryListView: View {
 
     private struct FolderSummary {
         var count = 0
-        var artwork: [MemoryLinkPreview.Card.Artwork] = []
+        var artwork: [LinkPreviewArtwork.StoredArtwork] = []
     }
 
     private var folderList: some View {
@@ -257,7 +257,7 @@ struct MemoryListView: View {
             let id = repository.folders.folderID(for: memory.id)
             var summary = summaries[id, default: FolderSummary()]
             summary.count += 1
-            if summary.artwork.count < 4, let artwork = LinkPreviewArtwork.storedSource(for: memory),
+            if summary.artwork.count < 4, let artwork = LinkPreviewArtwork.storedArtwork(for: memory),
                !summary.artwork.contains(artwork) {
                 summary.artwork.append(artwork)
             }
@@ -608,13 +608,13 @@ struct MemoryCard: View {
 
     @Environment(\.sensitiveAccess) private var sensitiveAccess
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var loadedArtwork: (source: LinkPreviewArtwork.Source, image: CGImage?)?
+    @State private var loadedArtwork: (source: LinkPreviewArtwork.StoredArtwork, image: CGImage?)?
     @ScaledMetric(relativeTo: .body) private var selectionMarkSpace: CGFloat = 26
 
     var body: some View {
-        let source = showsArtwork ? LinkPreviewArtwork.storedSource(for: memory) : nil
+        let source = showsArtwork ? LinkPreviewArtwork.storedArtwork(for: memory) : nil
         let image = source.flatMap { source in
-            loadedArtwork?.source == source ? loadedArtwork?.image : LinkPreviewArtwork.cachedDetail(for: source) ?? nil
+            loadedArtwork?.source == source ? loadedArtwork?.image : LinkPreviewArtwork.cachedDetail(for: source)
         }
         let hasArtwork = image != nil
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)

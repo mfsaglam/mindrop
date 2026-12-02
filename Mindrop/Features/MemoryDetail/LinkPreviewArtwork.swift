@@ -4,12 +4,17 @@ import Foundation
 import ImageIO
 import MapKit
 import MindropCore
+import SwiftUI
 import UniformTypeIdentifiers
 #if os(macOS)
 import AppKit
 #else
 import UIKit
 #endif
+
+extension EnvironmentValues {
+    @Entry var detailArtworkLoader: (@MainActor (LinkPreviewArtwork.Source) async -> CGImage?)? = nil
+}
 
 nonisolated struct LinkArtworkImage: Sendable {
     let image: CGImage
@@ -29,6 +34,11 @@ nonisolated struct LinkArtworkImage: Sendable {
 enum LinkPreviewArtwork {
     typealias Source = MemoryLinkPreview.Card.Artwork
 
+    struct StoredArtwork: Hashable, Sendable {
+        let primary: Source
+        var fallback: Source? = nil
+    }
+
     private static let detailCache = LinkPreviewCache<LinkArtworkImage?>(
         countLimit: 32, costLimit: 32 * 1024 * 1024, retention: LinkArtworkImage.retention, cost: LinkArtworkImage.cost
     )
@@ -37,14 +47,41 @@ enum LinkPreviewArtwork {
     )
     private static let disk = FolderThumbnailDiskCache()
 
-    static func storedSource(for memory: Memory) -> Source? {
+    static func storedArtwork(for memory: Memory) -> StoredArtwork? {
         guard !memory.isSensitive, !memory.isDeleted else { return nil }
-        if case .matched(let title, _) = memory.media, let poster = title.posterURL {
-            return .thumbnail(poster)
+        if case .matched(let title, _) = memory.media {
+            let poster = title.posterURL.map(Source.thumbnail)
+            if let backdrop = title.backdropURL {
+                return StoredArtwork(primary: .thumbnail(backdrop), fallback: poster)
+            }
+            if let poster { return StoredArtwork(primary: poster) }
         }
         guard memory.linkPreview?.card?.artwork != nil,
-              let url = MemoryAction.webAddress(in: memory.value) else { return nil }
-        return LinkPreview.storedPreview(for: memory, url: url)?.card?.artwork
+              let url = MemoryAction.webAddress(in: memory.value),
+              let source = LinkPreview.storedPreview(for: memory, url: url)?.card?.artwork else { return nil }
+        return StoredArtwork(primary: source)
+    }
+
+    static func cachedDetail(for artwork: StoredArtwork) -> CGImage? {
+        guard let primary = cachedDetail(for: artwork.primary) else { return nil }
+        return primary ?? artwork.fallback.flatMap { cachedDetail(for: $0) ?? nil }
+    }
+
+    static func detail(for artwork: StoredArtwork) async -> CGImage? {
+        if let image = await detail(for: artwork.primary) { return image }
+        guard !Task.isCancelled, let fallback = artwork.fallback else { return nil }
+        return await detail(for: fallback)
+    }
+
+    static func cachedThumbnail(for artwork: StoredArtwork) -> CGImage? {
+        guard let primary = thumbnailCache.cachedValue(for: artwork.primary.cacheKey) else { return nil }
+        return primary?.image ?? artwork.fallback.flatMap { cachedThumbnail(for: $0) }
+    }
+
+    static func thumbnail(for artwork: StoredArtwork) async -> CGImage? {
+        if let image = await thumbnail(for: artwork.primary) { return image }
+        guard !Task.isCancelled, let fallback = artwork.fallback else { return nil }
+        return await thumbnail(for: fallback)
     }
 
     static func prepare(_ source: Source) async {
