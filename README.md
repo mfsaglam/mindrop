@@ -89,11 +89,15 @@ swift Tools/RenderAppIcon.swift --check
 
 ### Film and TV lookup
 
-For direct TMDB lookup in a Debug build, set `MINDROP_TMDB_READ_TOKEN` to your TMDB API Read Access Token in a local Xcode Run scheme. Xcode passes the token when it launches the app with that scheme.
+For direct TMDB lookup in a Debug build, add `MINDROP_TMDB_READ_TOKEN` with your TMDB API Read Access Token under **Edit Scheme → Run → Arguments → Environment Variables** in a local Xcode scheme. Use a user scheme in the Git-ignored `xcuserdata` directory to keep the token local.
 
-For production, store the licensed TMDB token as a server-side secret. The proxy attaches it as an `Authorization: Bearer` header to requests it sends to TMDB. Set `MINDROP_TMDB_PROXY_URL` on the Release build to the proxy’s public HTTPS base URL that serves the TMDB v3 `search/movie`, `search/tv`, `find/{id}`, `movie/{id}`, and `tv/{id}` routes. A build without a configured provider can still save and display records.
+For production, store the licensed TMDB token as a server-side secret. The proxy attaches it as an `Authorization: Bearer` header to requests it sends to TMDB. Set `MINDROP_TMDB_PROXY_URL` on the Release build to the proxy’s public HTTPS base URL that serves the TMDB v3 `search/movie`, `search/tv`, `find/{id}`, `movie/{id}`, and `tv/{id}` routes. Forward `append_to_response=images` and `include_image_language` on detail requests so the app can select a title logo. A build without a configured provider can still save and display records.
 
-Use a keyword such as `film önerisi`, `dizi önerisi`, `movie`, or `TV series`, or save an IMDb title link. Verify that an exact title with a unique match updates itself and that an ambiguous title offers up to three choices in its detail. An edit made during lookup should survive the old response. Sensitive records should keep their original value. See the [TMDB license and attribution terms](https://developer.themoviedb.org/docs/faq).
+Verify that a unique IMDb match preserves the original URL and that a unique exact title and year, such as `Dune (2021)`, can apply automatically. A distinctive title without a year, such as `Lord of the Rings Two Towers`, should offer the matching title for confirmation. A short title such as `Up` needs a year or a media hint such as `film önerisi`. If the first lookup finds no match, Apple Intelligence can refine the title on supported devices, and any verified result still requires confirmation. An edit made during lookup should survive the old response. Sensitive records are skipped. See the [TMDB license and attribution terms](https://developer.themoviedb.org/docs/faq).
+
+Open **Memory Detail Artwork** in Xcode Canvas to test backdrop, title logo, **Poster fallback**, and delayed or missing images. The film and TV scenarios use real TMDB artwork. [MemoryDetailArtworkPreview.swift](Mindrop/Features/MemoryDetail/MemoryDetailArtworkPreview.swift)
+
+Downloaded detail artwork uses a disk cache bounded to 128 files and 96 MiB. The folder thumbnail cache keeps up to 200 files and 8 MiB. HTTP freshness directives govern reuse, with a 24-hour default when the server gives no usable deadline. Map snapshots use the in-memory cache. Permanent deletion removes the record and its metadata from the live store. Shared artwork entries expire or are evicted independently.
 
 ## Spotlight: what is indexed, and why
 

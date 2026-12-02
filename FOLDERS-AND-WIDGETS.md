@@ -19,11 +19,11 @@ Anahtar kelimeyi ve değeri girip kaydetmek temel akıştır. Kullanıcı klasö
 ### Klasörleri koleksiyon olarak kullanmak
 
 - **Favori Restoranlarım.** Kullanıcı Google Maps veya Apple Maps’ten bir restoranın paylaşım bağlantısını kaydeder. İster kayıt sırasında ister sonra bu klasöre ekler. Klasörde mekân adlarını listeler, bir kaydı açtığında sakladığı bağlantıyla haritaya gider.
-- **İzlemek İstediğim Filmler.** Kullanıcı duyduğu film adını hızlıca kaydeder ve bu klasörde biriktirir. Film adı, uygun olduğunda yıl bilgisiyle birlikte listelenir. Afiş gibi görseller detayda yer alır.
+- **İzlemek İstediğim Filmler.** Kullanıcı duyduğu film adını hızlıca kaydeder ve bu klasörde biriktirir. Film adı, uygun olduğunda yıl bilgisiyle birlikte listelenir. Eşleşen yapımın yatay görseli kayıt kartında ve klasörün küçük görsellerinde kullanılabilir.
 
 ### Film ve harita detayları
 
-- **Film kategorisi.** Film kaydı adıyla kaydedilebilir. Detayda güvenilir eşleşme varsa film adını, yılı ve kullanım izni olan afişi göster. Birden fazla film aynı adı taşıyorsa kullanıcı detaydan doğru filmi seçebilir. Eşleşme veya afiş yoksa yazılan adla kayıt kullanılabilir. Film verisi ve afiş yüklemesi kayıttan sonra yapılır. Afiş sağlayıcısı açık karar. TMDB’nin ücretsiz kullanımı atıf şartıyla ticari olmayan kullanımlar içindir. Görsel kaynağı seçilirken Mindrop’un kullanımına uygun lisans doğrulanır. [TMDB API kullanım koşulları](https://developer.themoviedb.org/docs/faq)
+- **Film ve dizi kayıtları.** Başlıkla veya IMDb bağlantısıyla kaydet. Tek bir sonuç, başlık ve yıl ile ya da IMDb kimliğiyle doğrulanırsa eşleşme otomatik uygulanır. Diğer güçlü adaylar detay ekranında onaya sunulur. Eşleşmede önce TMDB’nin yatay görseli, o yüklenemezse afiş kullanılır. Görseller ve yapım bilgileri kayıt tamamlandıktan sonra yüklenir. [TMDB API kullanım koşulları](https://developer.themoviedb.org/docs/faq)
 - **Harita bağlantısı.** Google Maps veya Apple Maps paylaşım bağlantısının işaret ettiği yer güvenilir biçimde belirlenebiliyorsa detayda mekân adını, varsa adresini ve işaretli küçük bir harita önizlemesini göster. Asıl bağlantıyı sakla ve **Google Maps’te aç** veya **Apple Haritalar’da aç** eylemi sun. Konumu çözülemeyen bağlantılarda da aynı açma eylemi kullanılabilir. Küçük harita için konum elde edilebilen kayıtlarda iOS’taki MapKit önizlemesini değerlendir. [MapKit harita görüntüleri](https://developer.apple.com/documentation/mapkit/mkmapsnapshotter) · [Apple Maps bağlantıları](https://developer.apple.com/documentation/mapkit/unified-map-urls) · [Google Maps bağlantıları](https://developers.google.com/maps/documentation/urls/get-started)
 
 ## Geçici kayıtlar

@@ -395,8 +395,9 @@ struct MemoryDetailView: View {
     }
 
     private func mediaSuggestions(_ titles: [MemoryMedia.Title], for memory: Memory) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Choose a match")
+        let heading: LocalizedStringKey = titles.count == 1 ? "Did you mean?" : "Choose a match"
+        return VStack(alignment: .leading, spacing: 8) {
+            Text(heading)
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
             ForEach(titles.prefix(3)) { title in

@@ -46,13 +46,15 @@ nonisolated struct TMDBClient: Sendable {
             let response: FindResponse = try await get("find/\(id)", query: [URLQueryItem(name: "external_source", value: "imdb_id")])
             matches = response.movieResults.map { Candidate(kind: .movie, result: $0) }
                 + response.tvResults.map { Candidate(kind: .series, result: $0) }
-        case .title(let title, let year, let kind):
-            if let kind {
-                matches = try await search(title, year: year, kind: kind)
+        case .title(let title, let year, let kind, _):
+            let initial = try await search(title, query: title, year: year, kind: kind)
+            let words = MediaInput.normalized(title).split(separator: " ")
+            if initial.isEmpty, words.count >= 6 {
+                try Task.checkCancellation()
+                let prefix = words.dropLast(2).joined(separator: " ")
+                matches = try await search(title, query: prefix, year: year, kind: kind)
             } else {
-                async let movies = search(title, year: year, kind: .movie)
-                async let series = search(title, year: year, kind: .series)
-                matches = try await movies + series
+                matches = initial
             }
         }
 
@@ -99,17 +101,25 @@ nonisolated struct TMDBClient: Sendable {
         return URL(string: "https://image.tmdb.org/t/p/\(size)\(path)")
     }
 
-    private func search(_ title: String, year: Int?, kind: MemoryMedia.Kind) async throws -> [Candidate] {
-        var query = [URLQueryItem(name: "query", value: title), URLQueryItem(name: "include_adult", value: "false")]
-        if let year {
-            query.append(URLQueryItem(name: kind == .movie ? "primary_release_year" : "first_air_date_year", value: String(year)))
+    private func search(_ title: String, query: String, year: Int?, kind: MemoryMedia.Kind?) async throws -> [Candidate] {
+        if let kind {
+            return try await search(title, query: query, year: year, kind: kind)
         }
-        let response: SearchResponse = try await get("search/\(kind.path)", query: query)
-        let normalized = MediaInput.normalized(title)
+        async let movies = search(title, query: query, year: year, kind: .movie)
+        async let series = search(title, query: query, year: year, kind: .series)
+        return try await movies + series
+    }
+
+    private func search(_ title: String, query: String, year: Int?, kind: MemoryMedia.Kind) async throws -> [Candidate] {
+        var parameters = [URLQueryItem(name: "query", value: query), URLQueryItem(name: "include_adult", value: "false")]
+        if let year {
+            parameters.append(URLQueryItem(name: kind == .movie ? "primary_release_year" : "first_air_date_year", value: String(year)))
+        }
+        let response: SearchResponse = try await get("search/\(kind.path)", query: parameters)
         return response.results.filter { result in
             (year == nil || result.year == year) &&
                 [result.title, result.originalTitle, result.name, result.originalName]
-                .compactMap { $0 }.contains { MediaInput.normalized($0) == normalized }
+                .compactMap { $0 }.contains { MediaInput.titleMatches($0, query: title) }
         }.map { Candidate(kind: kind, result: $0) }
     }
 

@@ -193,7 +193,8 @@ nonisolated enum LinkPreviewHTTP {
         let maxAge = directives.first { $0.hasPrefix("max-age=") }
             .flatMap { TimeInterval($0.dropFirst("max-age=".count).trimmingCharacters(in: CharacterSet(charactersIn: "\" "))) }
         let latest = now.addingTimeInterval(7 * 24 * 3600)
-        let expiration: Date?
+        let defaultExpiration = now.addingTimeInterval(24 * 3600)
+        let expiration: Date
         if let maxAge, maxAge.isFinite {
             let age = response.value(forHTTPHeaderField: "Age").flatMap(Int.init) ?? 0
             expiration = min(latest, now.addingTimeInterval(max(0, maxAge - Double(max(0, age)))))
@@ -202,9 +203,9 @@ nonisolated enum LinkPreviewHTTP {
             formatter.locale = Locale(identifier: "en_US_POSIX")
             formatter.timeZone = TimeZone(secondsFromGMT: 0)
             formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
-            expiration = formatter.date(from: expires).map { min(latest, $0) }
+            expiration = formatter.date(from: expires).map { min(latest, $0) } ?? defaultExpiration
         } else {
-            expiration = nil
+            expiration = defaultExpiration
         }
         return LinkArtworkImage(image: image, expiration: expiration)
     }

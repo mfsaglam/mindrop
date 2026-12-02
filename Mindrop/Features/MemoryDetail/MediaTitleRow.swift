@@ -34,10 +34,12 @@ struct MediaCaption: View {
 
     var body: some View {
         let source = prominent ? title.logoURL.map(LinkPreviewArtwork.Source.thumbnail) : nil
-        let logo: CGImage? = source.flatMap { source in
-            if let loadedLogo, loadedLogo.source == source { return loadedLogo.image }
-            return artworkLoader == nil ? LinkPreviewArtwork.cachedDetail(for: source) ?? nil : nil
+        let logoResult: CGImage?? = source.flatMap { source in
+            if let loadedLogo, loadedLogo.source == source { return .some(loadedLogo.image) }
+            return artworkLoader == nil ? LinkPreviewArtwork.cachedDetail(for: source) : nil
         }
+        let logo = logoResult ?? nil
+        let checkingDisk = source != nil && artworkLoader == nil && logoResult == nil
         VStack(alignment: .leading, spacing: 4) {
             if let logo {
                 Image(decorative: logo, scale: 1)
@@ -51,6 +53,8 @@ struct MediaCaption: View {
             } else {
                 HighlightedText(title.formattedName, query: highlight)
                     .font(prominent ? .largeTitle.bold() : .headline)
+                    .opacity(checkingDisk ? 0 : 1)
+                    .accessibilityHidden(checkingDisk)
                     .transition(.opacity)
             }
             HStack(spacing: 6) {
@@ -67,10 +71,19 @@ struct MediaCaption: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: source) {
             guard let source else { return }
-            let image = if let artworkLoader {
-                await artworkLoader(source)
+            let image: CGImage?
+            if let artworkLoader {
+                image = await artworkLoader(source)
             } else {
-                await LinkPreviewArtwork.detail(for: source)
+                guard LinkPreviewArtwork.cachedDetail(for: source) == nil else { return }
+                let saved = await LinkPreviewArtwork.cachedDiskDetail(for: source)
+                guard !Task.isCancelled else { return }
+                if let saved {
+                    loadedLogo = (source, saved)
+                    return
+                }
+                loadedLogo = (source, nil)
+                image = await LinkPreviewArtwork.detail(for: source)
             }
             guard !Task.isCancelled else { return }
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) {

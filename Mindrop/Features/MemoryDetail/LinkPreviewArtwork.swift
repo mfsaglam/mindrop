@@ -45,7 +45,16 @@ enum LinkPreviewArtwork {
     private static let thumbnailCache = LinkPreviewCache<LinkArtworkImage?>(
         countLimit: 128, costLimit: 8 * 1024 * 1024, retention: LinkArtworkImage.retention, cost: LinkArtworkImage.cost
     )
-    private static let disk = FolderThumbnailDiskCache()
+    private static let cacheDirectory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+        .appending(path: "Mindrop", directoryHint: .isDirectory)
+    private static let detailDisk = ArtworkDiskCache(
+        directory: cacheDirectory?.appending(path: "DetailArtwork", directoryHint: .isDirectory),
+        maxFiles: 128, maxBytes: 96 * 1024 * 1024
+    )
+    private static let thumbnailDisk = ArtworkDiskCache(
+        directory: cacheDirectory?.appending(path: "FolderThumbnails", directoryHint: .isDirectory),
+        maxFiles: 200, maxBytes: 8 * 1024 * 1024
+    )
 
     static func storedArtwork(for memory: Memory) -> StoredArtwork? {
         guard !memory.isSensitive, !memory.isDeleted else { return nil }
@@ -94,6 +103,12 @@ enum LinkPreviewArtwork {
         detailCache.cachedValue(for: source.cacheKey).map { $0?.image }
     }
 
+    static func cachedDiskDetail(for source: Source) async -> CGImage? {
+        guard case .thumbnail(let url) = source,
+              let saved = await detailDisk.load(for: url) else { return nil }
+        return await detailCache.load(for: source.cacheKey) { saved }?.image
+    }
+
     static func detail(for source: Source) async -> CGImage? {
         await detailImage(for: source)?.image
     }
@@ -102,7 +117,10 @@ enum LinkPreviewArtwork {
         await detailCache.load(for: source.cacheKey) {
             switch source {
             case .thumbnail(let url):
-                return await LinkPreviewHTTP.image(at: url)
+                if let saved = await detailDisk.load(for: url) { return saved }
+                guard let downloaded = await LinkPreviewHTTP.image(at: url) else { return nil }
+                await detailDisk.save(downloaded, for: url)
+                return downloaded
             case .map:
                 let image = await snapshot(for: source, size: CGSize(width: 640, height: 360))
                 return image.map { LinkArtworkImage(image: $0) }
@@ -121,7 +139,7 @@ enum LinkPreviewArtwork {
                 if let fullSize = detailCache.cachedValue(for: source.cacheKey) ?? nil {
                     return await makeThumbnail(from: fullSize, url: url)
                 }
-                if let saved = await disk.load(for: url) { return saved }
+                if let saved = await thumbnailDisk.load(for: url) { return saved }
                 guard let fullSize = await detailImage(for: source) else { return nil }
                 return await makeThumbnail(from: fullSize, url: url)
             case .map:
@@ -134,7 +152,7 @@ enum LinkPreviewArtwork {
     private static func makeThumbnail(from original: LinkArtworkImage, url: URL) async -> LinkArtworkImage? {
         guard let square = await squareThumbnail(original.image) else { return nil }
         let thumbnail = LinkArtworkImage(image: square, expiration: original.expiration)
-        await disk.save(thumbnail, for: url)
+        await thumbnailDisk.save(thumbnail, for: url)
         return thumbnail
     }
 
@@ -180,10 +198,16 @@ enum LinkPreviewArtwork {
     }
 }
 
-private actor FolderThumbnailDiskCache {
-    private let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
-        .appending(path: "Mindrop/FolderThumbnails", directoryHint: .isDirectory)
-    private let maxFiles = 200
+private actor ArtworkDiskCache {
+    private let directory: URL?
+    private let maxFiles: Int
+    private let maxBytes: Int
+
+    init(directory: URL?, maxFiles: Int, maxBytes: Int) {
+        self.directory = directory
+        self.maxFiles = maxFiles
+        self.maxBytes = maxBytes
+    }
 
     func load(for url: URL) -> LinkArtworkImage? {
         guard let file = cacheFile(for: url),
@@ -196,13 +220,13 @@ private actor FolderThumbnailDiskCache {
         return LinkArtworkImage(image: image, expiration: expiry)
     }
 
-    func save(_ thumbnail: LinkArtworkImage, for url: URL) {
-        guard let expiry = thumbnail.expiration, expiry > .now,
+    func save(_ artwork: LinkArtworkImage, for url: URL) {
+        guard let expiry = artwork.expiration, expiry > .now,
               let directory, let file = cacheFile(for: url) else { return }
         let data = NSMutableData()
         guard let encoder = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else { return }
-        CGImageDestinationAddImage(encoder, thumbnail.image, nil)
-        guard CGImageDestinationFinalize(encoder) else { return }
+        CGImageDestinationAddImage(encoder, artwork.image, nil)
+        guard CGImageDestinationFinalize(encoder), data.length <= maxBytes else { return }
         let files = FileManager.default
         do {
             try files.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -211,7 +235,7 @@ private actor FolderThumbnailDiskCache {
             try files.setAttributes([.modificationDate: expiry], ofItemAtPath: file.path)
             prune(in: directory)
         } catch {
-            // A thumbnail is still usable in memory when the disk cache is unavailable.
+            // The downloaded artwork is still usable when the disk cache is unavailable.
         }
     }
 
@@ -223,15 +247,23 @@ private actor FolderThumbnailDiskCache {
 
     private func prune(in directory: URL) {
         let files = FileManager.default
-        let keys: [URLResourceKey] = [.contentModificationDateKey]
+        let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
         guard let entries = try? files.contentsOfDirectory(at: directory, includingPropertiesForKeys: keys) else { return }
-        let dated = entries.compactMap { file -> (URL, Date)? in
-            guard let expiry = try? file.resourceValues(forKeys: Set(keys)).contentModificationDate else { return nil }
-            return (file, expiry)
-        }.sorted { $0.1 > $1.1 }
+        let dated = entries.compactMap { file -> (file: URL, expiry: Date, size: Int)? in
+            guard let values = try? file.resourceValues(forKeys: Set(keys)),
+                  let expiry = values.contentModificationDate, let size = values.fileSize else { return nil }
+            return (file, expiry, size)
+        }.sorted { $0.expiry > $1.expiry }
         let now = Date.now
-        for (index, (file, expiry)) in dated.enumerated() where index >= maxFiles || expiry <= now {
-            try? files.removeItem(at: file)
+        var count = 0
+        var bytes = 0
+        for entry in dated {
+            if entry.expiry <= now || count >= maxFiles || entry.size > maxBytes - bytes {
+                try? files.removeItem(at: entry.file)
+            } else {
+                count += 1
+                bytes += entry.size
+            }
         }
     }
 }
