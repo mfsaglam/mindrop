@@ -9,6 +9,7 @@ struct MemoryDetailView: View {
     /// opened from the list, or Spotlight did not say.
     var highlight: String?
     var narrowsActions = false
+    private let valueCardShape = RoundedRectangle(cornerRadius: 32, style: .continuous)
 
     @State private var displayedMemory: Memory?
     @State private var isEditing = false
@@ -142,7 +143,7 @@ struct MemoryDetailView: View {
                         }
 
                         if repository.isEligibleForStack(memory) {
-                            stackOption(for: memory)
+                            stackToggle(for: memory)
                                 .frame(width: actionWidth, alignment: .leading)
                         }
                     }
@@ -213,13 +214,6 @@ struct MemoryDetailView: View {
         } message: {
             Text("Please try again.")
         }
-    }
-
-    private func stackOption(for memory: Memory) -> some View {
-        stackToggle(for: memory)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .glassEffect(.regular, in: .rect(cornerRadius: 18))
     }
 
     private func stackToggle(for memory: Memory) -> some View {
@@ -572,14 +566,14 @@ struct MemoryDetailView: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(.category(category ?? (url == nil ? nil : .link)), in: .rect(cornerRadius: 32, style: .continuous))
+        .glassEffect(.category(category ?? (url == nil ? nil : .link)), in: valueCardShape)
     }
 
     private func mediaSuggestions(
         _ titles: [MemoryMedia.Title], for memory: Memory, undo: DismissedSuggestion?
     ) -> some View {
         let heading: LocalizedStringKey = titles.count == 1 ? "Did you mean?" : "Choose a match"
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: 0) {
             HStack {
                 if !titles.isEmpty {
                     Text(heading)
@@ -597,29 +591,41 @@ struct MemoryDetailView: View {
                     }
                 }
             }
-            ForEach(titles.prefix(3)) { title in
-                Button {
-                    do {
-                        try MediaLookup.select(title, for: memory, in: repository)
-                    } catch {
-                        changeFailed = true
+            .padding(.leading, 18)
+            .padding(.trailing, 12)
+            VStack(spacing: 0) {
+                ForEach(titles.prefix(3)) { title in
+                    Divider()
+                    Button {
+                        do {
+                            try MediaLookup.select(title, for: memory, in: repository)
+                        } catch {
+                            changeFailed = true
+                        }
+                    } label: {
+                        HStack(spacing: 8) {
+                            MediaTitleRow(title: title)
+                            Image(systemName: "chevron.forward")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(.vertical, 12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(.rect)
                     }
-                } label: {
-                    HStack(spacing: 8) {
-                        MediaTitleRow(title: title)
-                        Image(systemName: "chevron.forward")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(12)
-                    .contentShape(.rect)
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 16))
+            }
+            .padding(.horizontal, 18)
+        }
+        .padding(.vertical, titles.isEmpty ? 0 : 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            if !titles.isEmpty {
+                Color.clear.glassEffect(.regular, in: valueCardShape)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func dismissSuggestions(_ titles: [MemoryMedia.Title], for memory: Memory) {

@@ -124,6 +124,8 @@ Görseli olan film ve dizi kayıtları **Action First** düzenini kullanır. Ba�
 
 **Öneriyi kaldırma.** Tüm öneri türleri bölümün sağ ucundaki ortak Liquid Glass düğmesini kullanır. Öneri görünürken düğmede bir çarpı göster. Kullanıcı kaldırdığında öneriyi hemen gizle ve düğmeyi aynı yerde geri alma okuna dönüştür. Geri alma düğmesi beş saniye görünür. Basılırsa kaldırılan öneri aynen geri gelir, süre dolarsa düğme kaybolur. Kaldırma kaydın değerini veya kategorisini değiştirmez. [Ortak öneri düğmesi](Mindrop/App/SuggestionDismissButton.swift)
 
+Öneri başlığı, düğme ve aday satırları, değer kartıyla aynı 32 pt köşe yarıçapına sahip tek bir cam panelde yer alır. Adayları ince ayırıcılarla böl. Öneri kaldırıldığında sağdaki geri alma düğmesi kendi yüzeyiyle görünür. **Yığında Göster** satırında yalnızca başlık ve anahtar bulunur.
+
 Xcode Canvas’ta **Action First** uygulamanın kullandığı düzeni örnek verilerle gösterir. **Trailer available** anahtarıyla fragman ve TMDB bağlantısı durumlarını karşılaştır. [Action First önizlemesi](Mindrop/Features/MemoryDetail/MediaActionFirstPreview.swift)
 
 ### Klasör içindeki küçük kayıt kartları
