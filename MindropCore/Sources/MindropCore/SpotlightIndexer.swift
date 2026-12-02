@@ -55,10 +55,15 @@ public struct SpotlightLocation: Sendable, Equatable {
 public struct CoreSpotlightIndexer: SpotlightIndexing, @unchecked Sendable {
     private let searchableIndex: CSSearchableIndex
     private let extras: SpotlightExtras
+    private let domainIdentifier: String
 
-    public init(searchableIndex: CSSearchableIndex = .default(), extras: SpotlightExtras = .none) {
+    public init(
+        searchableIndex: CSSearchableIndex = .default(), extras: SpotlightExtras = .none,
+        domainIdentifier: String = SpotlightAttributes.domain
+    ) {
         self.searchableIndex = searchableIndex
         self.extras = extras
+        self.domainIdentifier = domainIdentifier
     }
 
     public func index(_ items: [SpotlightAttributes]) async throws {
@@ -72,7 +77,8 @@ public struct CoreSpotlightIndexer: SpotlightIndexing, @unchecked Sendable {
             searchableItems.append(Self.searchableItem(
                 for: attributes,
                 icon: attributes.iconCategory.flatMap { extras.categoryIcons[$0] },
-                location: location
+                location: location,
+                domainIdentifier: domainIdentifier
             ))
         }
         try await searchableIndex.indexSearchableItems(searchableItems)
@@ -84,7 +90,7 @@ public struct CoreSpotlightIndexer: SpotlightIndexing, @unchecked Sendable {
     }
 
     public func removeAll() async throws {
-        try await searchableIndex.deleteSearchableItems(withDomainIdentifiers: [SpotlightAttributes.domain])
+        try await searchableIndex.deleteSearchableItems(withDomainIdentifiers: [domainIdentifier])
     }
 
     public func indexedItems() async throws -> [String: String] {
@@ -93,7 +99,7 @@ public struct CoreSpotlightIndexer: SpotlightIndexing, @unchecked Sendable {
         let context = CSSearchQueryContext()
         context.fetchAttributes = ["kMDItemDisplayName"]
         let query = CSSearchQuery(
-            queryString: "_kMDItemDomainIdentifier == \"\(SpotlightAttributes.domain)\"",
+            queryString: "_kMDItemDomainIdentifier == \"\(domainIdentifier)\"",
             queryContext: context
         )
         var found: [String: String] = [:]
@@ -106,7 +112,8 @@ public struct CoreSpotlightIndexer: SpotlightIndexing, @unchecked Sendable {
     static func searchableItem(
         for attributes: SpotlightAttributes,
         icon: Data? = nil,
-        location: SpotlightLocation? = nil
+        location: SpotlightLocation? = nil,
+        domainIdentifier: String? = nil
     ) -> CSSearchableItem {
         let attributeSet = CSSearchableItemAttributeSet(contentType: .text)
         attributeSet.title = attributes.title
@@ -133,7 +140,7 @@ public struct CoreSpotlightIndexer: SpotlightIndexing, @unchecked Sendable {
 
         let item = CSSearchableItem(
             uniqueIdentifier: attributes.identifier,
-            domainIdentifier: attributes.domainIdentifier,
+            domainIdentifier: domainIdentifier ?? attributes.domainIdentifier,
             attributeSet: attributeSet
         )
         // Indexed items otherwise expire about a month after indexing, which would

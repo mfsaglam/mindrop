@@ -10,6 +10,43 @@ import MindropWidgetData
 import UIKit
 #endif
 
+#if os(macOS) && DEBUG
+private extension MindropSession {
+    static let usesScreenshotDemo = ProcessInfo.processInfo.arguments.contains("--screenshot-demo")
+    static let screenshotSpotlightDomain = "mfsaglam.Mindrop.screenshot-demo"
+
+    static func makeScreenshotRepository() throws -> MemoryRepository {
+        let samples = [
+            ("oslo pnr", "Q7M4LX"),
+            ("oslo gate", "C24"),
+            ("oslo seat", "18A"),
+        ]
+        let now = Date()
+        let memories = samples.enumerated().map { index, sample in
+            let date = now.addingTimeInterval(-Double(index))
+            return Memory(keyword: sample.0, value: sample.1, createdAt: date, updatedAt: date)
+        }
+        let folders = MemoryFolders()
+        try folders.add(named: "Oslo Trip")
+        let repository = MemoryRepository(
+            store: InMemoryMemoryStore(memories),
+            synchronizer: SpotlightSynchronizer(
+                indexer: CoreSpotlightIndexer(extras: spotlightExtras, domainIdentifier: screenshotSpotlightDomain),
+                stateStore: InMemorySpotlightSyncStateStore(),
+                options: { .shipping }
+            ),
+            folders: folders
+        )
+        try repository.load()
+        if let folder = folders.custom.first {
+            try repository.move(ids: memories.map(\.id), to: folder.id)
+        }
+        try repository.setStackMembership(memories.prefix(2).map(\.id), included: true)
+        return repository
+    }
+}
+#endif
+
 @main
 struct MindropApp: App {
     #if os(iOS)
@@ -186,6 +223,15 @@ final class MindropSession {
     func start() async {
         guard case .loading = phase else { return }
         do {
+            #if os(macOS) && DEBUG
+            if Self.usesScreenshotDemo {
+                let repository = try Self.makeScreenshotRepository()
+                phase = .ready(repository)
+                await repository.resumeSpotlightSync()
+                return
+            }
+            Task { try? await CoreSpotlightIndexer(domainIdentifier: Self.screenshotSpotlightDomain).removeAll() }
+            #endif
             guard let container = AppGroup.containerURL else { throw MemoryStoreError.appGroupUnavailable }
             memoryFileURL = container.appending(path: AppGroup.memoriesFileName)
             let folders = MemoryFolders(url: container.appending(path: "folders.json"))
@@ -252,6 +298,9 @@ final class MindropSession {
     }
 
     func importMacShares() {
+        #if DEBUG
+        guard !Self.usesScreenshotDemo else { return }
+        #endif
         try? repository?.importMacShares()
     }
 
@@ -292,6 +341,9 @@ final class MindropSession {
     }
 
     func refreshDriveBackups() {
+        #if os(macOS) && DEBUG
+        guard !Self.usesScreenshotDemo else { return }
+        #endif
         guard let repository else { return }
         guard driveBackupTask == nil else {
             driveBackupRefreshRequested = true
