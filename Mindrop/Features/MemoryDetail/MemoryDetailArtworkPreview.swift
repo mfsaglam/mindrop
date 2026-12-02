@@ -4,10 +4,11 @@ import SwiftUI
 
 #Preview("Memory Detail Artwork") {
     MemoryDetailArtworkPreview()
+        .preferredColorScheme(.dark)
 }
 
-private struct MemoryDetailArtworkPreview: View {
-    private enum Sample: String, CaseIterable, Identifiable {
+struct MemoryDetailArtworkPreview: View {
+    enum Sample: String, CaseIterable, Identifiable {
         case youtube = "YouTube"
         case movie = "Movie backdrop"
         case series = "TV backdrop"
@@ -258,7 +259,7 @@ private struct MemoryDetailArtworkPreview: View {
     }
 }
 
-private struct PreviewIndexer: SpotlightIndexing {
+struct PreviewIndexer: SpotlightIndexing {
     func index(_ items: [SpotlightAttributes]) async throws {}
     func remove(ids: [UUID]) async throws {}
     func removeAll() async throws {}

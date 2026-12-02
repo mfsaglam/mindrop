@@ -19,6 +19,7 @@ final class MacCapture: NSObject, NSWindowDelegate {
         window.title = String(localized: "New Memory")
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
+        window.appearance = NSAppearance(named: .darkAqua)
         window.isReleasedWhenClosed = false
         window.isRestorable = false
         window.delegate = self
@@ -29,6 +30,7 @@ final class MacCapture: NSObject, NSWindowDelegate {
                 onClose: { [weak window] in window?.close() }
             )
             .padding(.top, 18)
+            .memoryScreenBackground()
         )
         if let previousWindow = windows.last {
             let topLeft = NSPoint(x: previousWindow.frame.minX, y: previousWindow.frame.maxY)

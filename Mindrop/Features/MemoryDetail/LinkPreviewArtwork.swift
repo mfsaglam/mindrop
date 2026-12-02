@@ -269,7 +269,7 @@ private actor ArtworkDiskCache {
 }
 
 extension MemoryLinkPreview.Card.Artwork {
-    fileprivate var cacheKey: String {
+    var cacheKey: String {
         switch self {
         case .thumbnail(let url):
             return url.absoluteString

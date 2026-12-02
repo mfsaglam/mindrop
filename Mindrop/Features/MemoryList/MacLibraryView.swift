@@ -75,10 +75,12 @@ struct MacLibraryView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             sidebar
+                .memoryScreenBackground()
                 .toolbar(removing: .sidebarToggle)
         } detail: {
             NavigationStack(path: detailPath) {
                 areaContent
+                    .memoryScreenBackground(usesGradient: true)
                     .navigationDestination(for: UUID.self) { id in
                         if repository.memory(id: id)?.isDeleted == true {
                             ContentUnavailableView("Memory Not Found", systemImage: "info.circle")

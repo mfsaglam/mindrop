@@ -60,6 +60,8 @@ struct RootView: View {
                 }
             }
         }
+        .memoryScreenBackground()
+        .preferredColorScheme(.dark)
         .environment(\.sensitiveAccess, session.sensitiveAccess)
         .task { await session.start() }
         #if os(iOS)
@@ -125,7 +127,6 @@ private struct PhoneLibraryView: View {
                             .memoryScreenBackground(usesGradient: true)
                         case .memory(let id):
                             MemoryDetailView(repository: repository, memoryID: id, highlight: session.highlight(for: id))
-                                .memoryScreenBackground(usesGradient: true)
                         case .stack:
                             MemoryStackView(
                                 repository: repository, pullFeedback: stackPullFeedback,

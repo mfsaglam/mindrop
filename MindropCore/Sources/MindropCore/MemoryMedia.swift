@@ -23,9 +23,11 @@ public enum MemoryMedia: Codable, Hashable, Sendable {
         public let backdropURL: URL?
         public let logoURL: URL?
         public let artworkLookupComplete: Bool?
+        public let presentation: Presentation?
 
         public init(kind: Kind, tmdbID: Int, name: String, year: Int?, posterURL: URL? = nil,
-                    backdropURL: URL? = nil, logoURL: URL? = nil, artworkLookupComplete: Bool? = nil) {
+                    backdropURL: URL? = nil, logoURL: URL? = nil, artworkLookupComplete: Bool? = nil,
+                    presentation: Presentation? = nil) {
             self.id = ID(kind: kind, tmdbID: tmdbID)
             self.name = name
             self.year = year
@@ -33,10 +35,25 @@ public enum MemoryMedia: Codable, Hashable, Sendable {
             self.backdropURL = backdropURL
             self.logoURL = logoURL
             self.artworkLookupComplete = artworkLookupComplete
+            self.presentation = presentation
         }
 
         public var formattedName: String {
             year.map { "\(name) (\($0))" } ?? name
+        }
+    }
+
+    public struct Presentation: Codable, Hashable, Sendable {
+        public let genres: [String]
+        public let credits: [String]
+        public let overview: String?
+        public let trailerURL: URL?
+
+        public init(genres: [String], credits: [String], overview: String?, trailerURL: URL?) {
+            self.genres = genres
+            self.credits = credits
+            self.overview = overview
+            self.trailerURL = trailerURL
         }
     }
 

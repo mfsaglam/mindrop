@@ -69,7 +69,7 @@ nonisolated struct TMDBClient: Sendable {
         let preferred = Locale(identifier: language).language.languageCode?.identifier ?? "en"
         let logoLanguages = preferred == "en" ? ["en", "null"] : [preferred, "en", "null"]
         let details: TitleDetails = try await get("\(title.id.kind.path)/\(title.id.tmdbID)", query: [
-            URLQueryItem(name: "append_to_response", value: "images"),
+            URLQueryItem(name: "append_to_response", value: title.id.kind == .movie ? "images,credits,videos" : "images,videos"),
             URLQueryItem(name: "include_image_language", value: logoLanguages.joined(separator: ","))
         ])
         let logos = details.images?.logos ?? []
@@ -82,18 +82,39 @@ nonisolated struct TMDBClient: Sendable {
                 }
                 .first
         }.first
+        let videos = details.videos?.results ?? []
+        let trailer = videos.first { $0.official == true && $0.trailerURL != nil }?.trailerURL
+            ?? videos.lazy.compactMap(\.trailerURL).first
+        let credits = title.id.kind == .movie
+            ? details.credits?.crew.filter { $0.job == "Director" } ?? []
+            : details.createdBy ?? []
         let updatedTitle = MemoryMedia.Title(
             kind: title.id.kind, tmdbID: title.id.tmdbID, name: title.name, year: title.year,
             posterURL: title.posterURL ?? Self.imageURL(path: details.posterPath, size: "w342"),
             backdropURL: Self.imageURL(path: details.backdropPath, size: "w1280") ?? title.backdropURL,
             logoURL: logo,
-            artworkLookupComplete: true
+            artworkLookupComplete: true,
+            presentation: .init(
+                genres: (details.genres ?? []).compactMap { Self.nonempty($0.name) },
+                credits: credits.compactMap { Self.nonempty($0.name) },
+                overview: Self.nonempty(details.overview),
+                trailerURL: trailer
+            )
         )
         let metadata: MemoryMedia.Details = switch title.id.kind {
         case .movie: .movie(minutes: details.runtime.flatMap { $0 > 0 ? $0 : nil })
         case .series: .series(episodes: details.numberOfEpisodes.flatMap { $0 >= 0 ? $0 : nil })
         }
         return (updatedTitle, metadata)
+    }
+
+    static func pageURL(for title: MemoryMedia.Title) -> URL {
+        URL(string: "https://www.themoviedb.org/\(title.id.kind.path)/\(title.id.tmdbID)")!
+    }
+
+    private static func nonempty(_ value: String?) -> String? {
+        guard let text = value?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+        return text
     }
 
     private static func imageURL(path: String?, size: String) -> URL? {
@@ -171,6 +192,43 @@ nonisolated struct TMDBClient: Sendable {
         let posterPath: String?
         let backdropPath: String?
         let images: TitleImages?
+        let overview: String?
+        let genres: [NamedValue]?
+        let createdBy: [NamedValue]?
+        let credits: Credits?
+        let videos: Videos?
+    }
+
+    private struct NamedValue: Decodable {
+        let name: String?
+        let job: String?
+    }
+
+    private struct Credits: Decodable {
+        let crew: [NamedValue]
+    }
+
+    private struct Videos: Decodable {
+        let results: [Video]
+    }
+
+    private struct Video: Decodable {
+        let type: String?
+        let site: String?
+        let key: String?
+        let official: Bool?
+
+        var trailerURL: URL? {
+            guard type == "Trailer", let key else { return nil }
+            switch site {
+            case "YouTube" where key.wholeMatch(of: /[A-Za-z0-9_-]{11}/) != nil:
+                return URL(string: "https://www.youtube.com/watch?v=\(key)")
+            case "Vimeo" where key.wholeMatch(of: /[0-9]{1,20}/) != nil:
+                return URL(string: "https://vimeo.com/\(key)")
+            default:
+                return nil
+            }
+        }
     }
 
     private struct TitleImages: Decodable {

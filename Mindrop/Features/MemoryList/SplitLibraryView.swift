@@ -163,7 +163,6 @@ struct SplitLibraryView: View {
                                 repository: repository, memoryID: id, highlight: session.highlight(for: id),
                                 narrowsActions: true
                             )
-                                .memoryScreenBackground(usesGradient: true)
                         }
                     }
             }

@@ -3479,6 +3479,16 @@
         }
       }
     },
+    "Created by" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yaratıcı"
+          }
+        }
+      }
+    },
     "Credits" : {
       "localizations" : {
         "tr" : {
@@ -4653,6 +4663,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "路線"
+          }
+        }
+      }
+    },
+    "Director" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yönetmen"
           }
         }
       }
@@ -10631,6 +10651,16 @@
         }
       }
     },
+    "Open in TMDB" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TMDB’de Aç"
+          }
+        }
+      }
+    },
     "Open Mindrop" : {
       "comment" : "macOS window or menu command.",
       "localizations" : {
@@ -16083,6 +16113,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 YouTube 上觀看"
+          }
+        }
+      }
+    },
+    "Watch Trailer" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragmanı İzle"
           }
         }
       }

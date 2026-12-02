@@ -20,6 +20,7 @@ struct MemoryDetailView: View {
     private struct HeaderArtwork {
         let source: LinkPreviewArtwork.Source
         let image: CGImage
+        let focus: CGPoint?
     }
 
     @State private var loadedHeader: (sources: [LinkPreviewArtwork.Source], artwork: HeaderArtwork?)?
@@ -30,6 +31,9 @@ struct MemoryDetailView: View {
     @Environment(\.sensitiveAccess) private var sensitiveAccess
     @Environment(\.detailArtworkLoader) private var artworkLoader
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    #if DEBUG
+    @Environment(\.mediaDetailPreviewLayout) private var mediaDetailPreviewLayout
+    #endif
 
     private var memory: Memory? {
         displayedMemory?.id == memoryID ? displayedMemory : repository.memory(id: memoryID)
@@ -53,6 +57,7 @@ struct MemoryDetailView: View {
                 }
             }
         }
+        .memoryScreenBackground(usesGradient: true)
         .task(id: memoryID) {
             // Keep the open page in step with enrichment and edits from outside this screen.
             for await updated in Observations({ repository.memory(id: memoryID) }) {
@@ -89,54 +94,54 @@ struct MemoryDetailView: View {
         return ScrollView {
             VStack(spacing: 0) {
                 if let headerArtwork, let media {
-                    artworkHeader(headerArtwork.image, isBackdrop: headerArtwork.source == backdrop)
+                    artworkHeader(headerArtwork, isBackdrop: headerArtwork.source == backdrop)
                     mediaTitleButton(media.title, details: media.details, for: memory)
                         .padding(.horizontal)
                         .padding(.top, -artworkTitleOverlap)
                 }
-                FoldSpread(spacing: 18) {
-                    if showsMediaTitle, headerArtwork == nil, let media {
-                        mediaTitleButton(media.title, details: media.details, for: memory)
-                    }
+                detailLayout(for: memory, hasMediaArtwork: showsMediaTitle, hasHeader: headerArtwork != nil) {
+                    if showsMediaTitle, let media {
+                        mediaActionFirst(for: memory, title: media.title, details: media.details, hasHeader: headerArtwork != nil)
+                    } else {
+                        FoldSpread(spacing: 18) {
+                            header(for: memory)
 
-                    header(for: memory)
+                            expiry(for: memory)
 
-                    expiry(for: memory)
+                            valueCard(for: memory, url: url, preview: preview?.card)
 
-                    if !showsMediaTitle {
-                        valueCard(for: memory, url: url, preview: preview?.card)
-                    }
+                            if !memory.isDeleted, !memory.isSensitive, (memory.expiresAt ?? .distantFuture) > .now,
+                               case .suggestions(let titles) = memory.media, !titles.isEmpty {
+                                mediaSuggestions(titles, for: memory)
+                            }
+                        } secondary: {
+                            if canShow {
+                                Group {
+                                    if let url {
+                                        let action = LinkPreview.OpenAction(
+                                            originalURL: url,
+                                            kind: memory.isSensitive ? .web : MemoryLink(url: preview?.destination ?? url),
+                                            directions: preview?.directions
+                                        )
+                                        linkActions(for: memory, action: action)
+                                    } else {
+                                        actions(for: memory)
+                                    }
+                                }
+                                .frame(width: actionWidth, alignment: .leading)
+                            }
 
-                    if !memory.isDeleted, !memory.isSensitive, (memory.expiresAt ?? .distantFuture) > .now,
-                       case .suggestions(let titles) = memory.media, !titles.isEmpty {
-                        mediaSuggestions(titles, for: memory)
-                    }
-                } secondary: {
-                    if canShow {
-                        Group {
-                            if let url {
-                                let action = LinkPreview.OpenAction(
-                                    originalURL: url,
-                                    kind: memory.isSensitive ? .web : MemoryLink(url: preview?.destination ?? url),
-                                    directions: preview?.directions
-                                )
-                                linkActions(for: memory, action: action)
-                            } else {
-                                actions(for: memory)
+                            if repository.isEligibleForStack(memory) {
+                                stackOption(for: memory)
+                                    .frame(width: actionWidth, alignment: .leading)
                             }
                         }
-                        .frame(width: actionWidth, alignment: .leading)
-                    }
-
-                    if repository.isEligibleForStack(memory) {
-                        stackOption(for: memory)
-                            .frame(width: actionWidth, alignment: .leading)
+                        .onGeometryChange(for: CGFloat.self) { geometry in
+                            narrowsActions ? geometry.size.width : 0
+                        } action: { contentWidth = $0 }
+                        .padding()
                     }
                 }
-                .onGeometryChange(for: CGFloat.self) { geometry in
-                    narrowsActions ? geometry.size.width : 0
-                } action: { contentWidth = $0 }
-                .padding()
             }
         }
         .scrollBounceBehavior(headerArtwork == nil ? .automatic : .always, axes: .vertical)
@@ -202,6 +207,13 @@ struct MemoryDetailView: View {
     }
 
     private func stackOption(for memory: Memory) -> some View {
+        stackToggle(for: memory)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .glassEffect(.regular, in: .rect(cornerRadius: 18))
+    }
+
+    private func stackToggle(for memory: Memory) -> some View {
         Toggle("Show in Stack", isOn: Binding(
             get: { repository.isInStack(memory.id) },
             set: { included in
@@ -214,9 +226,159 @@ struct MemoryDetailView: View {
         ))
         .toggleStyle(.switch)
         .tint(Color(.brandCobalt))
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .glassEffect(.regular, in: .rect(cornerRadius: 18))
+    }
+
+    private func mediaActionFirst(
+        for memory: Memory, title: MemoryMedia.Title, details: MemoryMedia.Details?, hasHeader: Bool
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            if !hasHeader {
+                mediaTitleButton(title, details: details, for: memory)
+            }
+            mediaActions(for: memory, title: title)
+            Divider()
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    mediaKeyword(for: memory).fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 8)
+                    mediaCategoryMenu(for: memory).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    mediaKeyword(for: memory)
+                    mediaCategoryMenu(for: memory)
+                }
+            }
+            expiry(for: memory)
+            if repository.isEligibleForStack(memory) {
+                stackToggle(for: memory)
+            }
+            if let presentation = title.presentation {
+                mediaOverview(presentation, kind: title.id.kind)
+            }
+        }
+        .padding()
+        .frame(maxWidth: 682)
+        .frame(maxWidth: .infinity)
+    }
+
+    private func mediaActions(for memory: Memory, title: MemoryMedia.Title) -> some View {
+        let trailer = title.presentation?.trailerURL
+        let actionTitle: LocalizedStringResource = trailer == nil ? "Open in TMDB" : "Watch Trailer"
+        let actionSymbol = trailer == nil ? "arrow.up.right" : "play.fill"
+        let destination = trailer ?? TMDBClient.pageURL(for: title)
+        return GlassEffectContainer(spacing: 10) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    mediaPrimaryLink(actionTitle, symbol: actionSymbol, destination: destination, singleLine: true)
+                    mediaSecondaryActions(for: memory, iconsOnly: true)
+                }
+                VStack(spacing: 8) {
+                    mediaPrimaryLink(actionTitle, symbol: actionSymbol, destination: destination, singleLine: false)
+                    mediaSecondaryActions(for: memory, iconsOnly: false)
+                }
+            }
+        }
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+    }
+
+    private func mediaPrimaryLink(
+        _ title: LocalizedStringResource, symbol: String, destination: URL, singleLine: Bool
+    ) -> some View {
+        let tint = Color(.brandCobalt)
+        return Link(destination: destination) {
+            Label { Text(title) } icon: { Image(systemName: symbol) }
+                .font(.headline)
+                .foregroundStyle(tint.contrastingForeground(in: environment))
+                .fixedSize(horizontal: singleLine, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+        }
+        .buttonStyle(.glassProminent)
+        .tint(tint)
+    }
+
+    @ViewBuilder
+    private func mediaSecondaryActions(for memory: Memory, iconsOnly: Bool) -> some View {
+        if iconsOnly {
+            Button {
+                copy(memory.value)
+            } label: {
+                copyLabel.labelStyle(.iconOnly).padding(6)
+            }
+            .buttonStyle(.glass)
+
+            ShareLink(item: memory.value) {
+                Label("Share", systemImage: "square.and.arrow.up")
+                    .labelStyle(.iconOnly)
+                    .font(.headline)
+                    .padding(6)
+            }
+            .buttonStyle(.glass)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { linkSecondaryActions(for: memory, singleLine: true) }
+                VStack(spacing: 8) { linkSecondaryActions(for: memory) }
+            }
+        }
+    }
+
+    private func mediaKeyword(for memory: Memory) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text("Keyword")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HighlightedText(memory.keyword, query: highlight)
+                .font(.headline)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func mediaCategoryMenu(for memory: Memory) -> some View {
+        let category = memory.category?.category
+        return Menu {
+            categoryPicker(for: memory)
+        } label: {
+            HStack(spacing: 6) {
+                CategoryTile(category: category, size: 25)
+                Text(category?.title ?? "No Category")
+                    .font(.footnote.weight(.medium))
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 7)
+            .padding(.vertical, 4)
+            .background(.white.opacity(0.06), in: .capsule)
+        }
+        .accessibilityLabel(Text("Category"))
+        .accessibilityValue(Text(category?.title ?? "No Category"))
+        .menuIndicator(.hidden)
+        .buttonStyle(.plain)
+    }
+
+    private func mediaOverview(_ presentation: MemoryMedia.Presentation, kind: MemoryMedia.Kind) -> some View {
+        let creditLabel: LocalizedStringResource = kind == .movie ? "Director" : "Created by"
+        return VStack(alignment: .leading, spacing: 8) {
+            if !presentation.genres.isEmpty {
+                Text(verbatim: presentation.genres.joined(separator: " · "))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color(.folderAccent))
+            }
+            if !presentation.credits.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(creditLabel).font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: presentation.credits.formatted()).font(.subheadline.weight(.medium))
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if let overview = presentation.overview {
+                Text(verbatim: overview)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func header(for memory: Memory) -> some View {
@@ -261,11 +423,28 @@ struct MemoryDetailView: View {
         .accessibilityHint("Double tap to copy to the clipboard")
     }
 
+    @ViewBuilder
+    private func detailLayout<Content: View>(
+        for memory: Memory, hasMediaArtwork: Bool, hasHeader: Bool, @ViewBuilder content: () -> Content
+    ) -> some View {
+        #if DEBUG
+        if hasMediaArtwork, let preview = mediaDetailPreviewLayout?(memory, hasHeader) {
+            preview
+        } else {
+            content()
+        }
+        #else
+        content()
+        #endif
+    }
+
     private func cachedHeaderArtwork(for sources: [LinkPreviewArtwork.Source]) -> HeaderArtwork? {
         guard artworkLoader == nil else { return nil }
         for source in sources {
             guard let cached = LinkPreviewArtwork.cachedDetail(for: source) else { return nil }
-            if let image = cached { return HeaderArtwork(source: source, image: image) }
+            if let image = cached {
+                return HeaderArtwork(source: source, image: image, focus: ArtworkFraming.cachedFocus(for: source.cacheKey))
+            }
         }
         return nil
     }
@@ -278,26 +457,34 @@ struct MemoryDetailView: View {
             } else {
                 await LinkPreviewArtwork.detail(for: source)
             }
-            if let image { return HeaderArtwork(source: source, image: image) }
+            if let image {
+                let focus = await ArtworkFraming.focus(for: image, cacheKey: artworkLoader == nil ? source.cacheKey : nil)
+                return HeaderArtwork(source: source, image: image, focus: focus)
+            }
         }
         return nil
     }
 
-    private func artworkHeader(_ image: CGImage, isBackdrop: Bool) -> some View {
+    private func artworkHeader(_ artwork: HeaderArtwork, isBackdrop: Bool) -> some View {
         Color.clear
             .aspectRatio(isBackdrop ? 4.0 / 3 : 1, contentMode: .fit)
             .overlay {
                 GeometryReader { geometry in
                     let pull = max(0, geometry.frame(in: .scrollView(axis: .vertical)).minY)
                     let fadeHeight = geometry.size.height * 0.65
-                    Image(decorative: image, scale: 1)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(
-                            width: geometry.size.width,
-                            height: geometry.size.height + pull,
-                            alignment: isBackdrop ? .center : .top
-                        )
+                    let viewport = CGSize(width: geometry.size.width, height: geometry.size.height + pull)
+                    let imageFrame = ArtworkFraming.imageFrame(
+                        imageSize: CGSize(width: artwork.image.width, height: artwork.image.height),
+                        viewport: viewport, focus: artwork.focus, isBackdrop: isBackdrop
+                    )
+                    Color.clear
+                        .frame(width: viewport.width, height: viewport.height)
+                        .overlay {
+                            Image(decorative: artwork.image, scale: 1)
+                                .resizable()
+                                .frame(width: imageFrame.width, height: imageFrame.height)
+                                .position(x: imageFrame.midX, y: imageFrame.midY)
+                        }
                         .clipped()
                         .mask {
                             VStack(spacing: 0) {

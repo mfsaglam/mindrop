@@ -139,7 +139,8 @@ enum MediaLookup {
         guard !memory.isSensitive, !memory.isDeleted, (memory.expiresAt ?? .distantFuture) > .now else { return nil }
         let action: Action
         switch memory.media {
-        case .matched(let title, let details) where details == nil || title.artworkLookupComplete != true:
+        case .matched(let title, let details)
+            where details == nil || title.artworkLookupComplete != true || title.presentation == nil:
             action = .details(title)
         case nil:
             let input: MediaInput?

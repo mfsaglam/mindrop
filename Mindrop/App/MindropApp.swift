@@ -86,6 +86,8 @@ struct MindropApp: App {
                 }
             }
             .frame(minWidth: 480, idealWidth: 540, minHeight: 420, idealHeight: 520)
+            .memoryScreenBackground()
+            .preferredColorScheme(.dark)
         }
 
         MenuBarExtra("Mindrop", image: "MindropMenuBarMark", isInserted: $showsMenuBarIcon) {
