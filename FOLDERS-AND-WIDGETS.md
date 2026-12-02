@@ -62,7 +62,7 @@ Büyük boy widget iPhone ve iPad’de ilk dokuz uygun kaydı gösterir. İlk ka
 
 Öne çıkan kayıtları Yığın sırası belirler. Çok satırlı bir değerde ilk satırı daha büyük göster ve devamına daha küçük yazıyla yer ayır. Tüm boylar dokunulduğunda Mindrop’ta Yığın’ı açar. Yığın boşsa widget, kayıt seçme eylemini gösterir.
 
-Mindrop ana ekranında **Yığın** başlığı ve şevron, Genel’in hemen üstündeki ızgaranın üzerinde yer alır. Önizleme Yığın ekranını açar. Yığın boşken **Kayıt Seç** düğmesi doğrudan kayıt seçiciyi açar. Önizleme ve orta boy widget aynı ızgara bileşenini ve gradient’i kullanır.
+Mindrop ana ekranında **Yığın** başlığı ve şevron, Genel’in hemen üstündeki ızgaranın üzerinde yer alır. Önizleme Yığın ekranını açar. Yığın boşken **Kayıt Seç** düğmesi doğrudan kayıt seçiciyi açar. Önizleme ve orta boy widget aynı ızgara bileşenini kullanır. Uygulamadaki Yığın önizlemesi ve Yığın kayıt satırları düz kobalt yüzeye sahiptir. Widget kendi gradyanını kullanır.
 
 ### Kilit ekranı düzenleri
 

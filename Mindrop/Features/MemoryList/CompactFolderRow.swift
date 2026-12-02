@@ -34,8 +34,7 @@ struct CompactFolderRow: View {
         .padding(.trailing, 8)
         .padding(.vertical, 8)
         .frame(minHeight: 68)
-        .contentShape(.rect(cornerRadius: 18))
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18))
+        .memoryCellSurface()
         .accessibilityElement(children: .combine)
     }
 }

@@ -24,20 +24,16 @@ struct MemoryCard: View {
             loadedArtwork?.source == source ? loadedArtwork?.image : LinkPreviewArtwork.cachedDetail(for: source)
         }
         let hasArtwork = image != nil
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
-
         Group {
             if showsArtwork {
                 folderCard(image)
-                    .clipShape(shape)
             } else {
                 labels()
                     .padding(14)
                     .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
-                    .glassEffect(.regular.interactive(), in: shape)
             }
         }
-        .contentShape(shape)
+        .memoryCellSurface(cornerRadius: 22, opacity: showsArtwork ? 0.72 : 1)
         .overlay(alignment: .topTrailing) {
             if let isSelected {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
@@ -121,8 +117,6 @@ struct MemoryCard: View {
                     }
                     .accessibilityHidden(true)
                     .transition(.opacity)
-            } else {
-                Color(.memorySheetDarkRowBackground).opacity(0.72)
             }
         }
     }

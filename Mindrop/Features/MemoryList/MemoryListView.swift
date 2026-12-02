@@ -322,8 +322,7 @@ struct MemoryListView: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
                 .frame(minHeight: 52)
-                .contentShape(.rect)
-                .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18))
+                .memoryCellSurface()
             }
             .buttonStyle(.plain)
         } else {
@@ -342,9 +341,9 @@ struct MemoryListView: View {
                     StackWidgetGrid(records: memories.prefix(StackWidgetGrid.capacity).map(
                         StackWidgetSnapshot.Record.init(memory:)
                     ))
-                        .background(StackWidgetGrid.background, in: .rect(cornerRadius: 23))
+                        .memoryCellSurface()
                         .overlay {
-                            RoundedRectangle(cornerRadius: 23)
+                            RoundedRectangle(cornerRadius: 18)
                                 .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
                                 .allowsHitTesting(false)
                         }
@@ -383,8 +382,7 @@ struct MemoryListView: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 6)
         .frame(minHeight: 60)
-        .contentShape(.rect(cornerRadius: 18))
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18))
+        .memoryCellSurface()
         .accessibilityElement(children: .combine)
     }
 

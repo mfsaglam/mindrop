@@ -150,8 +150,7 @@ struct MemoryStackView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .frame(minHeight: 60)
-            .contentShape(.rect(cornerRadius: 18))
-            .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 18))
+            .memoryCellSurface()
         } primaryAction: {
             openMemory(memory.id)
         }

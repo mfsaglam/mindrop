@@ -4,6 +4,7 @@ import SwiftUI
 
 #Preview("Folder Thumbnail Animations") {
     FolderThumbnailAnimationPreview()
+        .preferredColorScheme(.dark)
 }
 
 private struct FolderThumbnailAnimationPreview: View {

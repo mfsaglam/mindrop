@@ -181,7 +181,7 @@ extension View {
 }
 
 /// A deleted memory: its category's icon and keyword, the value, and how long until it is
-/// deleted for good, red in the last three days. Clear glass, with no category tint.
+/// deleted for good, red in the last three days.
 private struct DeletedMemoryCard: View {
     let memory: Memory
 
@@ -224,8 +224,7 @@ private struct DeletedMemoryCard: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
-        .contentShape(.rect(cornerRadius: 22, style: .continuous))
-        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 22, style: .continuous))
+        .memoryCellSurface(cornerRadius: 22)
         .accessibilityElement(children: .combine)
         .accessibilityHint(Text("Double tap to recover or delete now"))
     }

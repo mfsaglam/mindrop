@@ -57,6 +57,13 @@ extension View {
     func memoryScreenBackground(usesGradient: Bool = false) -> some View {
         modifier(MemoryScreenBackground(usesGradient: usesGradient))
     }
+
+    func memoryCellSurface(cornerRadius: CGFloat = 18, opacity: Double = 1) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        return background(Color(.memorySheetDarkRowBackground).opacity(opacity), in: shape)
+            .clipShape(shape)
+            .contentShape(shape)
+    }
 }
 
 struct MemorySheetForm<Content: View>: View {
