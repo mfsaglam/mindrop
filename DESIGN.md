@@ -122,13 +122,13 @@ Eşleşme ve ayrıntılar kayıt metadatasında saklanır. Afiş, logo ve yatay 
 
 Görseli olan film ve dizi kayıtları **Action First** düzenini kullanır. Başlığın hemen altında **Fragmanı İzle** ana eylemi yer alır. Kullanılabilir fragman bağlantısı yoksa bu düğme TMDB’de yapım sayfasını açar. Kopyala ve Paylaş aynı sırada ikincil eylemler olarak görünür ve dar alanda bir alt sıraya iner. Ardından anahtar kelime, düzenlenebilir kategori ve uygun kayıtlarda **Yığında Göster** gelir. TMDB’nin sağladığı türleri, yönetmeni veya yaratıcıları ve konu özetini bu kontrollerin altında göster.
 
-Xcode Canvas’ta **Action First** uygulamanın kullandığı düzeni örnek verilerle gösterir. **Saved Card**, **Split Columns**, **Editorial** ve **Stack First** karşılaştırma önizlemeleridir. **Trailer available** anahtarıyla fragman ve TMDB bağlantısı durumlarını karşılaştır. [SwiftUI önizlemeleri](Mindrop/Features/MemoryDetail/MediaDetailLayoutAlternativesPreview.swift)
+Xcode Canvas’ta **Action First** uygulamanın kullandığı düzeni örnek verilerle gösterir. **Trailer available** anahtarıyla fragman ve TMDB bağlantısı durumlarını karşılaştır. [Action First önizlemesi](Mindrop/Features/MemoryDetail/MediaActionFirstPreview.swift)
 
 ### Klasör içindeki küçük kayıt kartları
 
-Web ve YouTube küçük resimleri, harita görselleri ve eşleşmiş film veya dizi görselleri aynı kart düzenini kullanır. Film ve dizi kartlarında önce yatay görseli, o yüklenemezse afişi kullan. Görseli yüklenen kartlarda anahtar kelimeyi ve değeri iki ayrı satırda göster. İlk satırda anahtar kelime, ikinci satırda değer yer alır. Her biri tek satırla sınırlıdır. Görseli olmayan, bekleyen veya yüklenemeyen kartlar mevcut cam düzenini kullanır.
+Klasör içindeki kartlarda **Edge to Edge** düzenini kullan. Film ve dizilerde önce yatay görseli, gerekirse afişi göster. Web, YouTube ve harita görselleri de kartı kenardan kenara doldurur. Görselsiz ve yükleme bekleyen kartlarda kobalt yüzey kullanılır.
 
-Kartın yüksekliğini cam kartın ölçüsüne göre koru. Görseli en boy oranını koruyarak kartı kenardan kenara dolduracak şekilde ölçekle (`aspect fill`) ve taşan kısımları kart sınırında kırp. Anahtar kelimeyi ve değeri kartın en altına yerleştir. Karartma alt kenardan kart yüksekliğinin %75’i boyunca yukarı uzansın ve üst çeyreğin başladığı yerde tamamen saydamlaşsın. Metni gölgesiz göster.
+Kartın asgari yüksekliği standart yazı boyutunda 132 pt. Görselin alt bölümünü koyu bir gradyanla yumuşat. Anahtar kelimeyi kartın altında tek satırda ve %50 opaklıkta göster. Film veya dizi adını, varsa bağlantı başlığını, yoksa kayıt değerini iki satıra kadar göster. [Edge to Edge önizlemesi](Mindrop/Features/MemoryList/FolderRecordCardsPreview.swift)
 
 ### Klasör satırında görsel önizlemeler
 

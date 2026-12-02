@@ -31,9 +31,6 @@ struct MemoryDetailView: View {
     @Environment(\.sensitiveAccess) private var sensitiveAccess
     @Environment(\.detailArtworkLoader) private var artworkLoader
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    #if DEBUG
-    @Environment(\.mediaDetailPreviewLayout) private var mediaDetailPreviewLayout
-    #endif
 
     private var memory: Memory? {
         displayedMemory?.id == memoryID ? displayedMemory : repository.memory(id: memoryID)
@@ -99,48 +96,46 @@ struct MemoryDetailView: View {
                         .padding(.horizontal)
                         .padding(.top, -artworkTitleOverlap)
                 }
-                detailLayout(for: memory, hasMediaArtwork: showsMediaTitle, hasHeader: headerArtwork != nil) {
-                    if showsMediaTitle, let media {
-                        mediaActionFirst(for: memory, title: media.title, details: media.details, hasHeader: headerArtwork != nil)
-                    } else {
-                        FoldSpread(spacing: 18) {
-                            header(for: memory)
+                if showsMediaTitle, let media {
+                    mediaActionFirst(for: memory, title: media.title, details: media.details, hasHeader: headerArtwork != nil)
+                } else {
+                    FoldSpread(spacing: 18) {
+                        header(for: memory)
 
-                            expiry(for: memory)
+                        expiry(for: memory)
 
-                            valueCard(for: memory, url: url, preview: preview?.card)
+                        valueCard(for: memory, url: url, preview: preview?.card)
 
-                            if !memory.isDeleted, !memory.isSensitive, (memory.expiresAt ?? .distantFuture) > .now,
-                               case .suggestions(let titles) = memory.media, !titles.isEmpty {
-                                mediaSuggestions(titles, for: memory)
-                            }
-                        } secondary: {
-                            if canShow {
-                                Group {
-                                    if let url {
-                                        let action = LinkPreview.OpenAction(
-                                            originalURL: url,
-                                            kind: memory.isSensitive ? .web : MemoryLink(url: preview?.destination ?? url),
-                                            directions: preview?.directions
-                                        )
-                                        linkActions(for: memory, action: action)
-                                    } else {
-                                        actions(for: memory)
-                                    }
-                                }
-                                .frame(width: actionWidth, alignment: .leading)
-                            }
-
-                            if repository.isEligibleForStack(memory) {
-                                stackOption(for: memory)
-                                    .frame(width: actionWidth, alignment: .leading)
-                            }
+                        if !memory.isDeleted, !memory.isSensitive, (memory.expiresAt ?? .distantFuture) > .now,
+                           case .suggestions(let titles) = memory.media, !titles.isEmpty {
+                            mediaSuggestions(titles, for: memory)
                         }
-                        .onGeometryChange(for: CGFloat.self) { geometry in
-                            narrowsActions ? geometry.size.width : 0
-                        } action: { contentWidth = $0 }
-                        .padding()
+                    } secondary: {
+                        if canShow {
+                            Group {
+                                if let url {
+                                    let action = LinkPreview.OpenAction(
+                                        originalURL: url,
+                                        kind: memory.isSensitive ? .web : MemoryLink(url: preview?.destination ?? url),
+                                        directions: preview?.directions
+                                    )
+                                    linkActions(for: memory, action: action)
+                                } else {
+                                    actions(for: memory)
+                                }
+                            }
+                            .frame(width: actionWidth, alignment: .leading)
+                        }
+
+                        if repository.isEligibleForStack(memory) {
+                            stackOption(for: memory)
+                                .frame(width: actionWidth, alignment: .leading)
+                        }
                     }
+                    .onGeometryChange(for: CGFloat.self) { geometry in
+                        narrowsActions ? geometry.size.width : 0
+                    } action: { contentWidth = $0 }
+                    .padding()
                 }
             }
         }
@@ -421,21 +416,6 @@ struct MemoryDetailView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Double tap to copy to the clipboard")
-    }
-
-    @ViewBuilder
-    private func detailLayout<Content: View>(
-        for memory: Memory, hasMediaArtwork: Bool, hasHeader: Bool, @ViewBuilder content: () -> Content
-    ) -> some View {
-        #if DEBUG
-        if hasMediaArtwork, let preview = mediaDetailPreviewLayout?(memory, hasHeader) {
-            preview
-        } else {
-            content()
-        }
-        #else
-        content()
-        #endif
     }
 
     private func cachedHeaderArtwork(for sources: [LinkPreviewArtwork.Source]) -> HeaderArtwork? {

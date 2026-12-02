@@ -97,7 +97,7 @@ Verify that a unique IMDb match preserves the original URL and that a unique exa
 
 Open **Memory Detail Artwork** in Xcode Canvas to test backdrop, title logo, **Poster fallback**, and delayed or missing images. The film and TV scenarios use real TMDB artwork. [MemoryDetailArtworkPreview.swift](Mindrop/Features/MemoryDetail/MemoryDetailArtworkPreview.swift)
 
-**Action First** runs the app’s film and TV detail layout with preview data. Switch off **Trailer available** to verify that the main action opens the TMDB title page. [MediaDetailLayoutAlternativesPreview.swift](Mindrop/Features/MemoryDetail/MediaDetailLayoutAlternativesPreview.swift)
+**Action First** runs the app’s film and TV detail layout with preview data. Switch off **Trailer available** to verify that the main action opens the TMDB title page. [MediaActionFirstPreview.swift](Mindrop/Features/MemoryDetail/MediaActionFirstPreview.swift)
 
 Downloaded detail artwork uses a disk cache bounded to 128 files and 96 MiB. The folder thumbnail cache keeps up to 200 files and 8 MiB. HTTP freshness directives govern reuse, with a 24-hour default when the server gives no usable deadline. Map snapshots use the in-memory cache. Permanent deletion removes the record and its metadata from the live store. Shared artwork entries expire or are evicted independently.
 
