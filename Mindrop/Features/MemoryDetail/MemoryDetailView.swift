@@ -199,8 +199,24 @@ struct MemoryDetailView: View {
     /// Tapping the value copies it too, as it always has; the button below says so.
     @ViewBuilder
     private func valueCard(for memory: Memory, url: URL?, preview: LinkPreview.Card?) -> some View {
+        if sensitiveAccess.canShow(memory), case .matched(let title, let details) = memory.media,
+           let posterURL = title.posterURL {
+            Button {
+                copy(memory.value)
+            } label: {
+                MediaPosterCard(title: title, details: details, posterURL: posterURL, highlight: highlight)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Double tap to copy to the clipboard")
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            standardValueCard(for: memory, url: url, preview: preview)
+        }
+    }
+
+    private func standardValueCard(for memory: Memory, url: URL?, preview: LinkPreview.Card?) -> some View {
         let category = memory.category?.category
-        Group {
+        return Group {
             if sensitiveAccess.canShow(memory) {
                 if case .matched(let title, let details) = memory.media {
                     Button {

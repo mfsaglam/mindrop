@@ -10,20 +10,72 @@ struct MediaTitleRow: View {
         HStack(spacing: 12) {
             if let url = title.posterURL {
                 MediaPoster(source: .thumbnail(url), kind: title.id.kind)
+                    .frame(width: 44, height: 66)
+                    .clipShape(.rect(cornerRadius: 6))
                     .id(url)
                     .accessibilityHidden(true)
             }
-            VStack(alignment: .leading, spacing: 4) {
-                HighlightedText(title.formattedName, query: highlight ?? "")
-                    .font(.headline)
-                summary
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            MediaCaption(title: title, details: details, highlight: highlight)
         }
         .multilineTextAlignment(.leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+struct MediaPosterCard: View {
+    let title: MemoryMedia.Title
+    let details: MemoryMedia.Details?
+    let posterURL: URL
+    let highlight: String?
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 24)
+        Color.clear
+            .aspectRatio(2.0 / 3, contentMode: .fit)
+            .overlay {
+                MediaPoster(source: .thumbnail(posterURL), kind: title.id.kind)
+                    .id(posterURL)
+                    .accessibilityHidden(true)
+            }
+            .overlay(alignment: .bottomLeading) {
+                MediaCaption(title: title, details: details, highlight: highlight, overArtwork: true)
+                    .padding(20)
+                    .background {
+                        let edge = Color.black.opacity(0.82)
+                        LinearGradient(colors: [edge, .black.opacity(0.93)], startPoint: .top, endPoint: .bottom)
+                            .overlay(alignment: .top) {
+                                LinearGradient(colors: [.clear, edge], startPoint: .top, endPoint: .bottom)
+                                    .frame(height: 44)
+                                    .offset(y: -44)
+                            }
+                    }
+            }
+            .clipShape(shape)
+            .contentShape(shape)
+            .frame(maxWidth: 360)
+            .multilineTextAlignment(.leading)
+            .accessibilityElement(children: .combine)
+    }
+}
+
+private struct MediaCaption: View {
+    let title: MemoryMedia.Title
+    let details: MemoryMedia.Details?
+    let highlight: String?
+    var overArtwork = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: overArtwork ? 6 : 4) {
+            HighlightedText(title.formattedName, query: highlight, highlightsBackground: !overArtwork)
+                .font(overArtwork ? .title2.weight(.semibold) : .headline)
+                .lineLimit(overArtwork ? 3 : nil)
+            summary
+                .font(.subheadline)
+                .foregroundStyle(overArtwork ? Color.white.opacity(0.9) : .secondary)
+                .fixedSize(horizontal: false, vertical: overArtwork)
+        }
+        .foregroundStyle(overArtwork ? Color.white : .primary)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var summary: some View {
@@ -49,7 +101,7 @@ private struct MediaPoster: View {
     }
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 6)
+        Rectangle()
             .fill(.quaternary)
             .overlay {
                 if let image {
@@ -62,8 +114,6 @@ private struct MediaPoster: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .frame(width: 44, height: 66)
-            .clipShape(.rect(cornerRadius: 6))
             .task {
                 guard image == nil else { return }
                 let loaded = await LinkPreviewArtwork.detail(for: source)

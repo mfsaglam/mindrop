@@ -116,6 +116,8 @@ Apple Haritalar, Google Maps, Waze, Yandex Haritalar, HERE WeGo, OsmAnd ve OpenS
 
 İlk sürümde film detayında yapım adını ve süreyi, dizi detayında yapım adını ve toplam bölüm sayısını göster. Sezon ve bölüm listeleri, bölüm adları ve bunlara ait ayrıntılar sonraki bir sürüme bırakılır.
 
+Afişi olan eşleşmiş medya kayıtları aynı 2:3 dikey detay kartını kullanır. Afiş kartı kenardan kenara doldurur. Yapım adı ile film süresi veya dizinin toplam bölüm sayısı kartın alt kenarında, açık renkli afişlerde de okunabilmesi için yukarı doğru saydamlaşan koyu bir gradient üzerinde yer alır.
+
 Kayıt hemen kullanılabilir. Mindrop, film veya diziye işaret eden anahtar kelimeleri yerelde değerlendirir. Aramaya başlığı ve kullanıcı yazdıysa yılı dahil eder. Özgün veya yerelleştirilmiş başlık ile verilen yıl uyuştuğunda eşleşme güçlü sayılır. IMDb bağlantısında kimliği kullan ve özgün URL’yi koru. Hassas kayıtlarda medya sorgusu yapma. Eşleşmeyi ve ayrıntıları yerel diskte tut. Süreyi veya toplam bölüm sayısını yapım kimliğiyle al ve afişi ayrı olarak önbelleğe yükle.
 
 ### Klasör içindeki küçük kayıt kartları
