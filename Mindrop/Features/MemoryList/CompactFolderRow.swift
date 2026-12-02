@@ -5,6 +5,7 @@ struct CompactFolderRow: View {
     let title: Text
     let count: Int
     let artwork: [MemoryLinkPreview.Card.Artwork]
+    var localThumbnails: [MemoryLinkPreview.Card.Artwork: CGImage]? = nil
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -27,7 +28,7 @@ struct CompactFolderRow: View {
             }
             .layoutPriority(1)
 
-            FolderThumbnailStrip(sources: artwork)
+            FolderThumbnailStrip(sources: artwork, localThumbnails: localThumbnails)
         }
         .padding(.leading, 18)
         .padding(.trailing, 8)
@@ -62,10 +63,12 @@ struct FolderRowCount: View {
 private struct FolderThumbnailStrip: View {
     typealias Source = MemoryLinkPreview.Card.Artwork
     let sources: [Source]
+    let localThumbnails: [Source: CGImage]?
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var loadedImages: [Source: CGImage] = [:]
+    @State private var unavailable: Set<Source> = []
 
     private let side: CGFloat = 38
     private let overlap: CGFloat = 11
@@ -78,27 +81,31 @@ private struct FolderThumbnailStrip: View {
             let fitting = max(0, 1 + Int(((width - side - 2 * overhang) / (side - overlap)).rounded(.down)))
             let limit = dynamicTypeSize.isAccessibilitySize ? 1 : 4
             let visible = Array(sources.prefix(min(fitting, limit)))
-            let images = visible.compactMap { source in
-                loadedImages[source].map { (source, $0) }
-            }
-            let occupied = side + CGFloat(max(0, images.count - 1)) * (side - overlap) + 2 * overhang
+            let slots = visible.filter { !unavailable.contains($0) }
+            let occupied = side + CGFloat(max(0, slots.count - 1)) * (side - overlap) + 2 * overhang
 
             HStack(spacing: -overlap) {
-                ForEach(Array(images.enumerated().reversed()), id: \.element.0) { index, entry in
-                    tile(entry.1, source: entry.0)
-                        .rotationEffect(.degrees(index.isMultiple(of: 2) ? -8 : 8))
-                        .shadow(color: .black.opacity(0.24), radius: 2, x: 0, y: 1)
-                        .transition(.asymmetric(
-                            insertion: .opacity.combined(with: .scale(scale: 1.1)).combined(with: .offset(y: -5)),
-                            removal: .identity
-                        ))
+                ForEach(Array(slots.enumerated().reversed()), id: \.element) { index, source in
+                    Color.clear
+                        .frame(width: side, height: side)
+                        .overlay {
+                            if let image = loadedImages[source] {
+                                tile(image, source: source)
+                                    .rotationEffect(.degrees(index.isMultiple(of: 2) ? -8 : 8))
+                                    .shadow(color: .black.opacity(0.24), radius: 2, x: 0, y: 1)
+                                    .transition(.asymmetric(
+                                        insertion: .scale(scale: 1.35).combined(with: .opacity),
+                                        removal: .identity
+                                    ))
+                            }
+                        }
                 }
             }
             .padding(.horizontal, overhang)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: images.map(\.0))
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: slots.filter { loadedImages[$0] != nil })
             .mask {
-                if !images.isEmpty && width - occupied < fadeWidth {
+                if !slots.isEmpty && width - occupied < fadeWidth {
                     HStack(spacing: 0) {
                         LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
                             .frame(width: fadeWidth)
@@ -139,36 +146,37 @@ private struct FolderThumbnailStrip: View {
         guard !Task.isCancelled else { return }
         loadedImages = loadedImages.filter { visible.contains($0.key) }
         let pending = visible.filter { loadedImages[$0] == nil }
-        let cached = Dictionary(uniqueKeysWithValues: pending.compactMap { source in
-            LinkPreviewArtwork.cachedThumbnail(for: source).map { (source, $0) }
-        })
-        let clock = ContinuousClock()
-        var nextReveal = clock.now
-
-        func reveal(_ image: CGImage, for source: Source) async throws {
-            if !reduceMotion, nextReveal > clock.now {
-                try await clock.sleep(until: nextReveal)
+        var ready = Dictionary(uniqueKeysWithValues: pending.compactMap { source in
+            if let localThumbnails {
+                return localThumbnails[source].map { (source, $0) }
             }
-            try Task.checkCancellation()
-            loadedImages[source] = image
-            nextReveal = clock.now + .milliseconds(65)
-        }
+            return LinkPreviewArtwork.cachedThumbnail(for: source).map { (source, $0) }
+        })
 
         await withTaskGroup(of: (Source, CGImage?).self) { group in
-            for source in pending where cached[source] == nil {
-                group.addTask { (source, await LinkPreviewArtwork.thumbnail(for: source)) }
+            if localThumbnails == nil {
+                for source in pending where ready[source] == nil {
+                    group.addTask { (source, await LinkPreviewArtwork.thumbnail(for: source)) }
+                }
             }
 
-            do {
-                for source in pending {
-                    if let image = cached[source] { try await reveal(image, for: source) }
-                }
-                for await (source, image) in group {
-                    if let image { try await reveal(image, for: source) }
-                }
-            } catch {
-                group.cancelAll()
+            for await (source, image) in group {
+                ready[source] = image
             }
+        }
+
+        guard !Task.isCancelled else { return }
+        unavailable = Set(pending.filter { ready[$0] == nil })
+        let entering = pending.reversed().compactMap { source in
+            ready[source].map { (source, $0) }
+        }
+
+        for (index, entry) in entering.enumerated() {
+            if !reduceMotion, index > 0 {
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+            guard !Task.isCancelled else { return }
+            loadedImages[entry.0] = entry.1
         }
     }
 }
