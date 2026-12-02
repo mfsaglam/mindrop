@@ -17,6 +17,13 @@ struct MemoryDetailView: View {
     @State private var changeFailed = false
     @State private var contentWidth: CGFloat = 0
     @State private var unsavedPreview: (request: LinkPreview.Request, metadata: MemoryLinkPreview)?
+    @State private var dismissedSuggestion: DismissedSuggestion?
+
+    private struct DismissedSuggestion {
+        let memory: Memory
+        let titles: [MemoryMedia.Title]
+        let deadline: ContinuousClock.Instant
+    }
     private struct HeaderArtwork {
         let source: LinkPreviewArtwork.Source
         let image: CGImage
@@ -107,8 +114,15 @@ struct MemoryDetailView: View {
                         valueCard(for: memory, url: url, preview: preview?.card)
 
                         if !memory.isDeleted, !memory.isSensitive, (memory.expiresAt ?? .distantFuture) > .now,
-                           case .suggestions(let titles) = memory.media, !titles.isEmpty {
-                            mediaSuggestions(titles, for: memory)
+                           case .suggestions(let titles) = memory.media {
+                            let undo = dismissedSuggestion.flatMap { dismissal in
+                                dismissal.memory.id == memory.id && dismissal.memory.updatedAt == memory.updatedAt &&
+                                    dismissal.memory.keyword == memory.keyword && dismissal.memory.value == memory.value
+                                    ? dismissal : nil
+                            }
+                            if !titles.isEmpty || undo != nil {
+                                mediaSuggestions(titles, for: memory, undo: titles.isEmpty ? undo : nil)
+                            }
                         }
                     } secondary: {
                         if canShow {
@@ -561,12 +575,28 @@ struct MemoryDetailView: View {
         .glassEffect(.category(category ?? (url == nil ? nil : .link)), in: .rect(cornerRadius: 32, style: .continuous))
     }
 
-    private func mediaSuggestions(_ titles: [MemoryMedia.Title], for memory: Memory) -> some View {
+    private func mediaSuggestions(
+        _ titles: [MemoryMedia.Title], for memory: Memory, undo: DismissedSuggestion?
+    ) -> some View {
         let heading: LocalizedStringKey = titles.count == 1 ? "Did you mean?" : "Choose a match"
         return VStack(alignment: .leading, spacing: 8) {
-            Text(heading)
-                .font(.headline)
-                .accessibilityAddTraits(.isHeader)
+            HStack {
+                if !titles.isEmpty {
+                    Text(heading)
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                Spacer(minLength: 8)
+                SuggestionDismissButton(undoDeadline: undo?.deadline) {
+                    dismissSuggestions(titles, for: memory)
+                } onUndo: {
+                    if let undo { restoreSuggestions(undo) }
+                } onExpire: {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
+                        dismissedSuggestion = nil
+                    }
+                }
+            }
             ForEach(titles.prefix(3)) { title in
                 Button {
                     do {
@@ -590,6 +620,33 @@ struct MemoryDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func dismissSuggestions(_ titles: [MemoryMedia.Title], for memory: Memory) {
+        guard !titles.isEmpty else { return }
+        do {
+            guard let saved = try repository.saveMedia(.suggestions([]), for: memory) else { return }
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
+                dismissedSuggestion = DismissedSuggestion(
+                    memory: saved, titles: titles, deadline: SuggestionDismissButton.makeUndoDeadline()
+                )
+                displayedMemory = saved
+            }
+        } catch {
+            changeFailed = true
+        }
+    }
+
+    private func restoreSuggestions(_ dismissal: DismissedSuggestion) {
+        do {
+            let saved = try repository.saveMedia(.suggestions(dismissal.titles), for: dismissal.memory)
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
+                dismissedSuggestion = nil
+                if let saved { displayedMemory = saved }
+            }
+        } catch {
+            changeFailed = true
+        }
     }
 
     private func linkActions(for memory: Memory, action: LinkPreview.OpenAction) -> some View {

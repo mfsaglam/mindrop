@@ -122,6 +122,8 @@ Eşleşme ve ayrıntılar kayıt metadatasında saklanır. Afiş, logo ve yatay 
 
 Görseli olan film ve dizi kayıtları **Action First** düzenini kullanır. Başlığın hemen altında **Fragmanı İzle** ana eylemi yer alır. Kullanılabilir fragman bağlantısı yoksa bu düğme TMDB’de yapım sayfasını açar. Kopyala ve Paylaş aynı sırada ikincil eylemler olarak görünür ve dar alanda bir alt sıraya iner. Ardından anahtar kelime, düzenlenebilir kategori ve uygun kayıtlarda **Yığında Göster** gelir. TMDB’nin sağladığı türleri, yönetmeni veya yaratıcıları ve konu özetini bu kontrollerin altında göster.
 
+**Öneriyi kaldırma.** Tüm öneri türleri bölümün sağ ucundaki ortak Liquid Glass düğmesini kullanır. Öneri görünürken düğmede bir çarpı göster. Kullanıcı kaldırdığında öneriyi hemen gizle ve düğmeyi aynı yerde geri alma okuna dönüştür. Geri alma düğmesi beş saniye görünür. Basılırsa kaldırılan öneri aynen geri gelir, süre dolarsa düğme kaybolur. Kaldırma kaydın değerini veya kategorisini değiştirmez. [Ortak öneri düğmesi](Mindrop/App/SuggestionDismissButton.swift)
+
 Xcode Canvas’ta **Action First** uygulamanın kullandığı düzeni örnek verilerle gösterir. **Trailer available** anahtarıyla fragman ve TMDB bağlantısı durumlarını karşılaştır. [Action First önizlemesi](Mindrop/Features/MemoryDetail/MediaActionFirstPreview.swift)
 
 ### Klasör içindeki küçük kayıt kartları

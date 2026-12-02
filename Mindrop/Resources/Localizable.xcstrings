@@ -4677,6 +4677,16 @@
         }
       }
     },
+    "Dismiss Suggestions" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öneriyi Kaldır"
+          }
+        }
+      }
+    },
     "Done" : {
       "comment" : "Closes the settings screen.",
       "localizations" : {
@@ -15633,6 +15643,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dizi"
+          }
+        }
+      }
+    },
+    "Undo Dismissal" : {
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri Al"
           }
         }
       }

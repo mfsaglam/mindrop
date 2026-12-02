@@ -81,4 +81,20 @@ struct MemoryMediaTests {
                                              replacingValueWith: arrival.formattedName)
         #expect(saved?.category == memory.category)
     }
+
+    @Test("Dismissing and restoring suggestions preserves the original record")
+    func restoresDismissedSuggestions() throws {
+        let original = makeMemory(keyword: "film önerisi", value: "Arrival")
+        let (repository, store, _) = try makeRepository(memories: [original])
+        let suggestions = MemoryMedia.suggestions([arrival])
+        let proposed = try #require(try repository.saveMedia(suggestions, for: original))
+        let dismissed = try #require(try repository.saveMedia(.suggestions([]), for: proposed))
+        #expect(try store.load().first?.media == .suggestions([]))
+
+        let restored = try #require(try repository.saveMedia(suggestions, for: dismissed))
+        #expect(restored.media == suggestions)
+        #expect(restored.value == original.value)
+        #expect(restored.category == original.category)
+        #expect(try repository.saveMedia(suggestions, for: dismissed) == nil)
+    }
 }
