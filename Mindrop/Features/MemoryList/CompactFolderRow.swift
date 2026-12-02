@@ -2,6 +2,8 @@ import MindropCore
 import SwiftUI
 
 struct CompactFolderRow: View {
+    static let maximumThumbnailCount = 10
+
     let title: Text
     let count: Int
     let artwork: [LinkPreviewArtwork.StoredArtwork]
@@ -68,6 +70,7 @@ private struct FolderThumbnailStrip: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var loadedImages: [Source: CGImage] = [:]
     @State private var unavailable: Set<Source> = []
+    @State private var firstRevealDeadline: ContinuousClock.Instant?
 
     private let side: CGFloat = 38
     private let overlap: CGFloat = 11
@@ -78,7 +81,7 @@ private struct FolderThumbnailStrip: View {
         GeometryReader { geometry in
             let width = geometry.size.width
             let fitting = max(0, 1 + Int(((width - side - 2 * overhang) / (side - overlap)).rounded(.down)))
-            let limit = dynamicTypeSize.isAccessibilitySize ? 1 : 4
+            let limit = dynamicTypeSize.isAccessibilitySize ? 1 : CompactFolderRow.maximumThumbnailCount
             let visible = Array(sources.prefix(min(fitting, limit)))
             let slots = visible.filter { !unavailable.contains($0) }
             let occupied = side + CGFloat(max(0, slots.count - 1)) * (side - overlap) + 2 * overhang
@@ -122,7 +125,8 @@ private struct FolderThumbnailStrip: View {
     }
 
     private func tile(_ image: CGImage, source: Source) -> some View {
-        Color.clear
+        let shape = RoundedRectangle(cornerRadius: 7)
+        return Color.clear
             .overlay {
                 Image(decorative: image, scale: 1)
                     .resizable()
@@ -138,11 +142,17 @@ private struct FolderThumbnailStrip: View {
                         .offset(y: -4)
                 }
             }
-            .clipShape(.rect(cornerRadius: 7))
+            .clipShape(shape)
+            .overlay {
+                shape.strokeBorder(.white.opacity(0.24), lineWidth: 1)
+            }
     }
 
     private func load(_ visible: [Source]) async {
         guard !Task.isCancelled else { return }
+        let clock = ContinuousClock()
+        let deadline = firstRevealDeadline ?? clock.now.advanced(by: .seconds(1))
+        firstRevealDeadline = deadline
         loadedImages = loadedImages.filter { visible.contains($0.key) }
         let pending = visible.filter { loadedImages[$0] == nil }
         var ready = Dictionary(uniqueKeysWithValues: pending.compactMap { source in
@@ -170,9 +180,14 @@ private struct FolderThumbnailStrip: View {
             ready[source].map { (source, $0) }
         }
 
+        if !reduceMotion, !entering.isEmpty, clock.now < deadline {
+            try? await clock.sleep(until: deadline)
+        }
+
         for (index, entry) in entering.enumerated() {
             if !reduceMotion, index > 0 {
-                try? await Task.sleep(for: .milliseconds(200))
+                let interval = max(45, 100 - (index - 1) * 8)
+                try? await Task.sleep(for: .milliseconds(interval))
             }
             guard !Task.isCancelled else { return }
             loadedImages[entry.0] = entry.1

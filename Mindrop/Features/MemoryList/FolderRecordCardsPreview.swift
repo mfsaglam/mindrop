@@ -37,7 +37,7 @@ private struct FolderRecordCardsPreview: View {
     }
 }
 
-private struct FolderCardFixtures {
+struct FolderCardFixtures {
     let repository: MemoryRepository
     let records: [Memory]
 

@@ -257,7 +257,8 @@ struct MemoryListView: View {
             let id = repository.folders.folderID(for: memory.id)
             var summary = summaries[id, default: FolderSummary()]
             summary.count += 1
-            if summary.artwork.count < 4, let artwork = LinkPreviewArtwork.storedArtwork(for: memory),
+            if summary.artwork.count < CompactFolderRow.maximumThumbnailCount,
+               let artwork = LinkPreviewArtwork.storedArtwork(for: memory),
                !summary.artwork.contains(artwork) {
                 summary.artwork.append(artwork)
             }
