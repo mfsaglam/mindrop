@@ -144,6 +144,23 @@ Klasör adına öncelik ver. Görseller başlığa yaklaşınca şeridin yalnız
 
 Klasör listesi, gerekli küçük resmi önce RAM’den veya yerel görsel önbelleğinden yükler. Görünür satırda kaynak URL’si bilinen eksik bir görsel indirilir. Film ve diziler önce yatay görseli, gerekirse afişi kullanır. Satır açıldıktan en erken bir saniye sonra kartlar soldan sağa, 100 ms ile başlayan ve her adımda 8 ms kısalarak en az 45 ms’ye inen aralıklarla, konumları sabit kalırken %135 ölçekten normal boyuta küçülerek belirir. Hareketi Azalt açıkken doğrudan göster. Uzak görsellerin 132 × 132 px kopyaları, HTTP yanıtı önbelleğe izin verdiği sürece uygulamanın önbellek dizininde saklanır. Harita görüntüleri kare üretilir ve RAM’de geçici olarak tutulur.
 
+### Mac: yalnızca menü çubuğunda
+
+**Karar.** Mac’te Mindrop pencereli bir uygulama değil, yalnızca menü çubuğunda yaşayan bir araçtır. Dock’ta simgesi yoktur, ⌘Tab’da görünmez ve kütüphane penceresi açmaz. Mindrop menü çubuğu simgesinden veya genel klavye kısayolundan açılan tek bir panelden kullanılır. Mac kullanıcısı çoğunlukla teknik bir kullanıcıdır; klavyeyle yönetilen, arka planda hep hazır duran araçlara alışıktır. Mac’in işi iki şeydir: bilgi aklındayken **yeni kayıt eklemek** ve **Yığın’daki kayıtları görüp kopyalamak**. Kayıtları bulmak Mac’te de Spotlight’ın işidir; kütüphaneyi düzenlemek iPhone ve iPad’in, iCloud senkronizasyonu üzerinden.
+
+**İlk sürüm: Yeni Kayıt ve Yığın.** Panel küçük başlar.
+
+- **Açılış.** Panel menü çubuğu simgesine tıklayınca simgenin altında, genel kısayolla ekranın üst ortasında açılır. Uygulamayı öne getirmeden açılır, dışarı tıklayınca veya esc ile kapanır. Simge her zaman menü çubuğundadır; görünürlüğü bir ayar değildir. Çentikli ekranlarda kaybolmaması için tek ve küçük bir simge kullanılır; kısayol bu yüzden birinci erişim yoludur.
+- **Yığın.** Panel açıldığında Yığın’daki kayıtlar, anahtar kelime küçük ve değer belirgin olarak listelenir. Bir kayda tıklamak veya ↑ ↓ ile seçip ↩’ye basmak değeri kopyalar ve kısa “Kopyalandı” geri bildirimi verir. Hassas kayıtlar kilitli görünür ve mevcut Touch ID akışıyla açılır. Yığın boşken kısa bir açıklama Yığın’a iPhone veya iPad’den kayıt eklenebileceğini söyler.
+- **Yeni Kayıt.** ⌘N veya paneldeki Yeni Kayıt, panelden ayrılmadan anahtar kelime ve değer alanlarını açar. ⌘↩ kaydeder ve panel Yığın’a döner; esc vazgeçer. Panodaki metinle başlatma (⇧⌘V) ve sağ tık Hizmetler menüsünden kaydetme korunur. Kategori, süre ve hassasiyet seçenekleri iPhone’daki formla aynıdır.
+- **Ayarlar ve çıkış.** Panelin altında Ayarlar ve Çık eylemleri yer alır. Ayarlar iCloud senkronizasyonunu, kısayolu ve “Mac açılınca başlat” seçeneğini içerir.
+- **Hep açık.** Mindrop Mac’te sürekli çalışır; iCloud senkronizasyonu ve Spotlight indeksi bu sayede güncel kalır. İlk açılışta bir kez kısa bir tanıtım gösterilir: menü çubuğundaki simgeyi işaret eder, kısayolu gösterir ve “Mac açılınca başlat” seçeneğini önerir. Paylaşım menüsünden Mac’te kaydedilen kayıtlar, uygulamanın öne gelmesini beklemeden alınır.
+- **Kısayol.** Varsayılan genel kısayol **⌃⌘M**’dir (M: Mindrop). Genel kısayol bütün sistemde geçerli olduğundan, varsayılanın asıl işi yaygın araçlarla çakışmamaktır: ⌥Space Raycast, Alfred, ChatGPT ve Claude’un; ⇧⌘Space 1Password Quick Access’in; ⌃⌥Space birden çok klavye düzeninde giriş kaynağı değiştirmenin; ⌥⌘M çoğu uygulamada tüm pencereleri küçültmenin kısayoludur. Kullanıcı kısayolu Ayarlar’da ve ilk açılış tanıtımında değiştirebilir. Kısayol kaydedilemezse tanıtım bunu söyler ve başka bir kısayol ister.
+
+**Sonraki aşamalar.** İlk sürüm kullanıldıktan sonra değerlendirilecek: panelde arama ve sonuçtan kopyalama, son kullanılan kayıtlar, klasörlerde gezinme, kayıt detayı ve düzenleme, Son Silinenler.
+
+Bu karar uygulanana kadar yukarıdaki Mac pencere kuralları (kenar çubuğu, Mac’te sistem listesi, klasör araç çubuğu, 680 pt detay sütunu) mevcut sürümü anlatır; panel geldiğinde kaldırılır. Web sitesindeki ve App Store’daki Mac görselleri de panelle yenilenir.
+
 ## Cihazlar arasında erişim
 
 iCloud senkronizasyonu açık ve kullanılabilir olduğunda, aynı iCloud hesabındaki desteklenen iPhone, iPad ve Mac’ler arasında güncel kayıtlara erişilebilir. Bir cihazda kaydedip diğerinde bulmayı gösterirken tamamlanmış senkronizasyon durumunu ve o cihazdaki gerçek sonuç görünümünü kullan. iCloud yedeklemesini geri yüklenebilen tarihli bir kopya olarak anlat.
