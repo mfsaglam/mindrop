@@ -54,8 +54,8 @@ rules, never away from them.
    an in-memory fake in `MindropCore/Tests/MindropCoreTests/Support.swift`.
 3. **Business rules live in the package, not in the app target.** The app target has no
    test target; logic left there is untested. Views render state and forward intent.
-4. **No new responsibilities on `MemoryRepository` or `MindropSession`.** Both are already
-   too large (see the debt list). Add a focused type and have them delegate to it.
+4. **No new responsibilities on `MemoryRepository` or `MindropSession`.** Add a focused
+   type and have them delegate to it; to react to a change, `observe` the repository.
 5. **Keep the existing good habits:** inject time (`now`), route every cross-process write
    through `store.update` (the share extension and Save to Mindrop write the same file),
    expose background tasks (`indexingTask`) so tests await instead of sleeping, test with
@@ -68,16 +68,15 @@ rules, never away from them.
 
 Work on these is welcome; do them as separate, behaviour-preserving changes with tests green.
 
-1. ~~Domain and infrastructure in one target~~ — done: see the layer table. Left over:
-   `MindropCore` still does file I/O itself (`FileMemoryStore`, `CoordinatedFile`, and
-   `MemoryFolders`/`MemoryStack` persist their own JSON); `CloudSync` depends on the
-   concrete `MemoryRepository` rather than a port. Both fold into item 2.
-2. **`MemoryRepository` (≈900 lines) is a god object:** CRUD, queries, Stack, folders,
-   categorisation loop, Spotlight orchestration, Drive restore and duplicate detection,
-   the Mac share inbox, applying iCloud changes. Split out queries, categorisation,
-   backup/restore and remote-change application; replace the single-slot
-   `onLocalChange`/`onStackContentChange` closures with a change stream that Spotlight,
-   iCloud, widgets and the Watch subscribe to.
+1. ~~Domain and infrastructure in one target~~ — done: see the layer table.
+2. **`MemoryRepository` as a god object** — largely done. Every write now publishes one
+   `MemoryChange` through `observe`; Spotlight (`SpotlightUpdater`), categorisation
+   (`MemoryCategorization`), iCloud, Drive backups, widgets and the Watch subscribe to it.
+   Reading is `LibraryQuery`, backup rules `BackupMerge`, and `CloudSync` depends on the
+   `CloudSyncLibrary` port. Left: the repository (~730 lines) still owns folders and the
+   Stack and still does file I/O itself (`FileMemoryStore`, `CoordinatedFile`, and
+   `MemoryFolders`/`MemoryStack` persisting their own JSON). New behaviour that reacts to a
+   change belongs in a subscriber, not in the repository's write methods.
 3. **`MindropSession` (`Mindrop/App/MindropApp.swift`) mixes composition root, navigation
    and Drive backup orchestration** (NSMetadataQuery, retry loop, recovery rules). Move
    backup coordination into a testable type in the package; keep the session to wiring and

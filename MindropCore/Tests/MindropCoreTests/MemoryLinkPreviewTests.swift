@@ -37,7 +37,7 @@ struct MemoryLinkPreviewTests {
         let shared = makeMemory(keyword: "shared note")
         _ = try store.update { $0 + [shared] }
         var localChanges = 0
-        repository.onLocalChange = { localChanges += 1 }
+        repository.onLocalChange { localChanges += 1 }
         try repository.saveLinkPreview(preview, for: memory)
 
         let stored = try FileMemoryStore(url: file).load()

@@ -168,3 +168,19 @@ final class CategorizerStub: MemoryCategorizing, @unchecked Sendable {
         }
     }
 }
+
+extension MemoryRepository {
+    /// Calls `handler` after each change made on this device: what iCloud sync follows.
+    func onLocalChange(_ handler: @escaping () -> Void) {
+        observe { event in
+            if case .changed(let change) = event, change.isLocal { handler() }
+        }
+    }
+
+    /// Calls `handler` whenever what the Stack shows may have changed.
+    func onStackContentChange(_ handler: @escaping () -> Void) {
+        observe { event in
+            if case .stackContentChanged = event { handler() }
+        }
+    }
+}

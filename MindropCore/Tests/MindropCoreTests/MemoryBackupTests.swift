@@ -66,7 +66,7 @@ struct MemoryBackupTests {
         let snapshot = [older, unchanged, missing, expired]
         let backup = MemoryBackup(id: UUID(), createdAt: .now, memoryCount: snapshot.count)
         var reports = 0
-        repository.onLocalChange = { reports += 1 }
+        repository.onLocalChange { reports += 1 }
 
         #expect(try repository.restore(snapshot, from: backup) == 2)
         #expect(try repository.restore(snapshot, from: backup) == 0)
@@ -88,7 +88,7 @@ struct MemoryBackupTests {
         let backup = MemoryBackup(id: UUID(), createdAt: .now, memoryCount: 1)
         struct WriteFailure: Error {}
         store.saveError = WriteFailure()
-        repository.onLocalChange = { Issue.record("Failed restore notified iCloud") }
+        repository.onLocalChange { Issue.record("Failed restore notified iCloud") }
 
         #expect(throws: WriteFailure.self) {
             try repository.restore([memory], from: backup)

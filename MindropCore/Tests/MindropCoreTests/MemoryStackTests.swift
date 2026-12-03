@@ -79,7 +79,7 @@ struct MemoryStackTests {
         let travel = try #require(folders.custom.first)
         let (repository, store, _) = try makeRepository(folders: folders, stack: stack)
         var published = false
-        repository.onStackContentChange = { published = true }
+        repository.onStackContentChange { published = true }
         store.saveError = InMemoryMemoryStore.Failure.disk
 
         #expect(throws: InMemoryMemoryStore.Failure.disk) {
@@ -94,7 +94,7 @@ struct MemoryStackTests {
     func observesStackChanges() throws {
         let (repository, _, _) = try makeRepository()
         var lastPublished: [String] = []
-        repository.onStackContentChange = { [weak repository] in
+        repository.onStackContentChange { [weak repository] in
             lastPublished = repository?.stackMemories.map(\.value) ?? []
         }
 

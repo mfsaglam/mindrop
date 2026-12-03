@@ -221,7 +221,7 @@ struct DriveBackupsView: View {
 private struct BackupDuplicatesView: View {
     let repository: MemoryRepository
     @State private var selectedIDs: Set<UUID> = []
-    @State private var pending: [MemoryRepository.BackupDuplicate]?
+    @State private var pending: [BackupDuplicate]?
     @State private var saveFailed = false
 
     var body: some View {

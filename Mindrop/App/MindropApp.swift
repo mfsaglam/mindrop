@@ -251,8 +251,8 @@ final class MindropSession {
                 stack: stack
             )
             #if os(iOS)
-            repository.onStackContentChange = { [weak repository, stackWidgetPublisher, watchLink] in
-                guard let repository else { return }
+            repository.observe { [weak repository, stackWidgetPublisher, watchLink] event in
+                guard case .stackContentChanged = event, let repository else { return }
                 let snapshot = StackWidgetSnapshot(
                     records: repository.stackMemories.map(StackWidgetSnapshot.Record.init(memory:))
                 )
@@ -269,7 +269,9 @@ final class MindropSession {
             phase = .ready(repository)
             preparePreviews(in: repository)
             startCloudSync(for: repository)
-            repository.onLocalChange = { [weak self] in
+            // Registered only now: what loading and purging changed is sent once sync starts.
+            repository.observe { [weak self] event in
+                guard case .changed(let change) = event, change.isLocal else { return }
                 self?.cloudSync?.sendLocalChanges()
                 self?.refreshDriveBackups()
             }

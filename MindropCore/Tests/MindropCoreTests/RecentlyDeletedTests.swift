@@ -91,7 +91,7 @@ struct RecentlyDeletedTests {
     func localChangesReported() throws {
         let (repository, _, _) = try makeRepository()
         var reports = 0
-        repository.onLocalChange = { reports += 1 }
+        repository.onLocalChange { reports += 1 }
 
         let wifi = try repository.create(keyword: "wifi", value: "SuperFast2026!")
         #expect(reports == 1)

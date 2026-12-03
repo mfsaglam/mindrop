@@ -20,7 +20,13 @@ Mindrop/
 │       ├── ImageText.swift           lines read from a shared image, picking them into the details
 │       └── LibraryOrganization.swift folder, placement and Stack revisions, merged across devices
 │   └── Sources/MindropCore/          the library, and the ports the adapters implement
-│       ├── MemoryRepository.swift    the single owner of memories
+│       ├── MemoryRepository.swift    the single owner of memories; announces every change
+│       ├── MemoryChange.swift        what a change was, for everything that follows it
+│       ├── SpotlightUpdater.swift    Spotlight following those changes
+│       ├── MemoryCategorization.swift  asking the categorizer, one pass at a time
+│       ├── LibraryQuery.swift        what the list, a folder, Recently Deleted and the Stack show
+│       ├── BackupMerge.swift         merging a backup in, and finding copies older restores left
+│       ├── CloudSyncLibrary.swift    the port iCloud sync uses
 │       ├── MemoryStore.swift         JSON persistence in the App Group
 │       ├── CoordinatedFile.swift     cross-process safe file access
 │       ├── MemoryFolders.swift, MemoryStack.swift  folders and the Stack
@@ -872,7 +878,7 @@ metadata stays private.
 
 ## Tests
 
-179 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
+183 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
 and value validation, value preservation, file persistence across processes, Spotlight
 metadata, index recovery after failures, routing by UUID, missing memories, and share
 extension input, categorisation (automatic and manual, stale results, edits), and temporary

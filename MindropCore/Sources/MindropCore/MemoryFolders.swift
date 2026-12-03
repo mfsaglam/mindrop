@@ -13,7 +13,7 @@ public struct MemoryFolder: Codable, Identifiable, Sendable {
 @MainActor
 @Observable
 public final class MemoryFolders {
-    public static let generalID = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+    nonisolated public static let generalID = UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
 
     public enum ValidationError: Error {
         case emptyName

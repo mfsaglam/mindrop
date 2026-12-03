@@ -20,15 +20,21 @@ import os
 public final class CloudSync {
     nonisolated public static let containerIdentifier = CloudRecord.containerIdentifier
 
-    private let repository: MemoryRepository
+    private let library: any CloudSyncLibrary
     private let stateStore: CloudSyncStateStore
     private let containerIdentifier: String
     private var state: CloudSyncState
     private var engine: CKSyncEngine?
     private let log = Logger(subsystem: "mfsaglam.Mindrop", category: "icloud")
 
-    public init(repository: MemoryRepository, stateStore: CloudSyncStateStore, containerIdentifier: String = containerIdentifier) {
-        self.repository = repository
+    public convenience init(
+        repository: MemoryRepository, stateStore: CloudSyncStateStore, containerIdentifier: String = containerIdentifier
+    ) {
+        self.init(library: repository, stateStore: stateStore, containerIdentifier: containerIdentifier)
+    }
+
+    package init(library: any CloudSyncLibrary, stateStore: CloudSyncStateStore, containerIdentifier: String = containerIdentifier) {
+        self.library = library
         self.stateStore = stateStore
         self.containerIdentifier = containerIdentifier
         self.state = (try? stateStore.load()) ?? CloudSyncState()
@@ -71,13 +77,13 @@ public final class CloudSync {
     /// file transaction and must only read the in-memory library here.
     public func sendLocalChanges() {
         guard let engine else { return }
-        let pending = state.pendingChanges(for: repository.memories)
+        let pending = state.pendingChanges(for: library.memories)
         var changes: [CKSyncEngine.PendingRecordZoneChange] =
             pending.saves.map { .saveRecord(CloudRecord.recordID(for: $0)) }
             + pending.deletes.map { .deleteRecord(CloudRecord.recordID(for: $0)) }
         if state.library?.inbox.isEmpty != false {
             let known = state.library?.known ?? [:]
-            changes += repository.libraryRevisions.compactMap { id, revision in
+            changes += library.libraryRevisions.compactMap { id, revision in
                 known[id] == revision ? nil : .saveRecord(id.cloudID)
             }
         }
@@ -175,14 +181,14 @@ public final class CloudSync {
         let incoming = records.compactMap { record -> (CKRecord, Memory)? in
             guard let memory = CloudRecord.memory(from: record) else { return nil }
             // Fetching the same server version again must not undo a pending local deletion.
-            if repository.memory(id: memory.id) == nil, let known = state.known[memory.id],
+            if library.memory(id: memory.id) == nil, let known = state.known[memory.id],
                CloudSyncState.isSameInstant(known, memory.modifiedAt) { return nil }
             return (record, memory)
         }
         guard !incoming.isEmpty || !deletedIDs.isEmpty else { return }
         let applied: [UUID: Memory]
         do {
-            applied = try repository.applyRemote(incoming.map(\.1), deletedIDs: deletedIDs)
+            applied = try library.applyRemote(incoming.map(\.1), deletedIDs: deletedIDs)
         } catch {
             // Left as it is: the engine has already moved past these changes, but the next
             // change to the same memory, here or there, brings them in step again.
@@ -204,7 +210,7 @@ public final class CloudSync {
     private func applyLibraryInbox() {
         guard let inbox = state.library?.inbox, !inbox.isEmpty else { return }
         do {
-            try repository.applyRemoteLibrary(inbox.mapValues(\.value))
+            try library.applyRemoteLibrary(inbox.mapValues(\.value))
         } catch {
             log.error("Could not store library metadata from iCloud")
             return
@@ -284,7 +290,7 @@ public final class CloudSync {
     /// the save is dropped.
     private func record(for recordID: CKRecord.ID) -> CKRecord? {
         if let id = CloudLibraryRecord.ID(recordID) { return libraryRecord(for: id) }
-        guard let id = CloudRecord.memoryID(of: recordID), let memory = repository.memory(id: id) else {
+        guard let id = CloudRecord.memoryID(of: recordID), let memory = library.memory(id: id) else {
             engine?.state.remove(pendingRecordZoneChanges: [.saveRecord(recordID)])
             return nil
         }
@@ -296,7 +302,7 @@ public final class CloudSync {
 
     private func libraryRecord(for id: CloudLibraryRecord.ID) -> CKRecord? {
         guard state.library?.inbox[id] == nil else { return nil }
-        guard let value = repository.libraryRecord(for: id) else {
+        guard let value = library.libraryRecord(for: id) else {
             engine?.state.remove(pendingRecordZoneChanges: [.saveRecord(id.cloudID)])
             return nil
         }
