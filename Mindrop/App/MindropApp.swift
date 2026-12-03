@@ -315,9 +315,21 @@ final class MindropSession {
         previewPreparationTask?.cancel()
         previewPreparationTask = Task(priority: .utility) {
             async let links: Void = LinkPreview.prepareMissing(in: repository)
-            async let media: Void = MediaLookup.prepare(in: repository)
+            async let media: Void = Self.lookUpMedia(in: repository)
             _ = await (links, media)
         }
+    }
+
+    /// Film and TV titles, when a TMDB connection is configured.
+    private static func lookUpMedia(in repository: MemoryRepository) async {
+        guard let catalog = TMDBClient.configured else { return }
+        let lookup = MediaLookup(
+            repository: repository,
+            catalog: catalog,
+            refiner: AppleIntelligenceTitleRefiner(),
+            prefetchArtwork: { await LinkPreviewArtwork.prepare(.thumbnail($0)) }
+        )
+        await lookup.run()
     }
 
     /// Picks up memories the share extension added while the app was in the background,

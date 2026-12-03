@@ -49,22 +49,6 @@ struct MemoryAction {
         }
     }
 
-    /// A value that is a web address and nothing else; "example.com/menu" counts.
-    static func webAddress(in value: String) -> URL? {
-        guard !value.contains(where: \.isWhitespace) else { return nil }
-        if let url = URL(string: value), url.host() != nil,
-           ["http", "https"].contains(url.scheme?.lowercased()) {
-            return url
-        }
-        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue),
-              let match = detector.firstMatch(in: value, range: NSRange(value.startIndex..., in: value)),
-              match.range == NSRange(value.startIndex..., in: value),
-              let url = match.url,
-              ["http", "https"].contains(url.scheme?.lowercased())
-        else { return nil }
-        return url
-    }
-
     /// Apple Maps, routing to the address from where the user is.
     private static func directions(to address: String) -> URL? {
         var components = URLComponents(string: "https://maps.apple.com/")

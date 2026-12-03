@@ -2,7 +2,9 @@ import Foundation
 import MindropCore
 import MindropDomain
 
-nonisolated struct TMDBClient: Sendable {
+/// The TMDB adapter for `MediaCatalog`: through the Mindrop proxy in release builds, or
+/// straight to TMDB with a developer token in Debug.
+nonisolated struct TMDBClient: MediaCatalog {
     private let baseURL: URL
     private let token: String?
     private let language: String

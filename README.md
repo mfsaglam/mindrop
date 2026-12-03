@@ -15,7 +15,8 @@ Mindrop/
 │       ├── MemoryCategory.swift      the fixed categories, and the categorizer protocol
 │       ├── MemoryLifetime.swift      how long a temporary memory is kept
 │       ├── ValueLayout.swift         card/IBAN groups, recovery phrases, Wi-Fi QR payloads
-│       ├── ValueDetector.swift       phone numbers and addresses for Spotlight's buttons
+│       ├── ValueDetector.swift       phone numbers, addresses and web addresses in a value
+│       ├── MediaInput.swift          what a value gives a film and TV search: a title, a year, an IMDb link
 │       ├── SharedTextParser.swift    share sheet input → a value
 │       ├── ImageText.swift           lines read from a shared image, picking them into the details
 │       └── LibraryOrganization.swift folder, placement and Stack revisions, merged across devices
@@ -29,6 +30,7 @@ Mindrop/
 │       ├── CloudSyncLibrary.swift    the port iCloud sync uses
 │       ├── DriveBackupCoordinator.swift  finding, recovering, making and pruning Drive backups
 │       ├── DriveBackupPorts.swift    the ports it works through
+│       ├── MediaLookup.swift         film and TV lookup, and the catalog and title-correction ports
 │       ├── MemoryStore.swift         JSON persistence in the App Group
 │       ├── CoordinatedFile.swift     cross-process safe file access
 │       ├── MemoryFolders.swift, MemoryStack.swift  folders and the Stack
@@ -880,7 +882,7 @@ metadata stays private.
 
 ## Tests
 
-188 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
+199 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
 and value validation, value preservation, file persistence across processes, Spotlight
 metadata, index recovery after failures, routing by UUID, missing memories, and share
 extension input, categorisation (automatic and manual, stale results, edits), and temporary

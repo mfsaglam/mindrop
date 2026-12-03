@@ -28,8 +28,8 @@ depends only on targets above it, and the compiler enforces it:
 
 | Target | Holds | May import |
 |---|---|---|
-| `MindropDomain` | `Memory`, categories, lifetime, `ValueLayout`, media/link-preview models, library revisions | Foundation only |
-| `MindropCore` | `MemoryRepository`, `MemoryStore`, folders, Stack, Spotlight synchronisation and attributes, `DriveBackupCoordinator`, the ports, backup data types | + Observation, os, CryptoKit |
+| `MindropDomain` | `Memory`, categories, lifetime, `ValueLayout`, `ValueDetector`, `MediaInput`, media/link-preview models, library revisions | Foundation only |
+| `MindropCore` | `MemoryRepository`, `MemoryStore`, folders, Stack, Spotlight synchronisation and attributes, `DriveBackupCoordinator`, `MediaLookup`, the ports, backup data types | + Observation, os, CryptoKit |
 | `MindropSpotlight` | `CoreSpotlightIndexer`, `SpotlightRouter`, `MemoryRepository.live` | + CoreSpotlight |
 | `MindropCloud` | `CloudSync`, CloudKit records, CloudKit backups | + CloudKit |
 | `MindropBackup` | `DriveMemoryBackup` (iCloud Drive, Keychain key), `MetadataQueryDriveDiscovery` | + Security |
@@ -49,9 +49,10 @@ rules, never away from them.
    protocol owned by `MindropCore`. Never add a dependency from an inner target to an
    outer one; never make something `public` just to cross a layer — use `package`.
 2. **Ports for every outside service.** Existing ports: `MemoryStore`, `SpotlightIndexing`,
-   `SpotlightSyncStateStore`, `CloudSyncStateStore`, `MemoryCategorizing`. New outside
-   services (TMDB, link metadata, Drive backups, Watch link) get a port the same way, with
-   an in-memory fake in `MindropCore/Tests/MindropCoreTests/Support.swift`.
+   `SpotlightSyncStateStore`, `CloudSyncStateStore`, `MemoryCategorizing`,
+   `CloudSyncLibrary`, `DriveBackupStoring`, `DriveBackupDiscovering`, `MediaCatalog`,
+   `MediaTitleRefining`. Outside services still without one (link metadata, the Watch
+   link) get a port the same way, with an in-memory fake in `MindropCore/Tests/MindropCoreTests/Support.swift`.
 3. **Business rules live in the package, not in the app target.** The app target has no
    test target; logic left there is untested. Views render state and forward intent.
 4. **No new responsibilities on `MemoryRepository` or `MindropSession`.** Add a focused
@@ -81,9 +82,14 @@ Work on these is welcome; do them as separate, behaviour-preserving changes with
    (package) runs discovery, first-install recovery, automatic backups and pruning behind
    the `DriveBackupStoring` and `DriveBackupDiscovering` ports, with tests. The session
    still combines composition root and navigation; split it only if it grows again.
-4. **Infrastructure and rules inside `Mindrop/Features/MemoryDetail`:** `TMDBClient`,
-   `LinkPreviewMetadata`, `LinkPreviewCache`, `MediaLookup`/`MediaInput` (title parsing and
-   matching rules, untested). Move the rules into the package behind a media-catalog port.
+4. **Infrastructure and rules inside `Mindrop/Features/MemoryDetail`** — media done:
+   `MediaInput` (title and IMDb rules) is in `MindropDomain`, `MediaLookup` in
+   `MindropCore` behind the `MediaCatalog` and `MediaTitleRefining` ports, with tests;
+   `TMDBClient` and `AppleIntelligenceTitleRefiner` stay in the app as adapters, like
+   `AppleIntelligenceCategorizer`. Left: link previews. `LinkPreview` (the background loop
+   and fetching), `LinkPreviewMetadata` (HTML parsing) and `MemoryLink`/`MapLink` (URL
+   rules) are untested and mix rules with URLSession, MapKit and image work; move the
+   parsing and URL rules into the package and put fetching behind a port.
 5. **Views mutate the repository directly**, often with `try?` (24 files reference
    `MemoryRepository`). `MemoryDetailView` (≈900 lines) and `MemoryListView` (≈600) need
    feature models that own the actions and surface errors.

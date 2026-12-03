@@ -126,7 +126,7 @@ struct MemoryCard: View {
         if case .matched(let title, _) = memory.media {
             return title.name
         }
-        if let url = MemoryAction.webAddress(in: memory.value),
+        if let url = ValueDetector.webAddress(in: memory.value),
            let title = LinkPreview.storedPreview(for: memory, url: url)?.card?.title {
             return title
         }

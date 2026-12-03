@@ -30,6 +30,21 @@ public enum ValueDetector {
         return String(value[range])
     }
 
+    /// A value that is a web address and nothing else; "example.com/menu" counts.
+    public static func webAddress(in value: String) -> URL? {
+        guard !value.contains(where: \.isWhitespace) else { return nil }
+        if let url = URL(string: value), url.host() != nil,
+           ["http", "https"].contains(url.scheme?.lowercased()) {
+            return url
+        }
+        guard let match = firstMatch(of: .link, in: value),
+              match.range == NSRange(value.startIndex..., in: value),
+              let url = match.url,
+              ["http", "https"].contains(url.scheme?.lowercased())
+        else { return nil }
+        return url
+    }
+
     private static func firstMatch(of type: NSTextCheckingResult.CheckingType, in value: String) -> NSTextCheckingResult? {
         guard let detector = try? NSDataDetector(types: type.rawValue) else { return nil }
         return detector.firstMatch(in: value, range: NSRange(value.startIndex..., in: value))

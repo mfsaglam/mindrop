@@ -79,7 +79,7 @@ struct MemoryDetailView: View {
     private func content(for memory: Memory) -> some View {
         let narrowsActions = narrowsActions
         let canShow = sensitiveAccess.canShow(memory)
-        let url = canShow ? MemoryAction.webAddress(in: memory.value) : nil
+        let url = canShow ? ValueDetector.webAddress(in: memory.value) : nil
         let previewURL = memory.isSensitive || memory.deletedAt != nil ? nil : url
         let storedPreview = previewURL.flatMap { LinkPreview.storedPreview(for: memory, url: $0) }
         let request = storedPreview == nil ? previewURL.map { LinkPreview.Request(memory: memory, url: $0) } : nil

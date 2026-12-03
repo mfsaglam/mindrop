@@ -67,7 +67,7 @@ enum LinkPreviewArtwork {
             if let poster { return StoredArtwork(primary: poster) }
         }
         guard memory.linkPreview?.card?.artwork != nil,
-              let url = MemoryAction.webAddress(in: memory.value),
+              let url = ValueDetector.webAddress(in: memory.value),
               let source = LinkPreview.storedPreview(for: memory, url: url)?.card?.artwork else { return nil }
         return StoredArtwork(primary: source)
     }

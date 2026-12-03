@@ -76,7 +76,7 @@ enum LinkPreview {
             let now = Date.now
             let pending = memories.compactMap { memory -> Request? in
                 guard !memory.isSensitive, !memory.isDeleted, (memory.expiresAt ?? .distantFuture) > now,
-                      let url = MemoryAction.webAddress(in: memory.value),
+                      let url = ValueDetector.webAddress(in: memory.value),
                       storedPreview(for: memory, url: url) == nil else { return nil }
                 return Request(memory: memory, url: url)
             }
