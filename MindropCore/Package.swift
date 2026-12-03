@@ -9,8 +9,10 @@ import PackageDescription
 //   MindropSpotlight  Core Spotlight adapter, and the live repository configuration.
 //   MindropCloud      CloudKit adapters: iCloud sync and backups.
 //   MindropBackup     iCloud Drive backups, encrypted with a key in the Keychain.
+//   MindropFeatures   screen models: what a screen shows and what its actions do, without
+//                     SwiftUI, so they are testable here.
 //
-// The `MindropCore` product bundles all five so the app targets link a single product.
+// The `MindropCore` product bundles all six so the app targets link a single product.
 let package = Package(
     name: "MindropCore",
     defaultLocalization: "en",
@@ -18,7 +20,9 @@ let package = Package(
     products: [
         .library(
             name: "MindropCore",
-            targets: ["MindropDomain", "MindropCore", "MindropSpotlight", "MindropCloud", "MindropBackup"]
+            targets: [
+                "MindropDomain", "MindropCore", "MindropSpotlight", "MindropCloud", "MindropBackup", "MindropFeatures",
+            ]
         ),
         .library(name: "MindropSaveUI", targets: ["MindropSaveUI"]),
         .library(name: "MindropIntents", targets: ["MindropIntents"]),
@@ -30,6 +34,7 @@ let package = Package(
         .target(name: "MindropSpotlight", dependencies: ["MindropDomain", "MindropCore"]),
         .target(name: "MindropCloud", dependencies: ["MindropDomain", "MindropCore"]),
         .target(name: "MindropBackup", dependencies: ["MindropDomain", "MindropCore"]),
+        .target(name: "MindropFeatures", dependencies: ["MindropDomain", "MindropCore"]),
         .target(
             name: "MindropSaveUI",
             dependencies: ["MindropDomain", "MindropCore", "MindropSpotlight"],
@@ -41,7 +46,7 @@ let package = Package(
             name: "MindropCoreTests",
             dependencies: [
                 "MindropDomain", "MindropCore", "MindropSpotlight", "MindropCloud", "MindropBackup",
-                "MindropWidgetData",
+                "MindropFeatures", "MindropWidgetData",
             ]
         ),
     ]

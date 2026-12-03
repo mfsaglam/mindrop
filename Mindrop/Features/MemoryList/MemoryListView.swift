@@ -1,6 +1,7 @@
 #if os(iOS)
 import MindropCore
 import MindropDomain
+import MindropFeatures
 import MindropIntents
 import MindropWidgetData
 import StoreKit
@@ -26,9 +27,8 @@ struct MemoryListView: View {
 
     @State private var localQuery = ""
     @State private var isSearching = false
-    @State private var categoryFilter: MemoryCategory?
     @State private var sheet: Sheet?
-    @State private var changeFailed = false
+    @State private var model: MemoryListModel
     @State private var selectedIDs: Set<UUID>?
     @State private var pendingDeletion: [Memory] = []
     @State private var pendingFolderDeletion: MemoryFolder?
@@ -42,6 +42,23 @@ struct MemoryListView: View {
     @Environment(\.requestReview) private var requestReview
     @Environment(\.scenePhase) private var scenePhase
     private let newMemoryRequest = NewMemoryRequest.shared
+
+    init(
+        repository: MemoryRepository,
+        session: MindropSession,
+        folderID: UUID? = nil,
+        isSplitColumn: Bool = false,
+        isGlobalSearch: Bool = false,
+        folderPullFeedback: FolderPullFeedback
+    ) {
+        self.repository = repository
+        self.session = session
+        self.folderID = folderID
+        self.isSplitColumn = isSplitColumn
+        self.isGlobalSearch = isGlobalSearch
+        self.folderPullFeedback = folderPullFeedback
+        _model = State(initialValue: MemoryListModel(repository: repository, folderID: folderID))
+    }
 
     private var searchText: Binding<String> {
         isGlobalSearch ? Bindable(session).globalSearchQuery : $localQuery
@@ -70,30 +87,14 @@ struct MemoryListView: View {
         newMemoryRequest.isPending && (!isSplitColumn || isCurrentLibraryScreen)
     }
 
-    private var categories: [MemoryCategory] { repository.categories(in: folderID) }
-
-    /// The filter, unless its last memory has since left that category.
-    private var activeCategory: MemoryCategory? {
-        categoryFilter.flatMap { categories.contains($0) ? $0 : nil }
-    }
-
-    private var results: [Memory] {
-        repository.results(for: query, in: activeCategory, folderID: folderID)
-    }
-
-    /// Hidden while filtering by category: an expired memory is no longer really in one.
-    private var expiredResults: [Memory] {
-        activeCategory == nil ? repository.expiredResults(for: query, folderID: folderID) : []
-    }
+    private var categories: [MemoryCategory] { model.categories }
+    private var activeCategory: MemoryCategory? { model.activeCategory }
+    private var results: [Memory] { model.results(for: query) }
+    private var expiredResults: [Memory] { model.expiredResults(for: query) }
 
     private var isSelecting: Bool { selectedIDs != nil }
 
-    private var selectedMemories: [Memory] {
-        guard let folderID, let selectedIDs, !selectedIDs.isEmpty else { return [] }
-        return repository.memories.filter {
-            selectedIDs.contains($0.id) && !$0.isDeleted && repository.folders.folderID(for: $0.id) == folderID
-        }
-    }
+    private var selectedMemories: [Memory] { model.selectedMemories(selectedIDs) }
 
     /// Sections only once something is categorised: a list of nothing but "No Category"
     /// would just be the flat list with a heading.
@@ -103,10 +104,7 @@ struct MemoryListView: View {
 
     /// Nothing saved at all, not even expired: the list shows the Spotlight guide, which is
     /// also how a new user learns what Mindrop does.
-    private var hasNoMemories: Bool {
-        repository.results(for: "", folderID: folderID).isEmpty
-            && repository.expiredResults(for: "", folderID: folderID).isEmpty
-    }
+    private var hasNoMemories: Bool { model.isEmpty }
 
     var body: some View {
         let searchBeforePrimaryAction = isSplitColumn && UIDevice.current.userInterfaceIdiom == .phone
@@ -138,7 +136,7 @@ struct MemoryListView: View {
                         repository: repository, folderID: folderID, selection: selectedMemories,
                         requestDeletion: { pendingDeletion = $0 },
                         onSuccess: { selectedIDs = nil },
-                        onFailure: { changeFailed = true },
+                        onFailure: { model.changeFailed = true },
                         showsSelectionCount: true
                     )
                 } else {
@@ -230,18 +228,18 @@ struct MemoryListView: View {
         .onChange(of: session.pendingSearch, initial: true) { _, pending in
             guard folderID == nil, isCurrentLibraryScreen, let pending else { return }
             session.pendingSearch = nil
-            categoryFilter = nil
+            model.categoryFilter = nil
             searchText.wrappedValue = pending
             isSearching = true
         }
         .memoryDeletionAlert(for: $pendingDeletion, onDelete: delete)
         .folderDeletionAlert(for: $pendingFolderDeletion) { folder in
-            change { try repository.deleteFolder(folder.id) }
+            model.deleteFolder(folder)
         }
         .emptyTrashAlert(isPresented: $isConfirmingEmptyTrash, repository: repository) { _ in
-            changeFailed = true
+            model.changeFailed = true
         }
-        .alert("Couldn’t save", isPresented: $changeFailed) {
+        .alert("Couldn’t save", isPresented: $model.changeFailed) {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Please try again.")
@@ -254,19 +252,17 @@ struct MemoryListView: View {
     }
 
     private var folderList: some View {
-        let summaries = repository.results(for: "").reduce(into: [UUID: FolderSummary]()) { summaries, memory in
-            let id = repository.folders.folderID(for: memory.id)
-            var summary = summaries[id, default: FolderSummary()]
-            summary.count += 1
-            if summary.artwork.count < CompactFolderRow.maximumThumbnailCount,
-               let artwork = LinkPreviewArtwork.storedArtwork(for: memory),
-               !summary.artwork.contains(artwork) {
-                summary.artwork.append(artwork)
+        let summaries = model.memoriesByFolder.mapValues { memories in
+            var summary = FolderSummary(count: memories.count)
+            for memory in memories where summary.artwork.count < CompactFolderRow.maximumThumbnailCount {
+                if let artwork = LinkPreviewArtwork.storedArtwork(for: memory), !summary.artwork.contains(artwork) {
+                    summary.artwork.append(artwork)
+                }
             }
-            summaries[id] = summary
+            return summary
         }
         let general = summaries[MemoryFolders.generalID, default: FolderSummary()]
-        let deletedCount = repository.deletedMemories.count
+        let deletedCount = model.deletedCount
         return LazyVStack(spacing: 10) {
             stackPreview(repository.stackMemories)
                 .padding(.bottom, 6)
@@ -391,7 +387,7 @@ struct MemoryListView: View {
     @ViewBuilder
     private var memoryGrid: some View {
         if folderID == MemoryFolders.generalID, hasNoMemories, query.isEmpty,
-           repository.results(for: "").isEmpty, repository.expiredResults(for: "").isEmpty {
+           model.libraryIsEmpty {
             SpotlightGuide(newMemory: createMemory)
         }
 
@@ -464,13 +460,13 @@ struct MemoryListView: View {
         guard !Task.isCancelled, reviewRequestID == scheduledID else { return }
         reviewRequestID = nil
         guard scenePhase == .active, isCurrentLibraryScreen, sheet == nil, !isSearching, !isSelecting,
-              !changeFailed, pendingDeletion.isEmpty, pendingFolderDeletion == nil, !isConfirmingEmptyTrash else { return }
+              !model.changeFailed, pendingDeletion.isEmpty, pendingFolderDeletion == nil, !isConfirmingEmptyTrash else { return }
         AppReviewPrompt.requestIfEligible { requestReview() }
     }
 
     private var categoryMenu: some View {
         Menu {
-            Picker("Category", selection: $categoryFilter) {
+            Picker("Category", selection: $model.categoryFilter) {
                 Label("All", systemImage: "line.3.horizontal.decrease").tag(MemoryCategory?.none)
                 ForEach(categories, id: \.self) { category in
                     category.menuLabel.tag(Optional(category))
@@ -495,7 +491,7 @@ struct MemoryListView: View {
         } else if !query.isEmpty {
             ContentUnavailableView.search(text: query)
         } else if folderID != MemoryFolders.generalID
-                    || !repository.results(for: "").isEmpty || !repository.expiredResults(for: "").isEmpty {
+                    || !model.libraryIsEmpty {
             ContentUnavailableView("No Memories", systemImage: "folder")
         }
     }
@@ -515,9 +511,9 @@ struct MemoryListView: View {
                             Label("Copy", systemImage: "document.on.document")
                         }
                     }
-                    if repository.isEligibleForStack(memory), !repository.isInStack(memory.id) {
+                    if model.canAddToStack(memory) {
                         Button("Add to Stack", systemImage: "square.stack") {
-                            change { try repository.setStackMembership([memory.id], included: true) }
+                            model.addToStack(memory)
                         }
                     }
                     moveMenu(for: memory)
@@ -559,7 +555,7 @@ struct MemoryListView: View {
         if !repository.folders.custom.isEmpty {
             let source = repository.folders.folderID(for: memory.id)
             MoveToFolderMenu(folders: repository.folders, sourceFolderID: source) { id in
-                change { try repository.move(memory, to: id) }
+                model.move(memory, to: id)
             }
         }
     }
@@ -575,24 +571,12 @@ struct MemoryListView: View {
 
     /// Brings an expired memory back for good, not on a new timer.
     private func recover(_ memory: Memory) {
-        change { try repository.setExpiry(nil, for: memory) }
+        model.recover(memory)
     }
 
     private func delete(_ ids: [UUID]) {
-        change {
-            try repository.delete(ids: ids)
-            selectedIDs = nil
-        }
+        if model.delete(ids: ids) { selectedIDs = nil }
     }
-
-    private func change(_ action: () throws -> Void) {
-        do {
-            try action()
-        } catch {
-            changeFailed = true
-        }
-    }
-
 }
 
 private extension View {

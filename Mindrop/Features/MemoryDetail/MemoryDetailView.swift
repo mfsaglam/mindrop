@@ -1,6 +1,6 @@
 import MindropCore
 import MindropDomain
-import Observation
+import MindropFeatures
 import SwiftUI
 
 struct MemoryDetailView: View {
@@ -12,19 +12,19 @@ struct MemoryDetailView: View {
     var narrowsActions = false
     private let valueCardShape = RoundedRectangle(cornerRadius: 32, style: .continuous)
 
-    @State private var displayedMemory: Memory?
+    @State private var model: MemoryDetailModel
     @State private var isEditing = false
     @State private var didCopy = false
     @State private var copyCount = 0
-    @State private var changeFailed = false
     @State private var contentWidth: CGFloat = 0
     @State private var unsavedPreview: (request: LinkPreview.Request, metadata: MemoryLinkPreview)?
-    @State private var dismissedSuggestion: DismissedSuggestion?
 
-    private struct DismissedSuggestion {
-        let memory: Memory
-        let titles: [MemoryMedia.Title]
-        let deadline: ContinuousClock.Instant
+    init(repository: MemoryRepository, memoryID: UUID, highlight: String? = nil, narrowsActions: Bool = false) {
+        self.repository = repository
+        self.memoryID = memoryID
+        self.highlight = highlight
+        self.narrowsActions = narrowsActions
+        _model = State(initialValue: MemoryDetailModel(repository: repository))
     }
     private struct HeaderArtwork {
         let source: LinkPreviewArtwork.Source
@@ -42,7 +42,7 @@ struct MemoryDetailView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var memory: Memory? {
-        displayedMemory?.id == memoryID ? displayedMemory : repository.memory(id: memoryID)
+        model.memory(id: memoryID)
     }
 
     private var actionWidth: CGFloat? {
@@ -66,10 +66,7 @@ struct MemoryDetailView: View {
         .memoryScreenBackground(usesGradient: true)
         .task(id: memoryID) {
             // Keep the open page in step with enrichment and edits from outside this screen.
-            for await updated in Observations({ repository.memory(id: memoryID) }) {
-                guard !Task.isCancelled else { return }
-                displayedMemory = updated
-            }
+            await model.follow(id: memoryID)
         }
     }
 
@@ -117,11 +114,7 @@ struct MemoryDetailView: View {
 
                         if !memory.isDeleted, !memory.isSensitive, (memory.expiresAt ?? .distantFuture) > .now,
                            case .suggestions(let titles) = memory.media {
-                            let undo = dismissedSuggestion.flatMap { dismissal in
-                                dismissal.memory.id == memory.id && dismissal.memory.updatedAt == memory.updatedAt &&
-                                    dismissal.memory.keyword == memory.keyword && dismissal.memory.value == memory.value
-                                    ? dismissal : nil
-                            }
+                            let undo = model.undoableDismissal(for: memory)
                             if !titles.isEmpty || undo != nil {
                                 mediaSuggestions(titles, for: memory, undo: titles.isEmpty ? undo : nil)
                             }
@@ -143,7 +136,7 @@ struct MemoryDetailView: View {
                             .frame(width: actionWidth, alignment: .leading)
                         }
 
-                        if repository.isEligibleForStack(memory) {
+                        if model.isEligibleForStack(memory) {
                             stackToggle(for: memory)
                                 .frame(width: actionWidth, alignment: .leading)
                         }
@@ -195,7 +188,7 @@ struct MemoryDetailView: View {
         // Opening a sensitive memory, from the list or from Spotlight, is asking to see it.
         // Opening any memory is using it, which Spotlight's ranking hears about.
         .task(id: memoryID) {
-            repository.recordUse(of: memory)
+            model.recordUse(of: memory)
             if memory.isSensitive { await sensitiveAccess.unlock() }
         }
         .task(id: request) {
@@ -210,7 +203,7 @@ struct MemoryDetailView: View {
             unsavedPreview = (request, preview)
         }
         .sensoryFeedback(.success, trigger: copyCount)
-        .alert("Couldn’t save", isPresented: $changeFailed) {
+        .alert("Couldn’t save", isPresented: $model.changeFailed) {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Please try again.")
@@ -219,14 +212,8 @@ struct MemoryDetailView: View {
 
     private func stackToggle(for memory: Memory) -> some View {
         Toggle("Show in Stack", isOn: Binding(
-            get: { repository.isInStack(memory.id) },
-            set: { included in
-                do {
-                    try repository.setStackMembership([memory.id], included: included)
-                } catch {
-                    changeFailed = true
-                }
-            }
+            get: { model.isInStack(memory) },
+            set: { model.setInStack($0, for: memory) }
         ))
         .toggleStyle(.switch)
         .tint(Color(.brandCobalt))
@@ -253,7 +240,7 @@ struct MemoryDetailView: View {
                 }
             }
             expiry(for: memory)
-            if repository.isEligibleForStack(memory) {
+            if model.isEligibleForStack(memory) {
                 stackToggle(for: memory)
             }
             if let presentation = title.presentation {
@@ -571,7 +558,7 @@ struct MemoryDetailView: View {
     }
 
     private func mediaSuggestions(
-        _ titles: [MemoryMedia.Title], for memory: Memory, undo: DismissedSuggestion?
+        _ titles: [MemoryMedia.Title], for memory: Memory, undo: MemoryDetailModel.DismissedSuggestion?
     ) -> some View {
         let heading: LocalizedStringKey = titles.count == 1 ? "Did you mean?" : "Choose a match"
         return VStack(alignment: .leading, spacing: 0) {
@@ -583,13 +570,14 @@ struct MemoryDetailView: View {
                 }
                 Spacer(minLength: 8)
                 SuggestionDismissButton(undoDeadline: undo?.deadline) {
-                    dismissSuggestions(titles, for: memory)
-                } onUndo: {
-                    if let undo { restoreSuggestions(undo) }
-                } onExpire: {
-                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
-                        dismissedSuggestion = nil
+                    withAnimation(suggestionAnimation) {
+                        model.dismissSuggestions(titles, for: memory, undoUntil: SuggestionDismissButton.makeUndoDeadline())
                     }
+                } onUndo: {
+                    guard undo != nil else { return }
+                    withAnimation(suggestionAnimation) { model.undoDismissal() }
+                } onExpire: {
+                    withAnimation(suggestionAnimation) { model.forgetDismissal() }
                 }
             }
             .padding(.leading, 18)
@@ -598,11 +586,7 @@ struct MemoryDetailView: View {
                 ForEach(titles.prefix(3)) { title in
                     Divider()
                     Button {
-                        do {
-                            try MediaLookup.select(title, for: memory, in: repository)
-                        } catch {
-                            changeFailed = true
-                        }
+                        model.select(title, for: memory)
                     } label: {
                         HStack(spacing: 8) {
                             MediaTitleRow(title: title)
@@ -629,31 +613,8 @@ struct MemoryDetailView: View {
         }
     }
 
-    private func dismissSuggestions(_ titles: [MemoryMedia.Title], for memory: Memory) {
-        guard !titles.isEmpty else { return }
-        do {
-            guard let saved = try repository.saveMedia(.suggestions([]), for: memory) else { return }
-            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
-                dismissedSuggestion = DismissedSuggestion(
-                    memory: saved, titles: titles, deadline: SuggestionDismissButton.makeUndoDeadline()
-                )
-                displayedMemory = saved
-            }
-        } catch {
-            changeFailed = true
-        }
-    }
-
-    private func restoreSuggestions(_ dismissal: DismissedSuggestion) {
-        do {
-            let saved = try repository.saveMedia(.suggestions(dismissal.titles), for: dismissal.memory)
-            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
-                dismissedSuggestion = nil
-                if let saved { displayedMemory = saved }
-            }
-        } catch {
-            changeFailed = true
-        }
+    private var suggestionAnimation: Animation? {
+        reduceMotion ? nil : .easeInOut(duration: 0.22)
     }
 
     private func linkActions(for memory: Memory, action: LinkPreview.OpenAction) -> some View {
@@ -837,11 +798,7 @@ struct MemoryDetailView: View {
     }
 
     private func setExpiry(_ expiresAt: Date?, for memory: Memory) {
-        do {
-            try repository.setExpiry(expiresAt, for: memory)
-        } catch {
-            changeFailed = true
-        }
+        model.setExpiry(expiresAt, for: memory)
     }
 
     #if os(iOS)
@@ -894,13 +851,9 @@ struct MemoryDetailView: View {
     /// while Apple Intelligence decides.
     private func categoryBinding(for memory: Memory) -> Binding<MemoryCategory?> {
         Binding {
-            memory.category?.source == .manual ? memory.category?.category : nil
+            model.chosenCategory(of: memory)
         } set: { category in
-            do {
-                try repository.setCategory(category, for: memory)
-            } catch {
-                changeFailed = true
-            }
+            model.setCategory(category, for: memory)
         }
     }
 

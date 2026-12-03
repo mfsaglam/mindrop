@@ -42,6 +42,7 @@ Mindrop/
 │   └── Sources/MindropSpotlight/     Core Spotlight: the indexer, routing results back, `MemoryRepository.live`
 │   └── Sources/MindropCloud/         CloudKit: iCloud sync and backups
 │   └── Sources/MindropBackup/        encrypted iCloud Drive backups, and finding them with a metadata query
+│   └── Sources/MindropFeatures/      screen models for the detail screen and the library list, without SwiftUI
 │   └── Sources/MindropIntents/       NewMemoryIntent, shared by the app and MindropControls
 │   └── Sources/MindropSaveUI/        the save form, shared by both extensions
 │       ├── ImageLinesSection.swift      an image's lines as pills, also used by the app's editor
@@ -882,7 +883,7 @@ metadata stays private.
 
 ## Tests
 
-199 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
+207 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
 and value validation, value preservation, file persistence across processes, Spotlight
 metadata, index recovery after failures, routing by UUID, missing memories, and share
 extension input, categorisation (automatic and manual, stale results, edits), and temporary

@@ -33,8 +33,9 @@ depends only on targets above it, and the compiler enforces it:
 | `MindropSpotlight` | `CoreSpotlightIndexer`, `SpotlightRouter`, `MemoryRepository.live` | + CoreSpotlight |
 | `MindropCloud` | `CloudSync`, CloudKit records, CloudKit backups | + CloudKit |
 | `MindropBackup` | `DriveMemoryBackup` (iCloud Drive, Keychain key), `MetadataQueryDriveDiscovery` | + Security |
+| `MindropFeatures` | Screen models: `MemoryDetailModel`, `MemoryListModel` | + Observation (no SwiftUI) |
 
-The `MindropCore` *product* bundles all five, so Xcode targets link one product and import
+The `MindropCore` *product* bundles all six, so Xcode targets link one product and import
 the modules they use. The app target has `MemberImportVisibility` on: a file must import
 every module whose members it touches. Cross-target internals use `package` access, which
 stays invisible to the app and extensions.
@@ -54,7 +55,8 @@ rules, never away from them.
    `MediaTitleRefining`. Outside services still without one (link metadata, the Watch
    link) get a port the same way, with an in-memory fake in `MindropCore/Tests/MindropCoreTests/Support.swift`.
 3. **Business rules live in the package, not in the app target.** The app target has no
-   test target; logic left there is untested. Views render state and forward intent.
+   test target; logic left there is untested. Views render state and forward intent; a
+   screen with real logic gets a model in `MindropFeatures`.
 4. **No new responsibilities on `MemoryRepository` or `MindropSession`.** Add a focused
    type and have them delegate to it; to react to a change, `observe` the repository.
 5. **Keep the existing good habits:** inject time (`now`), route every cross-process write
@@ -90,8 +92,12 @@ Work on these is welcome; do them as separate, behaviour-preserving changes with
    and fetching), `LinkPreviewMetadata` (HTML parsing) and `MemoryLink`/`MapLink` (URL
    rules) are untested and mix rules with URLSession, MapKit and image work; move the
    parsing and URL rules into the package and put fetching behind a port.
-5. **Views mutate the repository directly**, often with `try?` (24 files reference
-   `MemoryRepository`). `MemoryDetailView` (≈900 lines) and `MemoryListView` (≈600) need
-   feature models that own the actions and surface errors.
+5. **Screen logic in views** — done for the two largest screens. The first review
+   overstated this: views already reported failures through a "Couldn't save" alert,
+   rarely `try?`. What was missing was testable screen logic. `MemoryDetailModel` and
+   `MemoryListModel` in `MindropFeatures` now own the actions, the failure flag, the
+   suggestion dismiss/undo rule and the list's filtering and folder grouping, with tests.
+   Left: `MacLibraryView`, `SplitLibraryView`, `RecentlyDeleted` and the editor still call
+   the repository directly; move them to a model when they next change.
 6. **No CI for code.** `.github/workflows` only deploys the website; add a macOS job that
    runs the package tests.
