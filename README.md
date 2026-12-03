@@ -27,6 +27,8 @@ Mindrop/
 │       ├── LibraryQuery.swift        what the list, a folder, Recently Deleted and the Stack show
 │       ├── BackupMerge.swift         merging a backup in, and finding copies older restores left
 │       ├── CloudSyncLibrary.swift    the port iCloud sync uses
+│       ├── DriveBackupCoordinator.swift  finding, recovering, making and pruning Drive backups
+│       ├── DriveBackupPorts.swift    the ports it works through
 │       ├── MemoryStore.swift         JSON persistence in the App Group
 │       ├── CoordinatedFile.swift     cross-process safe file access
 │       ├── MemoryFolders.swift, MemoryStack.swift  folders and the Stack
@@ -37,7 +39,7 @@ Mindrop/
 │       └── SpotlightSyncState.swift  what is known about the index between launches, usage
 │   └── Sources/MindropSpotlight/     Core Spotlight: the indexer, routing results back, `MemoryRepository.live`
 │   └── Sources/MindropCloud/         CloudKit: iCloud sync and backups
-│   └── Sources/MindropBackup/        encrypted iCloud Drive backups
+│   └── Sources/MindropBackup/        encrypted iCloud Drive backups, and finding them with a metadata query
 │   └── Sources/MindropIntents/       NewMemoryIntent, shared by the app and MindropControls
 │   └── Sources/MindropSaveUI/        the save form, shared by both extensions
 │       ├── ImageLinesSection.swift      an image's lines as pills, also used by the app's editor
@@ -878,7 +880,7 @@ metadata stays private.
 
 ## Tests
 
-183 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
+188 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
 and value validation, value preservation, file persistence across processes, Spotlight
 metadata, index recovery after failures, routing by UUID, missing memories, and share
 extension input, categorisation (automatic and manual, stale results, edits), and temporary

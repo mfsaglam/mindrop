@@ -5,19 +5,9 @@ import MindropCore
 import MindropDomain
 import Security
 
-public actor DriveMemoryBackup {
-    public enum LatestBackup: Sendable {
-        case notFound
-        case downloading
-        case ready(DriveBackupSnapshot)
-    }
-
-    public struct Status: Sendable {
-        public let lastUploadedAt: Date?
-        public let uploadPending: Bool
-        public let uploadError: String?
-    }
-
+/// iCloud Drive backups: encrypted library snapshots in the app's Drive folder, with the
+/// key in the iCloud Keychain.
+public actor DriveMemoryBackup: DriveBackupStoring {
     private struct Receipt: Codable {
         let name: String
         let createdAt: Date
@@ -95,25 +85,25 @@ public actor DriveMemoryBackup {
         return true
     }
 
-    public func status() throws -> Status {
+    public func status() throws -> DriveBackupStatus {
         let token = try currentIdentity()
         guard matchesStoredIdentity(token) else { throw DriveBackupError.accountChanged }
         var history = loadHistory()
         guard let latest = history.latest else {
-            return Status(lastUploadedAt: history.lastUploadedAt, uploadPending: false, uploadError: nil)
+            return DriveBackupStatus(lastUploadedAt: history.lastUploadedAt, uploadPending: false, uploadError: nil)
         }
         let url = try backupDirectory().appending(path: latest.name)
         guard files.fileExists(atPath: url.path) else {
-            return Status(lastUploadedAt: history.lastUploadedAt, uploadPending: false, uploadError: nil)
+            return DriveBackupStatus(lastUploadedAt: history.lastUploadedAt, uploadPending: false, uploadError: nil)
         }
         let values = try url.resourceValues(forKeys: [.ubiquitousItemIsUploadedKey, .ubiquitousItemUploadingErrorKey])
         if values.ubiquitousItemIsUploaded == true {
             history.lastUploadedAt = latest.createdAt
             saveHistory(history)
-            return Status(lastUploadedAt: latest.createdAt, uploadPending: false, uploadError: nil)
+            return DriveBackupStatus(lastUploadedAt: latest.createdAt, uploadPending: false, uploadError: nil)
         }
         let error = values.ubiquitousItemUploadingError?.localizedDescription
-        return Status(lastUploadedAt: history.lastUploadedAt, uploadPending: error == nil, uploadError: error)
+        return DriveBackupStatus(lastUploadedAt: history.lastUploadedAt, uploadPending: error == nil, uploadError: error)
     }
 
     public func open(_ url: URL) throws -> DriveBackupSnapshot {
@@ -123,13 +113,13 @@ public actor DriveMemoryBackup {
         return try DriveBackupCodec.open(data, key: BackupKeychain.load)
     }
 
-    public func latestBackup(discovered: [URL]) throws -> LatestBackup {
+    public func latestBackup(discovered: [URL]) throws -> LatestDriveBackup {
         let token = try currentIdentity()
         guard matchesStoredIdentity(token) else { throw DriveBackupError.accountChanged }
         guard let newest = try managedFiles(discovered: discovered).first else { return .notFound }
         let snapshot = try openWhenDownloaded(newest)
         guard token.isEqual(try currentIdentity()) else { throw DriveBackupError.accountChanged }
-        return snapshot.map(LatestBackup.ready) ?? .downloading
+        return snapshot.map(LatestDriveBackup.ready) ?? .downloading
     }
 
     /// Keeps three uploaded snapshots and leaves pending uploads alone. Verify the newest
@@ -333,14 +323,6 @@ enum DriveBackupCodec {
         else { throw DriveBackupError.invalidFile }
         return DriveBackupSnapshot(id: snapshot.id, createdAt: snapshot.createdAt, library: library)
     }
-}
-
-public enum DriveBackupError: Error {
-    case driveUnavailable
-    case accountChanged
-    case keyUnavailable
-    case invalidFile
-    case keychain(OSStatus)
 }
 
 private enum BackupKeychain {

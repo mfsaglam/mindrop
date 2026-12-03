@@ -29,10 +29,10 @@ depends only on targets above it, and the compiler enforces it:
 | Target | Holds | May import |
 |---|---|---|
 | `MindropDomain` | `Memory`, categories, lifetime, `ValueLayout`, media/link-preview models, library revisions | Foundation only |
-| `MindropCore` | `MemoryRepository`, `MemoryStore`, folders, Stack, Spotlight synchronisation and attributes, the ports, backup data types | + Observation, os, CryptoKit |
+| `MindropCore` | `MemoryRepository`, `MemoryStore`, folders, Stack, Spotlight synchronisation and attributes, `DriveBackupCoordinator`, the ports, backup data types | + Observation, os, CryptoKit |
 | `MindropSpotlight` | `CoreSpotlightIndexer`, `SpotlightRouter`, `MemoryRepository.live` | + CoreSpotlight |
 | `MindropCloud` | `CloudSync`, CloudKit records, CloudKit backups | + CloudKit |
-| `MindropBackup` | `DriveMemoryBackup` (iCloud Drive, Keychain key) | + Security |
+| `MindropBackup` | `DriveMemoryBackup` (iCloud Drive, Keychain key), `MetadataQueryDriveDiscovery` | + Security |
 
 The `MindropCore` *product* bundles all five, so Xcode targets link one product and import
 the modules they use. The app target has `MemberImportVisibility` on: a file must import
@@ -77,10 +77,10 @@ Work on these is welcome; do them as separate, behaviour-preserving changes with
    Stack and still does file I/O itself (`FileMemoryStore`, `CoordinatedFile`, and
    `MemoryFolders`/`MemoryStack` persisting their own JSON). New behaviour that reacts to a
    change belongs in a subscriber, not in the repository's write methods.
-3. **`MindropSession` (`Mindrop/App/MindropApp.swift`) mixes composition root, navigation
-   and Drive backup orchestration** (NSMetadataQuery, retry loop, recovery rules). Move
-   backup coordination into a testable type in the package; keep the session to wiring and
-   routing.
+3. ~~Drive backup orchestration in `MindropSession`~~ — done: `DriveBackupCoordinator`
+   (package) runs discovery, first-install recovery, automatic backups and pruning behind
+   the `DriveBackupStoring` and `DriveBackupDiscovering` ports, with tests. The session
+   still combines composition root and navigation; split it only if it grows again.
 4. **Infrastructure and rules inside `Mindrop/Features/MemoryDetail`:** `TMDBClient`,
    `LinkPreviewMetadata`, `LinkPreviewCache`, `MediaLookup`/`MediaInput` (title parsing and
    matching rules, untested). Move the rules into the package behind a media-catalog port.

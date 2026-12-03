@@ -11,7 +11,7 @@ struct DriveBackupsView: View {
     private var drive: DriveMemoryBackup { session.driveBackup }
 
     @AppStorage(Preference.automaticDriveBackup) private var automatic = Preference.automaticDriveBackupDefault
-    @State private var status: DriveMemoryBackup.Status?
+    @State private var status: DriveBackupStatus?
     @State private var statusError: String?
     @State private var isWorking = false
     @State private var showsImporter = false
