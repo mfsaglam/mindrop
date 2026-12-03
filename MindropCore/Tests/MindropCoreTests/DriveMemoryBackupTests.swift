@@ -1,7 +1,9 @@
 import CryptoKit
 import Foundation
-import Testing
+@testable import MindropBackup
 @testable import MindropCore
+@testable import MindropDomain
+import Testing
 
 @Suite("iCloud Drive backup")
 struct DriveMemoryBackupTests {

@@ -1,5 +1,6 @@
 #if DEBUG
 import MindropCore
+import MindropDomain
 import SwiftUI
 
 /// Debug builds only, reached from Settings. Every Apple Intelligence request this launch,

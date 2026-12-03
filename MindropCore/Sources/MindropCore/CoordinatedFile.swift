@@ -2,11 +2,15 @@ import Foundation
 
 /// Reads and writes a single file in the App Group container under file coordination,
 /// so the app and the share extension cannot tear each other's writes.
-struct CoordinatedFile: Sendable {
-    let url: URL
+package struct CoordinatedFile: Sendable {
+    package let url: URL
+
+    package init(url: URL) {
+        self.url = url
+    }
 
     /// Returns `nil` when the file does not exist yet.
-    func read() throws -> Data? {
+    package func read() throws -> Data? {
         var coordinatorError: NSError?
         var result: Result<Data?, Error> = .success(nil)
         NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinatorError) { url in
@@ -21,15 +25,15 @@ struct CoordinatedFile: Sendable {
         return try result.get()
     }
 
-    func write(_ data: Data) throws {
+    package func write(_ data: Data) throws {
         try coordinateWrite { url in try Self.write(data, to: url) }
     }
 
-    func remove() throws {
+    package func remove() throws {
         try coordinateWrite(options: .forDeleting) { url in try FileManager.default.removeItem(at: url) }
     }
 
-    func update(_ transform: (Data?) throws -> Data?) throws {
+    package func update(_ transform: (Data?) throws -> Data?) throws {
         try coordinateWrite { url in
             let existing = FileManager.default.fileExists(atPath: url.path) ? try Data(contentsOf: url) : nil
             if let data = try transform(existing) { try Self.write(data, to: url) }

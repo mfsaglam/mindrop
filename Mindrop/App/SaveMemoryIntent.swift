@@ -1,6 +1,8 @@
 import AppIntents
 import Foundation
 import MindropCore
+import MindropDomain
+import MindropSpotlight
 
 /// Saves a memory without opening Mindrop: the Shortcuts action, for automations and for
 /// text handed on from other actions.

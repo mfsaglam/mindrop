@@ -1,6 +1,8 @@
 #if canImport(CoreSpotlight)
 import CoreSpotlight
 import Foundation
+import MindropCore
+import MindropDomain
 
 /// Resolves what Spotlight handed the app: a tapped result, or a search to carry on.
 ///

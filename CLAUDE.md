@@ -1,0 +1,92 @@
+# Mindrop — notes for agents
+
+Save a value under a keyword, find it through Spotlight. iOS 26 app plus macOS, share/action
+extensions, Control Center widgets and an Apple Watch app. README.md is the product and
+behaviour reference; DESIGN.md and `skills/mindrop-design` cover the look.
+
+## Build and test
+
+```bash
+DEVELOPER_DIR=/Applications/Xcode-27.2.0.app/Contents/Developer swift test --package-path MindropCore
+```
+
+Plain `swift test` fails when `xcode-select` points at the Command Line Tools: they have no
+`xcstringstool`, which `MindropSaveUI`'s string catalog needs. Use the full Xcode toolchain
+as above (and do not export `SDKROOT` to the CLT SDK).
+
+```bash
+xcodebuild -project Mindrop.xcodeproj -scheme Mindrop -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' build
+```
+
+`Mindrop.xcodeproj/project.xcproj` is Xcode's JSON project format with synchronized folders:
+a new file in a target's folder joins that target with no project edit.
+
+## Architecture — the layers
+
+`MindropCore/Package.swift` splits the shared code into targets, inner to outer; a target
+depends only on targets above it, and the compiler enforces it:
+
+| Target | Holds | May import |
+|---|---|---|
+| `MindropDomain` | `Memory`, categories, lifetime, `ValueLayout`, media/link-preview models, library revisions | Foundation only |
+| `MindropCore` | `MemoryRepository`, `MemoryStore`, folders, Stack, Spotlight synchronisation and attributes, the ports, backup data types | + Observation, os, CryptoKit |
+| `MindropSpotlight` | `CoreSpotlightIndexer`, `SpotlightRouter`, `MemoryRepository.live` | + CoreSpotlight |
+| `MindropCloud` | `CloudSync`, CloudKit records, CloudKit backups | + CloudKit |
+| `MindropBackup` | `DriveMemoryBackup` (iCloud Drive, Keychain key) | + Security |
+
+The `MindropCore` *product* bundles all five, so Xcode targets link one product and import
+the modules they use. The app target has `MemberImportVisibility` on: a file must import
+every module whose members it touches. Cross-target internals use `package` access, which
+stays invisible to the app and extensions.
+
+## Architecture — the rules
+
+The owner cares about clean architecture. Every change should move the code toward these
+rules, never away from them.
+
+1. **Dependencies point inward.** Keep each target to the imports in the table above. A
+   new Apple service framework means a new adapter target (or an existing adapter), with a
+   protocol owned by `MindropCore`. Never add a dependency from an inner target to an
+   outer one; never make something `public` just to cross a layer — use `package`.
+2. **Ports for every outside service.** Existing ports: `MemoryStore`, `SpotlightIndexing`,
+   `SpotlightSyncStateStore`, `CloudSyncStateStore`, `MemoryCategorizing`. New outside
+   services (TMDB, link metadata, Drive backups, Watch link) get a port the same way, with
+   an in-memory fake in `MindropCore/Tests/MindropCoreTests/Support.swift`.
+3. **Business rules live in the package, not in the app target.** The app target has no
+   test target; logic left there is untested. Views render state and forward intent.
+4. **No new responsibilities on `MemoryRepository` or `MindropSession`.** Both are already
+   too large (see the debt list). Add a focused type and have them delegate to it.
+5. **Keep the existing good habits:** inject time (`now`), route every cross-process write
+   through `store.update` (the share extension and Save to Mindrop write the same file),
+   expose background tasks (`indexingTask`) so tests await instead of sleeping, test with
+   Swift Testing.
+6. **Pragmatic, not ceremonial.** ~20k lines: no protocol for a type with one
+   implementation and no test need, no use-case class per method, no view model for a view
+   that only displays data.
+
+## Known architectural debt (priority order)
+
+Work on these is welcome; do them as separate, behaviour-preserving changes with tests green.
+
+1. ~~Domain and infrastructure in one target~~ — done: see the layer table. Left over:
+   `MindropCore` still does file I/O itself (`FileMemoryStore`, `CoordinatedFile`, and
+   `MemoryFolders`/`MemoryStack` persist their own JSON); `CloudSync` depends on the
+   concrete `MemoryRepository` rather than a port. Both fold into item 2.
+2. **`MemoryRepository` (≈900 lines) is a god object:** CRUD, queries, Stack, folders,
+   categorisation loop, Spotlight orchestration, Drive restore and duplicate detection,
+   the Mac share inbox, applying iCloud changes. Split out queries, categorisation,
+   backup/restore and remote-change application; replace the single-slot
+   `onLocalChange`/`onStackContentChange` closures with a change stream that Spotlight,
+   iCloud, widgets and the Watch subscribe to.
+3. **`MindropSession` (`Mindrop/App/MindropApp.swift`) mixes composition root, navigation
+   and Drive backup orchestration** (NSMetadataQuery, retry loop, recovery rules). Move
+   backup coordination into a testable type in the package; keep the session to wiring and
+   routing.
+4. **Infrastructure and rules inside `Mindrop/Features/MemoryDetail`:** `TMDBClient`,
+   `LinkPreviewMetadata`, `LinkPreviewCache`, `MediaLookup`/`MediaInput` (title parsing and
+   matching rules, untested). Move the rules into the package behind a media-catalog port.
+5. **Views mutate the repository directly**, often with `try?` (24 files reference
+   `MemoryRepository`). `MemoryDetailView` (≈900 lines) and `MemoryListView` (≈600) need
+   feature models that own the actions and surface errors.
+6. **No CI for code.** `.github/workflows` only deploys the website; add a macOS job that
+   runs the package tests.

@@ -1,7 +1,9 @@
 import CloudKit
 import Foundation
-import Testing
+@testable import MindropCloud
 @testable import MindropCore
+@testable import MindropDomain
+import Testing
 
 @Suite("iCloud sync")
 struct CloudSyncTests {

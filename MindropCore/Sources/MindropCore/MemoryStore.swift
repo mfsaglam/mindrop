@@ -1,4 +1,5 @@
 import Foundation
+import MindropDomain
 
 /// Persistence boundary. The repository only ever talks to this, so tests can run
 /// entirely in memory and the storage implementation stays replaceable.
@@ -93,7 +94,7 @@ public final class InMemoryMemoryStore: MemoryStore, @unchecked Sendable {
 }
 
 extension JSONEncoder {
-    static var mindrop: JSONEncoder {
+    package static var mindrop: JSONEncoder {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         return encoder
@@ -101,7 +102,7 @@ extension JSONEncoder {
 }
 
 extension JSONDecoder {
-    static var mindrop: JSONDecoder {
+    package static var mindrop: JSONDecoder {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return decoder

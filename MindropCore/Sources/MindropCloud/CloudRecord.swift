@@ -1,5 +1,7 @@
 import CloudKit
 import Foundation
+import MindropCore
+import MindropDomain
 
 /// How a memory is stored in the user's private iCloud database: one record per memory,
 /// in one zone, named by the memory's UUID.
@@ -8,7 +10,7 @@ import Foundation
 /// with keys in the user's iCloud Keychain, so not even Apple can read them. Dates and
 /// flags are plain, since they say nothing on their own.
 public enum CloudRecord {
-    public static let containerIdentifier = "iCloud.mfsaglam.Mindrop"
+    public static let containerIdentifier = AppGroup.iCloudContainerIdentifier
     static let recordType = "Memory"
     public static let zoneID = CKRecordZone.ID(zoneName: "Memories")
 

@@ -1,5 +1,6 @@
 #if os(iOS) || os(macOS)
 import MindropCore
+import MindropDomain
 import SwiftUI
 
 /// Where reading an image's lines has got to.

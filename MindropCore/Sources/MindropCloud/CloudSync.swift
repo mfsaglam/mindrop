@@ -1,5 +1,7 @@
 import CloudKit
 import Foundation
+import MindropCore
+import MindropDomain
 import os
 
 /// Keeps memories the same on every device signed in to the same iCloud account, through

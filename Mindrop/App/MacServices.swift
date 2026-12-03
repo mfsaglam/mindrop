@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import MindropCore
+import MindropDomain
 
 final class MacServices: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {

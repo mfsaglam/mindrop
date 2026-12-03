@@ -1,26 +1,9 @@
 #if os(iOS) || os(macOS)
 import CryptoKit
 import Foundation
+import MindropCore
+import MindropDomain
 import Security
-
-public struct DriveBackupLibrary: Codable, Sendable {
-    struct Folder: Codable, Sendable {
-        let id: UUID
-        let name: String
-        let memoryIDs: [UUID]
-    }
-
-    let memories: [Memory]
-    let folders: [Folder]
-
-    public var isEmpty: Bool { memories.isEmpty && folders.isEmpty }
-}
-
-public struct DriveBackupSnapshot: Sendable {
-    let id: UUID
-    let createdAt: Date
-    let library: DriveBackupLibrary
-}
 
 public actor DriveMemoryBackup {
     public enum LatestBackup: Sendable {
@@ -198,7 +181,7 @@ public actor DriveMemoryBackup {
     }
 
     private func backupDirectory() throws -> URL {
-        guard let container = files.url(forUbiquityContainerIdentifier: CloudRecord.containerIdentifier) else {
+        guard let container = files.url(forUbiquityContainerIdentifier: AppGroup.iCloudContainerIdentifier) else {
             throw DriveBackupError.driveUnavailable
         }
         return container.appending(path: "Documents/Backups", directoryHint: .isDirectory)

@@ -1,6 +1,7 @@
 #if os(iOS) || os(macOS)
 import ImageIO
 import MindropCore
+import MindropDomain
 import Vision
 
 /// Reads the text and QR codes in a shared image, on the device.

@@ -4,6 +4,7 @@ import Foundation
 import ImageIO
 import MapKit
 import MindropCore
+import MindropDomain
 import SwiftUI
 import UniformTypeIdentifiers
 #if os(macOS)

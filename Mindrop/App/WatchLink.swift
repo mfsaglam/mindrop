@@ -1,5 +1,6 @@
 import Foundation
 import MindropCore
+import MindropDomain
 import MindropWidgetData
 import WatchConnectivity
 

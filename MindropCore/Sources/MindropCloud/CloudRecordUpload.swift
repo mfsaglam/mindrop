@@ -1,5 +1,7 @@
 import CloudKit
 import Foundation
+import MindropCore
+import MindropDomain
 
 /// Saves one new memory straight into the private iCloud database, for a device that adds
 /// memories but does not keep the whole library in sync: the Apple Watch. The record is the

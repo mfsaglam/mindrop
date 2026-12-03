@@ -1,4 +1,6 @@
 import MindropCore
+import MindropDomain
+import MindropSpotlight
 import SwiftUI
 #if os(iOS)
 import MindropWidgetData

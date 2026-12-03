@@ -1,7 +1,8 @@
 import Foundation
+@testable import MindropCore
+@testable import MindropDomain
 import MindropWidgetData
 import Testing
-@testable import MindropCore
 
 @Suite("Apple Watch handoff")
 @MainActor

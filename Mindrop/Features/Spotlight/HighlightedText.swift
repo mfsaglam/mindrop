@@ -1,4 +1,5 @@
 import MindropCore
+import MindropDomain
 import SwiftUI
 
 /// User content with a search's words marked, the way Notes marks what was searched for.

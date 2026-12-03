@@ -1,5 +1,6 @@
 import CoreImage.CIFilterBuiltins
 import MindropCore
+import MindropDomain
 import SwiftUI
 
 /// The value on the detail screen, laid out to be read: card numbers and IBANs in blocks of

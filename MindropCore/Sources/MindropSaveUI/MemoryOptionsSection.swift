@@ -1,5 +1,6 @@
 #if os(iOS) || os(macOS)
 import MindropCore
+import MindropDomain
 import SwiftUI
 
 /// Sensitive and Keep, in one section: most memories use neither. Shared by the app's

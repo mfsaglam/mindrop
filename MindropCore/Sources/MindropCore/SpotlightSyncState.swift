@@ -1,4 +1,5 @@
 import Foundation
+import MindropDomain
 
 /// What Mindrop remembers about the state of its Spotlight index between launches.
 ///

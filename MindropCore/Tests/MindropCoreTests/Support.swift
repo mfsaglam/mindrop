@@ -1,5 +1,6 @@
 import Foundation
 @testable import MindropCore
+@testable import MindropDomain
 
 /// Records what the repository asked Core Spotlight to do, and can be made to fail.
 final class SpotlightIndexerSpy: SpotlightIndexing, @unchecked Sendable {

@@ -1,4 +1,5 @@
 import MindropCore
+import MindropDomain
 import SwiftUI
 
 /// Deleted memories, kept for 30 days in case the delete was a mistake. Nothing here is

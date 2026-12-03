@@ -1,7 +1,9 @@
 import CoreSpotlight
 import Foundation
-import Testing
 @testable import MindropCore
+@testable import MindropDomain
+@testable import MindropSpotlight
+import Testing
 
 @Suite("Spotlight metadata and routing")
 struct SpotlightMetadataTests {

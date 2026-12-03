@@ -1,6 +1,10 @@
 import CloudKit
+import MindropBackup
+import MindropCloud
 import MindropCore
+import MindropDomain
 import MindropIntents
+import MindropSpotlight
 import os
 import SwiftUI
 #if os(macOS)

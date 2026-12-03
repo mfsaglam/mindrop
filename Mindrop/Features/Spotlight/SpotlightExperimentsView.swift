@@ -1,5 +1,6 @@
 #if DEBUG
 import MindropCore
+import MindropDomain
 import SwiftUI
 
 /// Settles on a real iPhone what the simulator cannot show, since its Spotlight drops every

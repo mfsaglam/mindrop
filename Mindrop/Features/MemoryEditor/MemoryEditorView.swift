@@ -1,4 +1,5 @@
 import MindropCore
+import MindropDomain
 import MindropSaveUI
 import PhotosUI
 import SwiftUI

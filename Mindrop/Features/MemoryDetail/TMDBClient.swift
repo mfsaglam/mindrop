@@ -1,5 +1,6 @@
 import Foundation
 import MindropCore
+import MindropDomain
 
 nonisolated struct TMDBClient: Sendable {
     private let baseURL: URL

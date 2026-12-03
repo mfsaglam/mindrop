@@ -2,18 +2,9 @@
 import CoreSpotlight
 #endif
 import Foundation
+import MindropCore
+import MindropDomain
 import UniformTypeIdentifiers
-
-/// Indexing boundary, so synchronisation logic can be tested against a spy.
-public protocol SpotlightIndexing: Sendable {
-    func index(_ items: [SpotlightAttributes]) async throws
-    func remove(ids: [UUID]) async throws
-    /// Removes every memory Mindrop has indexed, used before a full reindex.
-    func removeAll() async throws
-    /// What Spotlight holds for Mindrop right now: each item's identifier and the line it
-    /// draws. How the launch check finds items Spotlight lost.
-    func indexedItems() async throws -> [String: String]
-}
 
 /// What only the app can add to an item: drawing an icon needs UIKit, and locating an
 /// address needs MapKit. The share extension indexes without them; what it saves has no

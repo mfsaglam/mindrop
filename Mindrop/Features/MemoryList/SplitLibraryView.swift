@@ -1,5 +1,6 @@
 #if os(iOS)
 import MindropCore
+import MindropDomain
 import MindropIntents
 import SwiftUI
 

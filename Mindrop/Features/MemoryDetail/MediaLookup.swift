@@ -1,6 +1,7 @@
 import Foundation
 import FoundationModels
 import MindropCore
+import MindropDomain
 import Observation
 
 nonisolated enum MediaInput: Hashable, Sendable {

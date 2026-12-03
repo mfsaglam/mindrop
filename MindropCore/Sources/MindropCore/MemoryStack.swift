@@ -1,4 +1,5 @@
 import Foundation
+import MindropDomain
 import Observation
 
 /// The local Stack order, with independent revisions for each memory's position.

@@ -1,6 +1,8 @@
 import Foundation
-import Testing
+@testable import MindropCloud
 @testable import MindropCore
+@testable import MindropDomain
+import Testing
 
 @Suite("Memory backup")
 @MainActor

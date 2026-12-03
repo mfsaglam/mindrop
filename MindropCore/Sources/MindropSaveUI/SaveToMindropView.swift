@@ -1,5 +1,7 @@
 #if os(iOS) || os(macOS)
 import MindropCore
+import MindropDomain
+import MindropSpotlight
 import SwiftUI
 
 /// What the share sheet handed over.

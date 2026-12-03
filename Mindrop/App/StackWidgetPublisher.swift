@@ -1,6 +1,7 @@
 #if os(iOS)
 import Foundation
 import MindropCore
+import MindropDomain
 import MindropWidgetData
 import OSLog
 import WidgetKit

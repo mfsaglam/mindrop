@@ -31,8 +31,8 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
             }
         }
     }
-    public internal(set) var linkPreview: MemoryLinkPreview?
-    public internal(set) var media: MemoryMedia?
+    public package(set) var linkPreview: MemoryLinkPreview?
+    public package(set) var media: MemoryMedia?
     /// When the memory last changed in any way, its text or anything about it. What iCloud
     /// sync compares: the later change wins. `updatedAt` is the text edit alone.
     public var modifiedAt: Date

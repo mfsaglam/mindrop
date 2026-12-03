@@ -1,6 +1,7 @@
 import Foundation
-import Testing
 @testable import MindropCore
+@testable import MindropDomain
+import Testing
 
 @Suite("Spotlight index recovery")
 @MainActor

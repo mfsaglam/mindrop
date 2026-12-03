@@ -1,25 +1,48 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
+// Layers, inner to outer. A target may depend only on targets above it in this list:
+//
+//   MindropDomain     the model and its rules. Foundation only.
+//   MindropCore       the library: repository, storage and Spotlight synchronisation, and the
+//                     ports (`MemoryStore`, `SpotlightIndexing`, ...) adapters implement.
+//   MindropSpotlight  Core Spotlight adapter, and the live repository configuration.
+//   MindropCloud      CloudKit adapters: iCloud sync and backups.
+//   MindropBackup     iCloud Drive backups, encrypted with a key in the Keychain.
+//
+// The `MindropCore` product bundles all five so the app targets link a single product.
 let package = Package(
     name: "MindropCore",
     defaultLocalization: "en",
     platforms: [.iOS(.v26), .macOS(.v15), .watchOS(.v9)],
     products: [
-        .library(name: "MindropCore", targets: ["MindropCore"]),
+        .library(
+            name: "MindropCore",
+            targets: ["MindropDomain", "MindropCore", "MindropSpotlight", "MindropCloud", "MindropBackup"]
+        ),
         .library(name: "MindropSaveUI", targets: ["MindropSaveUI"]),
         .library(name: "MindropIntents", targets: ["MindropIntents"]),
         .library(name: "MindropWidgetData", targets: ["MindropWidgetData"]),
     ],
     targets: [
-        .target(name: "MindropCore"),
+        .target(name: "MindropDomain"),
+        .target(name: "MindropCore", dependencies: ["MindropDomain"]),
+        .target(name: "MindropSpotlight", dependencies: ["MindropDomain", "MindropCore"]),
+        .target(name: "MindropCloud", dependencies: ["MindropDomain", "MindropCore"]),
+        .target(name: "MindropBackup", dependencies: ["MindropDomain", "MindropCore"]),
         .target(
             name: "MindropSaveUI",
-            dependencies: ["MindropCore"],
+            dependencies: ["MindropDomain", "MindropCore", "MindropSpotlight"],
             resources: [.process("Localizable.xcstrings")]
         ),
         .target(name: "MindropIntents"),
         .target(name: "MindropWidgetData"),
-        .testTarget(name: "MindropCoreTests", dependencies: ["MindropCore", "MindropWidgetData"]),
+        .testTarget(
+            name: "MindropCoreTests",
+            dependencies: [
+                "MindropDomain", "MindropCore", "MindropSpotlight", "MindropCloud", "MindropBackup",
+                "MindropWidgetData",
+            ]
+        ),
     ]
 )

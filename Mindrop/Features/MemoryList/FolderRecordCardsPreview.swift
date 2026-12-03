@@ -1,5 +1,6 @@
 #if DEBUG
 import MindropCore
+import MindropDomain
 import SwiftUI
 
 #Preview("Edge to Edge") { FolderRecordCardsPreview() }

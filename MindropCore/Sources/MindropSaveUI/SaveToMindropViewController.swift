@@ -1,5 +1,6 @@
 #if os(iOS) || os(macOS)
 import MindropCore
+import MindropDomain
 import SwiftUI
 import UniformTypeIdentifiers
 #if os(macOS)

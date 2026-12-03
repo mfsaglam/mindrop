@@ -1,5 +1,6 @@
-import Testing
 @testable import MindropCore
+@testable import MindropDomain
+import Testing
 
 @Suite("Showing a whole value")
 struct ValueLayoutTests {

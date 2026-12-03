@@ -9,24 +9,29 @@ Spotlight is the product; the app is the place to create, edit and copy what Spo
 ```
 Mindrop/
 ├── Mindrop.xcodeproj           project.xcproj — the JSON format, not project.pbxproj
-├── MindropCore/                 Swift package shared by the app and the extension
-│   └── Sources/MindropCore/
+├── MindropCore/                 Swift package shared by the app and the extensions, in layers
+│   └── Sources/MindropDomain/        the model and its rules, Foundation only
 │       ├── Memory.swift              model, validation, normalisation
 │       ├── MemoryCategory.swift      the fixed categories, and the categorizer protocol
 │       ├── MemoryLifetime.swift      how long a temporary memory is kept
 │       ├── ValueLayout.swift         card/IBAN groups, recovery phrases, Wi-Fi QR payloads
+│       ├── ValueDetector.swift       phone numbers and addresses for Spotlight's buttons
+│       ├── SharedTextParser.swift    share sheet input → a value
+│       ├── ImageText.swift           lines read from a shared image, picking them into the details
+│       └── LibraryOrganization.swift folder, placement and Stack revisions, merged across devices
+│   └── Sources/MindropCore/          the library, and the ports the adapters implement
 │       ├── MemoryRepository.swift    the single owner of memories
 │       ├── MemoryStore.swift         JSON persistence in the App Group
 │       ├── CoordinatedFile.swift     cross-process safe file access
+│       ├── MemoryFolders.swift, MemoryStack.swift  folders and the Stack
+│       ├── SpotlightIndexing.swift   the Spotlight port
 │       ├── SpotlightAttributes.swift the indexing strategy, as plain data
 │       ├── SpotlightOptions.swift    what ships, and the Debug experiments
-│       ├── SpotlightIndexer.swift    Core Spotlight boundary, and reading the index back
 │       ├── SpotlightSynchronizer.swift  recoverable index synchronisation, the launch check
-│       ├── SpotlightSyncState.swift  what is known about the index between launches, usage
-│       ├── SpotlightRouter.swift     Spotlight result or search → memory id, search text
-│       ├── ValueDetector.swift       phone numbers and addresses for Spotlight's buttons
-│       ├── SharedTextParser.swift    share sheet input → a value
-│       └── ImageText.swift           lines read from a shared image, picking them into the details
+│       └── SpotlightSyncState.swift  what is known about the index between launches, usage
+│   └── Sources/MindropSpotlight/     Core Spotlight: the indexer, routing results back, `MemoryRepository.live`
+│   └── Sources/MindropCloud/         CloudKit: iCloud sync and backups
+│   └── Sources/MindropBackup/        encrypted iCloud Drive backups
 │   └── Sources/MindropIntents/       NewMemoryIntent, shared by the app and MindropControls
 │   └── Sources/MindropSaveUI/        the save form, shared by both extensions
 │       ├── ImageLinesSection.swift      an image's lines as pills, also used by the app's editor
@@ -867,7 +872,7 @@ metadata stays private.
 
 ## Tests
 
-135 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
+179 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
 and value validation, value preservation, file persistence across processes, Spotlight
 metadata, index recovery after failures, routing by UUID, missing memories, and share
 extension input, categorisation (automatic and manual, stale results, edits), and temporary

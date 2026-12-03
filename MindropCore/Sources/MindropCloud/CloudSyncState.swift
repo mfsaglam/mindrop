@@ -1,5 +1,7 @@
 import CloudKit
 import Foundation
+import MindropCore
+import MindropDomain
 
 /// What Mindrop remembers between launches about its iCloud sync.
 ///

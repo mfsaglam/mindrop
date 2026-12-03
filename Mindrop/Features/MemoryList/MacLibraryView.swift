@@ -1,5 +1,6 @@
 #if os(macOS)
 import MindropCore
+import MindropDomain
 import SwiftUI
 
 struct MacLibraryView: View {

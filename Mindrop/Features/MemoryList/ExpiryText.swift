@@ -1,4 +1,5 @@
 import MindropCore
+import MindropDomain
 import SwiftUI
 
 /// "Expires tomorrow" for a temporary memory, "Deleted for good in 6 days" for an expired

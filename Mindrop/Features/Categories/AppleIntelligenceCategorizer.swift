@@ -1,6 +1,7 @@
 import Foundation
 import FoundationModels
 import MindropCore
+import MindropDomain
 
 /// Categorises memories with the on-device Apple Intelligence model. Nothing leaves the
 /// iPhone. On a device without Apple Intelligence, or with it turned off, every answer

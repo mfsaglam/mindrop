@@ -1,4 +1,5 @@
 import Foundation
+import MindropDomain
 import Observation
 
 /// The single owner of memories: persists them and keeps Spotlight in step.
@@ -58,29 +59,6 @@ public final class MemoryRepository {
         self.now = now
         folders.onLocalChange = { [weak self] in self?.onLocalChange?() }
     }
-
-    #if canImport(CoreSpotlight)
-    /// The real configuration, shared by the app and the share extension. The extension
-    /// passes no categorizer: it is torn down too quickly, and the app catches up on
-    /// whatever it saved the next time it comes to the foreground.
-    public static func live(
-        categorizer: (any MemoryCategorizing)? = nil,
-        spotlightExtras: SpotlightExtras = .none,
-        folders: MemoryFolders = MemoryFolders(),
-        stack: MemoryStack = MemoryStack()
-    ) throws -> MemoryRepository {
-        MemoryRepository(
-            store: try FileMemoryStore.shared(),
-            synchronizer: SpotlightSynchronizer(
-                indexer: CoreSpotlightIndexer(extras: spotlightExtras),
-                stateStore: try FileSpotlightSyncStateStore.shared()
-            ),
-            categorizer: categorizer,
-            folders: folders,
-            stack: stack
-        )
-    }
-    #endif
 
     /// Re-reads storage. Called at launch and when returning to the foreground, since
     /// the share extension may have added memories in the meantime.
@@ -536,8 +514,8 @@ public final class MemoryRepository {
         onLocalChange?()
     }
 
-    var libraryRevisions: [CloudLibraryRecord.ID: LibraryRecordRevision] {
-        var revisions: [CloudLibraryRecord.ID: LibraryRecordRevision] = [:]
+    package var libraryRevisions: [LibraryRecordID: LibraryRecordRevision] {
+        var revisions: [LibraryRecordID: LibraryRecordRevision] = [:]
         for (id, change) in folders.definitions {
             revisions[.init(kind: .folder, uuid: id)] = LibraryRecord.folder(change).revision
         }
@@ -550,7 +528,7 @@ public final class MemoryRepository {
         return revisions
     }
 
-    func libraryRecord(for id: CloudLibraryRecord.ID) -> LibraryRecord? {
+    package func libraryRecord(for id: LibraryRecordID) -> LibraryRecord? {
         switch id.kind {
         case .folder: folders.definitions[id.uuid].map(LibraryRecord.folder)
         case .placement: folders.placements[id.uuid].map(LibraryRecord.placement)
@@ -558,7 +536,7 @@ public final class MemoryRepository {
         }
     }
 
-    func applyRemoteLibrary(_ records: [CloudLibraryRecord.ID: LibraryRecord]) throws {
+    package func applyRemoteLibrary(_ records: [LibraryRecordID: LibraryRecord]) throws {
         var definitions: [UUID: LibraryChange<LibraryFolderDetails>] = [:]
         var placements: [UUID: LibraryChange<UUID>] = [:]
         var positions: [UUID: LibraryStackPosition] = [:]

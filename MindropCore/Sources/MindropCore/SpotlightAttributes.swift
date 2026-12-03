@@ -1,4 +1,5 @@
 import Foundation
+import MindropDomain
 
 /// The metadata Mindrop hands to Core Spotlight for one memory, as plain data.
 ///

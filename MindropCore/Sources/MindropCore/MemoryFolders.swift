@@ -1,4 +1,5 @@
 import Foundation
+import MindropDomain
 import Observation
 
 public struct MemoryFolder: Codable, Identifiable, Sendable {

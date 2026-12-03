@@ -1,5 +1,6 @@
 import AVFoundation
 import MindropCore
+import MindropDomain
 import SwiftUI
 import Vision
 import VisionKit

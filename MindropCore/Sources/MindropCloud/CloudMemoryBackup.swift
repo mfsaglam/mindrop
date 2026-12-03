@@ -1,6 +1,7 @@
 import CloudKit
-import CryptoKit
 import Foundation
+import MindropCore
+import MindropDomain
 
 private typealias BackupChangesPage = (
     modificationResultsByID: [CKRecord.ID: Result<CKDatabase.RecordZoneChange.Modification, any Error>],
@@ -8,12 +9,6 @@ private typealias BackupChangesPage = (
     changeToken: CKServerChangeToken,
     moreComing: Bool
 )
-
-public struct MemoryBackup: Codable, Identifiable, Equatable, Sendable {
-    public let id: UUID
-    public let createdAt: Date
-    public let memoryCount: Int
-}
 
 /// An immutable snapshot in the user's private CloudKit database.
 @available(watchOS 10.0, *)
@@ -118,18 +113,4 @@ enum MemoryBackupError: Error {
 private struct MemoryBackupSnapshot: Decodable {
     let version: Int
     let memories: [Memory]
-}
-
-extension MemoryBackup {
-    /// Gives every restored copy a stable identity across devices and repeated restores.
-    func restoredID(for id: UUID) -> UUID {
-        var hash = SHA256()
-        hash.update(data: Data(self.id.uuidString.utf8))
-        hash.update(data: Data(id.uuidString.utf8))
-        let bytes = Array(hash.finalize().prefix(16))
-        return UUID(uuid: (
-            bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
-            bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]
-        ))
-    }
 }

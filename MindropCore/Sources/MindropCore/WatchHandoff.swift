@@ -1,4 +1,5 @@
 import Foundation
+import MindropDomain
 
 /// What the Apple Watch and the iPhone say to each other through WatchConnectivity, kept
 /// here so both sides read and write it the same way. Plain property-list values only,

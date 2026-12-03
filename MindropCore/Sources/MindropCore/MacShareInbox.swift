@@ -1,5 +1,6 @@
 #if os(macOS)
 import Foundation
+import MindropDomain
 
 /// Holds confirmed saves until the main app can add them to its library.
 public enum MacShareInbox {

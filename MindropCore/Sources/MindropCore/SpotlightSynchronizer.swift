@@ -1,4 +1,5 @@
 import Foundation
+import MindropDomain
 import os
 
 /// Keeps the Spotlight index in step with stored memories.

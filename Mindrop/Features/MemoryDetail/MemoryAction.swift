@@ -1,5 +1,6 @@
 import Foundation
 import MindropCore
+import MindropDomain
 import SwiftUI
 
 /// A secondary action for a value that contains a street address or phone number.

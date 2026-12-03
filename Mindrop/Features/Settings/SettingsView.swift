@@ -1,4 +1,5 @@
 import MindropCore
+import MindropDomain
 import SwiftUI
 
 /// Preferences that only the app reads, so they live in the app's own defaults rather

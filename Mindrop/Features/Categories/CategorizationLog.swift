@@ -1,5 +1,6 @@
 import Foundation
 import MindropCore
+import MindropDomain
 import Observation
 
 /// Every categorisation request this launch, for the debug screen. Kept in memory only

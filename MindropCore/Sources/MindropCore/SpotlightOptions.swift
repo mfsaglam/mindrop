@@ -1,4 +1,5 @@
 import Foundation
+import MindropDomain
 
 /// The choices behind what Mindrop hands Spotlight that are still open questions, to be
 /// settled on a real iPhone: the simulator's Spotlight drops every third-party item.
