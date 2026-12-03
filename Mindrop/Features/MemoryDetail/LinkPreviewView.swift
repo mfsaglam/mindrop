@@ -114,7 +114,7 @@ struct LinkPreviewView: View {
             artworkContents(phase, contentMode: .fill)
         }
         .frame(width: 76, height: 76)
-        .clipShape(.rect(cornerRadius: 12))
+        .clipShape(.rect(cornerRadius: CornerRadius.inset))
         .accessibilityHidden(true)
     }
 
@@ -141,11 +141,11 @@ struct LinkPreviewView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 3)
-                        .background(.black.opacity(0.8), in: .rect(cornerRadius: 5))
+                        .background(.black.opacity(0.8), in: .rect(cornerRadius: CornerRadius.small))
                         .padding(8)
                 }
             }
-            .clipShape(.rect(cornerRadius: 14))
+            .clipShape(.rect(cornerRadius: CornerRadius.inset))
             .frame(maxWidth: 680)
             .accessibilityHidden(card.duration == nil)
     }

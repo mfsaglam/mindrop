@@ -10,7 +10,7 @@ struct MemoryDetailView: View {
     /// opened from the list, or Spotlight did not say.
     var highlight: String?
     var narrowsActions = false
-    private let valueCardShape = RoundedRectangle(cornerRadius: 32, style: .continuous)
+    private let valueCardShape = RoundedRectangle(cornerRadius: CornerRadius.panel, style: .continuous)
 
     @State private var model: MemoryDetailModel
     @State private var isEditing = false
@@ -18,6 +18,9 @@ struct MemoryDetailView: View {
     @State private var copyCount = 0
     @State private var contentWidth: CGFloat = 0
     @State private var unsavedPreview: (request: LinkPreview.Request, metadata: MemoryLinkPreview)?
+    /// Whether Copy and Share below the value are on screen. A long value can push them
+    /// off; then they are pinned to the bottom instead.
+    @State private var inlineActionsVisible = true
 
     init(repository: MemoryRepository, memoryID: UUID, highlight: String? = nil, narrowsActions: Bool = false) {
         self.repository = repository
@@ -94,6 +97,8 @@ struct MemoryDetailView: View {
             ? loadedHeader?.artwork
             : cachedHeaderArtwork(for: artworkSources)
         let showsMediaTitle = !artworkSources.isEmpty
+        // A long value can push Copy and Share off the screen: then they stay in reach at the bottom.
+        let pinsActions = canShow && url == nil && !showsMediaTitle && !inlineActionsVisible
         return ScrollView {
             VStack(spacing: 0) {
                 if let headerArtwork, let media {
@@ -131,6 +136,11 @@ struct MemoryDetailView: View {
                                     linkActions(for: memory, action: action)
                                 } else {
                                     actions(for: memory)
+                                        .onScrollVisibilityChange(threshold: 0.3) { visible in
+                                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
+                                                inlineActionsVisible = visible
+                                            }
+                                        }
                                 }
                             }
                             .frame(width: actionWidth, alignment: .leading)
@@ -149,6 +159,16 @@ struct MemoryDetailView: View {
             }
         }
         .scrollBounceBehavior(headerArtwork == nil ? .automatic : .always, axes: .vertical)
+        .safeAreaBar(edge: .bottom) {
+            if pinsActions {
+                actions(for: memory)
+                    .frame(width: actionWidth, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal)
+                    .padding(.bottom, 8)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
         .ignoresSafeArea(.container, edges: headerArtwork == nil ? [] : .top)
         #if os(macOS)
         .toolbarBackgroundVisibility(headerArtwork == nil ? .automatic : .hidden, for: .windowToolbar)

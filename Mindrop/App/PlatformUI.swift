@@ -53,12 +53,25 @@ private struct MemoryScreenBackground: ViewModifier {
     }
 }
 
+/// The app's corner radii, one scale for every screen. Shapes that follow the system
+/// (form rows, text fields) or are drawn as icons keep their own.
+enum CornerRadius {
+    /// Thumbnails and small badges.
+    static let small: CGFloat = 6
+    /// Images and panels inside a card.
+    static let inset: CGFloat = 12
+    /// Cards and rows: memories, folders, the Stack preview, Recently Deleted.
+    static let card: CGFloat = 22
+    /// The detail screen's value panel and the panels beside it.
+    static let panel: CGFloat = 32
+}
+
 extension View {
     func memoryScreenBackground(usesGradient: Bool = false) -> some View {
         modifier(MemoryScreenBackground(usesGradient: usesGradient))
     }
 
-    func memoryCellSurface(cornerRadius: CGFloat = 18, opacity: Double = 1) -> some View {
+    func memoryCellSurface(cornerRadius: CGFloat = CornerRadius.card, opacity: Double = 1) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         return background(Color(.memorySheetDarkRowBackground).opacity(opacity), in: shape)
             .clipShape(shape)

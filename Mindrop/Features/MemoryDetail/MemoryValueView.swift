@@ -18,6 +18,7 @@ struct MemoryValueView: View {
             // User content, shown verbatim, never looked up.
             HighlightedText(value, query: highlight)
                 .font(ValueStyle(value: value, category: category).font(for: value))
+                .lineSpacing(ValueStyle.isPassage(value) ? 4 : 0)
         case .groups(let groups):
             let grouped = groups.joined(separator: " ")
             HighlightedText(grouped, query: highlight)
@@ -69,10 +70,20 @@ enum ValueStyle: Equatable {
         }
     }
 
+    /// Long or multi-line text, such as care instructions: read through rather than taken
+    /// in at a glance, so it is set at a reading size, not a display size.
+    static func isPassage(_ value: String) -> Bool {
+        value.count > 120 || (value.contains(where: \.isNewline) && value.count > 60)
+    }
+
     /// Large while the value is short, smaller as it grows, so most values fit on a line
-    /// or two. Monospaced characters are wider, so they step down sooner.
+    /// or two. Monospaced characters are wider, so they step down sooner. A passage is set
+    /// at a reading size.
     func font(for value: String) -> Font {
         let length = value.count
+        if Self.isPassage(value) {
+            return self == .exact ? .system(.body, design: .monospaced, weight: .medium) : .title3
+        }
         switch self {
         case .exact:
             let style: Font.TextStyle = length <= 16 ? .largeTitle : length <= 40 ? .title : .title2
@@ -102,7 +113,7 @@ struct WiFiQRCodeView: View {
                     .frame(width: 132, height: 132)
                     // A quiet border of white, which scanners need, in dark mode too.
                     .padding(10)
-                    .background(.white, in: .rect(cornerRadius: 12))
+                    .background(.white, in: .rect(cornerRadius: CornerRadius.inset))
                     .accessibilityHidden(true)
             }
             Group {

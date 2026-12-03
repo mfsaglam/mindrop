@@ -12,7 +12,7 @@ struct MediaTitleRow: View {
             if let url = title.posterURL {
                 MediaPoster(source: .thumbnail(url), kind: title.id.kind)
                     .frame(width: 44, height: 66)
-                    .clipShape(.rect(cornerRadius: 6))
+                    .clipShape(.rect(cornerRadius: CornerRadius.small))
                     .id(url)
                     .accessibilityHidden(true)
             }

@@ -50,15 +50,14 @@ struct FolderRowCount: View {
         HStack(spacing: inline ? 4 : 12) {
             Text(count, format: .number)
                 .monospacedDigit()
-                .foregroundStyle(Color.primary.opacity(inline ? 1 : 0.78))
+                .foregroundStyle(inline ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.primary.opacity(0.78)))
                 .accessibilityLabel(Text("Memory Count"))
                 .accessibilityValue(Text(count, format: .number))
             Image(systemName: "chevron.forward")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(inline ? HierarchicalShapeStyle.primary : .tertiary)
+                .foregroundStyle(inline ? HierarchicalShapeStyle.secondary : .tertiary)
                 .accessibilityHidden(true)
         }
-        .opacity(inline ? 0.5 : 1)
     }
 }
 
@@ -126,7 +125,7 @@ private struct FolderThumbnailStrip: View {
     }
 
     private func tile(_ image: CGImage, source: Source) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 7)
+        let shape = RoundedRectangle(cornerRadius: CornerRadius.small)
         return Color.clear
             .overlay {
                 Image(decorative: image, scale: 1)

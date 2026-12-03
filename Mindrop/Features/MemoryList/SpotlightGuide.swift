@@ -199,7 +199,7 @@ private struct SpotlightPreview: View {
             .offset(y: resultIsVisible ? 0 : 8)
         }
         .padding(18)
-        .background(panelBackground, in: .rect(cornerRadius: 34, style: .continuous))
+        .background(panelBackground, in: .rect(cornerRadius: CornerRadius.panel, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Example: searching “\(keyword)” in Spotlight shows “\(value)”."))
         .task(id: animatesSearch) {
@@ -221,7 +221,7 @@ private struct SpotlightPreview: View {
             Spacer()
         }
         .padding(14)
-        .glassEffect(.category(example.category), in: .rect(cornerRadius: 22, style: .continuous))
+        .glassEffect(.category(example.category), in: .rect(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     @MainActor

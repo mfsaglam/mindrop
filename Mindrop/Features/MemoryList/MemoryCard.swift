@@ -34,7 +34,7 @@ struct MemoryCard: View {
                     .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
             }
         }
-        .memoryCellSurface(cornerRadius: 22, opacity: showsArtwork ? 0.72 : 1)
+        .memoryCellSurface(opacity: showsArtwork ? 0.72 : 1)
         .overlay(alignment: .topTrailing) {
             if let isSelected {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
@@ -84,7 +84,9 @@ struct MemoryCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 HighlightedText(memory.keyword, query: query, highlightsBackground: image == nil)
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(foreground.opacity(0.5))
+                    // The system's secondary level, which Increase Contrast strengthens; over
+                    // artwork, brighter white, which the gradient and shadow keep legible.
+                    .foregroundStyle(image == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white.opacity(0.8)))
                     .lineLimit(1)
                 Group {
                     if sensitiveAccess.canShow(memory) {

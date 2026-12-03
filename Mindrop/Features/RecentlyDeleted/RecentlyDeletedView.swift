@@ -225,7 +225,7 @@ private struct DeletedMemoryCard: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 118, alignment: .topLeading)
-        .memoryCellSurface(cornerRadius: 22)
+        .memoryCellSurface()
         .accessibilityElement(children: .combine)
         .accessibilityHint(Text("Double tap to recover or delete now"))
     }

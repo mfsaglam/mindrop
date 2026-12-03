@@ -146,7 +146,11 @@ struct MemoryListView: View {
                         }
                         .labelStyle(.iconOnly)
                     }
-                    Button(action: createMemory) { Label("New Memory", systemImage: "plus") }
+                    // On a single-column iPhone, New Memory sits at the bottom, in reach of
+                    // the thumb: saving quickly is what Mindrop is for.
+                    if isSplitColumn {
+                        Button(action: createMemory) { Label("New Memory", systemImage: "plus") }
+                    }
                 }
             }
             ToolbarSpacer(.flexible, placement: .bottomBar)
@@ -176,6 +180,14 @@ struct MemoryListView: View {
             }
             if !isSplitColumn {
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                if !isSelecting {
+                    ToolbarSpacer(.fixed, placement: .bottomBar)
+                    ToolbarItem(placement: .bottomBar) {
+                        Button(action: createMemory) { Label("New Memory", systemImage: "plus") }
+                            .buttonStyle(.glassProminent)
+                            .tint(Color(.brandCobalt))
+                    }
+                }
             }
         }
         .overlay {
@@ -341,7 +353,7 @@ struct MemoryListView: View {
                     ))
                         .memoryCellSurface()
                         .overlay {
-                            RoundedRectangle(cornerRadius: 18)
+                            RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
                                 .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
                                 .allowsHitTesting(false)
                         }
