@@ -19,19 +19,23 @@ struct LibrarySidebarLabel: View {
 
     @Environment(\.self) private var environment
     @Environment(\.backgroundProminence) private var backgroundProminence
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The symbols' column, so a title that wraps at large text sizes stays beside it.
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 26
 
     var body: some View {
         let highlightForeground = backgroundProminence == .increased
             ? Color.accentColor.contrastingForeground(in: environment)
             : nil
 
-        HStack {
-            Label {
-                title.foregroundStyle(highlightForeground ?? .primary)
-            } icon: {
-                Image(systemName: symbol).foregroundStyle(highlightForeground ?? Color(.folderAccent))
-            }
-            Spacer(minLength: 4)
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: symbol)
+                .foregroundStyle(highlightForeground ?? Color(.folderAccent))
+                .frame(width: iconWidth)
+                .accessibilityHidden(true)
+            title
+                .foregroundStyle(highlightForeground ?? .primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Text(count, format: .number)
                 .monospacedDigit()
                 .foregroundStyle(highlightForeground ?? .secondary)
@@ -39,6 +43,8 @@ struct LibrarySidebarLabel: View {
                 .accessibilityValue(Text(count, format: .number))
         }
         .frame(minHeight: Self.rowHeight)
+        // Rows have no inset of their own; at accessibility sizes they would touch.
+        .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 8 : 0)
         .contentShape(.rect)
     }
 }

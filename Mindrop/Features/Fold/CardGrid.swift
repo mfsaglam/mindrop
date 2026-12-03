@@ -1,4 +1,7 @@
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 /// The grid of memory cards in the list and in Recently Deleted: as many columns as fit, never
 /// fewer than two. Where iPhone Duo's inner display folds down the middle, Apple's advice for
@@ -8,9 +11,9 @@ struct CardGrid<Content: View>: View {
     var spansFold = true
     @ViewBuilder var content: Content
 
-    private let spacing: CGFloat = 12
+    private let spacing: CGFloat = CardGridMetrics.spacing
     /// Narrower cards would cut most values short. Grows with the text size.
-    @ScaledMetric(relativeTo: .headline) private var minimumCardWidth: CGFloat = 160
+    @ScaledMetric(relativeTo: .headline) private var minimumCardWidth: CGFloat = CardGridMetrics.minimumCardWidth
     @State private var space = Space(width: 0, fold: nil)
 
     var body: some View {
@@ -28,7 +31,7 @@ struct CardGrid<Content: View>: View {
 
     private var columns: [GridItem] {
         guard let fold = space.fold else {
-            let count = max(2, Int((space.width + spacing) / (minimumCardWidth + spacing)))
+            let count = CardGridMetrics.columnCount(width: space.width, minimumCardWidth: minimumCardWidth)
             return Array(repeating: GridItem(.flexible(), spacing: spacing), count: count)
         }
         // As many as fit on the narrower page, the same on both, so rows line up across.
@@ -43,6 +46,26 @@ struct CardGrid<Content: View>: View {
         }
         let trailing = Array(repeating: GridItem(.flexible(), spacing: spacing), count: perPage)
         return leading + trailing
+    }
+}
+
+/// What every card grid shares, so the category blocks line up with plain grids.
+enum CardGridMetrics {
+    static let spacing: CGFloat = 12
+
+    /// At the standard text size. iPad cards are wider: a value gets two full lines there,
+    /// instead of an iPhone card's width spread over a wide column.
+    @MainActor static var minimumCardWidth: CGFloat {
+        #if os(iOS)
+        UIDevice.current.userInterfaceIdiom == .pad ? 210 : 160
+        #else
+        160
+        #endif
+    }
+
+    /// As many columns as fit, never fewer than two.
+    static func columnCount(width: CGFloat, minimumCardWidth: CGFloat) -> Int {
+        max(2, Int((width + spacing) / (minimumCardWidth + spacing)))
     }
 }
 

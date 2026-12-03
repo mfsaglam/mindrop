@@ -153,9 +153,11 @@ struct MemoryListView: View {
                     }
                 }
             }
-            ToolbarSpacer(.flexible, placement: .bottomBar)
+            if !filtersOnTop {
+                ToolbarSpacer(.flexible, placement: .bottomBar)
+            }
             if folderID != nil {
-                ToolbarItemGroup(placement: .bottomBar) {
+                ToolbarItemGroup(placement: filtersOnTop ? .topBarTrailing : .bottomBar) {
                     if !categories.isEmpty {
                         categoryMenu
                     }
@@ -176,7 +178,7 @@ struct MemoryListView: View {
                     }
                 }
             } else if !categories.isEmpty {
-                ToolbarItem(placement: .bottomBar) { categoryMenu }
+                ToolbarItem(placement: filtersOnTop ? .topBarTrailing : .bottomBar) { categoryMenu }
             }
             if !isSplitColumn {
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)
@@ -348,15 +350,7 @@ struct MemoryListView: View {
                     }
                     .padding(.horizontal, 2)
 
-                    StackWidgetGrid(records: memories.prefix(StackWidgetGrid.capacity).map(
-                        StackWidgetSnapshot.Record.init(memory:)
-                    ))
-                        .memoryCellSurface()
-                        .overlay {
-                            RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                                .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
-                                .allowsHitTesting(false)
-                        }
+                    StackWidgetPreview(memories: memories)
                 }
                 .contentShape(.rect)
             }
@@ -403,57 +397,86 @@ struct MemoryListView: View {
             SpotlightGuide(newMemory: createMemory)
         }
 
-        CardGrid {
-            if showsSections {
-                ForEach(results.groupedByCategory()) { section in
-                    Section {
-                        cards(section.memories, showsCategory: false)
-                    } header: {
-                        Group {
-                            if let category = section.category {
-                                category.label
-                            } else {
-                                Label("No Category", systemImage: "tag")
-                            }
-                        }
-                        .sectionHeaderStyle()
-                    }
-                }
-            } else {
-                cards(results, showsCategory: true)
+        if usesCategoryBlocks {
+            // On iPad, small categories sit side by side instead of one card to a row.
+            CategoryBlockGrid(sections: results.groupedByCategory()) { section in
+                sectionHeader(section)
+            } cards: { section in
+                cards(section.memories, showsCategory: false)
             }
-
             if !expiredResults.isEmpty {
-                Section {
-                    ForEach(expiredResults) { memory in
-                        if isSelecting {
-                            selectionCard(memory, showsCategory: !showsSections)
-                        } else {
-                            Menu {
-                                Button { recover(memory) } label: { Label("Recover", systemImage: "arrow.uturn.backward") }
-                                moveMenu(for: memory)
-                                deleteAction(for: memory)
-                            } label: {
-                                memoryCard(memory, showsCategory: !showsSections)
-                            } primaryAction: {
-                                session.path.append(.memory(memory.id))
-                            }
-                            .buttonStyle(.plain)
+                CardGrid { expiredSection }
+            }
+        } else {
+            CardGrid {
+                if showsSections {
+                    ForEach(results.groupedByCategory()) { section in
+                        Section {
+                            cards(section.memories, showsCategory: false)
+                        } header: {
+                            sectionHeader(section)
                         }
                     }
-                } header: {
-                    Label("Expired", systemImage: "calendar.badge.minus")
-                        .sectionHeaderStyle()
-                } footer: {
-                    Text("Expired memories are deleted for good 7 days after they expire.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 4)
-                        .onLeadingPage()
+                } else {
+                    cards(results, showsCategory: true)
                 }
+
+                if !expiredResults.isEmpty { expiredSection }
+            }
+            .padding(.top, showsSections ? 0 : 12)
+        }
+    }
+
+    /// On iPad every control sits in the top toolbar, beside New Memory and Search. iPhone,
+    /// iPhone Duo included, keeps the filter and Choose Memories at the bottom, in reach.
+    private var filtersOnTop: Bool {
+        isSplitColumn && UIDevice.current.userInterfaceIdiom == .pad
+    }
+
+    /// Category blocks need room for three cards a row; iPhone keeps one grid with headings.
+    private var usesCategoryBlocks: Bool {
+        showsSections && UIDevice.current.userInterfaceIdiom == .pad
+    }
+
+    private func sectionHeader(_ section: CategorySection) -> some View {
+        Group {
+            if let category = section.category {
+                category.label
+            } else {
+                Label("No Category", systemImage: "tag")
             }
         }
-        .padding(.top, showsSections ? 0 : 12)
+        .sectionHeaderStyle()
+    }
+
+    private var expiredSection: some View {
+        Section {
+            ForEach(expiredResults) { memory in
+                if isSelecting {
+                    selectionCard(memory, showsCategory: !showsSections)
+                } else {
+                    Menu {
+                        Button { recover(memory) } label: { Label("Recover", systemImage: "arrow.uturn.backward") }
+                        moveMenu(for: memory)
+                        deleteAction(for: memory)
+                    } label: {
+                        memoryCard(memory, showsCategory: !showsSections)
+                    } primaryAction: {
+                        session.path.append(.memory(memory.id))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        } header: {
+            Label("Expired", systemImage: "calendar.badge.minus")
+                .sectionHeaderStyle()
+        } footer: {
+            Text("Expired memories are deleted for good 7 days after they expire.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 4)
+                .onLeadingPage()
+        }
     }
 
     private func createMemory() {

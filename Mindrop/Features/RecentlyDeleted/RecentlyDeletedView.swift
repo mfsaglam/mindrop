@@ -22,7 +22,6 @@ struct RecentlyDeletedView: View {
     var body: some View {
         deletedMemories
             .navigationTitle("Recently Deleted")
-            .inlineNavigationTitle()
             .toolbar {
                 if !repository.deletedMemories.isEmpty {
                     ToolbarItem(placement: .primaryAction) {

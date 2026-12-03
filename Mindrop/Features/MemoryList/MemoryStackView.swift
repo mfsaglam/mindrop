@@ -2,6 +2,7 @@ import MindropCore
 import MindropDomain
 import SwiftUI
 #if os(iOS)
+import MindropWidgetData
 import UIKit
 #endif
 
@@ -23,6 +24,11 @@ struct MemoryStackView: View {
 
     private var usesDuoToolbar: Bool {
         isSplitColumn && UIDevice.current.userInterfaceIdiom == .phone
+    }
+
+    /// How the Home Screen widget will look, above the list on iPad.
+    private var showsWidgetPreview: Bool {
+        isSplitColumn && UIDevice.current.userInterfaceIdiom == .pad
     }
     #endif
 
@@ -61,7 +67,8 @@ struct MemoryStackView: View {
                         #if os(iOS)
                         if usesDuoToolbar, memories.count > 1 { reorderButton }
                         #endif
-                        Button("Choose Memories", systemImage: "plus") { showsPicker = true }
+                        // Not "plus": next to New Memory elsewhere, that means making something new.
+                        Button("Choose Memories", systemImage: "rectangle.stack.badge.plus") { showsPicker = true }
                         #if os(iOS)
                         if !usesDuoToolbar, memories.count > 1 { EditButton() }
                         #endif
@@ -104,7 +111,20 @@ struct MemoryStackView: View {
         #if os(macOS)
         List(selection: selection) { rows(memories) }
         #else
-        List { rows(memories) }
+        List {
+            if showsWidgetPreview, !memories.isEmpty {
+                // iPhone shows this on its library screen; iPad has no such screen.
+                StackWidgetPreview(memories: memories)
+                    .frame(maxWidth: 420, alignment: .leading)
+                    .padding(.bottom, 8)
+                    .accessibilityHidden(true)
+                    .moveDisabled(true)
+                    .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
+            rows(memories)
+        }
             .listStyle(.plain)
             .modifier(FolderPullScrollFeedback(
                 feedback: pullFeedback,
@@ -310,3 +330,23 @@ private struct StackMemoryLabel: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+#if os(iOS)
+/// The Stack as the medium Home Screen widget shows it: its first six memories, two by three.
+/// Here rather than beside `StackWidgetGrid`, which the widget extension shares.
+struct StackWidgetPreview: View {
+    let memories: [Memory]
+
+    var body: some View {
+        StackWidgetGrid(records: memories.prefix(StackWidgetGrid.capacity).map(
+            StackWidgetSnapshot.Record.init(memory:)
+        ))
+            .memoryCellSurface()
+            .overlay {
+                RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
+                    .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
+                    .allowsHitTesting(false)
+            }
+    }
+}
+#endif

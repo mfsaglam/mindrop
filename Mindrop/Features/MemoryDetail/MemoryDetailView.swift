@@ -155,6 +155,8 @@ struct MemoryDetailView: View {
                         narrowsActions ? geometry.size.width : 0
                     } action: { contentWidth = $0 }
                     .padding()
+                    .frame(maxWidth: ReadableWidth.detail ?? .infinity)
+                    .frame(maxWidth: .infinity)
                 }
             }
         }
@@ -165,6 +167,8 @@ struct MemoryDetailView: View {
                     .frame(width: actionWidth, alignment: .leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal)
+                    .frame(maxWidth: ReadableWidth.detail ?? .infinity)
+                    .frame(maxWidth: .infinity)
                     .padding(.bottom, 8)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }

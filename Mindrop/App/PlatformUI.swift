@@ -66,6 +66,19 @@ enum CornerRadius {
     static let panel: CGFloat = 32
 }
 
+/// The widest the detail screen's text runs. On iPad and Mac a long value would otherwise
+/// set lines of 90 characters and more; around 70 is comfortable to read. iPhone, including
+/// iPhone Duo's open display, uses its full width.
+enum ReadableWidth {
+    @MainActor static var detail: CGFloat? {
+        #if os(iOS)
+        UIDevice.current.userInterfaceIdiom == .pad ? 680 : nil
+        #else
+        680
+        #endif
+    }
+}
+
 extension View {
     func memoryScreenBackground(usesGradient: Bool = false) -> some View {
         modifier(MemoryScreenBackground(usesGradient: usesGradient))
