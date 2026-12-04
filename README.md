@@ -43,6 +43,7 @@ Mindrop/
 │   └── Sources/MindropCloud/         CloudKit: iCloud sync and backups
 │   └── Sources/MindropBackup/        encrypted iCloud Drive backups, and finding them with a metadata query
 │   └── Sources/MindropFeatures/      screen models for the detail screen and the library list, without SwiftUI
+├── Server/tmdb-proxy/           Cloudflare Worker between the app and TMDB, holding the TMDB token
 │   └── Sources/MindropIntents/       NewMemoryIntent, shared by the app and MindropControls
 │   └── Sources/MindropSaveUI/        the save form, shared by both extensions
 │       ├── ImageLinesSection.swift      an image's lines as pills, also used by the app's editor
@@ -107,7 +108,7 @@ swift Tools/RenderAppIcon.swift --check
 
 For direct TMDB lookup in a Debug build, add `MINDROP_TMDB_READ_TOKEN` with your TMDB API Read Access Token under **Edit Scheme → Run → Arguments → Environment Variables** in a local Xcode scheme. Use a user scheme in the Git-ignored `xcuserdata` directory to keep the token local.
 
-For production, store the licensed TMDB token as a server-side secret. The proxy attaches it as an `Authorization: Bearer` header to requests it sends to TMDB. Set `MINDROP_TMDB_PROXY_URL` on the Release build to the proxy’s public HTTPS base URL that serves the TMDB v3 `search/movie`, `search/tv`, `find/{id}`, `movie/{id}`, and `tv/{id}` routes. Forward `append_to_response` and `include_image_language` on detail requests. Movie details append images, credits, and videos. TV details append images and videos, and include creator credits in the detail response. The app retains the overview, genres, credits, and best supported trailer alongside the existing title metadata. A build without a configured provider can still save and display records.
+For production, store the licensed TMDB token as a server-side secret. The proxy attaches it as an `Authorization: Bearer` header to requests it sends to TMDB. The proxy is a Cloudflare Worker in [Server/tmdb-proxy](Server/tmdb-proxy/README.md), with its setup, tests and checks. Set `MINDROP_TMDB_PROXY_URL` on the Release build to the proxy’s public HTTPS base URL that serves the TMDB v3 `search/movie`, `search/tv`, `find/{id}`, `movie/{id}`, and `tv/{id}` routes. Forward `append_to_response` and `include_image_language` on detail requests. Movie details append images, credits, and videos. TV details append images and videos, and include creator credits in the detail response. The app retains the overview, genres, credits, and best supported trailer alongside the existing title metadata. A build without a configured provider can still save and display records.
 
 Verify that a unique IMDb match preserves the original URL and that a unique exact title and year, such as `Dune (2021)`, can apply automatically. A distinctive title without a year, such as `Lord of the Rings Two Towers`, should offer the matching title for confirmation. A short title such as `Up` needs a year or a media hint such as `film önerisi`. If the first lookup finds no match, Apple Intelligence can refine the title on supported devices, and any verified result still requires confirmation. An edit made during lookup should survive the old response. Sensitive records are skipped. See the [TMDB license and attribution terms](https://developer.themoviedb.org/docs/faq).
 
@@ -908,7 +909,11 @@ it always did.
 
 Values are treated as arbitrary text. With iCloud Sync on (the default), memories go to the
 user's private iCloud database, keyword, value and category end-to-end encrypted (see *iCloud
-sync and Recently Deleted*); nothing else leaves the device. A memory the user marks
+sync and Recently Deleted*). Two features reach the network, and never for a sensitive,
+deleted or expired memory: film and TV lookup sends a title or IMDb ID, an optional year
+and the device language through the developer's Cloudflare proxy to TMDB
+(`Server/tmdb-proxy`, which logs no titles), and link previews fetch a single-URL value's
+page directly, without cookies. The keyword never leaves the device for either. A memory the user marks
 as sensitive is kept out of Spotlight and hidden in the app until Face ID or the passcode
 (see *Sensitive memories*); its value is stored like any other. Categorisation sends the keyword and the first 200 characters of the value to
 the on-device model only; Apple Intelligence's on-device model does not use the network. The camera is used only while the scanner is open; frames are read on the device and nothing but the tapped text is kept. Storage lives in the App Group container with file

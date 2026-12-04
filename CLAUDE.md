@@ -18,6 +18,10 @@ as above (and do not export `SDKROOT` to the CLT SDK).
 xcodebuild -project Mindrop.xcodeproj -scheme Mindrop -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' build
 ```
 
+The TMDB proxy is a Cloudflare Worker in `Server/tmdb-proxy` (plain JavaScript, no
+dependencies but Wrangler). Its tests need Node.js 22 or later: `npm test` there. Never put
+the TMDB token in its config or code; it is the `TMDB_TOKEN` Wrangler secret.
+
 `Mindrop.xcodeproj/project.xcproj` is Xcode's JSON project format with synchronized folders:
 a new file in a target's folder joins that target with no project edit.
 
