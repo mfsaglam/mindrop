@@ -163,7 +163,7 @@ Klasör listesi, gerekli küçük resmi önce RAM’den veya yerel görsel önbe
 
 **Sonraki aşamalar.** İlk sürüm kullanıldıktan sonra değerlendirilecek: panelde arama ve sonuçtan kopyalama, son kullanılan kayıtlar, klasörlerde gezinme, kayıt detayı ve düzenleme, Son Silinenler.
 
-Panel uygulandı. Yukarıdaki Mac pencere kuralları (kenar çubuğu, Mac’te sistem listesi, klasör araç çubuğu, 680 pt detay sütunu) artık açılmayan Mac kütüphane görünümünü anlatır; o görünümle birlikte kaldırılacak. Web sitesindeki ve App Store’daki Mac görselleri de panelle yenilenmeli.
+Panel uygulandı. Yukarıdaki Mac pencere kuralları (kenar çubuğu, Mac’te sistem listesi, klasör araç çubuğu, 680 pt detay sütunu) artık açılmayan Mac kütüphane görünümünü anlatır; o görünümle birlikte kaldırılacak. App Store’daki Mac görselleri panelin bileşenleriyle yenilendi (aşağıda, İngilizce Mac serisi); web sitesindeki Mac görselleri de panelle yenilenmeli.
 
 ## Cihazlar arasında erişim
 
@@ -264,6 +264,10 @@ Yeni uygulamadan gerçek ekran görüntüleri al. İlk görsel için kullanıcı
 
 App Store görsellerinin üstüne uygulama adı veya logo içeren ayrı bir marka satırı ekleme. Görseli, faydayı anlatan başlıkla aç.
 
+**Ana cümle.** Mağaza anlatısı tek bir cümlenin etrafında kurulur: *fikirleri ve bilgileri yakala, gerektiğinde bul* (İngilizcesi “capture ideas and info, then find them when you need them”). İlk kare bu iki yarıyı birlikte söyler; sonraki kareler önce yakalamayı, sonra bulmayı, ardından ikisini kolaylaştıran ayrıntıları anlatır. Promosyon metni ve açıklama da aynı cümleyle açılır.
+
+**Cihaz çerçevesi ve kırpılmış ekran yok.** Arkada telefon, Mac veya pencere görüntüsü kullanma; bir uygulama ekranından bir bölümü kırpıp büyütme. Öne çıkarılacak bir parça varsa onu uygulamadan bağımsız, tek başına duran bir bileşen olarak çiz: kendi yüzeyiyle (örneğin Mac panelinin `#101522` zemini, 14 pt köşesi ve ince açık kenarı), gerçek renkleri, ölçüleri ve yazı tipiyle. Bileşenleri uygulamadaki SwiftUI kodundan nokta nokta aktar, büyütmeyi bitmap ölçekleyerek değil vektör olarak yap ve kod değiştiğinde görselleri de güncelle. Aynı karede iki bileşen hikâyedeki sırayı gösterecek biçimde hafifçe kaydırılarak alt alta durabilir. Bu kural yeni serilerin hepsi için geçerlidir; aşağıdaki iPhone, iPad, Duo ve Watch serilerindeki “büyüt” ve cihaz çerçevesi tarifleri o setler yenilenirken bu kurala göre yeniden yazılmalı.
+
 Her kare için önce kullanıcının göreceği faydayı ve onu gösteren gerçek ekranı seç. Başlığı, satır kırılımını, yerleşimi ve vurgulanacak kelimeyi veya kısa ifadeyi birlikte kararlaştır. Vurgu biçimini ve rengini Mindrop paletine göre belirle. Başlığı ve odak bölgesini yaklaşık 160 px genişlikte de kontrol et. [Parth Jadhav’ın başlık rehberi](https://github.com/ParthJadhav/app-store-screenshots/blob/main/skills/app-store-screenshots/copy-ideas.md) · [Görsel tasarım ilkeleri](https://github.com/ParthJadhav/app-store-screenshots/blob/main/skills/app-store-screenshots/SKILL.md#visual-design-principles)
 
 Onaylanan kompozisyonu `$app-store-screenshots` becerisiyle yerelde HTML/CSS olarak hazırla ve hedef cihaz ölçüsünde PNG’ye aktar.
@@ -306,6 +310,17 @@ Mindrop V2’deki sekiz yatay iç ekran çekimini Night Sky cihaz çerçevesine 
 6. **Keep it in your Stack.** Açık Stack ekranında seçilmiş altı kaydı kenar çubuğuyla birlikte göster.
 7. **See it at a glance.** `gate → C24` örneğini Ana Ekran ve Kilit Ekranı widget’larında göster.
 8. **In sync with iCloud.** Aynı Paris otel adresini Duo ve iPad çekimlerinde öne çıkar.
+
+### İngilizce Mac serisi
+
+Altı kare, `2880 × 1800 px` (16:10), alfa kanalı olmayan PNG. Başlık ve alt metin solda, bileşenler sağda. Açık kareler kırık beyaz `#F7F4EC` zeminde gece laciverti metin ve kobalt `#3456D1` vurgu, koyu kareler `#263554` → `#101522` gradyanında fildişi metin ve açık kobalt `#B9CAFF` vurgu kullanır; ikisi sırayla gelir. Bileşenler menü çubuğu panelinin parçalarıdır ve [MenuBarPanelView.swift](Mindrop/App/MenuBar/MenuBarPanelView.swift) ile birebir çizilir. Kaynak, render betiği ve mağaza metinleri [AppStore/Mac](AppStore/Mac/copy.md) klasöründedir.
+
+1. **Capture it now. Find it later.** İkinci satır kobalt. `film recommendation → Arrival (2016)` yazılmış kayıt kartı ve altında aynı kaydın Spotlight satırı.
+2. **Capture it in a keystroke.** İkinci satır açık kobalt. Tanıtımdaki ⌃ ⌘ M tuş kapakları ve `gate → C24` yazılmış kayıt kartı.
+3. **Find it in Spotlight.** **Spotlight** ince çemberle. `gate`, `film recommendation` ve `printer ink` için üç Spotlight satırı.
+4. **Keep it at hand.** İkinci satır açık kobalt. Beş satırlı Yığın: biri kopyalanmış, biri süreli.
+5. **Keep it a day. Or for good.** İkinci satır kobalt. Kategori, Sakla, Hassas ve Yığın’a ekle seçenekleri.
+6. **Private things stay private.** İkinci satır açık kobalt. `door code · 🔒` Spotlight satırı ve kilitli kayıt.
 
 ### İngilizce Apple Watch serisi
 
