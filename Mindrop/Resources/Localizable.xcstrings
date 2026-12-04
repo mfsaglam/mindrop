@@ -6602,6 +6602,7 @@
     },
     "Find Memories…" : {
       "comment" : "macOS window or menu command.",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -10501,6 +10502,7 @@
     },
     "New Memory from Clipboard" : {
       "comment" : "macOS window or menu command.",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -11633,6 +11635,7 @@
     },
     "Open Mindrop" : {
       "comment" : "macOS window or menu command.",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -15488,6 +15491,7 @@
     },
     "Show Mindrop in Menu Bar" : {
       "comment" : "macOS window or menu command.",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
