@@ -58,21 +58,12 @@ struct MindropApp: App {
     #else
     @NSApplicationDelegateAdaptor(MacServices.self) private var appDelegate
     @State private var session = MindropSession.shared
-    @AppStorage(Preference.showsMenuBarIcon) private var showsMenuBarIcon = false
     #endif
 
     var body: some Scene {
         #if os(macOS)
-        WindowGroup("Mindrop", id: MacStatusMenu.libraryID, for: Bool.self) { _ in
-            RootView(session: session)
-        } defaultValue: {
-            true
-        }
-        .defaultSize(width: 760, height: 620)
-        .commands {
-            MacMemoryCommands(session: session)
-        }
-
+        // No window: on the Mac, Mindrop lives in the menu bar (`MenuBarController`).
+        // Settings is the one window it opens, from the panel.
         Settings {
             Group {
                 switch session.phase {
@@ -91,10 +82,6 @@ struct MindropApp: App {
             .frame(minWidth: 480, idealWidth: 540, minHeight: 420, idealHeight: 520)
             .memoryScreenBackground()
             .preferredColorScheme(.dark)
-        }
-
-        MenuBarExtra("Mindrop", image: "MindropMenuBarMark", isInserted: $showsMenuBarIcon) {
-            MacStatusMenu(session: session)
         }
         #else
         WindowGroup {
@@ -160,14 +147,11 @@ final class MindropSession {
     private let stackWidgetPublisher = StackWidgetPublisher()
     #else
     static let shared = MindropSession()
-    private let macCapture = MacCapture()
     #endif
 
     init() {
         #if os(iOS)
         watchLink = WatchLink(syncsWithICloud: Self.syncsWithICloud)
-        #else
-        NewMemoryRequest.shared.handleMacRequests { [weak self] in self?.showMacCapture() }
         #endif
         // Started here as well as by the first screen: a push from iCloud can launch the
         // app in the background, where no screen appears to start it.
@@ -276,22 +260,9 @@ final class MindropSession {
     }
 
     #if os(macOS)
+    /// New Memory in the menu bar panel, with details to start from.
     func showMacCapture(details: String = "", folderID: UUID = MemoryFolders.generalID) {
-        if let repository {
-            macCapture.show(repository: repository, details: details, folderID: folderID)
-            return
-        }
-        Task {
-            await start()
-            if let repository {
-                macCapture.show(repository: repository, details: details, folderID: folderID)
-            }
-        }
-    }
-
-    func showMacCaptureFromClipboard() {
-        let text = NSPasteboard.general.string(forType: .string) ?? ""
-        showMacCapture(details: text)
+        MenuBarController.shared.showCapture(value: details)
     }
 
     func importMacShares() {

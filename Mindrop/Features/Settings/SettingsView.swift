@@ -12,9 +12,6 @@ enum Preference {
     static var makesAutomaticDriveBackups: Bool {
         UserDefaults.standard.object(forKey: automaticDriveBackup) as? Bool ?? automaticDriveBackupDefault
     }
-    #if os(macOS)
-    static let showsMenuBarIcon = "showsMenuBarIcon"
-    #endif
 }
 
 struct SettingsView: View {
@@ -27,7 +24,7 @@ struct SettingsView: View {
     @AppStorage(Preference.groupsByCategory) private var groupsByCategory = true
     @AppStorage(Preference.syncsWithICloud) private var syncsWithICloud = true
     #if os(macOS)
-    @AppStorage(Preference.showsMenuBarIcon) private var showsMenuBarIcon = false
+    @State private var opensAtLogin = LaunchAtLogin.isEnabled
     #endif
 
     var body: some View {
@@ -35,8 +32,21 @@ struct SettingsView: View {
             MemorySheetForm {
                 #if os(macOS)
                 Section {
-                    Toggle("Show Mindrop in Menu Bar", isOn: $showsMenuBarIcon)
+                    LabeledContent("Global Shortcut") {
+                        ShortcutRecorder(presentation: MenuBarController.shared.presentation)
+                            .frame(maxWidth: 220)
+                    }
+                    Toggle("Open at Login", isOn: $opensAtLogin)
                         .tint(Color(.brandCobalt))
+                        .onChange(of: opensAtLogin) { _, enabled in
+                            do {
+                                try LaunchAtLogin.setEnabled(enabled)
+                            } catch {
+                                opensAtLogin = LaunchAtLogin.isEnabled
+                            }
+                        }
+                } footer: {
+                    Text("So the shortcut and iCloud are always ready.")
                 }
                 #endif
                 Section {

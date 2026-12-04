@@ -673,6 +673,42 @@ under Mindrop, and tapping it opens the editor both from a cold launch and with 
 in the background. The simulator's control gallery only picked the control up after the
 simulator was restarted. The Action button needs a device.
 
+## The Mac: menu bar only
+
+On the Mac, Mindrop has no window, no Dock icon and no place in Command-Tab
+(`LSUIElement`). It lives in one panel, opened from its menu bar icon or the global
+shortcut, Control-Command-M by default. The design and the reasons are in
+[DESIGN.md](DESIGN.md#mac-yalnızca-menü-çubuğunda).
+
+- `Mindrop/App/MenuBar/MenuBarController.swift` owns the icon, the panel and the shortcut.
+  The panel is a borderless `NSPanel` that takes typing without activating the app, and
+  closes when it loses the keyboard or on Escape. It follows its content's height through
+  `MenuBarPresentation.contentHeightChanged`, deferred to the next run loop turn: letting
+  the hosting view size the window recursed through layout until the stack overflowed.
+- `MenuBarPanelView.swift` draws it: the capture card, focused as the panel opens; the
+  options and Spotlight's line once something is typed; the Stack, copied with a click,
+  Return on a row chosen with the arrow keys, or Command-1 to 9; the introduction on first
+  run; Settings (Command-,) and Quit (Command-Q).
+- `MenuBarModel` in `MindropFeatures` holds every rule of it, tested in
+  `MenuBarModelTests`: saving, the Stack's selection and copying, a Spotlight result.
+- `GlobalShortcut.swift` registers the shortcut with Carbon's `RegisterEventHotKey`, which
+  needs no Accessibility permission and works in the sandbox. A shortcut another app holds
+  fails to register; the panel and Settings then ask for another one.
+- `LaunchAtLogin.swift` wraps `SMAppService.mainApp`. The introduction offers it, on by
+  default; Settings has the switch.
+- A Spotlight result arrives at `MacServices.application(_:continue:restorationHandler:)`
+  and opens the memory in the panel, ready to copy. Services, Shortcuts and Control Center's
+  New Memory open the panel with the cursor in the card.
+
+The library views for the Mac (`MacLibraryView` and the Mac branches of the detail, Stack
+and Recently Deleted views) are no longer reachable; see CLAUDE.md.
+
+Verified by rendering the panel from the Debug build in `--screenshot-demo` mode, which
+keeps its memories in memory: the introduction, the Stack, a memory being written with
+its options and Spotlight preview, and a copied row. A signed build could not be made on
+the development Mac, so the global shortcut, Settings opening from the panel, Open at
+Login and a Spotlight result opening the panel still need checking on a signed build.
+
 ## Save to Mindrop in Shortcuts
 
 `SaveMemoryIntent` is a Shortcuts action that saves a memory without opening Mindrop:
@@ -883,7 +919,7 @@ metadata stays private.
 
 ## Tests
 
-207 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
+216 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
 and value validation, value preservation, file persistence across processes, Spotlight
 metadata, index recovery after failures, routing by UUID, missing memories, and share
 extension input, categorisation (automatic and manual, stale results, edits), and temporary

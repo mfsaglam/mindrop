@@ -98,7 +98,6 @@ struct MacLibraryView: View {
         }
         .navigationSplitViewStyle(.balanced)
         .searchable(text: $query, isPresented: $isSearching, placement: .toolbar, prompt: "Search memories")
-        .focusedSceneValue(\.findMemories, { isSearching = true })
         .toolbar {
             ToolbarItem(placement: .navigation) {
                 SettingsLink {

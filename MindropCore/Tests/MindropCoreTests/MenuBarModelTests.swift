@@ -1,0 +1,146 @@
+import Foundation
+@testable import MindropCore
+@testable import MindropDomain
+@testable import MindropFeatures
+import Testing
+
+@Suite("The Mac menu bar panel")
+@MainActor
+struct MenuBarModelTests {
+    private final class Pasteboard {
+        var copied: [String] = []
+    }
+
+    private func makeModel(now: @escaping @Sendable () -> Date = { Date(timeIntervalSince1970: 1_000) })
+        throws -> (MenuBarModel, MemoryRepository, Pasteboard) {
+        let (repository, _, _) = try makeRepository(now: now)
+        let pasteboard = Pasteboard()
+        let model = MenuBarModel(repository: repository, copy: { pasteboard.copied.append($0) }, now: now)
+        return (model, repository, pasteboard)
+    }
+
+    @Test("A memory saved from the panel goes to the Stack, and the card starts over")
+    func saveAddsToStack() throws {
+        let (model, repository, _) = try makeModel()
+        model.keyword = "parking"
+        model.value = "Level B2 blue zone 147"
+        model.category = .vehicle
+
+        let saved = try #require(model.save())
+
+        #expect(repository.stackMemories.map(\.id) == [saved.id])
+        #expect(repository.memory(id: saved.id)?.category?.category == .vehicle)
+        #expect(repository.memory(id: saved.id)?.category?.source == .manual)
+        #expect(!model.hasDraft)
+        #expect(model.addsToStack)
+    }
+
+    @Test("A sensitive memory never enters the Stack, whatever the switch says")
+    func sensitiveStaysOutOfStack() throws {
+        let (model, repository, _) = try makeModel()
+        model.keyword = "bank pin"
+        model.value = "4821"
+        model.isSensitive = true
+        model.addsToStack = true
+
+        let saved = try #require(model.save())
+
+        #expect(!model.canAddToStack || saved.isSensitive)
+        #expect(repository.stackMemories.isEmpty)
+        #expect(repository.memory(id: saved.id)?.isSensitive == true)
+    }
+
+    @Test("A keyword Spotlight cannot find is refused, and what was typed stays")
+    func shortKeywordIsRefused() throws {
+        let (model, repository, _) = try makeModel()
+        model.keyword = "gat"
+        model.value = "C24"
+        #expect(model.keywordIsTooShort)
+
+        #expect(model.save() == nil)
+
+        #expect(model.problem == .keywordTooShort)
+        #expect(model.value == "C24")
+        #expect(repository.memories.isEmpty)
+    }
+
+    @Test("Keep for a day sets the expiry from now")
+    func lifetimeSetsExpiry() throws {
+        let start = Date(timeIntervalSince1970: 1_000)
+        let (model, repository, _) = try makeModel(now: { start })
+        model.keyword = "gate"
+        model.value = "C24"
+        model.lifetime = .day
+
+        let saved = try #require(model.save())
+
+        #expect(repository.memory(id: saved.id)?.expiresAt == Calendar.current.date(byAdding: .day, value: 1, to: start))
+    }
+
+    @Test("Spotlight's line shows once both fields hold something")
+    func spotlightPreview() throws {
+        let (model, _, _) = try makeModel()
+        model.keyword = "otopark"
+        #expect(model.spotlightPreview == nil)
+
+        model.value = "  B2 mavi bölge 147 "
+
+        let preview = try #require(model.spotlightPreview)
+        #expect(preview.keyword == "otopark")
+        #expect(preview.line.contains("B2 mavi bölge 147"))
+    }
+
+    @Test("Escape clears what is being written first, then lets the panel close")
+    func escapeClearsThenCloses() throws {
+        let (model, _, _) = try makeModel()
+        model.keyword = "gate"
+
+        #expect(model.cancel())
+        #expect(!model.hasDraft)
+        #expect(!model.cancel())
+    }
+
+    @Test("The arrow keys choose a Stack row, Return copies it, and the row confirms")
+    func keyboardCopy() throws {
+        let (model, repository, pasteboard) = try makeModel()
+        let gate = try repository.create(keyword: "gate", value: "C24", addsToStack: true)
+        let seat = try repository.create(keyword: "flight seat", value: "18A", addsToStack: true)
+        #expect(!model.copySelection())
+
+        model.moveSelection(by: 1)
+        model.moveSelection(by: 1)
+        model.moveSelection(by: 1)
+        #expect(model.selection == 1)
+        #expect(model.copySelection())
+
+        #expect(pasteboard.copied == [seat.value])
+        #expect(model.copiedID == seat.id)
+        model.copiedFeedbackEnded(for: gate.id)
+        #expect(model.copiedID == seat.id)
+        model.copiedFeedbackEnded(for: seat.id)
+        #expect(model.copiedID == nil)
+    }
+
+    @Test("Command and a number copies that row; a number past the Stack does nothing")
+    func numberCopy() throws {
+        let (model, repository, pasteboard) = try makeModel()
+        try repository.create(keyword: "gate", value: "C24", addsToStack: true)
+
+        model.copy(at: 0)
+        model.copy(at: 4)
+
+        #expect(pasteboard.copied == ["C24"])
+    }
+
+    @Test("A memory opened from Spotlight disappears once it is deleted")
+    func openedMemory() throws {
+        let (model, repository, _) = try makeModel()
+        let gate = try repository.create(keyword: "gate", value: "C24")
+
+        model.open(memoryID: gate.id)
+        #expect(model.openedMemory?.id == gate.id)
+
+        try repository.delete(ids: [gate.id])
+        #expect(model.openedMemory == nil)
+    }
+}

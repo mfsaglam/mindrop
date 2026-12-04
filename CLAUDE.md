@@ -33,7 +33,7 @@ depends only on targets above it, and the compiler enforces it:
 | `MindropSpotlight` | `CoreSpotlightIndexer`, `SpotlightRouter`, `MemoryRepository.live` | + CoreSpotlight |
 | `MindropCloud` | `CloudSync`, CloudKit records, CloudKit backups | + CloudKit |
 | `MindropBackup` | `DriveMemoryBackup` (iCloud Drive, Keychain key), `MetadataQueryDriveDiscovery` | + Security |
-| `MindropFeatures` | Screen models: `MemoryDetailModel`, `MemoryListModel` | + Observation (no SwiftUI) |
+| `MindropFeatures` | Screen models: `MemoryDetailModel`, `MemoryListModel`, `MenuBarModel` (the Mac panel) | + Observation (no SwiftUI) |
 
 The `MindropCore` *product* bundles all six, so Xcode targets link one product and import
 the modules they use. The app target has `MemberImportVisibility` on: a file must import
@@ -97,7 +97,12 @@ Work on these is welcome; do them as separate, behaviour-preserving changes with
    rarely `try?`. What was missing was testable screen logic. `MemoryDetailModel` and
    `MemoryListModel` in `MindropFeatures` now own the actions, the failure flag, the
    suggestion dismiss/undo rule and the list's filtering and folder grouping, with tests.
-   Left: `MacLibraryView`, `SplitLibraryView`, `RecentlyDeleted` and the editor still call
-   the repository directly; move them to a model when they next change.
+   Left: `SplitLibraryView`, `RecentlyDeleted` and the editor still call the repository
+   directly; move them to a model when they next change.
+7. **Unreachable Mac library views.** On the Mac, Mindrop now lives only in the menu bar
+   panel (`Mindrop/App/MenuBar/`, README "The Mac: menu bar only"). `MacLibraryView`,
+   `RootView`'s Mac branch and the Mac branches of the detail, Stack and Recently Deleted
+   views compile but nothing opens them. Reuse what the panel's later stages need (search,
+   folders, detail) and delete the rest; don't build new Mac features on them.
 6. **No CI for code.** `.github/workflows` only deploys the website; add a macOS job that
    runs the package tests.

@@ -2,40 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>LSUIElement</key>
+	<true/>
 	<key>MindropTMDBProxyURL</key>
 	<string>$(MINDROP_TMDB_PROXY_URL)</string>
-	<key>NSUbiquitousContainers</key>
-	<dict>
-		<key>iCloud.mfsaglam.Mindrop</key>
-		<dict>
-			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
-			<true/>
-			<key>NSUbiquitousContainerName</key>
-			<string>Mindrop</string>
-			<key>NSUbiquitousContainerSupportedFolderLevels</key>
-			<string>One</string>
-		</dict>
-	</dict>
-	<key>UTExportedTypeDeclarations</key>
-	<array>
-		<dict>
-			<key>UTTypeIdentifier</key>
-			<string>mfsaglam.mindrop.backup</string>
-			<key>UTTypeConformsTo</key>
-			<array>
-				<string>public.data</string>
-			</array>
-			<key>UTTypeDescription</key>
-			<string>Mindrop Backup</string>
-			<key>UTTypeTagSpecification</key>
-			<dict>
-				<key>public.filename-extension</key>
-				<array>
-					<string>mindropbackup</string>
-				</array>
-			</dict>
-		</dict>
-	</array>
 	<key>NSServices</key>
 	<array>
 		<dict>
@@ -52,6 +22,38 @@
 			<array>
 				<string>public.utf8-plain-text</string>
 			</array>
+		</dict>
+	</array>
+	<key>NSUbiquitousContainers</key>
+	<dict>
+		<key>iCloud.mfsaglam.Mindrop</key>
+		<dict>
+			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
+			<true/>
+			<key>NSUbiquitousContainerName</key>
+			<string>Mindrop</string>
+			<key>NSUbiquitousContainerSupportedFolderLevels</key>
+			<string>One</string>
+		</dict>
+	</dict>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>Mindrop Backup</string>
+			<key>UTTypeIdentifier</key>
+			<string>mfsaglam.mindrop.backup</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>mindropbackup</string>
+				</array>
+			</dict>
 		</dict>
 	</array>
 </dict>
