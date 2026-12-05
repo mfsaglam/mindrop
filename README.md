@@ -400,6 +400,12 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   rows were a `Menu` too; now a context menu holds Move Up, Move Down and Remove from
   Stack, and the `List`'s `onMove` takes the drag. Its preview is clipped to the card,
   or the whole `List` row lifts. Edit (and the Duo's arrows button) still reorders by handle.
+- **What joins the Stack goes on top** (`MemoryStack.setMembership`): from the editor's Show
+  in Stack, Add to Stack, the Stack's picker (in the order chosen) or the Mac panel. The
+  widget, the watch and Command-1 show what was just added; it used to land at the end,
+  out of their sight. New memories still join only when asked: the Stack stays a short,
+  chosen list rather than a copy of the most recent saves. Two devices adding at once get
+  the same rank, and the UUID breaks the tie, as before.
 - **With nothing saved, the list is the onboarding** (`SpotlightGuide`): sample Spotlight
   searches typed out in glass, each showing its result the way Spotlight draws a memory,
   then three steps (save under a keyword, swipe down on the Home Screen, type the keyword)

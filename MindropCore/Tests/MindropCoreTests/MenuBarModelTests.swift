@@ -142,11 +142,11 @@ struct MenuBarModelTests {
         #expect(model.selection == 1)
         #expect(model.copySelection())
 
-        #expect(pasteboard.copied == [seat.value])
-        #expect(model.copiedID == seat.id)
-        model.copiedFeedbackEnded(for: gate.id)
-        #expect(model.copiedID == seat.id)
+        #expect(pasteboard.copied == [gate.value])
+        #expect(model.copiedID == gate.id)
         model.copiedFeedbackEnded(for: seat.id)
+        #expect(model.copiedID == gate.id)
+        model.copiedFeedbackEnded(for: gate.id)
         #expect(model.copiedID == nil)
     }
 

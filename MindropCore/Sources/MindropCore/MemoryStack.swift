@@ -28,12 +28,16 @@ public final class MemoryStack {
         positions = try Self.decode(file.read())
     }
 
+    /// Adds go on top of the Stack, in the order given, so what was just added is what the
+    /// widget, the watch and the Mac panel's first row show.
     func setMembership(_ memoryIDs: [UUID], included: Bool) throws {
         guard !memoryIDs.isEmpty else { return }
         try update { positions in
             if included {
-                var rank = (Self.ordered(positions).last?.rank ?? -1) + 1
-                for id in memoryIDs where positions[id]?.isIncluded != true {
+                var seen = Set<UUID>()
+                let added = memoryIDs.filter { positions[$0]?.isIncluded != true && seen.insert($0).inserted }
+                var rank = (Self.ordered(positions).first?.rank ?? 0) - added.count
+                for id in added {
                     let previous = positions[id]
                     positions[id] = LibraryStackPosition(
                         membership: .set(true, replacing: previous?.membership),
