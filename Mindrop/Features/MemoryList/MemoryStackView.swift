@@ -346,7 +346,7 @@ struct StackWidgetPreview: View {
         let size = StackWidgetPreviewSize(records: records)
         Group {
             if size == .small, let record = records.first {
-                StackWidgetSingleRecord(record: record)
+                StackWidgetSingleRecord(record: record, valueLineLimit: 4)
                     .padding(16)
                     .frame(minHeight: 128)
             } else {

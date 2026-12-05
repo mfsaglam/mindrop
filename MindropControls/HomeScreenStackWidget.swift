@@ -137,22 +137,23 @@ private struct HomeScreenStackContent: View {
     @ViewBuilder
     private func populatedLayout(_ layout: HomeScreenStackLayout, first: StackWidgetSnapshot.Record) -> some View {
         if layout == .small {
-            StackWidgetSingleRecord(record: first)
+            StackWidgetSingleRecord(record: first, reservesTopTrailingCorner: true)
                 .padding(contentMargins)
         } else {
             StackWidgetGrid(
                 records: records,
                 fillsAvailableHeight: true,
                 rowCount: layout.rowCount,
-                columnCount: layout.columnCount
+                columnCount: layout.columnCount,
+                reservesTopTrailingCorner: true
             )
         }
     }
 }
 
 /// The plus in the widget's top-right corner: it opens Mindrop on a blank editor, while the
-/// rest of the widget opens the Stack. It sits over the corner of the first row, where a
-/// keyword may run under it.
+/// rest of the widget opens the Stack. It sits over the corner of the first row, whose
+/// keyword stops short of it (`reservesTopTrailingCorner`).
 private struct NewMemoryButton: View {
     @Environment(\.widgetRenderingMode) private var renderingMode
 

@@ -67,6 +67,25 @@ public struct StackWidgetMosaic: Equatable, Sendable {
         rows.flatMap { $0.map(\.record) }
     }
 
+    /// A rough line length for a whole-row value, at the widget's width.
+    static let charactersPerLine = 32
+    static let maximumLines = 5
+
+    /// How much of the height each row takes, relative to the others. A row of short values
+    /// counts one. A row with a whole-row value counts 0.6 more for each further line it is
+    /// likely to need, up to five lines, so long values get room and short ones stay compact.
+    public var rowWeights: [Double] {
+        rows.map { row in
+            let lines = row.map { tile in
+                guard tile.width == .full else { return 1 }
+                return tile.record.value.split(whereSeparator: \.isNewline).reduce(0) { total, line in
+                    total + (line.count + Self.charactersPerLine - 1) / Self.charactersPerLine
+                }
+            }.max() ?? 1
+            return 1 + 0.6 * Double(min(max(lines, 1), Self.maximumLines) - 1)
+        }
+    }
+
     /// The share of its row's width a tile draws at: a row that is not full spreads the
     /// rest across its tiles in proportion.
     public static func fraction(of tile: Tile, in row: [Tile]) -> Double {

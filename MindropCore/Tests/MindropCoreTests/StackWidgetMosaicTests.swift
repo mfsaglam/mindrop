@@ -55,6 +55,21 @@ struct StackWidgetMosaicTests {
         #expect(row.map { StackWidgetMosaic.fraction(of: $0, in: row) } == [0.6, 0.4])
     }
 
+    @Test("Short rows stay compact; long whole-row values get height by their likely lines")
+    func rowWeights() {
+        let mosaic = StackWidgetMosaic(records: [
+            Record(keyword: "gate", value: "C24"),
+            Record(keyword: "parking", value: "Level B2 · Blue zone · Bay 147"),
+            Record(keyword: "spot", value: "Level B2 · Blue zone · Bay 147, next to the lifts"),
+            Record(keyword: "codes", value: "B2\n147"),
+            Record(keyword: "descale", value: String(repeating: "Rinse twice. ", count: 20)),
+        ], rowCount: 5)
+
+        let expected = [1, 1, 1.6, 1.6, 3.4]
+        #expect(zip(mosaic.rowWeights, expected).allSatisfy { abs($0 - $1) < 0.0001 })
+        #expect(mosaic.rowWeights.count == expected.count)
+    }
+
     @Test("Capacity is three short records a row, and empty input gives no rows")
     func capacity() {
         #expect(StackWidgetMosaic.capacity(rowCount: 2) == 6)
