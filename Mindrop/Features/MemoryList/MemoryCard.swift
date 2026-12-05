@@ -82,12 +82,14 @@ struct MemoryCard: View {
             }
             Spacer(minLength: 0)
             VStack(alignment: .leading, spacing: 4) {
-                HighlightedText(memory.keyword, query: query, highlightsBackground: image == nil)
-                    .font(.caption.weight(.medium))
-                    // The system's secondary level, which Increase Contrast strengthens; over
-                    // artwork, brighter white, which the gradient and shadow keep legible.
-                    .foregroundStyle(image == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white.opacity(0.8)))
-                    .lineLimit(1)
+                if memory.hasKeyword {
+                    HighlightedText(memory.keyword, query: query, highlightsBackground: image == nil)
+                        .font(.caption.weight(.medium))
+                        // The system's secondary level, which Increase Contrast strengthens; over
+                        // artwork, brighter white, which the gradient and shadow keep legible.
+                        .foregroundStyle(image == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.white.opacity(0.8)))
+                        .lineLimit(1)
+                }
                 Group {
                     if sensitiveAccess.canShow(memory) {
                         HighlightedText(folderDisplayValue, query: query, highlightsBackground: image == nil)
@@ -144,9 +146,11 @@ struct MemoryCard: View {
                         .foregroundStyle(category.tint)
                         .accessibilityLabel(Text(category.title))
                 }
-                HighlightedText(memory.keyword, query: query)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                if memory.hasKeyword {
+                    HighlightedText(memory.keyword, query: query)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
                 if memory.isSensitive {
                     SensitiveBadge()
                 }

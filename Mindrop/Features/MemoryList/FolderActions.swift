@@ -253,7 +253,7 @@ extension View {
         let title = if pending.count > 1 {
             Text("Delete \(pending.count) memories?")
         } else {
-            Text("Delete “\(pending.first?.keyword ?? "")”?")
+            Text("Delete “\(pending.first?.name ?? "")”?")
         }
         return alert(
             title,

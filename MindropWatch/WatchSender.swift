@@ -60,8 +60,8 @@ final class WatchSender: NSObject, ObservableObject {
         #endif
     }
 
-    /// Saves what was typed and starts sending it. False if the keyword or the value is
-    /// empty.
+    /// Saves what was typed and starts sending it. False if the value is empty, or it is
+    /// sensitive with no keyword.
     func save(keyword: String, value: String, isSensitive: Bool) -> Bool {
         guard let memory = WatchHandoff.newMemory(keyword: keyword, value: value, isSensitive: isSensitive) else {
             return false

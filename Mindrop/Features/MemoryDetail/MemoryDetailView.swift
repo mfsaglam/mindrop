@@ -444,8 +444,14 @@ struct MemoryDetailView: View {
             Text("Keyword")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            HighlightedText(memory.keyword, query: highlight)
-                .font(.headline)
+            if memory.hasKeyword {
+                HighlightedText(memory.keyword, query: highlight)
+                    .font(.headline)
+            } else {
+                Text("None")
+                    .font(.headline)
+                    .foregroundStyle(.secondary)
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -502,8 +508,14 @@ struct MemoryDetailView: View {
             HStack(spacing: 10) {
                 CategoryTile(category: memory.category?.category)
                 HStack(spacing: 4) {
-                    HighlightedText(memory.keyword, query: highlight)
-                        .lineLimit(2)
+                    if memory.hasKeyword {
+                        HighlightedText(memory.keyword, query: highlight)
+                            .lineLimit(2)
+                    } else {
+                        // A quick memory: Edit adds a keyword.
+                        Text("No Keyword")
+                            .foregroundStyle(.secondary)
+                    }
                     if memory.isSensitive {
                         SensitiveBadge()
                     }

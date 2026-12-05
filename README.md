@@ -1,6 +1,7 @@
 # Mindrop
 
-Save a value under a keyword. Search the keyword in Spotlight. See the value.
+Save a value under a keyword. Search the keyword in Spotlight. See the value. Or, for a
+quick memory, save the value alone and find it by its own words.
 
 Spotlight is the product; the app is the place to create, edit and copy what Spotlight shows.
 
@@ -129,7 +130,7 @@ Per memory:
 | Field | Value | Reason |
 |---|---|---|
 | `uniqueIdentifier` | the memory's UUID | how a tapped result routes back to the memory |
-| `displayName` | the **value**, and the keyword when placement is `.displayedName` | what Spotlight draws, and the only field it matches against |
+| `displayName` | the **value**, and the keyword when placement is `.displayedName`; a quick memory's value alone | what Spotlight draws, and the only field it matches against |
 | `title` | the same string | fallback for surfaces that read the title |
 | `textContent` | the keyword, when placement is `.bodyText` | drawn as a smaller second line |
 | `keywords` | the keyword, plus each of its words | not displayed, and not matched on iOS 26 or 27 |
@@ -528,6 +529,10 @@ only the user turns it on or off; nothing turns it on by itself, whatever the ca
   merely becoming inactive: the Face ID prompt itself does that.
 - **In-app search matches a sensitive memory's keyword only**, so typing part of a hidden
   value does not reveal which memory holds it.
+- **A sensitive memory needs a keyword**, the one exception to [quick memories](#quick-memories):
+  with no keyword, its Spotlight line would be the lock alone. `MemoryNormalizer.validate`
+  refuses it (`sensitiveNeedsKeyword`), so turning Sensitive on with the keyword empty asks
+  for one, and so does clearing the keyword of a sensitive memory.
 - **An iPhone without a passcode shows the value**: there is nothing for iOS to ask for, and
   the phone is open to anyone anyway.
 - Changing only the switch is not an edit: the memory keeps its place and its category, and
@@ -625,6 +630,8 @@ refresh the app's build version so iCloud Drive picks up its document container 
 
 The watch app saves memories without reaching for the iPhone. The iPhone files the memory,
 adds it to Spotlight, gets its category from Apple Intelligence, and sends it to iCloud.
+The details come first and the keyword is optional, as in the editor, so a dictated line is
+enough for a [quick memory](#quick-memories).
 
 The Stack widget shows the first eligible memory on compatible watch faces and the first two
 in the watchOS 10+ Smart Stack. Tapping it opens a read-only Stack on the watch. The iPhone sends
@@ -666,8 +673,9 @@ and simulators have no iCloud account. Both need a real iPhone and Apple Watch.
 
 ## New Memory from anywhere
 
-One intent, `NewMemoryIntent`, opens Mindrop on a blank editor with the keyboard up. It is
-offered in three places:
+One intent, `NewMemoryIntent`, opens Mindrop on a blank editor with the keyboard up in the
+value, so each of these is also the way to a [quick memory](#quick-memories). It is offered
+in three places:
 
 - **Control Center and the Lock Screen**: the *New Memory* control, from the
   `MindropControls` widget extension. Added through Control Center → + → Add a Control →
@@ -703,7 +711,9 @@ shortcut, Control-Command-M by default. The design and the reasons are in
   closes when it loses the keyboard or on Escape. It follows its content's height through
   `MenuBarPresentation.contentHeightChanged`, deferred to the next run loop turn: letting
   the hosting view size the window recursed through layout until the stack overflowed.
-- `MenuBarPanelView.swift` draws it: the capture card, focused as the panel opens; the
+- `MenuBarPanelView.swift` draws it: the capture card, the details on top and focused as
+  the panel opens, the optional keyword under them (Return moves down, Return in the
+  keyword or Command-Return saves); the
   options and Spotlight's line once something is typed; the Stack, copied with a click,
   Return on a row chosen with the arrow keys, or Command-1 to 9; the introduction on first
   run; Settings (Command-,) and Quit (Command-Q).
@@ -734,14 +744,15 @@ Login and a Spotlight result opening the panel still need checking on a signed b
 **Sensitive** under the arrow. It is for automations (arriving at a hotel, a scanned NFC
 tag) and for text handed on from other actions.
 
-- **The keyword is the shortcut's to give**, typed by whoever built it or asked for when it
-  runs ("What will you type in Spotlight to find it?"). Mindrop never makes one up. Run with
-  nothing filled in, the action asks for the keyword, then the details. The keyword prompt
-  turns off capitals and autocorrect, as the editor's field does.
-- The same rules as the editor: a keyword under 4 characters, or empty details, stops the
-  shortcut with the editor's wording ("Use a keyword with at least 4 characters so
-  Spotlight can find it.").
-- On success it says "Saved. Type “bike lock” in Spotlight to find it."
+- **The keyword is the shortcut's to give, and optional.** Whoever builds the shortcut types
+  one or leaves it out; Mindrop never makes one up. Run with nothing filled in, the action
+  asks for the details only and saves a [quick memory](#quick-memories). The keyword field
+  turns off capitals and autocorrect, as the editor's does.
+- The same rules as the editor: a keyword under 4 characters, empty details, or Sensitive
+  with no keyword stops the shortcut with the editor's wording ("Use a keyword with at least
+  4 characters so Spotlight can find it.").
+- On success it says "Saved. Type “bike lock” in Spotlight to find it.", or without a
+  keyword "Saved. Type a few of its words in Spotlight to find it."
 - No date for Keep: a shortcut can't usefully fix one in advance.
 - It lives in the app target, not `MindropIntents`, because it needs the store. It runs in
   the app's process in the background, with its own repository, like the share extension,
@@ -749,26 +760,57 @@ tag) and for text handed on from other actions.
   It then posts `SaveMemoryIntent.didSave`, and a running app reloads at once (Siri over
   it, or Shortcuts beside it in Split View), which also categorises the memory and sends
   it to iCloud. Otherwise the app catches up when it next comes to the foreground.
-- No App Shortcut or Siri phrase: Siri would have to ask for the keyword and details by
-  voice, and "Save to Mindrop" sits too close to New Memory's "Add a memory to Mindrop" in
-  several languages. The action is in the Shortcuts library under Mindrop all the same.
+- No App Shortcut or Siri phrase: "Save to Mindrop" sits too close to New Memory's "Add a
+  memory to Mindrop" in several languages. Now that the keyword is optional Siri would only
+  have to ask for the details, so a phrase could be reconsidered. The action is in the
+  Shortcuts library under Mindrop all the same.
 
 How Mindrop Works lists it under **Shortcuts**.
 
 Verified on the iPhone 18 Pro Max simulator: the action is listed under Mindrop, asks for
 the keyword and details when they are empty, saves without opening the app (the memory is
 in the list afterwards), and a three-letter keyword stops it with the editor's message.
+Not yet verified since the keyword became optional: a run that asks for the details only.
+
+## Quick memories
+
+A memory can be saved with its details alone. The keyword is optional everywhere a memory
+is made: the editor, the share sheet, the Mac panel, the watch and the Shortcuts action.
+
+- **Nothing fills the keyword in.** It stays empty: not a copy of the value, and not a
+  shared word such as "quick". Spotlight matches only `displayName`, which already holds
+  the value, so a quick memory is found by the words in its value. A copied value would
+  only draw it twice (`"Gate B12 · Gate B12"`), and a shared word would put the same
+  noise on every line and could not be told apart from a keyword the user typed.
+- **Spotlight draws the value alone**, as with `.hidden`, in every placement
+  (`SpotlightAttributesFactory.displayName`). No format version bump was needed: memories
+  saved before have keywords, and their lines do not change.
+- **An empty keyword is the whole model.** `Memory.keyword` stays a `String`; `hasKeyword`
+  tells the two apart. Older app versions decode such a memory from a file or from iCloud
+  as it is, but their editor still asks for a keyword before it saves an edit.
+- **A keyword that is typed follows the old rule**: at least 4 characters
+  (`MemoryNormalizer.isTooShort` while typing, `validate` on save).
+- **Not for sensitive memories**: see [Sensitive memories](#sensitive-memories).
+- **Where it shows.** Lists, the Stack, widgets and the watch leave the keyword line out.
+  The detail screen says "No Keyword", and Edit adds one. A dialog names a quick memory by
+  the first line of its value, cut to 40 characters (`Memory.name`). The Spotlight guide
+  takes its examples from memories with a keyword only, since it animates typing one.
 
 ## The editor's layout
 
-The editor and the share sheet's save form have the same sections:
+The editor and the share sheet's save form have the same sections, the details first:
 
-- **Keyword**, with the footer "What you'll type in Spotlight to find it." (the 4-character
-  hint replaces it when the keyword is too short).
-- **Details**, two lines tall to start. In the editor a grey **+** on its right opens a
-  menu with Scan (shown only where the iPhone can scan) and Choose Photo, and the system's
-  **Paste** button sits under the field on the right.
+- **Details**, two lines tall to start, with the keyboard up in it for a new memory. In the
+  editor a grey **+** on its right opens a menu with Scan (shown only where the iPhone can
+  scan) and Choose Photo, and the system's **Paste** button sits under the field on the
+  right. For a new memory, Return (labelled Done) saves: a vertical `TextField` cannot
+  submit, so the editor takes a change that only adds one line break as a Return
+  (`TypedReturn`) and saves instead. A paste, a scan or a picked image line keeps its line
+  breaks; editing a memory keeps Return as a line break.
 - **From the Image**, only once there is an image: shared, or chosen with Choose Photo.
+- **Keyword (Optional)**, with the footer "Optional. What you’ll type in Spotlight to find
+  it; without one, words in the details find it." The 4-character hint replaces it once the
+  field is left with a keyword too short; Return in the field saves.
 - **Sensitive and Keep** together (`MemoryOptionsSection`): most memories use neither. The
   footer says what Spotlight will show: the line itself ("Shows in Spotlight as “… · …”,
   where anyone using this iPhone may see it.") once both fields hold something, the
@@ -784,9 +826,9 @@ tried and dropped: the system button keeps its own filled look there too.
 
 ## Scan and Paste
 
-Both fill the details only. The keyword is always typed by the user: it is what they will search for later, so
-Mindrop never fills or suggests it. Once the details are filled and the keyword is still
-empty, the cursor moves to the keyword.
+Both fill the details only. The keyword is typed by the user or left empty: it is what they
+will search for later, so Mindrop never fills or suggests it. Once the details are filled and
+the keyword is still empty, the cursor moves to the keyword, where Save works as it is.
 
 - **Scan** (`ValueScanner`) opens VisionKit's `DataScannerViewController` with Live Text
   highlighting. It outlines text and QR codes, and the one the user taps becomes the
@@ -941,8 +983,8 @@ metadata stays private.
 
 ## Tests
 
-216 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
-and value validation, value preservation, file persistence across processes, Spotlight
+245 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
+and value validation, quick memories without a keyword, value preservation, file persistence across processes, Spotlight
 metadata, index recovery after failures, routing by UUID, missing memories, and share
 extension input, categorisation (automatic and manual, stale results, edits), and temporary
 memories (lifetimes, expiry, recovery, deletion after 7 days), sensitive memories (what

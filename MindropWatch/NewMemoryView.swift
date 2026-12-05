@@ -1,8 +1,8 @@
 import SwiftUI
 import WatchKit
 
-/// The whole watch app: a keyword, a value, whether it is sensitive, and Save. The iPhone
-/// does the rest — files it, adds it to Spotlight, picks a category.
+/// The whole watch app: a value, an optional keyword, whether it is sensitive, and Save.
+/// The iPhone does the rest — files it, adds it to Spotlight, picks a category.
 struct NewMemoryView: View {
     @ObservedObject var sender: WatchSender
 
@@ -12,21 +12,27 @@ struct NewMemoryView: View {
     @State private var showsSaved = false
     @Environment(\.scenePhase) private var scenePhase
 
+    private var hasKeyword: Bool { !keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    /// The value is enough; a sensitive memory also needs the keyword Spotlight shows.
     private var canSave: Bool {
-        !keyword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && (hasKeyword || !isSensitive)
     }
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    TextField("Keyword", text: $keyword)
                     TextField("Value", text: $value)
+                    TextField("Keyword (Optional)", text: $keyword)
                 }
 
                 Section {
                     Toggle("Sensitive", isOn: $isSensitive)
+                } footer: {
+                    if isSensitive, !hasKeyword {
+                        Text("A sensitive memory needs a keyword.")
+                    }
                 }
 
                 Section {

@@ -15,8 +15,9 @@ public final class MenuBarModel {
     public struct SpotlightPreview: Equatable, Sendable {
         /// The line Spotlight draws, as it is built for the index.
         public let line: String
-        /// The keyword typed in Spotlight to find it.
-        public let keyword: String
+        /// The keyword typed in Spotlight to find it. Nil for a quick memory, found by
+        /// the words in its value.
+        public let keyword: String?
     }
 
     public let repository: MemoryRepository
@@ -62,22 +63,28 @@ public final class MenuBarModel {
 
     public var hasDraft: Bool { !keyword.isEmpty || !value.isEmpty }
 
-    /// Spotlight finds keywords of four characters and more.
-    public var keywordIsTooShort: Bool {
-        let keyword = MemoryNormalizer.normalizeKeyword(keyword)
-        return !keyword.isEmpty && keyword.count < MemoryNormalizer.minimumKeywordLength
+    /// Spotlight finds keywords of four characters and more. No keyword at all is fine.
+    public var keywordIsTooShort: Bool { MemoryNormalizer.isTooShort(keyword: keyword) }
+
+    /// Sensitive is on and there is no keyword: Spotlight would have nothing to show.
+    public var sensitiveNeedsKeyword: Bool {
+        isSensitive && MemoryNormalizer.normalizeKeyword(keyword).isEmpty
     }
 
     /// A sensitive memory never enters the Stack.
     public var canAddToStack: Bool { !isSensitive }
 
-    /// Nil until both fields hold something.
+    /// Nil until the details hold something, and while it could not be saved as it is.
     public var spotlightPreview: SpotlightPreview? {
-        let keyword = MemoryNormalizer.normalizeKeyword(keyword)
-        let value = MemoryNormalizer.normalizeValue(value)
-        guard !keyword.isEmpty, !value.isEmpty else { return nil }
-        let draft = Memory(keyword: keyword, value: value, createdAt: now(), updatedAt: now(), isSensitive: isSensitive)
-        return SpotlightPreview(line: SpotlightAttributesFactory.make(for: draft).displayName, keyword: keyword)
+        guard let fields = try? MemoryNormalizer.validate(keyword: keyword, value: value, isSensitive: isSensitive)
+        else { return nil }
+        let draft = Memory(
+            keyword: fields.keyword, value: fields.value, createdAt: now(), updatedAt: now(), isSensitive: isSensitive
+        )
+        return SpotlightPreview(
+            line: SpotlightAttributesFactory.make(for: draft).displayName,
+            keyword: draft.hasKeyword ? draft.keyword : nil
+        )
     }
 
     /// Saves the memory being written and starts a new one. Nil when it could not be saved:

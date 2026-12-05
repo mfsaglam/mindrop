@@ -318,10 +318,12 @@ private struct StackMemoryLabel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(memory.keyword)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            if memory.hasKeyword {
+                Text(memory.keyword)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
             Text(memory.value)
                 .font(.headline)
                 .lineLimit(2)

@@ -134,8 +134,8 @@ struct LockScreenStackContent: View {
             .lineLimit(valueLines)
             .minimumScaleFactor(0.6)
             .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(Text(record.keyword))
-            .accessibilityValue(Text(record.value))
+            .accessibilityLabel(Text(record.keyword.isEmpty ? record.value : record.keyword))
+            .accessibilityValue(Text(record.keyword.isEmpty ? "" : record.value))
             .privacySensitive()
     }
 

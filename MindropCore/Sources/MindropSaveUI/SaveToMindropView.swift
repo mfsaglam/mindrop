@@ -15,8 +15,9 @@ public struct SharedContent: Sendable {
     }
 }
 
-/// Save-only form: the shared text arrives as the value, the user adds a keyword.
-/// A shared image is read on the device and its lines offered to pick from.
+/// Save-only form: the shared text arrives as the value, and the user may add a keyword
+/// under it; with none, the value's words find it in Spotlight. A shared image is read on
+/// the device and its lines offered to pick from.
 ///
 /// Used by both share extensions and the iOS action extension.
 @available(macOS 26.0, *)
@@ -37,7 +38,8 @@ public struct SaveToMindropView: View {
     @State private var isSensitive = false
     @State private var isSaving = false
     @State private var showsSaveError = false
-    @State private var hasVisitedDetails = false
+    /// The keyword field was left with a keyword in it, so a short one is pointed out.
+    @State private var hasLeftKeyword = false
     #if os(iOS)
     @State private var imageLines = ImageLinesState.none
     #endif
@@ -54,12 +56,11 @@ public struct SaveToMindropView: View {
     }
 
     private var canSave: Bool {
-        !isSaving && (try? MemoryNormalizer.validate(keyword: keyword, value: value)) != nil
+        !isSaving && (try? MemoryNormalizer.validate(keyword: keyword, value: value, isSensitive: isSensitive)) != nil
     }
 
     private var showsKeywordHint: Bool {
-        let keyword = MemoryNormalizer.normalizeKeyword(keyword)
-        return hasVisitedDetails && !keyword.isEmpty && keyword.count < MemoryNormalizer.minimumKeywordLength
+        hasLeftKeyword && MemoryNormalizer.isTooShort(keyword: keyword)
     }
 
     public var body: some View {
@@ -69,9 +70,9 @@ public struct SaveToMindropView: View {
             } message: {
                 localized("Please try again.")
             }
-            .onChange(of: focusedField) { _, field in
-                if field == .details, !MemoryNormalizer.normalizeKeyword(keyword).isEmpty {
-                    hasVisitedDetails = true
+            .onChange(of: focusedField) { previous, field in
+                if previous == .keyword, field != .keyword, !MemoryNormalizer.normalizeKeyword(keyword).isEmpty {
+                    hasLeftKeyword = true
                 }
             }
             .task { await load() }
@@ -119,20 +120,6 @@ public struct SaveToMindropView: View {
     private var form: some View {
         Form {
             Section {
-                TextField(text: $keyword) { localized("Keyword") }
-                    #if os(iOS)
-                    .textInputAutocapitalization(.never)
-                    #endif
-                    .autocorrectionDisabled()
-                    .focused($focusedField, equals: .keyword)
-            } footer: {
-                if showsKeywordHint {
-                    localized("Use a keyword with at least 4 characters so Spotlight can find it.")
-                } else {
-                    localized("What you’ll type in Spotlight to find it.")
-                }
-            }
-            Section {
                 TextField(text: $value, axis: .vertical) { localized("Value") }
                     #if os(macOS)
                     .lineLimit(2...5)
@@ -146,6 +133,20 @@ public struct SaveToMindropView: View {
             #if os(iOS)
             ImageLinesSection(state: imageLines, value: $value)
             #endif
+            Section {
+                TextField(text: $keyword) { localized("Keyword (Optional)") }
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    #endif
+                    .autocorrectionDisabled()
+                    .focused($focusedField, equals: .keyword)
+            } footer: {
+                if showsKeywordHint {
+                    localized("Use a keyword with at least 4 characters so Spotlight can find it.")
+                } else {
+                    localized("Optional. What you’ll type in Spotlight to find it; without one, words in the details find it.")
+                }
+            }
             MemoryOptionsSection(
                 keyword: keyword,
                 value: value,

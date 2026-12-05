@@ -92,10 +92,12 @@ struct StackWidgetSingleRecord: View {
         let firstLine = lines.first.map(String.init) ?? record.value
         let width = StackWidgetMosaic.Width(value: firstLine)
         VStack(alignment: .leading, spacing: 4) {
-            Text(record.keyword)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(renderingMode == .fullColor ? Color(.stackWidgetAccent) : .secondary)
-                .lineLimit(2)
+            if !record.keyword.isEmpty {
+                Text(record.keyword)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(renderingMode == .fullColor ? Color(.stackWidgetAccent) : .secondary)
+                    .lineLimit(2)
+            }
             Spacer(minLength: 0)
             Text(firstLine)
                 .font(Self.valueFont(width))
@@ -131,11 +133,13 @@ private struct StackWidgetTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(tile.record.keyword)
-                .font(.caption.weight(.medium))
-                .foregroundStyle(renderingMode == .fullColor ? Color(.stackWidgetAccent) : .secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
+            if !tile.record.keyword.isEmpty {
+                Text(tile.record.keyword)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(renderingMode == .fullColor ? Color(.stackWidgetAccent) : .secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+            }
             Spacer(minLength: 0)
             Text(tile.record.value)
                 .font(valueFont)

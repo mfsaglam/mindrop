@@ -106,8 +106,10 @@ public enum SpotlightAttributesFactory {
     /// The value always leads, so it stays the prominent text whatever else is shown.
     /// A sensitive memory never hands its value to Spotlight: the keyword and a lock
     /// stand in, so it is still found, and tapping it opens Mindrop, which asks to unlock.
+    /// A quick memory has no keyword to add: its value alone is drawn and matched.
     static func displayName(for memory: Memory, placement: KeywordPlacement) -> String {
         if memory.isSensitive { return "\(memory.keyword) · \(sensitivePlaceholder)" }
+        guard memory.hasKeyword else { return memory.value }
         return switch placement {
         case .displayedName: "\(memory.value) · \(memory.keyword)"
         case .bodyText, .hidden: memory.value
@@ -119,7 +121,7 @@ public enum SpotlightAttributesFactory {
     /// The keyword alone: repeating the value here would draw it twice.
     static func textContent(for memory: Memory, placement: KeywordPlacement) -> String? {
         switch placement {
-        case .bodyText: memory.keyword
+        case .bodyText: memory.hasKeyword ? memory.keyword : nil
         case .displayedName, .hidden: nil
         }
     }

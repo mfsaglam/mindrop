@@ -1,2377 +1,2664 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "1 Day": {
-      "comment": "Keep option.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يوم واحد"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "1 Day" : {
+      "comment" : "Keep option.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يوم واحد"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 Tag"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Tag"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 Day"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Day"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 día"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 día"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 jour"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 jour"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 दिन"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 दिन"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 giorno"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 giorno"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1日"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1일"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1일"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 dag"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 dag"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 dia"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 dia"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 день"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 день"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 gün"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 gün"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 天"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 天"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 天"
-          }
-        }
-      }
-    },
-    "1 Month": {
-      "comment": "Keep option.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "شهر واحد"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 Monat"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 Month"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 mes"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 mois"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 महीना"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 mese"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1か月"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1개월"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 maand"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 mês"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 месяц"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 ay"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 个月"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 個月"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 天"
           }
         }
       }
     },
-    "1 Week": {
-      "comment": "Keep option.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أسبوع واحد"
+    "1 Month" : {
+      "comment" : "Keep option.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شهر واحد"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 Woche"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Monat"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 Week"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Month"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 semana"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mes"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 semaine"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mois"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 सप्ताह"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 महीना"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 settimana"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mese"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1週間"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1か月"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1주"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1개월"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 week"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 maand"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 semana"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mês"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 неделя"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 месяц"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 hafta"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 ay"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 周"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 个月"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 週"
-          }
-        }
-      }
-    },
-    "Couldn’t save": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تعذّر الحفظ"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sichern nicht möglich"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t save"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo guardar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enregistrement impossible"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सेव नहीं हो सका"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile salvare"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存できませんでした"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "저장하지 못했어요"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bewaren mislukt"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível salvar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось сохранить"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kaydedilemedi"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法存储"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無法儲存"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 個月"
           }
         }
       }
     },
-    "Forever": {
-      "comment": "Keep option: the memory never expires.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "للأبد"
+    "1 Week" : {
+      "comment" : "Keep option.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أسبوع واحد"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für immer"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Woche"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Forever"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Week"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para siempre"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 semana"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sans limite"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 semaine"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "हमेशा"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 सप्ताह"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Senza scadenza"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 settimana"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無期限"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1週間"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기한 없이"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1주"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voor altijd"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 week"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sem prazo"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 semana"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Всегда"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 неделя"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Süresiz"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 hafta"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "永久"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 周"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "永久"
-          }
-        }
-      }
-    },
-    "From the Image": {
-      "comment": "Section header over the lines read from a shared image.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "من الصورة"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus dem Bild"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "From the Image"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De la imagen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Depuis l’image"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "छवि से"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dall’immagine"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "画像から"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이미지에서"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uit de afbeelding"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Da imagem"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Из изображения"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Görselden"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "来自图像"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "來自影像"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 週"
           }
         }
       }
     },
-    "Keep": {
-      "comment": "Label of the picker for how long a memory is kept.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الاحتفاظ"
+    "A sensitive memory needs a keyword: Spotlight shows only the keyword, and Mindrop hides the value until you unlock it." : {
+      "comment" : "Footer under the Sensitive switch when it is on and the keyword is empty.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج العنصر الحساس إلى كلمة مفتاحية: تظهر الكلمة المفتاحية فقط في Spotlight، ويبقى المحتوى مخفيًا في Mindrop حتى تفتح قفله."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Behalten"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein vertraulicher Eintrag braucht ein Stichwort: In Spotlight erscheint nur das Stichwort, und der Inhalt bleibt in Mindrop verborgen, bis du ihn entsperrst."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sensitive memory needs a keyword: only the keyword appears in Spotlight, and your saved details stay hidden in Mindrop until you unlock them."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conservar"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una entrada confidencial necesita una palabra clave: en Spotlight solo aparece la palabra clave, y el contenido queda oculto en Mindrop hasta que lo desbloquees."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conserver"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une entrée confidentielle a besoin d’un mot-clé : seul le mot-clé apparaît dans Spotlight, et le contenu reste masqué dans Mindrop jusqu’à ce que vous le déverrouilliez."
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कितने समय तक रखें"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संवेदनशील एंट्री के लिए कीवर्ड ज़रूरी है: Spotlight में सिर्फ़ कीवर्ड दिखता है, और सेव की गई जानकारी Mindrop में तब तक छिपी रहती है, जब तक आप उसे अनलॉक नहीं करते।"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conserva"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una voce riservata ha bisogno di una parola chiave: in Spotlight compare solo la parola chiave, e il contenuto resta nascosto in Mindrop finché non lo sblocchi."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存期間"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非公開の情報にはキーワードが必要です。Spotlightに表示されるのはキーワードだけで、内容はロックを解除するまでMindropで非表示になります。"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관 기간"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "민감한 정보에는 키워드가 필요해요. Spotlight에는 키워드만 보이고, 저장한 내용은 잠금을 해제할 때까지 Mindrop에서 숨겨져요."
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bewaren"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een gevoelig item heeft een trefwoord nodig: alleen het trefwoord verschijnt in Spotlight, en de inhoud blijft verborgen in Mindrop totdat je die ontgrendelt."
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Manter"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma entrada confidencial precisa de uma palavra-chave: só a palavra-chave aparece no Spotlight, e o conteúdo fica oculto no Mindrop até você desbloqueá-lo."
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Хранить"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для конфиденциальной записи нужно ключевое слово: в Spotlight видно только его, а содержимое скрыто в Mindrop, пока вы не разблокируете доступ."
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sakla"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hassas bir kayıt için anahtar kelime gerekir: Spotlight’ta yalnızca anahtar kelime görünür, kaydettiğin bilgi de kilidi açana kadar Mindrop’ta gizli kalır."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保留时间"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "敏感条目需要关键词：“聚焦”中只显示关键词，保存的内容会在 Mindrop 中保持隐藏，直到你解锁。"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保留時間"
-          }
-        }
-      }
-    },
-    "Keyword": {
-      "comment": "Field label. The word a memory is looked up by.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كلمة مفتاحية"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stichwort"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keyword"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Palabra clave"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mot-clé"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कीवर्ड"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parola chiave"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "キーワード"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "키워드"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trefwoord"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Palavra-chave"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ключевое слово"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anahtar kelime"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "关键词"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "關鍵字"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "敏感項目需要關鍵字：Spotlight 中只顯示關鍵字，儲存的內容會在 Mindrop 中保持隱藏，直到你解鎖。"
           }
         }
       }
     },
-    "Leaves Spotlight when it expires. You can still recover it in Mindrop for 7 days.": {
-      "comment": "Footer under the Keep picker when the memory is temporary.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عند انتهاء المدة، يختفي العنصر من Spotlight. يمكنك استعادته في Mindrop خلال 7 أيام قبل حذفه نهائيًا."
+    "Couldn’t save" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر الحفظ"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nach Ablauf verschwindet der Eintrag aus Spotlight. Du kannst ihn noch 7 Tage lang in Mindrop wiederherstellen, bevor er endgültig gelöscht wird."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichern nicht möglich"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "When this expires, it leaves Spotlight. You’ll have 7 days to restore it in Mindrop before it’s permanently deleted."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuando caduca, la entrada deja de aparecer en Spotlight. Tienes 7 días para recuperarla en Mindrop antes de que se elimine definitivamente."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À l’expiration, l’entrée disparaît de Spotlight. Vous avez encore 7 jours pour la récupérer dans Mindrop avant sa suppression définitive."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement impossible"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "समय पूरा होने पर एंट्री Spotlight से हट जाती है। हमेशा के लिए हटने से पहले आप इसे 7 दिनों तक Mindrop में वापस ला सकते हैं।"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेव नहीं हो सका"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alla scadenza, la voce scompare da Spotlight. Hai ancora 7 giorni per recuperarla in Mindrop prima che venga eliminata definitivamente."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "期限が切れるとSpotlightに表示されなくなります。その後7日間はMindropで復元できますが、それを過ぎると完全に削除されます。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存できませんでした"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "만료되면 Spotlight에서 사라져요. 영구 삭제되기 전까지 7일 동안 Mindrop에서 복구할 수 있어요."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 못했어요"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zodra het item verloopt, verdwijnt het uit Spotlight. Je kunt het nog 7 dagen in Mindrop herstellen voordat het definitief wordt verwijderd."
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaren mislukt"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando vence, a entrada sai do Spotlight. Você tem 7 dias para recuperá-la no Mindrop antes que seja apagada definitivamente."
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "По окончании срока запись исчезнет из Spotlight. Ещё 7 дней её можно восстановить в Mindrop, затем она удаляется навсегда."
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Süresi dolunca Spotlight’tan kaldırılır. Kalıcı olarak silinmeden önce Mindrop’ta geri yüklemek için 7 günün olur."
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilemedi"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "到期后，条目将不再出现在“聚焦”中。你还有 7 天可以在 Mindrop 中恢复，之后会永久删除。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法存储"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "到期後，項目將不再出現在 Spotlight 中。你還有 7 天可以在 Mindrop 中復原，之後就會永久刪除。"
-          }
-        }
-      }
-    },
-    "No text found in the image.": {
-      "comment": "Shown when a shared image holds no readable text or QR code.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لم يُعثر على نص في الصورة."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Bild wurde kein Text gefunden."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No text found in the image."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se ha encontrado texto en la imagen."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun texte trouvé dans l’image."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "छवि में कोई टेक्स्ट नहीं मिला।"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun testo trovato nell’immagine."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "画像にテキストが見つかりません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이미지에서 텍스트를 찾을 수 없습니다."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Geen tekst gevonden in de afbeelding."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nenhum texto encontrado na imagem."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В изображении не найден текст."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Görselde metin bulunamadı."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未在图像中找到文本。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在影像中找不到文字。"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存"
           }
         }
       }
     },
-    "OK": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "موافق"
+    "Forever" : {
+      "comment" : "Keep option: the memory never expires.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "للأبد"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für immer"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forever"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para siempre"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans limite"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ठीक है"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हमेशा"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza scadenza"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無期限"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "확인"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기한 없이"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor altijd"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem prazo"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всегда"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tamam"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süresiz"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "好"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "好"
-          }
-        }
-      }
-    },
-    "Please try again.": {
-      "comment": "User-facing recovery guidance. Internal error details remain in state for debugging; do not display raw error descriptions.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حاول مرة أخرى."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Versuche es bitte noch einmal."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Please try again."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vuelve a intentarlo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Veuillez réessayer."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कृपया फिर से कोशिश करें।"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riprova."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "もう一度お試しください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다시 시도해 주세요."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Probeer het opnieuw."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tente novamente."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Попробуйте ещё раз."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lütfen tekrar dene."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请再试一次。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請再試一次。"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "永久"
           }
         }
       }
     },
-    "Reading the image…": {
-      "comment": "Shown while the text in a shared image is being recognised.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جارٍ قراءة الصورة…"
+    "From the Image" : {
+      "comment" : "Section header over the lines read from a shared image.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من الصورة"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bild wird gelesen …"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Bild"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reading the image…"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the Image"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leyendo la imagen…"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De la imagen"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lecture de l’image…"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis l’image"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "छवि पढ़ी जा रही है…"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छवि से"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lettura dell’immagine…"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dall’immagine"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "画像を読み取り中…"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像から"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이미지 읽는 중…"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지에서"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afbeelding lezen…"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uit de afbeelding"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lendo a imagem…"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da imagem"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Чтение изображения…"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из изображения"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Görsel okunuyor…"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görselden"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在读取图像…"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自图像"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "正在讀取影像…"
-          }
-        }
-      }
-    },
-    "Save to Mindrop": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الحفظ في Mindrop"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In Mindrop sichern"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save to Mindrop"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guardar en Mindrop"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enregistrer dans Mindrop"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mindrop में सेव करें"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Salva in Mindrop"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mindropに保存"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mindrop에 저장"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bewaar in Mindrop"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Salvar no Mindrop"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сохранить в Mindrop"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mindrop’a kaydet"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存到 Mindrop"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "儲存到 Mindrop"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自影像"
           }
         }
       }
     },
-    "Saved values can show up directly in Spotlight search results, where anyone using this device may see them.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قد تظهر المعلومات التي تحفظها في نتائج بحث Spotlight. ويمكن لأي شخص يستخدم هذا الجهاز رؤيتها."
+    "Keep" : {
+      "comment" : "Label of the picker for how long a memory is kept.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاحتفاظ"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Was du sicherst, kann in den Spotlight-Suchergebnissen erscheinen. Alle, die dieses Gerät benutzen, könnten es sehen."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behalten"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What you save may appear in Spotlight search results. Anyone using this device could see it."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo que guardas puede aparecer en los resultados de Spotlight. Cualquier persona que use este dispositivo podría verlo."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce que vous enregistrez peut apparaître dans les résultats de Spotlight. Toute personne utilisant cet appareil pourrait le voir."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conserver"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सेव की गई जानकारी Spotlight के खोज नतीजों में दिख सकती है। इस डिवाइस का इस्तेमाल करने वाला कोई भी व्यक्ति उसे देख सकता है।"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कितने समय तक रखें"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ciò che salvi può comparire nei risultati di Spotlight. Chiunque usi questo dispositivo potrebbe vederlo."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conserva"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存した内容がSpotlightの検索結果に表示されることがあります。このデバイスを使う人なら誰でも見られる可能性があります。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存期間"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "저장한 내용이 Spotlight 검색 결과에 나타날 수 있어요. 이 기기를 사용하는 사람은 누구나 볼 수 있어요."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관 기간"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wat je bewaart, kan in de zoekresultaten van Spotlight verschijnen. Iedereen die dit apparaat gebruikt, zou het kunnen zien."
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaren"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O que você salva pode aparecer nos resultados do Spotlight. Qualquer pessoa que use este iPhone pode ver essas informações."
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сохранённая информация может появиться в результатах поиска Spotlight. Её может увидеть любой, кто пользуется этим устройством."
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранить"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kaydettiğin bilgiler Spotlight arama sonuçlarında görünebilir. Bu cihazı kullanan herkes bu bilgileri görebilir."
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sakla"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存的内容可能出现在“聚焦”搜索结果中。任何使用这台设备 的人都可能看到。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留时间"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "儲存的內容可能出現在 Spotlight 搜尋結果中。任何使用這部裝置 的人都可能看到。"
-          }
-        }
-      }
-    },
-    "Sensitive": {
-      "comment": "Switch that hides a memory's value from Spotlight and locks it in Mindrop.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حساس"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vertraulich"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sensitive"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confidencial"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confidentiel"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "संवेदनशील"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riservato"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "非公開"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "민감한 정보"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gevoelig"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Confidencial"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Конфиденциально"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hassas"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "敏感"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "敏感"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留時間"
           }
         }
       }
     },
-    "Show All": {
-      "comment": "Button that reveals the rest of the lines read from a shared image.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عرض الكل"
+    "Keyword" : {
+      "comment" : "Field label. The word a memory is looked up by.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كلمة مفتاحية"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle anzeigen"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stichwort"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show All"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyword"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar todo"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabra clave"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout afficher"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mot-clé"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "सभी दिखाएँ"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीवर्ड"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostra tutto"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parola chiave"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべてを表示"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーワード"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모두 보기"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키워드"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toon alles"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trefwoord"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar Tudo"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palavra-chave"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Показать все"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключевое слово"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tümünü Göster"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anahtar kelime"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "显示全部"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关键词"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "顯示全部"
-          }
-        }
-      }
-    },
-    "Shows in Spotlight as “%@”, where anyone using this device may see it.": {
-      "comment": "Under Sensitive and Keep. %@ is the line Spotlight will show, the details then the keyword, as the user typed them.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يظهر في Spotlight هكذا: «%@»، وقد يراه أي شخص يستخدم هذا الجهاز."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erscheint in Spotlight als „%@“ – alle, die dieses Gerät benutzen, können es sehen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shows in Spotlight as “%@”, where anyone using this device may see it."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aparece en Spotlight como «%@», donde cualquiera que use este dispositivo puede verlo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apparaît dans Spotlight comme « %@ », où toute personne utilisant cet appareil peut le voir."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlight में “%@” के रूप में दिखेगा, जहाँ इस डिवाइस का इस्तेमाल करने वाला कोई भी इसे देख सकता है।"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appare in Spotlight come “%@”, dove chiunque usi questo dispositivo può vederlo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlightには「%@」と表示され、このデバイスを使う人なら誰でも見られます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlight에 “%@”(으)로 표시되며, 이 기기를 사용하는 누구나 볼 수 있어요."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verschijnt in Spotlight als ‘%@’, waar iedereen die dit apparaat gebruikt het kan zien."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aparece no Spotlight como “%@”, onde qualquer pessoa que use este iPhone pode ver."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отображается в Spotlight как «%@» — его может увидеть любой, кто пользуется этим устройством."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlight’ta “%@” olarak görünür; bu cihazı kullanan herkes görebilir."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在“聚焦”中显示为“%@”，任何使用这台设备 的人都可能看到。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在「Spotlight」中顯示為「%@」，任何使用這部裝置 的人都可能看到。"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關鍵字"
           }
         }
       }
     },
-    "Spotlight shows only the keyword, and Mindrop hides the value until you unlock it.": {
-      "comment": "Footer under the Sensitive switch when it is on.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تظهر الكلمة المفتاحية فقط في Spotlight. يبقى المحتوى مخفيًا في Mindrop حتى تفتح قفله."
+    "Keyword (Optional)" : {
+      "comment" : "Field label. The keyword a memory is looked up by, which may be left empty.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كلمة مفتاحية (اختيارية)"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In Spotlight erscheint nur das Stichwort. Der gespeicherte Inhalt bleibt in Mindrop verborgen, bis du ihn entsperrst."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stichwort (optional)"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Only the keyword appears in Spotlight. Your saved details stay hidden in Mindrop until you unlock them."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyword (Optional)"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En Spotlight solo aparece la palabra clave. El contenido queda oculto en Mindrop hasta que lo desbloquees."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palabra clave (opcional)"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seul le mot-clé apparaît dans Spotlight. Le contenu reste masqué dans Mindrop jusqu’à ce que vous le déverrouilliez."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mot-clé (facultatif)"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlight में सिर्फ़ कीवर्ड दिखता है। सेव की गई जानकारी Mindrop में तब तक छिपी रहती है, जब तक आप उसे अनलॉक नहीं करते।"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीवर्ड (वैकल्पिक)"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In Spotlight compare solo la parola chiave. Il contenuto resta nascosto in Mindrop finché non lo sblocchi."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parola chiave (facoltativa)"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlightに表示されるのはキーワードだけです。内容はロックを解除するまでMindropで非表示になります。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーワード（任意）"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlight에는 키워드만 보여요. 저장한 내용은 잠금을 해제할 때까지 Mindrop에서 숨겨져요."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키워드(선택 사항)"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alleen het trefwoord verschijnt in Spotlight. De inhoud blijft verborgen in Mindrop totdat je die ontgrendelt."
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trefwoord (optioneel)"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Só a palavra-chave aparece no Spotlight. O conteúdo fica oculto no Mindrop até você desbloqueá-lo."
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palavra-chave (opcional)"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В Spotlight видно только ключевое слово. Содержимое скрыто в Mindrop, пока вы не разблокируете доступ."
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключевое слово (необязательно)"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlight’ta yalnızca anahtar kelime görünür. Kaydettiğin bilgi, kilidi açana kadar Mindrop’ta gizli kalır."
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anahtar kelime (isteğe bağlı)"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“聚焦”中只显示关键词。保存的内容会在 Mindrop 中保持隐藏，直到你解锁。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关键词（可选）"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlight 中只顯示關鍵字。儲存的內容會在 Mindrop 中保持隱藏，直到你解鎖。"
-          }
-        }
-      }
-    },
-    "Tap the lines to put in the details.": {
-      "comment": "Footer under the lines read from a shared image; tapping a line adds it to the details, tapping again removes it.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اضغط على الأسطر لإضافتها إلى التفاصيل."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tippe auf die Zeilen, die in die Details sollen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap the lines to put in the details."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca las líneas que quieras poner en los detalles."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touchez les lignes à placer dans les détails."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "विवरण में डालने के लिए पंक्तियों पर टैप करें।"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tocca le righe da inserire nei dettagli."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "詳細に入れる行をタップします。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "세부 사항에 넣을 줄을 탭하십시오."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tik op de regels die in de details moeten."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toque nas linhas para colocá-las nos detalhes."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Коснитесь строк, которые нужно добавить в сведения."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ayrıntılara eklemek istediğiniz satırlara dokunun."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻点要放入详细信息的行。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "點一下要放入詳細資訊的行。"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關鍵字（選填）"
           }
         }
       }
     },
-    "Until": {
-      "comment": "Label of the date picker for when a memory expires.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حتى تاريخ"
+    "Leaves Spotlight when it expires. You can still recover it in Mindrop for 7 days." : {
+      "comment" : "Footer under the Keep picker when the memory is temporary.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند انتهاء المدة، يختفي العنصر من Spotlight. يمكنك استعادته في Mindrop خلال 7 أيام قبل حذفه نهائيًا."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bis"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Ablauf verschwindet der Eintrag aus Spotlight. Du kannst ihn noch 7 Tage lang in Mindrop wiederherstellen, bevor er endgültig gelöscht wird."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Until"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When this expires, it leaves Spotlight. You’ll have 7 days to restore it in Mindrop before it’s permanently deleted."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hasta"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando caduca, la entrada deja de aparecer en Spotlight. Tienes 7 días para recuperarla en Mindrop antes de que se elimine definitivamente."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jusqu’au"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À l’expiration, l’entrée disparaît de Spotlight. Vous avez encore 7 jours pour la récupérer dans Mindrop avant sa suppression définitive."
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अंतिम तारीख"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय पूरा होने पर एंट्री Spotlight से हट जाती है। हमेशा के लिए हटने से पहले आप इसे 7 दिनों तक Mindrop में वापस ला सकते हैं।"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fino al"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla scadenza, la voce scompare da Spotlight. Hai ancora 7 giorni per recuperarla in Mindrop prima che venga eliminata definitivamente."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "期限日"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限が切れるとSpotlightに表示されなくなります。その後7日間はMindropで復元できますが、それを過ぎると完全に削除されます。"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "만료일"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만료되면 Spotlight에서 사라져요. 영구 삭제되기 전까지 7일 동안 Mindrop에서 복구할 수 있어요."
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tot"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zodra het item verloopt, verdwijnt het uit Spotlight. Je kunt het nog 7 dagen in Mindrop herstellen voordat het definitief wordt verwijderd."
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Até"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando vence, a entrada sai do Spotlight. Você tem 7 dias para recuperá-la no Mindrop antes que seja apagada definitivamente."
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "До"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По окончании срока запись исчезнет из Spotlight. Ещё 7 дней её можно восстановить в Mindrop, затем она удаляется навсегда."
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bitiş tarihi"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süresi dolunca Spotlight’tan kaldırılır. Kalıcı olarak silinmeden önce Mindrop’ta geri yüklemek için 7 günün olur."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "截止日期"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期后，条目将不再出现在“聚焦”中。你还有 7 天可以在 Mindrop 中恢复，之后会永久删除。"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "截止日期"
-          }
-        }
-      }
-    },
-    "Until a Date": {
-      "comment": "Keep option: the user picks the date.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اختيار تاريخ"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Datum wählen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose a Date"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elegir una fecha"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisir une date"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "तारीख चुनें"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scegli una data"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "日付を指定"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "날짜 지정"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kies een datum"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escolher uma data"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выбрать дату"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tarih seç"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "选择日期"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "選擇日期"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "到期後，項目將不再出現在 Spotlight 中。你還有 7 天可以在 Mindrop 中復原，之後就會永久刪除。"
           }
         }
       }
     },
-    "Use a keyword with at least 4 characters so Spotlight can find it.": {
-      "comment": "Validation hint beneath the keyword field. Shown after the user enters a nonempty keyword shorter than four characters and moves to the details field; hidden when corrected or cleared. Saving requires at least four characters after whitespace normalisation. Characters include letters and digits.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اختر كلمة مفتاحية من 4 أحرف على الأقل ليتمكّن Spotlight من العثور عليها."
+    "No text found in the image." : {
+      "comment" : "Shown when a shared image holds no readable text or QR code.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُعثر على نص في الصورة."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wähle ein Stichwort mit mindestens 4 Zeichen, damit Spotlight es finden kann."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Bild wurde kein Text gefunden."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use a keyword with at least 4 characters so Spotlight can find it."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No text found in the image."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige una palabra clave de al menos 4 caracteres para que Spotlight pueda encontrarla."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha encontrado texto en la imagen."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez un mot-clé d’au moins 4 caractères pour que Spotlight puisse le trouver."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun texte trouvé dans l’image."
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कम से कम 4 अक्षरों वाला कीवर्ड चुनें, ताकि Spotlight उसे ढूँढ सके।"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छवि में कोई टेक्स्ट नहीं मिला।"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scegli una parola chiave di almeno 4 caratteri, così Spotlight potrà trovarla."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun testo trovato nell’immagine."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlightで見つけられるように、キーワードは4文字以上にしてください。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像にテキストが見つかりません。"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlight에서 찾을 수 있도록 키워드는 4자 이상으로 입력해 주세요."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지에서 텍스트를 찾을 수 없습니다."
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kies een trefwoord van minstens 4 tekens, zodat Spotlight het kan vinden."
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen tekst gevonden in de afbeelding."
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escolha uma palavra-chave com pelo menos 4 caracteres para que o Spotlight possa encontrá-la."
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum texto encontrado na imagem."
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выберите ключевое слово длиной не меньше 4 символов, чтобы Spotlight мог его найти."
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В изображении не найден текст."
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlight’ın bulabilmesi için en az 4 karakterlik bir anahtar kelime seç."
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görselde metin bulunamadı."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "关键词请至少输入 4 个字符，这样才能在“聚焦”中找到。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未在图像中找到文本。"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "關鍵字請至少輸入 4 個字元，這樣才能在 Spotlight 中找到。"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在影像中找不到文字。"
           }
         }
       }
     },
-    "Value": {
-      "comment": "Field label and VoiceOver label for the saved content: a password, number, address or other detail. Use an everyday word for content or details, not a mathematical value.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المحتوى"
+    "OK" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "موافق"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inhalt"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Details"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contenido"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contenu"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "जानकारी"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ठीक है"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contenuto"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "内容"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "내용"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인"
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inhoud"
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conteúdo"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Содержимое"
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bilgi"
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamam"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "内容"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "內容"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
           }
         }
       }
     },
-    "What you’ll type in Spotlight to find it.": {
-      "comment": "Under the keyword field: the keyword is what the user will search for.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ما ستكتبه في Spotlight للعثور عليه."
+    "Optional. What you’ll type in Spotlight to find it; without one, words in the details find it." : {
+      "comment" : "Footer under the optional keyword field.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختيارية. ما ستكتبه في Spotlight للعثور عليه؛ وبدونها تجده بكلمات من المحتوى."
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Was du in Spotlight eingibst, um es zu finden."
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Was du in Spotlight eingibst, um es zu finden; ohne Stichwort findest du es über Wörter aus dem Inhalt."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What you’ll type in Spotlight to find it."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. What you’ll type in Spotlight to find it; without one, words in the details find it."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo que escribirás en Spotlight para encontrarlo."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Lo que escribirás en Spotlight para encontrarlo; sin ella, lo encontrarás con palabras del contenido."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce que vous taperez dans Spotlight pour le retrouver."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif. Ce que vous taperez dans Spotlight pour le retrouver ; sans mot-clé, les mots du contenu suffisent."
           }
         },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "इसे ढूँढने के लिए आप Spotlight में यही टाइप करेंगे।"
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वैकल्पिक। इसे ढूँढने के लिए आप Spotlight में यही टाइप करेंगे; इसके बिना, जानकारी के शब्दों से यह मिल जाएगा।"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quello che scriverai in Spotlight per trovarlo."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facoltativa. Quello che scriverai in Spotlight per trovarlo; senza, lo trovi con le parole del contenuto."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlightで探すときに入力する言葉です。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意。Spotlightで探すときに入力する言葉です。なくても、内容に含まれる言葉で見つかります。"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlight에서 찾을 때 입력할 단어예요."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택 사항. Spotlight에서 찾을 때 입력할 단어예요. 없으면 내용 속 단어로 찾을 수 있어요."
           }
         },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wat je in Spotlight typt om het te vinden."
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optioneel. Wat je in Spotlight typt om het te vinden; zonder trefwoord vind je het via woorden uit de inhoud."
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O que você vai digitar no Spotlight para encontrar."
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. O que você vai digitar no Spotlight para encontrar; sem ela, as palavras do conteúdo bastam."
           }
         },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "То, что вы введете в Spotlight, чтобы найти запись."
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Необязательно. То, что вы введете в Spotlight, чтобы найти запись; без него запись найдется по словам из содержимого."
           }
         },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spotlight’ta bulmak için yazacağın kelime."
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İsteğe bağlı. Spotlight’ta bulmak için yazacağın kelime; boş bırakırsan bilgideki kelimelerle bulunur."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你将在“聚焦”中输入的内容，用来找到它。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可选。你将在“聚焦”中输入的内容，用来找到它；不填的话，可用内容中的字词找到。"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你會在「Spotlight」中輸入的內容，用來找到它。"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選填。你會在「Spotlight」中輸入的內容，用來找到它；不填的話，可用內容中的字詞找到。"
+          }
+        }
+      }
+    },
+    "Please try again." : {
+      "comment" : "User-facing recovery guidance. Internal error details remain in state for debugging; do not display raw error descriptions.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حاول مرة أخرى."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versuche es bitte noch einmal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a intentarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veuillez réessayer."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कृपया फिर से कोशिश करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도해 주세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probeer het opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуйте ещё раз."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lütfen tekrar dene."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请再试一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請再試一次。"
+          }
+        }
+      }
+    },
+    "Reading the image…" : {
+      "comment" : "Shown while the text in a shared image is being recognised.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ قراءة الصورة…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild wird gelesen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the image…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo la imagen…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture de l’image…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छवि पढ़ी जा रही है…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettura dell’immagine…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画像を読み取り中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미지 읽는 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afbeelding lezen…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lendo a imagem…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтение изображения…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görsel okunuyor…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取图像…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在讀取影像…"
+          }
+        }
+      }
+    },
+    "Save to Mindrop" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحفظ في Mindrop"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Mindrop sichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to Mindrop"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar en Mindrop"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer dans Mindrop"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindrop में सेव करें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva in Mindrop"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindropに保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindrop에 저장"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar in Mindrop"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar no Mindrop"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить в Mindrop"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindrop’a kaydet"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存到 Mindrop"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存到 Mindrop"
+          }
+        }
+      }
+    },
+    "Saved values can show up directly in Spotlight search results, where anyone using this device may see them." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قد تظهر المعلومات التي تحفظها في نتائج بحث Spotlight. ويمكن لأي شخص يستخدم هذا الجهاز رؤيتها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du sicherst, kann in den Spotlight-Suchergebnissen erscheinen. Alle, die dieses Gerät benutzen, könnten es sehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you save may appear in Spotlight search results. Anyone using this device could see it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que guardas puede aparecer en los resultados de Spotlight. Cualquier persona que use este dispositivo podría verlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que vous enregistrez peut apparaître dans les résultats de Spotlight. Toute personne utilisant cet appareil pourrait le voir."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेव की गई जानकारी Spotlight के खोज नतीजों में दिख सकती है। इस डिवाइस का इस्तेमाल करने वाला कोई भी व्यक्ति उसे देख सकता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciò che salvi può comparire nei risultati di Spotlight. Chiunque usi questo dispositivo potrebbe vederlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存した内容がSpotlightの検索結果に表示されることがあります。このデバイスを使う人なら誰でも見られる可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장한 내용이 Spotlight 검색 결과에 나타날 수 있어요. 이 기기를 사용하는 사람은 누구나 볼 수 있어요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat je bewaart, kan in de zoekresultaten van Spotlight verschijnen. Iedereen die dit apparaat gebruikt, zou het kunnen zien."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que você salva pode aparecer nos resultados do Spotlight. Qualquer pessoa que use este iPhone pode ver essas informações."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранённая информация может появиться в результатах поиска Spotlight. Её может увидеть любой, кто пользуется этим устройством."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydettiğin bilgiler Spotlight arama sonuçlarında görünebilir. Bu cihazı kullanan herkes bu bilgileri görebilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存的内容可能出现在“聚焦”搜索结果中。任何使用这台设备 的人都可能看到。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存的內容可能出現在 Spotlight 搜尋結果中。任何使用這部裝置 的人都可能看到。"
+          }
+        }
+      }
+    },
+    "Sensitive" : {
+      "comment" : "Switch that hides a memory's value from Spotlight and locks it in Mindrop.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حساس"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertraulich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sensitive"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidencial"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidentiel"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संवेदनशील"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riservato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非公開"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "민감한 정보"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gevoelig"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidencial"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конфиденциально"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hassas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "敏感"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "敏感"
+          }
+        }
+      }
+    },
+    "Show All" : {
+      "comment" : "Button that reveals the rest of the lines read from a shared image.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض الكل"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show All"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar todo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout afficher"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी दिखाएँ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra tutto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてを表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 보기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon alles"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar Tudo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать все"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tümünü Göster"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示全部"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示全部"
+          }
+        }
+      }
+    },
+    "Shows in Spotlight as “%@”, where anyone using this device may see it." : {
+      "comment" : "Under Sensitive and Keep. %@ is the line Spotlight will show, the details then the keyword, as the user typed them.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يظهر في Spotlight هكذا: «%@»، وقد يراه أي شخص يستخدم هذا الجهاز."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erscheint in Spotlight als „%@“ – alle, die dieses Gerät benutzen, können es sehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows in Spotlight as “%@”, where anyone using this device may see it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparece en Spotlight como «%@», donde cualquiera que use este dispositivo puede verlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparaît dans Spotlight comme « %@ », où toute personne utilisant cet appareil peut le voir."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight में “%@” के रूप में दिखेगा, जहाँ इस डिवाइस का इस्तेमाल करने वाला कोई भी इसे देख सकता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appare in Spotlight come “%@”, dove chiunque usi questo dispositivo può vederlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlightには「%@」と表示され、このデバイスを使う人なら誰でも見られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight에 “%@”(으)로 표시되며, 이 기기를 사용하는 누구나 볼 수 있어요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschijnt in Spotlight als ‘%@’, waar iedereen die dit apparaat gebruikt het kan zien."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparece no Spotlight como “%@”, onde qualquer pessoa que use este iPhone pode ver."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отображается в Spotlight как «%@» — его может увидеть любой, кто пользуется этим устройством."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight’ta “%@” olarak görünür; bu cihazı kullanan herkes görebilir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“聚焦”中显示为“%@”，任何使用这台设备 的人都可能看到。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「Spotlight」中顯示為「%@」，任何使用這部裝置 的人都可能看到。"
+          }
+        }
+      }
+    },
+    "Spotlight shows only the keyword, and Mindrop hides the value until you unlock it." : {
+      "comment" : "Footer under the Sensitive switch when it is on.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر الكلمة المفتاحية فقط في Spotlight. يبقى المحتوى مخفيًا في Mindrop حتى تفتح قفله."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Spotlight erscheint nur das Stichwort. Der gespeicherte Inhalt bleibt in Mindrop verborgen, bis du ihn entsperrst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the keyword appears in Spotlight. Your saved details stay hidden in Mindrop until you unlock them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Spotlight solo aparece la palabra clave. El contenido queda oculto en Mindrop hasta que lo desbloquees."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul le mot-clé apparaît dans Spotlight. Le contenu reste masqué dans Mindrop jusqu’à ce que vous le déverrouilliez."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight में सिर्फ़ कीवर्ड दिखता है। सेव की गई जानकारी Mindrop में तब तक छिपी रहती है, जब तक आप उसे अनलॉक नहीं करते।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Spotlight compare solo la parola chiave. Il contenuto resta nascosto in Mindrop finché non lo sblocchi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlightに表示されるのはキーワードだけです。内容はロックを解除するまでMindropで非表示になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight에는 키워드만 보여요. 저장한 내용은 잠금을 해제할 때까지 Mindrop에서 숨겨져요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen het trefwoord verschijnt in Spotlight. De inhoud blijft verborgen in Mindrop totdat je die ontgrendelt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só a palavra-chave aparece no Spotlight. O conteúdo fica oculto no Mindrop até você desbloqueá-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Spotlight видно только ключевое слово. Содержимое скрыто в Mindrop, пока вы не разблокируете доступ."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight’ta yalnızca anahtar kelime görünür. Kaydettiğin bilgi, kilidi açana kadar Mindrop’ta gizli kalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“聚焦”中只显示关键词。保存的内容会在 Mindrop 中保持隐藏，直到你解锁。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight 中只顯示關鍵字。儲存的內容會在 Mindrop 中保持隱藏，直到你解鎖。"
+          }
+        }
+      }
+    },
+    "Tap the lines to put in the details." : {
+      "comment" : "Footer under the lines read from a shared image; tapping a line adds it to the details, tapping again removes it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على الأسطر لإضافتها إلى التفاصيل."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf die Zeilen, die in die Details sollen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the lines to put in the details."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca las líneas que quieras poner en los detalles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez les lignes à placer dans les détails."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विवरण में डालने के लिए पंक्तियों पर टैप करें।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca le righe da inserire nei dettagli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "詳細に入れる行をタップします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세부 사항에 넣을 줄을 탭하십시오."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op de regels die in de details moeten."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque nas linhas para colocá-las nos detalhes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь строк, которые нужно добавить в сведения."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayrıntılara eklemek istediğiniz satırlara dokunun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点要放入详细信息的行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下要放入詳細資訊的行。"
+          }
+        }
+      }
+    },
+    "Until" : {
+      "comment" : "Label of the date picker for when a memory expires.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حتى تاريخ"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’au"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंतिम तारीख"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino al"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "期限日"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만료일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tot"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitiş tarihi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截止日期"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截止日期"
+          }
+        }
+      }
+    },
+    "Until a Date" : {
+      "comment" : "Keep option: the user picks the date.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختيار تاريخ"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum wählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a Date"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir una fecha"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir une date"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तारीख चुनें"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una data"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日付を指定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜 지정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een datum"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher uma data"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать дату"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarih seç"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择日期"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇日期"
+          }
+        }
+      }
+    },
+    "Use a keyword with at least 4 characters so Spotlight can find it." : {
+      "comment" : "Validation hint beneath the keyword field. Shown after the user enters a nonempty keyword shorter than four characters and moves to the details field; hidden when corrected or cleared. Saving requires at least four characters after whitespace normalisation. Characters include letters and digits.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر كلمة مفتاحية من 4 أحرف على الأقل ليتمكّن Spotlight من العثور عليها."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle ein Stichwort mit mindestens 4 Zeichen, damit Spotlight es finden kann."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a keyword with at least 4 characters so Spotlight can find it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una palabra clave de al menos 4 caracteres para que Spotlight pueda encontrarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un mot-clé d’au moins 4 caractères pour que Spotlight puisse le trouver."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कम से कम 4 अक्षरों वाला कीवर्ड चुनें, ताकि Spotlight उसे ढूँढ सके।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una parola chiave di almeno 4 caratteri, così Spotlight potrà trovarla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlightで見つけられるように、キーワードは4文字以上にしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight에서 찾을 수 있도록 키워드는 4자 이상으로 입력해 주세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een trefwoord van minstens 4 tekens, zodat Spotlight het kan vinden."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha uma palavra-chave com pelo menos 4 caracteres para que o Spotlight possa encontrá-la."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите ключевое слово длиной не меньше 4 символов, чтобы Spotlight мог его найти."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight’ın bulabilmesi için en az 4 karakterlik bir anahtar kelime seç."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关键词请至少输入 4 个字符，这样才能在“聚焦”中找到。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關鍵字請至少輸入 4 個字元，這樣才能在 Spotlight 中找到。"
+          }
+        }
+      }
+    },
+    "Value" : {
+      "comment" : "Field label and VoiceOver label for the saved content: a password, number, address or other detail. Use an everyday word for content or details, not a mathematical value.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المحتوى"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhalt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Details"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जानकारी"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenuto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内容"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inhoud"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conteúdo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Содержимое"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilgi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "內容"
+          }
+        }
+      }
+    },
+    "What you’ll type in Spotlight to find it." : {
+      "comment" : "Under the keyword field: the keyword is what the user will search for.",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما ستكتبه في Spotlight للعثور عليه."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du in Spotlight eingibst, um es zu finden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you’ll type in Spotlight to find it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que escribirás en Spotlight para encontrarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que vous taperez dans Spotlight pour le retrouver."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे ढूँढने के लिए आप Spotlight में यही टाइप करेंगे।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quello che scriverai in Spotlight per trovarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlightで探すときに入力する言葉です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight에서 찾을 때 입력할 단어예요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat je in Spotlight typt om het te vinden."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que você vai digitar no Spotlight para encontrar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "То, что вы введете в Spotlight, чтобы найти запись."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotlight’ta bulmak için yazacağın kelime."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你将在“聚焦”中输入的内容，用来找到它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你會在「Spotlight」中輸入的內容，用來找到它。"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

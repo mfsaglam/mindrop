@@ -13,11 +13,53 @@ struct MemoryTests {
         #expect(memory.createdAt == memory.updatedAt)
     }
 
-    @Test("An empty or whitespace-only keyword is rejected", arguments: ["", "   ", "\n\t"])
-    func rejectsEmptyKeyword(keyword: String) {
-        #expect(throws: MemoryValidationError.emptyKeyword) {
-            try Memory.make(keyword: keyword, value: "something", now: .now)
+    @Test("A quick memory is saved with no keyword", arguments: ["", "   ", "\n\t"])
+    func savesWithoutKeyword(keyword: String) throws {
+        let memory = try Memory.make(keyword: keyword, value: " Gate B12 ", now: .now)
+        #expect(memory.keyword == "")
+        #expect(!memory.hasKeyword)
+        #expect(memory.value == "Gate B12")
+    }
+
+    @Test("A sensitive memory needs a keyword, to be found in Spotlight")
+    func sensitiveNeedsKeyword() throws {
+        #expect(throws: MemoryValidationError.sensitiveNeedsKeyword) {
+            try Memory.make(keyword: "", value: "1234", now: .now, isSensitive: true)
         }
+        let quick = try Memory.make(keyword: "", value: "1234", now: .now)
+        #expect(throws: MemoryValidationError.sensitiveNeedsKeyword) {
+            try quick.updating(keyword: "", value: "1234", expiresAt: nil, isSensitive: true, now: .now)
+        }
+        let sensitive = try Memory.make(keyword: "atm pin", value: "1234", now: .now, isSensitive: true)
+        #expect(throws: MemoryValidationError.sensitiveNeedsKeyword) {
+            try sensitive.updating(keyword: " ", value: "1234", now: .now)
+        }
+    }
+
+    @Test("A keyword can be added to a quick memory, and taken off again")
+    func addsAndRemovesKeyword() throws {
+        let quick = try Memory.make(keyword: "", value: "Gate B12", now: .init(timeIntervalSince1970: 0))
+        let named = try quick.updating(keyword: "gate", value: "Gate B12", now: .init(timeIntervalSince1970: 10))
+        #expect(named.keyword == "gate")
+        #expect(named.updatedAt == .init(timeIntervalSince1970: 10))
+        let cleared = try named.updating(keyword: "", value: "Gate B12", now: .init(timeIntervalSince1970: 20))
+        #expect(!cleared.hasKeyword)
+    }
+
+    @Test("A memory is named by its keyword, or by the first line of a quick memory's value")
+    func name() throws {
+        #expect(try Memory.make(keyword: "gate", value: "B12", now: .now).name == "gate")
+        #expect(try Memory.make(keyword: "", value: "Gate B12\nTerminal 2", now: .now).name == "Gate B12")
+        let long = try Memory.make(keyword: "", value: String(repeating: "a", count: 38) + " bcdef", now: .now)
+        #expect(long.name == String(repeating: "a", count: 38) + "…")
+        #expect(long.name.count <= Memory.nameLength)
+    }
+
+    @Test("Only a typed keyword that is still short counts as too short", arguments: [
+        ("", false), ("  ", false), ("abc", true), (" a b ", true), ("wifi", false),
+    ])
+    func tooShortWhileTyping(keyword: String, isTooShort: Bool) {
+        #expect(MemoryNormalizer.isTooShort(keyword: keyword) == isTooShort)
     }
 
     @Test("Keywords shorter than four characters are rejected after normalisation", arguments: [

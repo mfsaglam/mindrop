@@ -5,7 +5,8 @@ import MindropDomain
 /// duplicates.
 public struct BackupDuplicate: Hashable, Identifiable, Sendable {
     public let id: UUID
-    public let keyword: String
+    /// The copy's keyword, or the start of its value (`Memory.name`).
+    public let name: String
     public let originalFolderID: UUID
     let originalID: UUID
 }
@@ -111,10 +112,10 @@ enum BackupMerge {
                       originalFolderID != MemoryFolders.generalID || copy.updatedAt > original.updatedAt
                 else { return nil }
                 return BackupDuplicate(
-                    id: copy.id, keyword: copy.keyword, originalFolderID: originalFolderID, originalID: original.id
+                    id: copy.id, name: copy.name, originalFolderID: originalFolderID, originalID: original.id
                 )
             }
-        }.sorted { ($0.keyword, $0.id.uuidString) < ($1.keyword, $1.id.uuidString) }
+        }.sorted { ($0.name, $0.id.uuidString) < ($1.name, $1.id.uuidString) }
     }
 
     private struct DuplicateContent: Hashable {

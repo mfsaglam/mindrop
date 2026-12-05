@@ -71,7 +71,7 @@ private struct MenuBarContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if presentation.isFirstRun {
-                MenuBarIntro(presentation: presentation) { focus = .keyword }
+                MenuBarIntro(presentation: presentation) { focus = .value }
             } else {
                 captureCard
                 if let clipboard = presentation.clipboardText, !clipboard.isEmpty, model.value.isEmpty {
@@ -88,7 +88,7 @@ private struct MenuBarContent: View {
         }
         .padding(12)
         .onChange(of: presentation.openCount, initial: true) {
-            if !presentation.isFirstRun { focus = .keyword }
+            if !presentation.isFirstRun { focus = .value }
         }
         .task(id: model.copiedID) {
             guard let id = model.copiedID else { return }
@@ -102,7 +102,19 @@ private struct MenuBarContent: View {
     private var captureCard: some View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                cardLabel(Text("Keyword"))
+                cardLabel(Text("Value"))
+                TextField("Value", text: $model.value, prompt: Text(verbatim: ""))
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 16, weight: .semibold))
+                    .focused($focus, equals: .value)
+                    .onSubmit(submitValue)
+                    .onKeyPress(keys: [.upArrow, .downArrow], action: moveInStack)
+            }
+            Rectangle()
+                .fill(Color(.folderAccent).opacity(0.22))
+                .frame(height: 1)
+            VStack(alignment: .leading, spacing: 2) {
+                cardLabel(Text("Keyword (Optional)"))
                 TextField("Keyword", text: $model.keyword, prompt: Text(verbatim: ""))
                     .textFieldStyle(.plain)
                     .font(.system(size: 14))
@@ -121,18 +133,6 @@ private struct MenuBarContent: View {
                     .onSubmit(submitKeyword)
                     .onKeyPress(keys: [.upArrow, .downArrow], action: moveInStack)
             }
-            Rectangle()
-                .fill(Color(.folderAccent).opacity(0.22))
-                .frame(height: 1)
-            VStack(alignment: .leading, spacing: 2) {
-                cardLabel(Text("Value"))
-                TextField("Value", text: $model.value, prompt: Text(verbatim: ""))
-                    .textFieldStyle(.plain)
-                    .font(.system(size: 16, weight: .semibold))
-                    .focused($focus, equals: .value)
-                    .onSubmit(submitValue)
-                    .onKeyPress(keys: [.upArrow, .downArrow], action: moveInStack)
-            }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Group {
                     if model.problem == .keywordTooShort || model.keywordIsTooShort {
@@ -140,6 +140,9 @@ private struct MenuBarContent: View {
                             .foregroundStyle(model.problem == .keywordTooShort ? Color.pink : Color.secondary)
                     } else if model.problem == .emptyValue {
                         Text("Add the details to remember.").foregroundStyle(.pink)
+                    } else if model.problem == .sensitiveNeedsKeyword || model.sensitiveNeedsKeyword {
+                        Text("A sensitive memory needs a keyword.")
+                            .foregroundStyle(model.problem == .sensitiveNeedsKeyword ? Color.pink : Color.secondary)
                     } else if model.changeFailed {
                         Text("Couldn’t save") + Text(verbatim: " · ") + Text("Please try again.")
                     }
@@ -271,7 +274,13 @@ private struct MenuBarContent: View {
                 Text(verbatim: preview.line)
                     .font(.system(size: 13, weight: .semibold))
                     .lineLimit(1)
-                Text("Found when you type “\(preview.keyword)”")
+                Group {
+                    if let keyword = preview.keyword {
+                        Text("Found when you type “\(keyword)”")
+                    } else {
+                        Text("Found by the words in the details")
+                    }
+                }
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -288,10 +297,12 @@ private struct MenuBarContent: View {
     private func openedMemory(_ memory: Memory) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(verbatim: memory.keyword)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                if memory.hasKeyword {
+                    Text(verbatim: memory.keyword)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
                 Spacer()
                 Button { model.closeOpenedMemory() } label: { Image(systemName: "xmark") }
                     .buttonStyle(.plain)
@@ -363,10 +374,12 @@ private struct MenuBarContent: View {
                     .frame(width: 22, height: 22)
                     .background(Color(.memorySheetDarkRowBackground), in: .rect(cornerRadius: 6))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: memory.keyword)
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                    if memory.hasKeyword {
+                        Text(verbatim: memory.keyword)
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
                     Text(verbatim: memory.value)
                         .font(valueFont(for: memory, size: 15))
                         .lineLimit(1)
@@ -453,19 +466,21 @@ private struct MenuBarContent: View {
 
     // MARK: - Keys
 
-    private func submitKeyword() {
+    /// The value comes first; Return moves on to the optional keyword, and Return there,
+    /// or ⌘↩ anywhere, saves.
+    private func submitValue() {
         if model.copySelection() { return }
-        focus = .value
+        focus = .keyword
     }
 
-    private func submitValue() {
+    private func submitKeyword() {
         if model.copySelection() { return }
         save()
     }
 
     private func save() {
         if model.save() != nil {
-            focus = .keyword
+            focus = .value
         } else if model.problem == .emptyValue {
             focus = .value
         } else if model.problem != nil {

@@ -1,6 +1,7 @@
 # Mindrop — notes for agents
 
-Save a value under a keyword, find it through Spotlight. iOS 26 app plus macOS, share/action
+Save a value under a keyword, or with no keyword as a quick memory, and find it through
+Spotlight. iOS 26 app plus macOS, share/action
 extensions, Control Center widgets and an Apple Watch app. README.md is the product and
 behaviour reference; DESIGN.md and `skills/mindrop-design` cover the look.
 

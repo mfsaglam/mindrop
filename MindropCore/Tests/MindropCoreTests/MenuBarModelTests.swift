@@ -91,6 +91,34 @@ struct MenuBarModelTests {
         #expect(preview.line.contains("B2 mavi bölge 147"))
     }
 
+    @Test("Details alone save a quick memory, whose Spotlight line is the value")
+    func quickMemory() throws {
+        let (model, repository, _) = try makeModel()
+        model.value = "Parked on B2, blue zone"
+
+        let preview = try #require(model.spotlightPreview)
+        #expect(preview.keyword == nil)
+        #expect(preview.line == "Parked on B2, blue zone")
+
+        let saved = try #require(model.save())
+        #expect(!saved.hasKeyword)
+        #expect(repository.memories == [saved])
+    }
+
+    @Test("Sensitive with no keyword is refused, since Spotlight would show nothing to find")
+    func sensitiveQuickMemoryIsRefused() throws {
+        let (model, repository, _) = try makeModel()
+        model.value = "4821"
+        model.isSensitive = true
+        #expect(model.sensitiveNeedsKeyword)
+        #expect(model.spotlightPreview == nil)
+
+        #expect(model.save() == nil)
+
+        #expect(model.problem == .sensitiveNeedsKeyword)
+        #expect(repository.memories.isEmpty)
+    }
+
     @Test("Escape clears what is being written first, then lets the panel close")
     func escapeClearsThenCloses() throws {
         let (model, _, _) = try makeModel()

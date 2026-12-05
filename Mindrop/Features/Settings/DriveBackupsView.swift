@@ -243,7 +243,7 @@ private struct BackupDuplicatesView: View {
                             }
                         )) {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(copy.keyword)
+                                Text(copy.name)
                                 Text("Keep in \(repository.folders.title(for: copy.originalFolderID))")
                                     .foregroundStyle(.secondary)
                             }

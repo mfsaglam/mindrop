@@ -136,7 +136,7 @@ struct SpotlightExample {
     static func own(from memories: [Memory]) -> [SpotlightExample] {
         memories
             .filter { memory in
-                !memory.isSensitive && memory.keyword.count <= 20 && memory.value.count <= 40
+                !memory.isSensitive && memory.hasKeyword && memory.keyword.count <= 20 && memory.value.count <= 40
                     && !memory.value.contains(where: \.isNewline)
             }
             .prefix(5)

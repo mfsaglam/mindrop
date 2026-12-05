@@ -22,9 +22,11 @@ struct WatchStackView: View {
                     List {
                         ForEach(records.indices, id: \.self) { index in
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(records[index].keyword)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                if !records[index].keyword.isEmpty {
+                                    Text(records[index].keyword)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                                 Text(records[index].value)
                                     .font(.headline)
                             }

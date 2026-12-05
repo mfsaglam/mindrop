@@ -1,6 +1,9 @@
 import Foundation
 
-/// A single keyword → value pair, optionally filed under a category.
+/// A value, usually saved under a keyword, optionally filed under a category.
+///
+/// The keyword may be empty: a quick memory is saved with its value alone and is found
+/// by the words in the value. `hasKeyword` tells the two apart.
 public struct Memory: Identifiable, Codable, Sendable, Hashable {
     public let id: UUID
     public var keyword: String {
@@ -84,9 +87,11 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
 }
 
 public enum MemoryValidationError: Error, Equatable, Sendable {
-    case emptyKeyword
     case keywordTooShort
     case emptyValue
+    /// Spotlight shows a sensitive memory as its keyword and a lock, so without a
+    /// keyword it could not be found there at all.
+    case sensitiveNeedsKeyword
 }
 
 /// Normalisation rules, kept in one place so the app and the share extension agree.
@@ -105,14 +110,27 @@ public enum MemoryNormalizer {
         raw.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Validates the saved text, including the minimum keyword length needed for Spotlight.
-    public static func validate(keyword: String, value: String) throws -> (keyword: String, value: String) {
+    /// Validates the saved text. The keyword is optional, but one that is given needs the
+    /// minimum length Spotlight matches on, and a sensitive memory needs one.
+    public static func validate(
+        keyword: String,
+        value: String,
+        isSensitive: Bool = false
+    ) throws -> (keyword: String, value: String) {
         let keyword = normalizeKeyword(keyword)
-        guard !keyword.isEmpty else { throw MemoryValidationError.emptyKeyword }
-        guard keyword.count >= minimumKeywordLength else { throw MemoryValidationError.keywordTooShort }
+        if !keyword.isEmpty, keyword.count < minimumKeywordLength {
+            throw MemoryValidationError.keywordTooShort
+        }
         let value = normalizeValue(value)
         guard !value.isEmpty else { throw MemoryValidationError.emptyValue }
+        if isSensitive, keyword.isEmpty { throw MemoryValidationError.sensitiveNeedsKeyword }
         return (keyword, value)
+    }
+
+    /// A keyword being typed that is not empty and still too short to save.
+    public static func isTooShort(keyword: String) -> Bool {
+        let keyword = normalizeKeyword(keyword)
+        return !keyword.isEmpty && keyword.count < minimumKeywordLength
     }
 }
 
@@ -126,7 +144,7 @@ public extension Memory {
         isSensitive: Bool = false,
         id: UUID = UUID()
     ) throws -> Memory {
-        let fields = try MemoryNormalizer.validate(keyword: keyword, value: value)
+        let fields = try MemoryNormalizer.validate(keyword: keyword, value: value, isSensitive: isSensitive)
         return Memory(
             id: id,
             keyword: fields.keyword,
@@ -145,7 +163,7 @@ public extension Memory {
     /// expiry or whether it is sensitive is not a new edit: the memory keeps its place in
     /// the list.
     func updating(keyword: String, value: String, expiresAt: Date?, isSensitive: Bool, now: Date) throws -> Memory {
-        let fields = try MemoryNormalizer.validate(keyword: keyword, value: value)
+        let fields = try MemoryNormalizer.validate(keyword: keyword, value: value, isSensitive: isSensitive)
         var copy = self
         copy.expiresAt = expiresAt
         copy.isSensitive = isSensitive
@@ -163,6 +181,20 @@ public extension Memory {
     func updating(keyword: String, value: String, now: Date) throws -> Memory {
         try updating(keyword: keyword, value: value, expiresAt: expiresAt, isSensitive: isSensitive, now: now)
     }
+
+    /// False for a quick memory, saved with its value alone.
+    var hasKeyword: Bool { !keyword.isEmpty }
+
+    /// What a dialog or a label calls the memory: its keyword, or for a quick memory the
+    /// first line of its value, cut to `nameLength` characters.
+    var name: String {
+        if hasKeyword { return keyword }
+        let firstLine = value.split(whereSeparator: \.isNewline).first.map(String.init) ?? value
+        guard firstLine.count > Self.nameLength else { return firstLine }
+        return firstLine.prefix(Self.nameLength - 1).trimmingCharacters(in: .whitespaces) + "…"
+    }
+
+    static let nameLength = 40
 
     /// Past its expiry: out of Spotlight, and listed under Expired until it is deleted.
     func isExpired(at now: Date) -> Bool {
