@@ -384,7 +384,9 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   the card instead. A long press offers Copy and Delete (Recover and Delete for an expired
   one): a grid has no swipe actions. Recently Deleted is a glass row under the cards.
 - **Category chips above the grid filter it**: All, then each category the shown memories
-  are in, with how many the search finds there. They replace the filter menu and the old
+  are in, with how many the search finds there. They appear once there are two categories:
+  a single category's chip would only repeat All. A filter lapses when its folder is down
+  to one category, since no chip is left to show or clear it. They replace the filter menu and the old
   section headings; there is no Group by Category setting any more.
 - **Search sits at the bottom right**, a toolbar item after a flexible spacer, not centred.
 - **With nothing saved, the list is the onboarding** (`SpotlightGuide`): sample Spotlight
@@ -469,6 +471,9 @@ everything looks exactly as before; that was checked on the iPhone 18 Pro Max si
 - **The folder's buttons sit at the foot of the vertical toolbar** on both displays: Choose
   Memories, Search and the cobalt New Memory, top to bottom, in reach of the thumb. iPad
   keeps them in the top toolbar.
+  - Held upright, the inner display's toolbar runs along the bottom at regular width. There
+    Search is a field between Choose Memories and New Memory (`.automatic`, not
+    `.minimize`): minimised, its magnifier merged with the checkmark into one wide capsule.
 - **The sidebar stays 280 points wide** with the folder open beside it, so the leading page
   of the folder is narrow and holds one card a row. A sidebar as wide as the leading page
   was tried and dropped: `NavigationSplitView` then lays the sidebar over the folder and
@@ -486,6 +491,9 @@ everything looks exactly as before; that was checked on the iPhone 18 Pro Max si
 - **Full-width rows and empty states stay on the leading page** (`onLeadingPage()`): the
   Recently Deleted row, the footnotes and the empty views. Nothing is read or tapped across
   the fold.
+- **The pull arc stays centred** over the folder, Stack or Recently Deleted, on the fold
+  itself when the sidebar is hidden. It shows only while a finger pulls and holds nothing
+  to read or tap; on the leading page it sat off to the side of the screen it belongs to.
 - **To ship it**: build with a release Xcode 27.1 or later, because App Store Connect takes
   no beta builds. iPhone Duo screenshots in App Store Connect add a badge to the product page.
 

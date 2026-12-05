@@ -186,6 +186,8 @@ struct MemoryListModelTests {
         let (repository, _, _) = try makeRepository()
         let memory = try repository.create(keyword: "router", value: "SuperFast2026!")
         try repository.setCategory(.network, for: memory)
+        let parking = try repository.create(keyword: "parking", value: "B2")
+        try repository.setCategory(.vehicle, for: parking)
         let model = MemoryListModel(repository: repository)
         model.categoryFilter = .network
         #expect(model.activeCategory == .network)
@@ -193,7 +195,7 @@ struct MemoryListModelTests {
         try repository.setCategory(.finance, for: memory)
 
         #expect(model.activeCategory == nil)
-        #expect(model.results(for: "").map(\.id) == [memory.id])
+        #expect(Set(model.results(for: "").map(\.id)) == [memory.id, parking.id])
     }
 
     @Test("Category chips count what the search finds: All first, then each category in menu order")
@@ -206,11 +208,29 @@ struct MemoryListModelTests {
         let parking = try repository.create(keyword: "parking", value: "B2")
         let router = try repository.create(keyword: "router", value: "SuperFast2026!")
         try repository.setCategory(.vehicle, for: parking)
+        #expect(model.categoryChips(for: "").isEmpty, "One category: its chip would repeat All")
         try repository.setCategory(.network, for: router)
 
         #expect(model.categoryChips(for: "").map(\.category) == [nil, .network, .vehicle])
         #expect(model.categoryChips(for: "").map(\.count) == [3, 1, 1])
         #expect(model.categoryChips(for: "park").map(\.count) == [1, 0, 1])
+    }
+
+    @Test("The filter lapses when only one category is left, with no chips to clear it")
+    func filterLapsesWithOneCategory() throws {
+        let (repository, _, _) = try makeRepository()
+        let model = MemoryListModel(repository: repository)
+        let parking = try repository.create(keyword: "parking", value: "B2")
+        let router = try repository.create(keyword: "router", value: "SuperFast2026!")
+        _ = try repository.create(keyword: "gate", value: "C24")
+        try repository.setCategory(.vehicle, for: parking)
+        try repository.setCategory(.network, for: router)
+        model.categoryFilter = .vehicle
+        #expect(model.results(for: "").map(\.id) == [parking.id])
+
+        try repository.delete(ids: [router.id])
+        #expect(model.activeCategory == nil)
+        #expect(model.results(for: "").count == 2)
     }
 
     @Test("Expired memories are hidden while filtering by category")
@@ -221,6 +241,8 @@ struct MemoryListModelTests {
         try repository.setCategory(.vehicle, for: parking)
         let gate = try repository.create(keyword: "gate", value: "C24")
         try repository.setCategory(.vehicle, for: gate)
+        let router = try repository.create(keyword: "router", value: "SuperFast2026!")
+        try repository.setCategory(.network, for: router)
         clock.now = clock.now.addingTimeInterval(120)
         let model = MemoryListModel(repository: repository)
 

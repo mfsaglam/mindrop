@@ -116,7 +116,7 @@ struct MemoryListView: View {
         .animation(.default, value: activeCategory)
         .navigationTitle(listTitle)
         .searchable(text: searchText, isPresented: $isSearching, placement: .toolbar, prompt: "Search memories")
-        .searchToolbarBehavior(.minimize)
+        .searchToolbarBehavior(searchShowsField ? .automatic : .minimize)
         .toolbar {
             ToolbarItemGroup(placement: .primaryAction) {
                 if let folderID, isSelecting {
@@ -407,6 +407,14 @@ struct MemoryListView: View {
     /// category filter is the chips above the grid everywhere.
     private var controlsOnTop: Bool {
         isSplitColumn && UIDevice.current.userInterfaceIdiom == .pad
+    }
+
+    /// A split column at the bottom (iPhone Duo's inner display) has the width for a search
+    /// field between Choose Memories and New Memory. Minimised there, the magnifier merged
+    /// into one wide capsule with the checkmark. A narrow iPhone and the iPad's top toolbar
+    /// keep the magnifier.
+    private var searchShowsField: Bool {
+        isSplitColumn && !controlsOnTop
     }
 
     private var expiredSection: some View {

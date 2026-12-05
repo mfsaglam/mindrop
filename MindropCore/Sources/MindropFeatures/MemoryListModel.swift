@@ -29,9 +29,12 @@ public final class MemoryListModel {
         repository.categories(in: folderID)
     }
 
-    /// The filter, unless its last memory has since left that category.
+    /// The filter, unless its last memory has since left that category, or only one
+    /// category is left: then there are no chips to show it or clear it.
     public var activeCategory: MemoryCategory? {
-        categoryFilter.flatMap { categories.contains($0) ? $0 : nil }
+        let categories = categories
+        guard categories.count > 1 else { return nil }
+        return categoryFilter.flatMap { categories.contains($0) ? $0 : nil }
     }
 
     public func results(for query: String) -> [Memory] {
@@ -46,11 +49,11 @@ public final class MemoryListModel {
         public var id: String { category?.rawValue ?? "all" }
     }
 
-    /// All, then each category in menu order. None until something is categorised: a lone
-    /// All chip would filter nothing.
+    /// All, then each category in menu order. None until there are two categories: with
+    /// one, its chip repeats All, or nearly, and only takes room.
     public func categoryChips(for query: String) -> [CategoryChip] {
         let categories = categories
-        guard !categories.isEmpty else { return [] }
+        guard categories.count > 1 else { return [] }
         let found = repository.results(for: query, folderID: folderID)
         let counts = Dictionary(grouping: found.compactMap(\.category?.category), by: { $0 }).mapValues(\.count)
         return [CategoryChip(category: nil, count: found.count)]
