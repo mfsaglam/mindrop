@@ -24,7 +24,6 @@ struct MacLibraryView: View {
     @State private var isConfirmingEmptyTrash = false
     @State private var changeFailed = false
     @State private var folderEditor: FolderEditorView.Mode?
-    @AppStorage(Preference.groupsByCategory) private var groupsByCategory = true
     @Environment(\.sensitiveAccess) private var sensitiveAccess
 
     private var folderID: UUID? {
@@ -271,21 +270,7 @@ struct MacLibraryView: View {
     private var memoryList: some View {
         let results = memories
         return List(selection: isSelecting ? nil : selection) {
-            if groupsByCategory, area != .expired, results.contains(where: { $0.category != nil }) {
-                ForEach(results.groupedByCategory()) { section in
-                    Section {
-                        rows(section.memories)
-                    } header: {
-                        if let category = section.category {
-                            category.label
-                        } else {
-                            Text("No Category")
-                        }
-                    }
-                }
-            } else {
-                rows(results)
-            }
+            rows(results)
         }
         .navigationTitle(listTitle)
         .overlay {

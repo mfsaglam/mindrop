@@ -366,12 +366,26 @@ and row surfaces. The colours are defined in
 [`MemoryScreenDarkBackground`](Mindrop/Resources/Assets.xcassets/MemoryScreenDarkBackground.colorset/Contents.json)
 and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemorySheetDarkRowBackground.colorset/Contents.json).
 
-- **The list is a grid of glass cards**, two columns (more on iPhone Duo's inner display; see
-  [iPhone Duo](#iphone-duo)): the keyword small at the top, the value as the card's
-  headline. Every card uses regular glass. Grouped by category, the section heading carries
-  the coloured category symbol. In the flat list, each card shows its own symbol. A long
-  press offers Copy and Delete (Recover and Delete for an expired one): a grid has no swipe
-  actions. Recently Deleted is a glass row under the cards.
+- **The list is a mosaic of cards** (`MemoryMosaic`, `MemoryMosaicGrid`), the Home Screen
+  widget's language: each card is as wide as its value needs. Up to five characters
+  (`C24`, `EU 42`) take a third of an iPhone row in large type, up to sixteen
+  (`Q7M4LX`, `305XL black`) half, anything longer or multi-line the whole row. A hidden
+  sensitive value takes half whatever its length; a card with artwork at least half. As in
+  the widget, a row starts with the next memory and a gap takes the first of the next few
+  that fits; a row with room left stretches its cards, except the last. iPad fits more
+  thirds a row; the largest text sizes give one card a row. Each card shows its category's
+  symbol (none for Other or no category, nor on a third-width card, where the keyword needs
+  the room) and the keyword in light cobalt above the value, a sensitive one with the
+  crossed-out eye right after it. A link without a title shows its site and the last part
+  of its path in words (`LinkLabel`). A copy button in the top right corner copies the
+  value without opening the memory, under Copy's rules (a link copies its address), and
+  turns into a checkmark for a moment, with a success haptic. It isn't there while
+  choosing, on a value still locked or on an expired card; VoiceOver has a Copy action on
+  the card instead. A long press offers Copy and Delete (Recover and Delete for an expired
+  one): a grid has no swipe actions. Recently Deleted is a glass row under the cards.
+- **Category chips above the grid filter it**: All, then each category the shown memories
+  are in, with how many the search finds there. They replace the filter menu and the old
+  section headings; there is no Group by Category setting any more.
 - **Search sits at the bottom right**, a toolbar item after a flexible spacer, not centred.
 - **With nothing saved, the list is the onboarding** (`SpotlightGuide`): sample Spotlight
   searches typed out in glass, each showing its result the way Spotlight draws a memory,
@@ -447,8 +461,11 @@ everything looks exactly as before; that was checked on the iPhone 18 Pro Max si
     device folds and only the gap at the fold grows.
   - It is nil on every other iPhone, and on the inner display held upright. There the fold
     runs across a scrolling screen, and Apple says scrolling content needn't avoid it.
-- **The grid (`CardGrid`)** shows as many columns as fit, never fewer than two. A card is at
-  least 160 points wide, more with larger text.
+- **The memory mosaic (`MemoryMosaicGrid`)** lays out rows as wide as the narrower page and
+  puts them two by two, one on each page, so a card never lies across the fold. The outer
+  margins stay as they are, and the gap at the fold is wider.
+- **Recently Deleted's grid (`CardGrid`)** shows as many columns as fit, never fewer than
+  two. A card is at least 160 points wide, more with larger text.
   - Across the fold it follows Apple's advice for grids: an even number of columns, the same
     on each page.
   - The outer margins stay as they are, and the gap at the fold is wider. A card never lies
@@ -516,6 +533,8 @@ only the user turns it on or off; nothing turns it on by itself, whatever the ca
   it is still found, and tapping the result opens Mindrop. Spotlight itself cannot ask for
   Face ID, so leaving the value out is the only way to hide it there.
 - **In the app the value is dots until unlocked**, in the list and on the detail screen.
+  The card and the editor's switch mark it with an eye with a slash, not a lock, so it is
+  never mistaken for the Codes & PINs symbol (a number sign).
   Opening a sensitive memory asks for Face ID (or Touch ID, or the passcode) straight away;
   cancelling leaves a **Show Value** button. Copying is a second tap after unlocking, and the
   Wi-Fi QR code is hidden too. Edit asks first, because the editor shows the value.
@@ -913,14 +932,14 @@ still separate from this copy and terminology review.
 
 Each memory is filed under one of a fixed set of categories (`MemoryCategory`) by the
 on-device Apple Intelligence model, through the Foundation Models framework. The list is in
-sections by category (uncategorised last), or, with *Group by Category* off in Settings, one
-list newest first with each category's symbol. A filter menu narrows either. The detail
+one mosaic newest first, each card with its category's symbol, and chips above it filter by
+category. The detail
 screen shows the category and lets the user pick another, or hand it back with *Automatic*.
 Until anything is categorised the list stays flat, so without Apple Intelligence it looks as
 it always did.
 
 - **A colour per category**, from the category palette (Wi-Fi blue, Banking green,
-  Health red, …), on section headers, the cards' glass and the detail screen's tile. The
+  Health red, …), on the chips, the cards' symbols and the detail screen's tile. The
   names stay in the text colour, so they read well whatever the tint.
 - **Media** groups film, series, and book titles. Apple Intelligence can suggest it on-device.
   A confirmed TMDB match also assigns Media automatically and retains manual category choices.
@@ -955,7 +974,7 @@ it always did.
   too quickly to wait for the model; the app categorises whatever they saved the next time
   it comes to the foreground.
 - **Without Apple Intelligence** — an older iPhone, the feature turned off, the model still
-  downloading — memories stay uncategorised and the filter menu does not appear, so the app
+  downloading — memories stay uncategorised and no category chips appear, so the app
   looks as it did. Categories can still be set by hand.
 - **Speed.** About 16 seconds per memory on the simulator, one at a time in the
   background. Not yet measured on a device.

@@ -35,7 +35,6 @@ struct MemoryListView: View {
     @State private var isConfirmingEmptyTrash = false
     @State private var shouldRequestReviewAfterDismissal = false
     @State private var reviewRequestID: UUID?
-    @AppStorage(Preference.groupsByCategory) private var groupsByCategory = true
     @ScaledMetric(relativeTo: .title3) private var folderIconWidth: CGFloat = 24
     @Environment(\.sensitiveAccess) private var sensitiveAccess
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -87,7 +86,6 @@ struct MemoryListView: View {
         newMemoryRequest.isPending && (!isSplitColumn || isCurrentLibraryScreen)
     }
 
-    private var categories: [MemoryCategory] { model.categories }
     private var activeCategory: MemoryCategory? { model.activeCategory }
     private var results: [Memory] { model.results(for: query) }
     private var expiredResults: [Memory] { model.expiredResults(for: query) }
@@ -95,12 +93,6 @@ struct MemoryListView: View {
     private var isSelecting: Bool { selectedIDs != nil }
 
     private var selectedMemories: [Memory] { model.selectedMemories(selectedIDs) }
-
-    /// Sections only once something is categorised: a list of nothing but "No Category"
-    /// would just be the flat list with a heading.
-    private var showsSections: Bool {
-        groupsByCategory && !categories.isEmpty
-    }
 
     /// Nothing saved at all, not even expired: the list shows the Spotlight guide, which is
     /// also how a new user learns what Mindrop does.
@@ -122,7 +114,7 @@ struct MemoryListView: View {
             enabled: canPullForFeedback,
             onLaunch: createMemory
         ))
-        .animation(.default, value: showsSections)
+        .animation(.default, value: activeCategory)
         .navigationTitle(listTitle)
         .searchable(text: searchText, isPresented: $isSearching, placement: .toolbar, prompt: "Search memories")
         .searchToolbarBehavior(.minimize)
@@ -153,14 +145,11 @@ struct MemoryListView: View {
                     }
                 }
             }
-            if !filtersOnTop {
+            if !controlsOnTop {
                 ToolbarSpacer(.flexible, placement: .bottomBar)
             }
             if folderID != nil {
-                ToolbarItemGroup(placement: filtersOnTop ? .topBarTrailing : .bottomBar) {
-                    if !categories.isEmpty {
-                        categoryMenu
-                    }
+                ToolbarItemGroup(placement: controlsOnTop ? .topBarTrailing : .bottomBar) {
                     if isSelecting {
                         Button("Done") { selectedIDs = nil }
                     } else {
@@ -171,14 +160,9 @@ struct MemoryListView: View {
                 }
                 if !isSplitColumn { ToolbarSpacer(.fixed, placement: .bottomBar) }
             } else if !isSplitColumn {
-                ToolbarItemGroup(placement: .memoryLeading) {
+                ToolbarItem(placement: .memoryLeading) {
                     Button { sheet = .settings } label: { Label("Settings", systemImage: "gearshape") }
-                    if !isShowingFolders, !categories.isEmpty {
-                        categoryMenu
-                    }
                 }
-            } else if !categories.isEmpty {
-                ToolbarItem(placement: filtersOnTop ? .topBarTrailing : .bottomBar) { categoryMenu }
             }
             if !isSplitColumn {
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)
@@ -397,80 +381,43 @@ struct MemoryListView: View {
             SpotlightGuide(newMemory: createMemory)
         }
 
-        if usesCategoryBlocks {
-            // On iPad, small categories sit side by side instead of one card to a row.
-            CategoryBlockGrid(sections: results.groupedByCategory()) { section in
-                sectionHeader(section)
-            } cards: { section in
-                cards(section.memories, showsCategory: false)
+        let chips = model.categoryChips(for: query)
+        VStack(alignment: .leading, spacing: CardGridMetrics.spacing) {
+            // Filters by category; the cards no longer sit in sections, so each shows its
+            // category's symbol instead.
+            if !chips.isEmpty {
+                CategoryChipBar(chips: chips, selection: activeCategory, select: { model.categoryFilter = $0 })
             }
-            if !expiredResults.isEmpty {
-                CardGrid { expiredSection }
-            }
-        } else {
-            CardGrid {
-                if showsSections {
-                    ForEach(results.groupedByCategory()) { section in
-                        Section {
-                            cards(section.memories, showsCategory: false)
-                        } header: {
-                            sectionHeader(section)
-                        }
-                    }
-                } else {
-                    cards(results, showsCategory: true)
-                }
+            mosaic(results, areExpired: false)
+            if !expiredResults.isEmpty { expiredSection }
+        }
+        .padding(.top, chips.isEmpty ? 12 : 4)
+    }
 
-                if !expiredResults.isEmpty { expiredSection }
-            }
-            .padding(.top, showsSections ? 0 : 12)
+    /// The cards in the mosaic, as wide as their values need.
+    private func mosaic(_ memories: [Memory], areExpired: Bool) -> some View {
+        let showsArtwork = folderID != nil
+        let sensitiveAccess = sensitiveAccess
+        return MemoryMosaicGrid(memories: memories, width: { memory in
+            MemoryCard.mosaicWidth(for: memory, showsArtwork: showsArtwork, canShow: sensitiveAccess.canShow(memory))
+        }) { memory, width in
+            card(memory, width: width, isExpired: areExpired)
         }
     }
 
     /// On iPad every control sits in the top toolbar, beside New Memory and Search. iPhone,
-    /// iPhone Duo included, keeps the filter and Choose Memories at the bottom, in reach.
-    private var filtersOnTop: Bool {
+    /// iPhone Duo included, keeps Choose Memories at the bottom, in reach. The category
+    /// filter is the chips above the grid on both.
+    private var controlsOnTop: Bool {
         isSplitColumn && UIDevice.current.userInterfaceIdiom == .pad
     }
 
-    /// Category blocks need room for three cards a row; iPhone keeps one grid with headings.
-    private var usesCategoryBlocks: Bool {
-        showsSections && UIDevice.current.userInterfaceIdiom == .pad
-    }
-
-    private func sectionHeader(_ section: CategorySection) -> some View {
-        Group {
-            if let category = section.category {
-                category.label
-            } else {
-                Label("No Category", systemImage: "tag")
-            }
-        }
-        .sectionHeaderStyle()
-    }
-
     private var expiredSection: some View {
-        Section {
-            ForEach(expiredResults) { memory in
-                if isSelecting {
-                    selectionCard(memory, showsCategory: !showsSections)
-                } else {
-                    Menu {
-                        Button { recover(memory) } label: { Label("Recover", systemImage: "arrow.uturn.backward") }
-                        moveMenu(for: memory)
-                        deleteAction(for: memory)
-                    } label: {
-                        memoryCard(memory, showsCategory: !showsSections)
-                    } primaryAction: {
-                        session.path.append(.memory(memory.id))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        } header: {
+        VStack(alignment: .leading, spacing: CardGridMetrics.spacing) {
             Label("Expired", systemImage: "calendar.badge.minus")
                 .sectionHeaderStyle()
-        } footer: {
+                .onLeadingPage()
+            mosaic(expiredResults, areExpired: true)
             Text("Expired memories are deleted for good 7 days after they expire.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -499,22 +446,6 @@ struct MemoryListView: View {
         AppReviewPrompt.requestIfEligible { requestReview() }
     }
 
-    private var categoryMenu: some View {
-        Menu {
-            Picker("Category", selection: $model.categoryFilter) {
-                Label("All", systemImage: "line.3.horizontal.decrease").tag(MemoryCategory?.none)
-                ForEach(categories, id: \.self) { category in
-                    category.menuLabel.tag(Optional(category))
-                }
-            }
-        } label: {
-            Label(
-                "Category",
-                systemImage: activeCategory == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill"
-            )
-        }
-    }
-
     @ViewBuilder
     private var emptyState: some View {
         if let activeCategory, query.isEmpty {
@@ -531,14 +462,16 @@ struct MemoryListView: View {
         }
     }
 
-    /// In sections the header already names the category, so the card's icon is dropped.
-    /// A long press opens the card's actions.
-    private func cards(_ memories: [Memory], showsCategory: Bool) -> some View {
-        ForEach(memories) { memory in
-            if isSelecting {
-                selectionCard(memory, showsCategory: showsCategory)
-            } else {
-                Menu {
+    /// A tap opens the memory; a long press opens its actions. While choosing, a tap picks it.
+    @ViewBuilder
+    private func card(_ memory: Memory, width: MemoryMosaic.Width, isExpired: Bool) -> some View {
+        if isSelecting {
+            selectionCard(memory, width: width)
+        } else {
+            Menu {
+                if isExpired {
+                    Button { recover(memory) } label: { Label("Recover", systemImage: "arrow.uturn.backward") }
+                } else {
                     if sensitiveAccess.canShow(memory) {
                         Button {
                             Clipboard.copy(memory)
@@ -551,19 +484,35 @@ struct MemoryListView: View {
                             model.addToStack(memory)
                         }
                     }
-                    moveMenu(for: memory)
-                    deleteAction(for: memory)
-                } label: {
-                    memoryCard(memory, showsCategory: showsCategory)
-                } primaryAction: {
-                    session.path.append(.memory(memory.id))
                 }
-                .buttonStyle(.plain)
+                moveMenu(for: memory)
+                deleteAction(for: memory)
+            } label: {
+                memoryCard(memory, width: width, reservesCorner: showsCopyButton(for: memory, isExpired: isExpired))
+            } primaryAction: {
+                session.path.append(.memory(memory.id))
+            }
+            .buttonStyle(.plain)
+            .overlay(alignment: .topTrailing) {
+                if showsCopyButton(for: memory, isExpired: isExpired) {
+                    MemoryCardCopyButton(
+                        memory: memory,
+                        onArtwork: folderID != nil && LinkPreviewArtwork.storedArtwork(for: memory) != nil
+                    )
+                }
+            }
+            .accessibilityAction(named: Text("Copy")) {
+                if showsCopyButton(for: memory, isExpired: isExpired) { Clipboard.copy(memory) }
             }
         }
     }
 
-    private func selectionCard(_ memory: Memory, showsCategory: Bool) -> some View {
+    /// Not on an expired card, whose menu has no Copy either, nor on a value still locked.
+    private func showsCopyButton(for memory: Memory, isExpired: Bool) -> Bool {
+        !isExpired && sensitiveAccess.canShow(memory)
+    }
+
+    private func selectionCard(_ memory: Memory, width: MemoryMosaic.Width) -> some View {
         let isSelected = selectedIDs?.contains(memory.id) == true
         return Button {
             if isSelected {
@@ -572,16 +521,18 @@ struct MemoryListView: View {
                 selectedIDs?.insert(memory.id)
             }
         } label: {
-            memoryCard(memory, showsCategory: showsCategory, isSelected: isSelected)
+            memoryCard(memory, width: width, isSelected: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    private func memoryCard(_ memory: Memory, showsCategory: Bool, isSelected: Bool? = nil) -> some View {
+    private func memoryCard(
+        _ memory: Memory, width: MemoryMosaic.Width, isSelected: Bool? = nil, reservesCorner: Bool = false
+    ) -> some View {
         MemoryCard(
-            memory: memory, showsCategory: showsCategory, query: query,
-            isSelected: isSelected, showsArtwork: folderID != nil
+            memory: memory, width: width, query: query,
+            isSelected: isSelected, showsArtwork: folderID != nil, reservesCorner: reservesCorner
         )
     }
 
@@ -615,7 +566,7 @@ struct MemoryListView: View {
 }
 
 private extension View {
-    /// A section's heading over the cards: the category's tinted symbol and its name.
+    /// The Expired heading over its cards.
     func sectionHeaderStyle() -> some View {
         font(.headline)
             .padding(.top, 16)

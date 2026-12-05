@@ -56,7 +56,7 @@ public struct MemoryOptionsSection: View {
                 Label {
                     localized("Sensitive")
                 } icon: {
-                    Image(systemName: "lock.fill")
+                    Image(systemName: "eye.slash.fill")
                 }
             }
             .tint(sensitiveToggleTint)

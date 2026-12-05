@@ -250,31 +250,3 @@ struct MemoryCategoryTests {
     }
 }
 
-@Suite("Grouping the list by category")
-struct CategoryGroupingTests {
-    private func memory(_ keyword: String, _ category: MemoryCategory?, at seconds: TimeInterval) -> Memory {
-        var memory = makeMemory(keyword: keyword, at: seconds)
-        memory.category = category.map { CategoryAssignment(category: $0, source: .automatic) }
-        return memory
-    }
-
-    @Test("Sections follow the category order, uncategorised last, and keep each memory's order")
-    func groupsInOrder() {
-        let memories = [
-            memory("unsorted", nil, at: 50),
-            memory("iban", .finance, at: 40),
-            memory("wifi", .network, at: 30),
-            memory("card", .finance, at: 20),
-            memory("router", .network, at: 10),
-        ]
-        let sections = memories.groupedByCategory()
-
-        #expect(sections.map(\.category) == [.network, .finance, nil])
-        #expect(sections.map { $0.memories.map(\.keyword) } == [["wifi", "router"], ["iban", "card"], ["unsorted"]])
-    }
-
-    @Test("No memories, no sections")
-    func emptyHasNoSections() {
-        #expect([Memory]().groupedByCategory().isEmpty)
-    }
-}

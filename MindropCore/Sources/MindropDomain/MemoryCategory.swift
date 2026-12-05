@@ -97,25 +97,3 @@ public protocol MemoryCategorizing: Sendable {
     /// what it does to a memory — the app's debug log counts requests per memory.
     func category(for memory: Memory) async -> MemoryCategory?
 }
-
-/// One section of the list grouped by category.
-public struct CategorySection: Identifiable, Equatable, Sendable {
-    /// Nil for the memories without a category yet.
-    public let category: MemoryCategory?
-    public let memories: [Memory]
-
-    public var id: String { category?.rawValue ?? "uncategorised" }
-}
-
-public extension Array where Element == Memory {
-    /// Sections in the categories' declaration order, uncategorised last, empty ones
-    /// left out. Each section keeps the order it was given, so newest first stays.
-    func groupedByCategory() -> [CategorySection] {
-        let groups = Dictionary(grouping: self) { $0.category?.category }
-        let ordered: [MemoryCategory?] = MemoryCategory.allCases.map(Optional.some) + [nil]
-        return ordered.compactMap { category in
-            guard let memories = groups[category], !memories.isEmpty else { return nil }
-            return CategorySection(category: category, memories: memories)
-        }
-    }
-}

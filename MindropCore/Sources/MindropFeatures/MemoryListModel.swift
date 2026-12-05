@@ -38,6 +38,25 @@ public final class MemoryListModel {
         repository.results(for: query, in: activeCategory, folderID: folderID)
     }
 
+    /// A chip above the grid that filters by category: All (a nil category) or one the
+    /// shown memories are in, with how many of them the search finds there.
+    public struct CategoryChip: Identifiable, Equatable, Sendable {
+        public let category: MemoryCategory?
+        public let count: Int
+        public var id: String { category?.rawValue ?? "all" }
+    }
+
+    /// All, then each category in menu order. None until something is categorised: a lone
+    /// All chip would filter nothing.
+    public func categoryChips(for query: String) -> [CategoryChip] {
+        let categories = categories
+        guard !categories.isEmpty else { return [] }
+        let found = repository.results(for: query, folderID: folderID)
+        let counts = Dictionary(grouping: found.compactMap(\.category?.category), by: { $0 }).mapValues(\.count)
+        return [CategoryChip(category: nil, count: found.count)]
+            + categories.map { CategoryChip(category: $0, count: counts[$0, default: 0]) }
+    }
+
     /// Hidden while filtering by category: an expired memory is no longer really in one.
     public func expiredResults(for query: String) -> [Memory] {
         activeCategory == nil ? repository.expiredResults(for: query, folderID: folderID) : []

@@ -196,6 +196,23 @@ struct MemoryListModelTests {
         #expect(model.results(for: "").map(\.id) == [memory.id])
     }
 
+    @Test("Category chips count what the search finds: All first, then each category in menu order")
+    func categoryChips() throws {
+        let (repository, _, _) = try makeRepository()
+        let model = MemoryListModel(repository: repository)
+        _ = try repository.create(keyword: "gate", value: "C24")
+        #expect(model.categoryChips(for: "").isEmpty)
+
+        let parking = try repository.create(keyword: "parking", value: "B2")
+        let router = try repository.create(keyword: "router", value: "SuperFast2026!")
+        try repository.setCategory(.vehicle, for: parking)
+        try repository.setCategory(.network, for: router)
+
+        #expect(model.categoryChips(for: "").map(\.category) == [nil, .network, .vehicle])
+        #expect(model.categoryChips(for: "").map(\.count) == [3, 1, 1])
+        #expect(model.categoryChips(for: "park").map(\.count) == [1, 0, 1])
+    }
+
     @Test("Expired memories are hidden while filtering by category")
     func expiredHiddenWhileFiltering() throws {
         let clock = TestClock()

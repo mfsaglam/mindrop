@@ -59,10 +59,11 @@ struct HiddenValue: View {
     }
 }
 
-/// Marks a sensitive memory next to its keyword, hidden or not.
+/// Marks a sensitive memory next to its keyword, hidden or not: an eye with a slash, so it
+/// is never mistaken for a category's symbol.
 struct SensitiveBadge: View {
     var body: some View {
-        Image(systemName: "lock.fill")
+        Image(systemName: "eye.slash.fill")
             .imageScale(.small)
             .foregroundStyle(.secondary)
             .accessibilityLabel(Text("Sensitive"))

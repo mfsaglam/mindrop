@@ -28,7 +28,7 @@ extension MemoryCategory {
         switch self {
         case .network: "wifi"
         case .account: "key.fill"
-        case .code: "lock.circle.fill"
+        case .code: "number"
         case .finance: "banknote.fill"
         case .contact: "phone.fill"
         case .people: "person.2.fill"

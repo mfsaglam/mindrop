@@ -24,7 +24,9 @@ public final class SpotlightSynchronizer {
     /// had moved it to the second line (not found by Spotlight, on iOS 27 too).
     /// 12: category icons redrawn with Iconsax symbols.
     /// 13: category icons redrawn with SF Symbols.
-    public static let currentIndexFormatVersion = 13
+    /// 14: Codes & PINs drawn with a number sign, no longer the lock that marks a sensitive
+    /// memory in the app.
+    public static let currentIndexFormatVersion = 14
 
     private let indexer: SpotlightIndexing
     private let stateStore: SpotlightSyncStateStore

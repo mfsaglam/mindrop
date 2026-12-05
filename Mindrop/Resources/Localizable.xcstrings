@@ -7848,6 +7848,7 @@
     },
     "Group by Category" : {
       "comment" : "Setting: show the list in sections by category.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -16722,6 +16723,7 @@
     },
     "Show memories in sections by category. Turn this off for a single list, most recent first." : {
       "comment" : "Explains the Group by Category setting. 'Memories' are the saved entries.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

@@ -13,13 +13,13 @@ private struct FolderRecordCardsPreview: View {
             switch fixtures {
             case .success(let fixture):
                 ScrollView {
-                    CardGrid {
-                        ForEach(fixture.records) { record in
-                            NavigationLink(value: record.id) {
-                                MemoryCard(memory: record, showsCategory: true, showsArtwork: true)
-                            }
-                            .buttonStyle(.plain)
+                    MemoryMosaicGrid(memories: fixture.records, width: { record in
+                        MemoryCard.mosaicWidth(for: record, showsArtwork: true, canShow: true)
+                    }) { record, width in
+                        NavigationLink(value: record.id) {
+                            MemoryCard(memory: record, width: width, showsArtwork: true)
                         }
+                        .buttonStyle(.plain)
                     }
                     .padding()
                 }
