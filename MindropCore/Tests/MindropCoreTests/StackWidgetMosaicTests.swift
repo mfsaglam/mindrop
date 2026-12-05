@@ -64,6 +64,36 @@ struct StackWidgetMosaicTests {
     }
 }
 
+@Suite("Stack Lock Screen mosaic")
+struct StackWidgetLockScreenMosaicTests {
+    typealias Record = StackWidgetSnapshot.Record
+
+    private func mosaic(_ values: [String]) -> StackWidgetMosaic {
+        StackWidgetMosaic(
+            records: values.enumerated().map { Record(keyword: "record \($0.offset)", value: $0.element) },
+            rowCount: StackWidgetMosaic.lockScreenRowCount
+        )
+    }
+
+    @Test("Short values that fit one row stay in one row")
+    func oneRow() {
+        #expect(mosaic(["C24"]).rows.map(\.count) == [1])
+        #expect(mosaic(["C24", "18A"]).rows.map(\.count) == [2])
+        #expect(mosaic(["C24", "18A", "412"]).rows.map(\.count) == [3])
+    }
+
+    @Test("A long value or a fourth short one takes a second row, never a third")
+    func twoRows() {
+        #expect(mosaic(["C24", "18A", "Level B2 · Bay 147", "412"]).rows.map { $0.map(\.record.value) } == [
+            ["C24", "18A", "412"], ["Level B2 · Bay 147"],
+        ])
+        #expect(mosaic(["C24", "18A", "412", "B17"]).rows.map(\.count) == [3, 1])
+        #expect(mosaic(["Via Roma 12", "Level B2 · Bay 147", "C24"]).records.map(\.value) == [
+            "Via Roma 12", "Level B2 · Bay 147",
+        ])
+    }
+}
+
 @Suite("Stack preview size")
 struct StackWidgetPreviewSizeTests {
     typealias Record = StackWidgetSnapshot.Record

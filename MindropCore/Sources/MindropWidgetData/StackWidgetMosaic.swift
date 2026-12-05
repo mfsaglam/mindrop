@@ -34,6 +34,10 @@ public struct StackWidgetMosaic: Equatable, Sendable {
 
     public static let rowUnits = 6
 
+    /// The Lock Screen's rectangular widget holds two rows at most, and uses one when that
+    /// shows every record it can, so the values stay large.
+    public static let lockScreenRowCount = 2
+
     /// The most records `rowCount` rows can hold, all of them short.
     public static func capacity(rowCount: Int) -> Int {
         max(rowCount, 0) * (rowUnits / Width.third.rawValue)

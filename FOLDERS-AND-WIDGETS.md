@@ -68,17 +68,20 @@ Mindrop ana ekranında **Yığın** başlığı ve şevron, Genel’in hemen üs
 
 ### Kilit ekranı düzenleri
 
-iPhone’da saatin altındaki dikdörtgen Yığın widget’ı (`accessoryRectangular`) beş düzen sunar. Varsayılan düzen Alt alta’dır. Kullanıcı kilit ekranını özelleştirirken eklenmiş widget’a dokunup **Düzen** alanından seçim yapar. Widget’a normal görünümde dokununca Mindrop’ta Yığın açılır.
+iPhone’da saatin altındaki dikdörtgen Yığın widget’ı (`accessoryRectangular`) altı düzen sunar. Varsayılan düzen Otomatik’tir. Kullanıcı kilit ekranını özelleştirirken eklenmiş widget’a dokunup **Düzen** alanından seçim yapar. Widget’a normal görünümde dokununca Mindrop’ta Yığın açılır.
+
+Kilit ekranında yalnızca değerler görünür, anahtar kelime yazılmaz. Değerleri kullanıcı kendisi kaydettiği için neyin ne olduğunu bilir; anahtar kelimenin alacağı yer daha büyük değerlere kalır. VoiceOver her değeri anahtar kelimesiyle birlikte okur.
 
 | Düzen | Kapasite | Yerleşim |
 | --- | --- | --- |
-| Tek odak | 1 kayıt | Küçük anahtar kelime üstte, en büyük değer altta. Örnek kayıt `Kalkış kapısı` ve `C24`. |
-| Alt alta | 2 kayıt | İki kayıt dikey dizilir. Her değer tam genişliği kullanır. `C24` ile `B2 · Mavi · 147` gibi farklı uzunluktaki değerler aynı anda okunabilir. |
-| Yan yana | 2 kayıt | Eşit iki sütunda anahtar kelimeler değerlerin üstünde yer alır. `C24` ve `18A` gibi kısa değerler için daha büyük yazı kullanılabilir. |
-| Öncelikli | 3 kayıt | Yığın’ın ilk kaydı üstte tam genişlikte ve daha büyük gösterilir. İki kısa kayıt altta yan yana yer alır. |
-| Dörtlü ızgara | En fazla 4 kısa kayıt | İki sütun ve iki satırda kapı, koltuk, oda ve dolap gibi kısa kayıtlar gösterilir. İlk değer bir sütuna sığmazsa üstte tam genişliği kullanır ve altta en fazla iki kayıt gösterilir. |
+| Otomatik | En fazla 6 kayıt | Ana Ekran’daki mozaik kuralıyla en fazla iki satır. Kayıtlar tek satıra sığıyorsa tek satırda büyük yazı kullanılır: `C24` ve `18A` yan yana 34 pt, üç kısa değer 28 pt. Bir uzun değer veya dördüncü kısa değer ikinci satırı açar; iki satırda kısa değerler 24 pt, uzun değer tam genişlikte 15 pt. |
+| Tek odak | 1 kayıt | Tek değer 40 pt. Uzun değer üç satıra kadar uzar. Örnek değer `C24`. |
+| Alt alta | 2 kayıt | İki değer dikey dizilir ve tam genişliği kullanır. `C24` ile `B2 · Mavi · 147` gibi farklı uzunluktaki değerler aynı anda okunabilir. |
+| Yan yana | 2 kayıt | Eşit iki sütunda `C24` ve `18A` gibi kısa değerler büyük yazıyla durur. |
+| Öncelikli | 3 kayıt | Yığın’ın ilk değeri üstte tam genişlikte ve daha büyük gösterilir. İki kısa değer altta yan yana yer alır. |
+| Dörtlü ızgara | En fazla 4 kısa kayıt | İki sütun ve iki satırda kapı, koltuk, oda ve dolap gibi kısa değerler gösterilir. İlk değer 9 karakterden uzunsa üstte tam genişliği kullanır ve altta en fazla iki değer gösterilir. |
 
-Her düzende anahtar kelime ve değer birlikte okunabilmeli. Kapasiteyi kısa kodlar ve daha uzun değerlerle birlikte değerlendir. Taslaktaki `#263554` → `#101522` gradient’i duvar kâğıdını temsil eder. Widget, kilit ekranının sistem görünümüne uyum sağlar. [Apple’ın widget tasarım rehberi](https://developer.apple.com/design/human-interface-guidelines/widgets)
+Hiçbir düzende tek kayıt varsa Tek odak gibi görünür. Değer sığmazsa önce küçülür; Otomatik’te sığmayan kayıt bir sonraki satıra ya da widget’ın dışına kalır. Taslaktaki `#263554` → `#101522` gradient’i duvar kâğıdını temsil eder. Widget, kilit ekranının sistem görünümüne uyum sağlar. [Apple’ın widget tasarım rehberi](https://developer.apple.com/design/human-interface-guidelines/widgets)
 
 ### Apple Watch
 
