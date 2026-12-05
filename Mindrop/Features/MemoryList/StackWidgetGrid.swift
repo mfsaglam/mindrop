@@ -16,7 +16,6 @@ struct StackWidgetGrid: View {
     var inset: CGFloat = 4
 
     static let mediumRowCount = 2
-    static let capacity = StackWidgetMosaic.capacity(rowCount: mediumRowCount)
 
     static func capacity(rowCount: Int, columnCount: Int = 1) -> Int {
         StackWidgetMosaic.capacity(rowCount: rowCount * columnCount)
@@ -78,6 +77,49 @@ struct StackWidgetGrid: View {
             }
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// The Stack's first record on its own, as the small widget shows it: a short value as
+/// large as the space allows, the first line of a long one large and the rest below it.
+struct StackWidgetSingleRecord: View {
+    let record: StackWidgetSnapshot.Record
+
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    var body: some View {
+        let lines = record.value.split(maxSplits: 1, whereSeparator: \.isNewline)
+        let firstLine = lines.first.map(String.init) ?? record.value
+        let width = StackWidgetMosaic.Width(value: firstLine)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(record.keyword)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(renderingMode == .fullColor ? Color(.stackWidgetAccent) : .secondary)
+                .lineLimit(2)
+            Spacer(minLength: 0)
+            Text(firstLine)
+                .font(Self.valueFont(width))
+                .monospacedDigit()
+                .lineLimit(width == .full ? 4 : 1)
+                .minimumScaleFactor(0.5)
+            if lines.count > 1 {
+                Text(String(lines[1]))
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.85)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private static func valueFont(_ width: StackWidgetMosaic.Width) -> Font {
+        switch width {
+        case .third: .system(size: 60, weight: .bold)
+        case .half: .system(size: 40, weight: .bold)
+        case .full: .title2.bold()
+        }
     }
 }
 

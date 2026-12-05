@@ -111,7 +111,6 @@ private struct HomeScreenStackContent: View {
 
     @Environment(\.widgetFamily) private var family
     @Environment(\.widgetContentMargins) private var contentMargins
-    @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
         if let first = records.first {
@@ -135,9 +134,8 @@ private struct HomeScreenStackContent: View {
     @ViewBuilder
     private func populatedLayout(_ layout: HomeScreenStackLayout, first: StackWidgetSnapshot.Record) -> some View {
         if layout == .small {
-            singleRecord(first)
+            StackWidgetSingleRecord(record: first)
                 .padding(contentMargins)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         } else {
             StackWidgetGrid(
                 records: records,
@@ -145,42 +143,6 @@ private struct HomeScreenStackContent: View {
                 rowCount: layout.rowCount,
                 columnCount: layout.columnCount
             )
-        }
-    }
-
-    /// The Stack's first record alone: a short value as large as the widget allows, the
-    /// first line of a long one large and the rest below it.
-    private func singleRecord(_ record: StackWidgetSnapshot.Record) -> some View {
-        let lines = record.value.split(maxSplits: 1, whereSeparator: \.isNewline)
-        let firstLine = lines.first.map(String.init) ?? record.value
-        let width = StackWidgetMosaic.Width(value: firstLine)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(record.keyword)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(renderingMode == .fullColor ? Color(.stackWidgetAccent) : .secondary)
-                .lineLimit(2)
-            Spacer(minLength: 0)
-            Text(firstLine)
-                .font(singleValueFont(width))
-                .monospacedDigit()
-                .lineLimit(width == .full ? 4 : 1)
-                .minimumScaleFactor(0.5)
-            if lines.count > 1 {
-                Text(String(lines[1]))
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.85)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func singleValueFont(_ width: StackWidgetMosaic.Width) -> Font {
-        switch width {
-        case .third: .system(size: 60, weight: .bold)
-        case .half: .system(size: 40, weight: .bold)
-        case .full: .title2.bold()
         }
     }
 }

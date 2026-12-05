@@ -63,3 +63,36 @@ struct StackWidgetMosaicTests {
         #expect(StackWidgetMosaic(records: [Record(keyword: "gate", value: "C24")], rowCount: 0).rows.isEmpty)
     }
 }
+
+@Suite("Stack preview size")
+struct StackWidgetPreviewSizeTests {
+    typealias Record = StackWidgetSnapshot.Record
+
+    private func records(_ values: [String]) -> [Record] {
+        values.enumerated().map { Record(keyword: "record \($0.offset)", value: $0.element) }
+    }
+
+    @Test("One record shows as the small widget")
+    func small() {
+        #expect(StackWidgetPreviewSize(records: records(["C24"])) == .small)
+        #expect(StackWidgetPreviewSize(records: records(["Level B2 · Blue zone · Bay 147"])) == .small)
+        #expect(StackWidgetPreviewSize.small.rowCount == 0)
+    }
+
+    @Test("The medium size holds the Stack while two rows show every record")
+    func medium() {
+        #expect(StackWidgetPreviewSize(records: records(["C24", "18A"])) == .medium)
+        #expect(StackWidgetPreviewSize(records: records(["C24", "18A", "412", "B17", "4", "6"])) == .medium)
+        #expect(StackWidgetPreviewSize(records: records(["Via Roma 12, Florence", "4F7K-2Q", "2580"])) == .medium)
+        #expect(StackWidgetPreviewSize.medium.rowCount == 2)
+    }
+
+    @Test("The large size takes over once two rows leave a record out")
+    func large() {
+        #expect(StackWidgetPreviewSize(records: records(["C24", "18A", "412", "B17", "4", "6", "9"])) == .large)
+        #expect(StackWidgetPreviewSize(records: records([
+            "Via Roma 12, Florence", "Level B2 · Blue zone · Bay 147", "C24",
+        ])) == .large)
+        #expect(StackWidgetPreviewSize.large.rowCount == 4)
+    }
+}

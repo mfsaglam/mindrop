@@ -332,21 +332,32 @@ private struct StackMemoryLabel: View {
 }
 
 #if os(iOS)
-/// The Stack as the medium Home Screen widget shows it: its first memories in two mosaic rows.
-/// Here rather than beside `StackWidgetGrid`, which the widget extension shares.
+/// The Stack as a Home Screen widget shows it, at the smallest widget size that holds every
+/// memory (`StackWidgetPreviewSize`): small for one, medium while two rows hold them all,
+/// then large. Here rather than beside `StackWidgetGrid`, which the widget extension shares.
 struct StackWidgetPreview: View {
     let memories: [Memory]
 
     var body: some View {
-        StackWidgetGrid(records: memories.prefix(StackWidgetGrid.capacity).map(
-            StackWidgetSnapshot.Record.init(memory:)
-        ))
-            .memoryCellSurface()
-            .overlay {
-                RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                    .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
-                    .allowsHitTesting(false)
+        let records = memories.prefix(StackWidgetGrid.capacity(rowCount: StackWidgetPreviewSize.largeRowCount))
+            .map(StackWidgetSnapshot.Record.init(memory:))
+        let size = StackWidgetPreviewSize(records: records)
+        Group {
+            if size == .small, let record = records.first {
+                StackWidgetSingleRecord(record: record)
+                    .padding(16)
+                    .frame(minHeight: 128)
+            } else {
+                StackWidgetGrid(records: records, rowCount: size.rowCount)
             }
+        }
+        .memoryCellSurface()
+        .overlay {
+            RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
+                .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        .animation(.smooth, value: size)
     }
 }
 #endif

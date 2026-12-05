@@ -70,3 +70,31 @@ public struct StackWidgetMosaic: Equatable, Sendable {
         return used == 0 ? 0 : Double(tile.width.rawValue) / Double(used)
     }
 }
+
+/// The widget size the Stack preview in Mindrop takes: the smallest Home Screen size that
+/// shows every record in the Stack, and the large size once the medium one leaves one out.
+public enum StackWidgetPreviewSize: Equatable, Sendable {
+    case small, medium, large
+
+    public static let mediumRowCount = 2
+    public static let largeRowCount = 4
+
+    public init(records: [StackWidgetSnapshot.Record]) {
+        if records.count <= 1 {
+            self = .small
+        } else if StackWidgetMosaic(records: records, rowCount: Self.mediumRowCount).records.count == records.count {
+            self = .medium
+        } else {
+            self = .large
+        }
+    }
+
+    /// Mosaic rows the size draws; the small size shows one record on its own.
+    public var rowCount: Int {
+        switch self {
+        case .small: 0
+        case .medium: Self.mediumRowCount
+        case .large: Self.largeRowCount
+        }
+    }
+}
