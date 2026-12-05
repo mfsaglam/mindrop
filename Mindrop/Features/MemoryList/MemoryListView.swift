@@ -266,19 +266,22 @@ struct MemoryListView: View {
             .buttonStyle(.plain)
             ForEach(repository.folders.custom) { folder in
                 let summary = summaries[folder.id, default: FolderSummary()]
-                Menu {
+                // A context menu, not a Menu: holding still shows Rename and Delete, and
+                // moving the finger picks the folder up to reorder it.
+                Button {
+                    session.path.append(.folder(folder.id))
+                } label: {
+                    CompactFolderRow(title: Text(folder.name), count: summary.count, artwork: summary.artwork)
+                }
+                .buttonStyle(.plain)
+                .contextMenu {
                     FolderMenuActions(
                         rename: { sheet = .folderEditor(.rename(folder.id)) },
                         delete: { pendingFolderDeletion = folder }
                     )
-                } label: {
-                    CompactFolderRow(title: Text(folder.name), count: summary.count, artwork: summary.artwork)
-                } primaryAction: {
-                    session.path.append(.folder(folder.id))
                 }
-                .buttonStyle(.plain)
-                .menuOrder(.fixed)
             }
+            .reorderableFolders()
             if deletedCount > 0 {
                 Menu {
                     Button(role: .destructive) {
@@ -294,6 +297,7 @@ struct MemoryListView: View {
                 .buttonStyle(.plain)
             }
         }
+        .folderReorderContainer(repository.folders) { model.changeFailed = true }
         .padding(.top, 8)
         .onLeadingPage()
     }

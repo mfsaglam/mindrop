@@ -86,20 +86,23 @@ struct SplitLibraryView: View {
             sidebarButton(Text("General"), symbol: "folder", count: counts[MemoryFolders.generalID, default: 0], route: general)
             ForEach(repository.folders.custom) { folder in
                 let route = LibraryRoute.folder(folder.id)
-                Menu {
+                // A context menu, not a Menu: holding still shows Rename and Delete, and
+                // moving the finger picks the folder up to reorder it.
+                Button { select(route) } label: {
+                    LibrarySidebarLabel(title: Text(folder.name), symbol: "folder", count: counts[folder.id, default: 0])
+                }
+                .buttonStyle(.plain)
+                .contextMenu {
                     FolderMenuActions(
                         rename: { sheet = .folderEditor(.rename(folder.id)) },
                         delete: { pendingFolderDeletion = folder }
                     )
-                } label: {
-                    LibrarySidebarLabel(title: Text(folder.name), symbol: "folder", count: counts[folder.id, default: 0])
-                } primaryAction: {
-                    select(route)
                 }
-                .buttonStyle(.plain)
-                .menuOrder(.fixed)
                 .listRowInsets(.vertical, 0)
                 .tag(route)
+            }
+            .onMove { offsets, destination in
+                do { try repository.folders.move(fromOffsets: offsets, toOffset: destination) } catch { changeFailed = true }
             }
             sidebarButton(Text("Stack"), symbol: "square.stack", count: repository.stackMemories.count, route: .stack)
             if deletedCount > 0 {

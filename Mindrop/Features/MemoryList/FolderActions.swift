@@ -292,3 +292,37 @@ extension View {
         }
     }
 }
+
+// MARK: - Reordering
+
+extension DynamicViewContent {
+    /// Lets the custom folders be held and dragged into a new order (iOS 27 and later).
+    @ViewBuilder
+    func reorderableFolders() -> some View {
+        if #available(iOS 27, macOS 27, *) {
+            reorderable()
+        } else {
+            self
+        }
+    }
+}
+
+extension View {
+    /// The container for `reorderableFolders()`: saves a dropped folder's new place.
+    /// Not for a `List` that has rows outside the folders' `ForEach`: there every drop
+    /// reports `.end`. The sidebar uses `onMove` instead.
+    @ViewBuilder
+    func folderReorderContainer(_ folders: MemoryFolders, onFailure: @escaping () -> Void) -> some View {
+        if #available(iOS 27, macOS 27, *) {
+            reorderContainer(for: MemoryFolder.self) { difference in
+                let target: UUID? = switch difference.destination.position {
+                case .before(let id): id
+                case .end: nil
+                }
+                do { try folders.move(difference.sources, before: target) } catch { onFailure() }
+            }
+        } else {
+            self
+        }
+    }
+}
