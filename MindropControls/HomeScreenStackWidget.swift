@@ -1,4 +1,6 @@
+import AppIntents
 import Foundation
+import MindropIntents
 import MindropWidgetData
 import SwiftUI
 import WidgetKit
@@ -116,6 +118,7 @@ private struct HomeScreenStackContent: View {
         if let first = records.first {
             populatedLayout(HomeScreenStackLayout(family), first: first)
                 .privacySensitive()
+                .overlay(alignment: .topTrailing) { NewMemoryButton() }
         } else {
             VStack(alignment: .leading, spacing: 5) {
                 Label("Stack is Empty", systemImage: "square.stack")
@@ -144,5 +147,32 @@ private struct HomeScreenStackContent: View {
                 columnCount: layout.columnCount
             )
         }
+    }
+}
+
+/// The plus in the widget's top-right corner: it opens Mindrop on a blank editor, while the
+/// rest of the widget opens the Stack. It sits over the corner of the first row, where a
+/// keyword may run under it.
+private struct NewMemoryButton: View {
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    var body: some View {
+        Button(intent: NewMemoryIntent()) {
+            Image(systemName: "plus")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(renderingMode == .fullColor ? Color.white : Color.primary)
+                .widgetAccentable()
+                .frame(width: 30, height: 30)
+                .background {
+                    Circle().fill(renderingMode == .fullColor
+                        ? AnyShapeStyle(Color(.stackWidgetButton))
+                        : AnyShapeStyle(.primary.opacity(0.2)))
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .padding(3)
+        .accessibilityLabel(Text("New Memory"))
     }
 }

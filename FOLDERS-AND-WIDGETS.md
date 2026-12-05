@@ -62,7 +62,7 @@ Orta boy widget iki satırlık mozaikte en fazla altı kayıt gösterir. Örneğ
 
 Büyük boy widget iPhone ve iPad’de dört satırlık mozaikte en fazla on iki kayıt gösterir. Çok büyük boy widget iPad’de iki sütunda dörder satır kullanır. Okuma sırası önce sol sütunda yukarıdan aşağıya, sonra sağ sütundadır.
 
-Tüm boylar dokunulduğunda Mindrop’ta Yığın’ı açar. Yığın boşsa widget, kayıt seçme eylemini gösterir.
+Tüm boylar dokunulduğunda Mindrop’ta Yığın’ı açar. Yığın boşsa widget, kayıt seçme eylemini gösterir. Yeni kayıt eklemek her an bir dokunuş uzaklıkta olmalı: Yığın’da kayıt varken her boyun sağ üst köşesinde kobalt bir artı düğmesi durur ve Mindrop’u doğrudan Yeni Kayıt ekranıyla açar. Düğme ilk satırın köşesinin üstündedir; altına uzanan anahtar kelimenin bir kısmını örtebilir. Ana Ekran’da widget’a uzun basınca açılan menü sisteme aittir, uygulama bu menüye eylem ekleyemez.
 
 Mindrop ana ekranında **Yığın** başlığı ve şevron, Genel’in hemen üstündeki önizlemenin üzerinde yer alır. Önizleme Yığın ekranını açar. Yığın boşken **Kayıt Seç** düğmesi doğrudan kayıt seçiciyi açar. Önizleme, widget’larla aynı mozaik bileşenini kullanır ve boyunu Yığın’a göre seçer: tek kayıtta küçük, iki satır tüm kayıtları gösterebildiği sürece orta, daha fazlasında büyük boy. Ana Ekran’daki widget’ın boyunu ise kullanıcı seçer, widget kendi boyunu değiştiremez. Uygulamadaki Yığın önizlemesi ve Yığın kayıt satırları düz kobalt yüzeye sahiptir. Widget kendi gradyanını kullanır.
 
