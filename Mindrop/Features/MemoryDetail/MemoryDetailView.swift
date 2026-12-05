@@ -67,8 +67,12 @@ struct MemoryDetailView: View {
         Group {
             if let memory {
                 // Drawn again the moment it expires, so Recover and the end of suggestions
-                // appear without leaving the screen.
-                TimelineView(.explicit(memory.expiresAt.map { [$0] } ?? [])) { context in
+                // appear without leaving the screen. The schedule starts now: given only a
+                // future expiry, SwiftUI draws the screen before it as that date, and a
+                // memory expiring in 2033 showed Expired and Recover today.
+                let opened = Date.now
+                let expiry = memory.expiresAt.flatMap { $0 > opened ? [$0] : nil } ?? []
+                TimelineView(.explicit([opened] + expiry)) { context in
                     content(for: memory, now: max(context.date, .now))
                 }
             } else {
