@@ -8,7 +8,7 @@ Anahtar kelimeyi ve değeri girip kaydetmek temel akıştır. Kullanıcı klasö
 
 ## Otomatik kategoriler ve klasörler
 
-- **Kategori**, kaydın türünü belirtir. Wi‑Fi, Bağlantılar ve Kodlar gibi kategoriler otomatik belirlenir. **Medya** film, dizi ve kitapları toplar. Kesinleşen TMDB eşleşmeleri otomatik olarak Medya’ya alınır. Elle seçilen kategori korunur.
+- **Kategori**, kaydın türünü belirtir. Wi‑Fi, Bağlantılar ve Kodlar gibi kategoriler otomatik belirlenir. **Medya** film, dizi ve kitapları toplar. Kesinleşen TMDB eşleşmeleri otomatik olarak Medya’ya alınır. Elle seçilen kategori korunur. **Fikirler** kullanıcının kendi düşüncelerini ve planlarını toplar: yapılacak, denenecek ya da yazılacak şeyler, hediye ve iş fikirleri.
 - **Klasör**, kullanıcının kendi bağlamını belirtir. Her kayıt tek bir klasöre aittir. Mindrop başlangıçta Genel klasörünü sağlar. Kullanıcı İş, Aile veya Roma Seyahati gibi klasörler oluşturup kayıtlarını bunlara taşıyabilir.
 - Standart iPhone’da ve iPhone Duo’nun dış ekranında ana ekran klasör listesidir ve klasöre dokunulunca kayıt ızgarası açılır. iPad, Mac ve iPhone Duo’nun geniş iç ekranında klasörler sol kenar çubuğunda, seçili klasörün kayıtları sağ sütunda görünür. İlk açılışta Genel seçilir. Silinmiş kayıt varsa Son Silinenler de listelenir.
 - Kayıtları kategori başlıkları altında göster. iPad ve iPhone Duo’da kayıtlar kart ızgarasında, Mac’te sistem listesinde görünür. Kayıt detayı sağ sütunda açılır ve geri dönünce seçili klasörün kayıtları görünür. Dar iPad penceresinde veya iPhone Duo dış ekrana geçtiğinde düzen tek sütuna iner ve seçili klasör korunur. Örneğin İş klasöründe Wi‑Fi ve Bağlantılar ayrı bölümler olabilir.

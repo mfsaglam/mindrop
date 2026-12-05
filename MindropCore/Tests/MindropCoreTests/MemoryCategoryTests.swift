@@ -18,6 +18,16 @@ struct MemoryCategoryTests {
         #expect(try store.load().first?.category == expected)
     }
 
+    @Test("An idea picked by the user is saved as \"idea\" and survives a reload")
+    func ideaPersists() async throws {
+        let (repository, store, _) = try makeRepository()
+        let memory = try repository.create(keyword: "app idea", value: "Recipes from a photo")
+        try repository.setCategory(.idea, for: memory)
+
+        #expect(MemoryCategory.idea.rawValue == "idea")
+        #expect(try store.load().first?.category == CategoryAssignment(category: .idea, source: .manual))
+    }
+
     @Test("A category, automatic or picked, reaches Spotlight as the result's icon")
     func categoryReachesSpotlight() async throws {
         let categorizer = CategorizerStub(["wifi": .network])

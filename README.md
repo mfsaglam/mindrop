@@ -976,6 +976,8 @@ it always did.
   names stay in the text colour, so they read well whatever the tint.
 - **Media** groups film, series, and book titles. Apple Intelligence can suggest it on-device.
   A confirmed TMDB match also assigns Media automatically and retains manual category choices.
+- **Ideas** gathers the user's own thoughts and plans: things to make, try or write, gift and
+  business ideas. A lightbulb in amber; the value is set as prose.
 - **Fixed, not free-form.** A model naming categories freely produces "Wi-Fi", "WiFi
   Password" and "Network" for the same thing, which defeats a filter and cannot be
   translated. The reply is checked against the raw values.
