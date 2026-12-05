@@ -67,6 +67,104 @@ struct MemoryDetailModelTests {
     }
 
     @available(iOS 26.0, macOS 26.0, *)
+    @Test("Delete moves the memory to Recently Deleted and says it went")
+    func delete() throws {
+        let (repository, _, _) = try makeRepository()
+        let memory = try repository.create(keyword: "gate", value: "C24")
+        let model = MemoryDetailModel(repository: repository)
+
+        #expect(model.delete(memory))
+
+        #expect(repository.memory(id: memory.id)?.isDeleted == true)
+        #expect(!model.canMove(try #require(repository.memory(id: memory.id))))
+    }
+
+    @available(iOS 26.0, macOS 26.0, *)
+    @Test("A memory moves only once there is a folder of the user's own")
+    func moveToFolder() throws {
+        let (repository, _, _) = try makeRepository()
+        let memory = try repository.create(keyword: "gate", value: "C24")
+        let model = MemoryDetailModel(repository: repository)
+        #expect(!model.canMove(memory))
+
+        try repository.folders.add(named: "Travel")
+        let travel = try #require(repository.folders.custom.first)
+        #expect(model.canMove(memory))
+        model.move(memory, to: travel.id)
+
+        #expect(model.folderID(of: memory) == travel.id)
+    }
+
+    @available(iOS 26.0, macOS 26.0, *)
+    @Test("A memory kept forever can be given an expiry, counted from now")
+    func setLifetime() throws {
+        let clock = TestClock()
+        let (repository, _, _) = try makeRepository(now: clock.reading)
+        let memory = try repository.create(keyword: "gate", value: "C24")
+        let model = MemoryDetailModel(repository: repository)
+        let calendar = Calendar.current
+        #expect(model.canSetLifetime(of: memory))
+
+        model.setLifetime(.week, for: memory, now: clock.now)
+
+        let saved = try #require(repository.memory(id: memory.id))
+        #expect(saved.expiresAt == calendar.date(byAdding: .weekOfYear, value: 1, to: clock.now))
+        #expect(!model.canSetLifetime(of: saved))
+        model.setLifetime(.day, for: saved, now: clock.now)
+        #expect(repository.memory(id: memory.id)?.expiresAt == saved.expiresAt)
+    }
+
+    @available(iOS 26.0, macOS 26.0, *)
+    @Test("A wrong title can be taken off, keeping the value")
+    func removeMatch() throws {
+        let (repository, _, _) = try makeRepository()
+        let created = try repository.create(keyword: "film", value: "Dune")
+        let memory = try #require(try repository.saveMedia(.matched(titles[1], details: nil), for: created))
+        let model = MemoryDetailModel(repository: repository)
+        #expect(model.canRemoveMatch(of: memory))
+
+        model.removeMatch(of: memory)
+
+        let current = try #require(model.memory(id: memory.id))
+        #expect(current.media == .suggestions([]))
+        #expect(current.value == "Dune")
+        #expect(!model.canRemoveMatch(of: current))
+        #expect(!model.changeFailed)
+    }
+
+    @available(iOS 26.0, macOS 26.0, *)
+    @Test("A Wi-Fi memory that names its network offers its password on its own")
+    func wiFiPassword() throws {
+        let (repository, _, _) = try makeRepository()
+        let model = MemoryDetailModel(repository: repository)
+        var named = try repository.create(keyword: "home wifi", value: "Network: Home\nPassword: SuperFast2026!")
+        var bare = try repository.create(keyword: "guest wifi", value: "SuperFast2026!")
+        let auto = CategoryAssignment(category: .network, source: .automatic, version: 1)
+        named.category = auto
+        bare.category = auto
+
+        #expect(model.wiFiPassword(in: named) == "SuperFast2026!")
+        #expect(model.wiFiPassword(in: bare) == nil)
+        named.category = nil
+        #expect(model.wiFiPassword(in: named) == nil)
+    }
+
+    @available(iOS 26.0, macOS 26.0, *)
+    @Test("The edit date shows only once the keyword or value changed")
+    func dates() throws {
+        let clock = TestClock()
+        let (repository, _, _) = try makeRepository(now: clock.reading)
+        let memory = try repository.create(keyword: "gate", value: "C24")
+        let model = MemoryDetailModel(repository: repository)
+        #expect(model.dates(of: memory) == .init(saved: clock.now, edited: nil))
+
+        clock.now = clock.now.addingTimeInterval(3600)
+        let edited = try repository.update(memory, keyword: "gate", value: "C25")
+
+        #expect(model.dates(of: edited) == .init(saved: memory.createdAt, edited: clock.now))
+    }
+
+    @available(iOS 26.0, macOS 26.0, *)
     @Test("A change that cannot be saved is reported, not lost silently")
     func failureIsReported() throws {
         let (repository, store, _) = try makeRepository()

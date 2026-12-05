@@ -81,7 +81,83 @@ public final class MemoryDetailModel {
         perform { try repository.setCategory(category, for: memory) }
     }
 
+    /// Sets an expiry on a memory kept forever, counted from `now`. A memory that already
+    /// expires is extended from its expiry instead, with `setExpiry`.
+    public func canSetLifetime(of memory: Memory) -> Bool {
+        memory.expiresAt == nil && !memory.isDeleted
+    }
+
+    public func setLifetime(_ lifetime: MemoryLifetime, for memory: Memory, now: Date) {
+        guard canSetLifetime(of: memory), let expiresAt = lifetime.expiry(from: now) else { return }
+        perform { try repository.setExpiry(expiresAt, for: memory) }
+    }
+
+    // MARK: - Folder and deletion
+
+    public var folders: MemoryFolders { repository.folders }
+
+    public func folderID(of memory: Memory) -> UUID {
+        repository.folders.folderID(for: memory.id)
+    }
+
+    /// Only with a folder of the user's own to move to: General alone leaves nowhere to go.
+    public func canMove(_ memory: Memory) -> Bool {
+        !memory.isDeleted && !repository.folders.custom.isEmpty
+    }
+
+    public func move(_ memory: Memory, to folderID: UUID) {
+        perform { try repository.move(memory, to: folderID) }
+    }
+
+    /// Moves it to Recently Deleted. True when it went, so the screen can close.
+    @discardableResult
+    public func delete(_ memory: Memory) -> Bool {
+        var deleted = false
+        perform {
+            try repository.delete(ids: [memory.id])
+            deleted = true
+        }
+        return deleted
+    }
+
+    /// When it was saved, and when its keyword or value last changed, if since then.
+    public struct Dates: Equatable, Sendable {
+        public let saved: Date
+        public let edited: Date?
+    }
+
+    public func dates(of memory: Memory) -> Dates {
+        // The JSON store keeps whole seconds, so a second's difference is not an edit.
+        let edited = memory.updatedAt.timeIntervalSince(memory.createdAt) >= 1 ? memory.updatedAt : nil
+        return Dates(saved: memory.createdAt, edited: edited)
+    }
+
+    // MARK: - Wi-Fi
+
+    /// The password on its own, for a Wi-Fi memory that also names its network. Without a
+    /// network name the value is the password, and Copy already copies it.
+    public func wiFiPassword(in memory: Memory) -> String? {
+        guard memory.category?.category == .network,
+              let credentials = WiFiCredentials(value: memory.value), credentials.networkName != nil
+        else { return nil }
+        return credentials.password
+    }
+
     // MARK: - Film and TV suggestions
+
+    /// A matched title can be taken off when it is the wrong one. The value stays as it is,
+    /// and the lookup does not run again until the value is edited.
+    public func canRemoveMatch(of memory: Memory) -> Bool {
+        guard !memory.isDeleted, case .matched = memory.media else { return false }
+        return true
+    }
+
+    public func removeMatch(of memory: Memory) {
+        guard canRemoveMatch(of: memory) else { return }
+        perform {
+            if let saved = try repository.saveMedia(.suggestions([]), for: memory) { displayed = saved }
+        }
+    }
 
     public func select(_ title: MemoryMedia.Title, for memory: Memory) {
         perform { try MediaLookup.select(title, for: memory, in: repository) }

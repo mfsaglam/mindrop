@@ -116,6 +116,8 @@ Open **Memory Detail Artwork** in Xcode Canvas to test backdrop, title logo, **P
 
 Dismiss an unconfirmed suggestion using the trailing glass cross. The action saves an empty suggestion list for the current record. The same control offers undo for five seconds and restores the original candidates if the record still matches that dismissal. Use the shared control for future suggestion types. In Xcode Canvas, **Dismiss and Undo Suggestion** runs this flow with an in-memory record and a **Reset suggestion** button. [MediaSuggestionPreview.swift](Mindrop/Features/MemoryDetail/MediaSuggestionPreview.swift) · [SuggestionDismissButton.swift](Mindrop/App/SuggestionDismissButton.swift)
 
+A wrong match is taken off with **Not This Title** in the detail screen's Actions menu, after a confirmation. It saves an empty suggestion list, so the memory keeps its value (already the matched title's name, when it was typed as a title) and the lookup does not run again until the value is edited.
+
 **Action First** runs the app’s film and TV detail layout with preview data. Switch off **Trailer available** to verify that the main action opens the TMDB title page. [MediaActionFirstPreview.swift](Mindrop/Features/MemoryDetail/MediaActionFirstPreview.swift)
 
 Downloaded detail artwork uses a disk cache bounded to 128 files and 96 MiB. The folder thumbnail cache keeps up to 200 files and 8 MiB. HTTP freshness directives govern reuse, with a 24-hour default when the server gives no usable deadline. Map snapshots use the in-memory cache. Permanent deletion removes the record and its metadata from the live store. Shared artwork entries expire or are evicted independently.
@@ -347,7 +349,8 @@ laid out to be read (`MemoryValueView`, using `ValueLayout`):
 - **A QR code under a Wi-Fi memory**, for showing a guest the screen, made on the device by
   Core Image. If the value names the network ("Network: Home / Password: …", also in
   Turkish), the code joins it; otherwise it carries just the password, which a camera
-  offers to copy.
+  offers to copy. With a network name there is also **Copy Password**, which copies the
+  password alone; without one the value is the password, and Copy already copies it.
 
 Display only: tapping the value still copies it **exactly as saved**, never the grouped
 form. The category chip, the expiry chip and Edit work as before.
@@ -396,6 +399,14 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   category's colour, which reads "Copied" for a moment; Share; and the value's own action
   when it has one (`MemoryAction`): Open for a web address, Directions to an address in
   Apple Maps, or Call for a number in Contacts, Family & People or Health.
+- **Actions (`…`) beside Edit** holds what a memory needs less often: Move to Folder (once
+  there is a folder of the user's own), Keep for a memory kept forever (1 Day, 1 Week,
+  1 Month from now), Not This Title for a film or TV match, and Delete, which asks first,
+  moves it to Recently Deleted and closes the screen. The rules are in
+  `MemoryDetailModel`, with tests.
+- **At the end, quietly**: the memory's folder, when it was saved, and when its keyword or
+  value last changed, if they have. A matched film or TV title is the screen's heading, not
+  a copy button; Copy sits right below it.
 - **The value's typeface follows its category** (`ValueStyle`). Monospaced, which tells 0
   from O and l from 1, for Codes & PINs, Banking, Accounts, Wi-Fi, IDs & Documents and
   Vehicles, and always for card numbers and IBANs; the system font for people and places;
@@ -482,7 +493,8 @@ Forever (the default), 1 Day, 1 Week, 1 Month, or Until a Date — shared as
 - **Recover** (a long press in the list, or a button on the detail screen) brings an expired
   memory back for good, not on a new timer, and reindexes it.
 - **Before it expires** the row says "Expires tomorrow", and the detail screen's expiry
-  chip offers 1 More Day, 1 More Week or Keep Forever.
+  chip offers 1 More Day, 1 More Week or Keep Forever. A memory kept forever gets an expiry
+  from the detail screen's Actions menu (Keep: 1 Day, 1 Week, 1 Month).
 - **Not a category.** How long something is kept says nothing about what it is: a hotel
   room code is still a code. Changing only the expiry does not move a memory up the list.
 - Older files decode as kept forever: `expiresAt` is optional.

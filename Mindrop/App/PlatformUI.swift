@@ -14,6 +14,11 @@ enum Clipboard {
         copy(ClipboardItem(memory: memory, now: .now))
     }
 
+    /// Part of the value, such as a Wi-Fi password, under the memory's rules.
+    static func copy(_ text: String, from memory: Memory) {
+        copy(ClipboardItem(text, from: memory, now: .now))
+    }
+
     static func copy(_ item: ClipboardItem) {
         #if os(macOS)
         let pasteboard = NSPasteboard.general

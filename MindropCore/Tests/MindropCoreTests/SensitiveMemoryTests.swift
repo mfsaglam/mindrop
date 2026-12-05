@@ -30,6 +30,7 @@ struct SensitiveMemoryTests {
         #expect(item.text == "123-45-6789")
         #expect(item.isConcealed)
         #expect(item.expiresAt == now.addingTimeInterval(ClipboardItem.sensitiveLifetime))
+        #expect(ClipboardItem("6789", from: memory, now: now).isConcealed)
     }
 
     @Test("Any other value is copied as saved, and stays until something else is copied")

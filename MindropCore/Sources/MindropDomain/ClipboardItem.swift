@@ -14,7 +14,12 @@ public struct ClipboardItem: Equatable, Sendable {
     public let expiresAt: Date?
 
     public init(memory: Memory, now: Date) {
-        text = memory.value
+        self.init(memory.value, from: memory, now: now)
+    }
+
+    /// Part of a memory's value, such as a Wi-Fi password, under the memory's rules.
+    public init(_ text: String, from memory: Memory, now: Date) {
+        self.text = text
         isConcealed = memory.isSensitive
         expiresAt = memory.isSensitive ? now.addingTimeInterval(Self.sensitiveLifetime) : nil
     }
