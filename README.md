@@ -396,6 +396,10 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   screen uses `reorderable()` (iOS 27; on iOS 26 folders keep their order and the menu
   still works). The sidebar uses `List`'s `onMove`: in a `List` with rows outside the
   folders' `ForEach`, `reorderContainer` reported every drop as the end.
+- **The Stack's memories are held and dragged the same way**, without Edit first. Their
+  rows were a `Menu` too; now a context menu holds Move Up, Move Down and Remove from
+  Stack, and the `List`'s `onMove` takes the drag. Its preview is clipped to the card,
+  or the whole `List` row lifts. Edit (and the Duo's arrows button) still reorders by handle.
 - **With nothing saved, the list is the onboarding** (`SpotlightGuide`): sample Spotlight
   searches typed out in glass, each showing its result the way Spotlight draws a memory,
   then three steps (save under a keyword, swipe down on the Home Screen, type the keyword)
@@ -621,7 +625,8 @@ here or in iCloud, and turning it back on sends whatever changed in the meantime
   offline. A folder's order travels in its record with its name
   (`MemoryFolders.move`). A move between neighbours with room between them rewrites only
   the moved folder, so a rename or move of another folder on another device survives; when
-  there is no room, every folder is renumbered 1024 apart, and later moves fit again. Existing folder and Stack files seed this metadata on upgrade. A device with no
+  there is no room, every folder is renumbered 1024 apart, and later moves fit again.
+  Existing folder and Stack files seed this metadata on upgrade. A device with no
   local organization contributes no assignments. The first upgraded launch fetches the zone
   again so it can read metadata an older build may have previously skipped.
 - **Pushes.** The remote-notification background mode lets iCloud wake Mindrop when another

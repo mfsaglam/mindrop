@@ -158,8 +158,10 @@ struct MemoryStackView: View {
         }
         .tag(memory.id)
         #else
-        Menu {
-            actions(for: memory, index: index, count: count)
+        // A context menu, not a Menu: holding still shows the actions, and moving the
+        // finger picks the memory up for the List's onMove, without Edit.
+        Button {
+            openMemory(memory.id)
         } label: {
             HStack(spacing: 12) {
                 StackMemoryLabel(memory: memory)
@@ -172,10 +174,13 @@ struct MemoryStackView: View {
             .padding(.vertical, 10)
             .frame(minHeight: 60)
             .memoryCellSurface()
-        } primaryAction: {
-            openMemory(memory.id)
         }
         .buttonStyle(.plain)
+        // Lift the card, not the whole List row.
+        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
+        .contextMenu {
+            actions(for: memory, index: index, count: count)
+        }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button("Remove from Stack", systemImage: "minus.circle") {
                 remove(memory.id)
