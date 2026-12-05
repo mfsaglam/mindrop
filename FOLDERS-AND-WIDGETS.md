@@ -52,17 +52,19 @@ Anahtar kelimeyi ve değeri girip kaydetmek temel akıştır. Kullanıcı klasö
 
 ### Ana Ekran widget’ı ve uygulama önizlemesi
 
-Küçük boy widget, Yığın’daki ilk uygun kaydı gösterir. Anahtar kelime iki, değer beş satıra kadar uzayabilir. Kısa değerler büyük yazıyla görünür. Uzun değerlerde yazı alana göre küçülür.
+Ana Ekran widget’ında değer bir bakışta okunmalı. Bu yüzden orta ve daha büyük boylar kayıtları **mozaik** düzende gösterir: her kayıt, değerinin uzunluğuna göre satırın üçte birini, yarısını ya da tamamını alır. `C24`, `18A` ve `412` gibi 1–4 karakterlik değerler üçte bir hücrede en büyük yazıyla yan yana durur. `EU 42` ve `09:30` gibi 9 karaktere kadar değerler yarım hücreye, daha uzun ve çok satırlı değerler tam satıra yerleşir. Böylece otopark konumu gibi uzun değerler kesilmeden okunur.
 
-Orta boy widget, Yığın’daki ilk altı uygun kaydı iki sütunlu, üç satırlı ızgarada gösterir. Kullanılmayan hücreler boş görünür ve ızgara çizgileri tüm satır ve sütunlar boyunca devam eder. Dolu hücrelerde küçük anahtar kelimenin altında daha büyük değer bulunur. `C24` ve `18A` gibi kısa değerler tek satırda görünür. Otopark konumu gibi uzun değerler iki satıra yayılabilir.
+Satırlar Yığın sırasıyla dolar. Bir satırda boşluk kalırsa sıradaki ilk sığan kayıt o boşluğa geçer. Kalan boşluk satırdaki hücrelere oranla paylaştırılır. Yer bulamayan kayıtlar o boyda gösterilmez. Anahtar kelime küçük ve kobalt, değer büyük ve kalın görünür. Kural, `MindropWidgetData` içindeki `StackWidgetMosaic` türünde tanımlıdır.
 
-Büyük boy widget iPhone ve iPad’de ilk dokuz uygun kaydı gösterir. İlk kayıt üstte tam genişlikte yer alır. Sonraki sekiz kayıt altta iki sütun ve dört satıra yerleşir.
+Küçük boy widget, Yığın’daki ilk uygun kaydı gösterir. Kısa değer widget’ın izin verdiği en büyük yazıyla görünür. Çok satırlı bir değerde ilk satır büyük, devamı daha küçük yazıyla altında yer alır.
 
-Çok büyük boy widget iPad’de ilk on iki uygun kaydı gösterir. İlk iki kayıt solda alt alta öne çıkar. Sonraki on kayıt sağda iki sütun ve beş satıra yerleşir.
+Orta boy widget iki satırlık mozaikte en fazla altı kayıt gösterir. Örneğin `C24`, `18A` ve `412` üst satırda yan yana durur, otopark konumu alt satırın tamamını kullanır.
 
-Öne çıkan kayıtları Yığın sırası belirler. Çok satırlı bir değerde ilk satırı daha büyük göster ve devamına daha küçük yazıyla yer ayır. Tüm boylar dokunulduğunda Mindrop’ta Yığın’ı açar. Yığın boşsa widget, kayıt seçme eylemini gösterir.
+Büyük boy widget iPhone ve iPad’de dört satırlık mozaikte en fazla on iki kayıt gösterir. Çok büyük boy widget iPad’de iki sütunda dörder satır kullanır. Okuma sırası önce sol sütunda yukarıdan aşağıya, sonra sağ sütundadır.
 
-Mindrop ana ekranında **Yığın** başlığı ve şevron, Genel’in hemen üstündeki ızgaranın üzerinde yer alır. Önizleme Yığın ekranını açar. Yığın boşken **Kayıt Seç** düğmesi doğrudan kayıt seçiciyi açar. Önizleme ve orta boy widget aynı ızgara bileşenini kullanır. Uygulamadaki Yığın önizlemesi ve Yığın kayıt satırları düz kobalt yüzeye sahiptir. Widget kendi gradyanını kullanır.
+Tüm boylar dokunulduğunda Mindrop’ta Yığın’ı açar. Yığın boşsa widget, kayıt seçme eylemini gösterir.
+
+Mindrop ana ekranında **Yığın** başlığı ve şevron, Genel’in hemen üstündeki önizlemenin üzerinde yer alır. Önizleme Yığın ekranını açar. Yığın boşken **Kayıt Seç** düğmesi doğrudan kayıt seçiciyi açar. Önizleme ve orta boy widget aynı mozaik bileşenini kullanır. Uygulamadaki Yığın önizlemesi ve Yığın kayıt satırları düz kobalt yüzeye sahiptir. Widget kendi gradyanını kullanır.
 
 ### Kilit ekranı düzenleri
 

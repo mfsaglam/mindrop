@@ -332,7 +332,7 @@ private struct StackMemoryLabel: View {
 }
 
 #if os(iOS)
-/// The Stack as the medium Home Screen widget shows it: its first six memories, two by three.
+/// The Stack as the medium Home Screen widget shows it: its first memories in two mosaic rows.
 /// Here rather than beside `StackWidgetGrid`, which the widget extension shares.
 struct StackWidgetPreview: View {
     let memories: [Memory]

@@ -29,24 +29,22 @@ private enum HomeScreenStackLayout {
         }
     }
 
-    var featuredCount: Int {
-        switch self {
-        case .small, .large: 1
-        case .medium: 0
-        case .extraLarge: 2
-        }
-    }
-
-    var gridRows: Int {
+    /// Rows in each column of the mosaic.
+    var rowCount: Int {
         switch self {
         case .small: 0
         case .medium: StackWidgetGrid.mediumRowCount
-        case .large: 4
-        case .extraLarge: 5
+        case .large, .extraLarge: 4
         }
     }
 
-    var capacity: Int { featuredCount + StackWidgetGrid.columnCount * gridRows }
+    var columnCount: Int { self == .extraLarge ? 2 : 1 }
+
+    /// The records the layout can show, all of them short; longer values take more room
+    /// and leave the rest out.
+    var capacity: Int {
+        self == .small ? 1 : StackWidgetGrid.capacity(rowCount: rowCount, columnCount: columnCount)
+    }
 }
 
 private struct HomeScreenStackEntry: TimelineEntry {
@@ -136,71 +134,37 @@ private struct HomeScreenStackContent: View {
 
     @ViewBuilder
     private func populatedLayout(_ layout: HomeScreenStackLayout, first: StackWidgetSnapshot.Record) -> some View {
-        switch layout {
-        case .small:
-            ViewThatFits(in: .vertical) {
-                singleRecord(first, keywordFont: .subheadline, valueFont: .title2)
-                    .fixedSize(horizontal: false, vertical: true)
-                singleRecord(first, keywordFont: .caption, valueFont: .subheadline)
-            }
-            .accessibilityElement(children: .combine)
-            .padding(contentMargins)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        case .medium:
-            StackWidgetGrid(records: records, fillsAvailableHeight: true)
-        case .large:
-            GeometryReader { geometry in
-                VStack(spacing: 0) {
-                    featuredRecord(first)
-                        .frame(height: geometry.size.height * 0.36)
-                    StackWidgetGrid.divider.frame(height: 1)
-                    grid(belowFeaturedIn: layout)
-                }
-            }
-            .padding(12)
-        case .extraLarge:
-            GeometryReader { geometry in
-                HStack(spacing: 0) {
-                    VStack(spacing: 0) {
-                        featuredRecord(first)
-                            .frame(height: geometry.size.height * 0.6)
-                        StackWidgetGrid.divider.frame(height: 1)
-                        if let second = records.dropFirst().first {
-                            featuredRecord(second, valueFont: .largeTitle)
-                        } else {
-                            Color.clear.accessibilityHidden(true)
-                        }
-                    }
-                    .frame(width: geometry.size.width * 0.38)
-                    StackWidgetGrid.divider.frame(width: 1)
-                    grid(belowFeaturedIn: layout)
-                }
-            }
-            .padding(12)
+        if layout == .small {
+            singleRecord(first)
+                .padding(contentMargins)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        } else {
+            StackWidgetGrid(
+                records: records,
+                fillsAvailableHeight: true,
+                rowCount: layout.rowCount,
+                columnCount: layout.columnCount
+            )
         }
     }
 
-    private func grid(belowFeaturedIn layout: HomeScreenStackLayout) -> some View {
-        StackWidgetGrid(
-            records: Array(records.dropFirst(layout.featuredCount)),
-            fillsAvailableHeight: true,
-            rowCount: layout.gridRows,
-            inset: 0
-        )
-    }
-
-    private func featuredRecord(_ record: StackWidgetSnapshot.Record, valueFont: Font = .title) -> some View {
+    /// The Stack's first record alone: a short value as large as the widget allows, the
+    /// first line of a long one large and the rest below it.
+    private func singleRecord(_ record: StackWidgetSnapshot.Record) -> some View {
         let lines = record.value.split(maxSplits: 1, whereSeparator: \.isNewline)
+        let firstLine = lines.first.map(String.init) ?? record.value
+        let width = StackWidgetMosaic.Width(value: firstLine)
         return VStack(alignment: .leading, spacing: 4) {
             Text(record.keyword)
-                .font(.footnote.weight(.medium))
+                .font(.subheadline.weight(.medium))
                 .foregroundStyle(renderingMode == .fullColor ? Color(.stackWidgetAccent) : .secondary)
                 .lineLimit(2)
-            Text(lines.first.map(String.init) ?? record.value)
-                .font(valueFont.bold())
+            Spacer(minLength: 0)
+            Text(firstLine)
+                .font(singleValueFont(width))
                 .monospacedDigit()
-                .lineLimit(lines.count > 1 ? 2 : 4)
-                .minimumScaleFactor(0.7)
+                .lineLimit(width == .full ? 4 : 1)
+                .minimumScaleFactor(0.5)
             if lines.count > 1 {
                 Text(String(lines[1]))
                     .font(.subheadline.weight(.semibold))
@@ -209,25 +173,14 @@ private struct HomeScreenStackContent: View {
                     .minimumScaleFactor(0.85)
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
-    private func singleRecord(
-        _ record: StackWidgetSnapshot.Record, keywordFont: Font, valueFont: Font
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(record.keyword)
-                .font(keywordFont.weight(.medium))
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
-            Text(record.value)
-                .font(valueFont.bold())
-                .monospacedDigit()
-                .lineLimit(5)
-                .minimumScaleFactor(0.7)
+    private func singleValueFont(_ width: StackWidgetMosaic.Width) -> Font {
+        switch width {
+        case .third: .system(size: 60, weight: .bold)
+        case .half: .system(size: 40, weight: .bold)
+        case .full: .title2.bold()
         }
     }
 }
