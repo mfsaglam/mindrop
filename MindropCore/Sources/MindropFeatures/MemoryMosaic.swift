@@ -53,15 +53,36 @@ public struct MemoryMosaic: Equatable, Sendable {
     ///   - spacing: The gap between cards in a row.
     ///   - minimumShortWidth: The narrowest a short card may be.
     public init(widths: [Width], rowWidth: CGFloat, spacing: CGFloat, minimumShortWidth: CGFloat) {
-        let units = Self.units(rowWidth: rowWidth, spacing: spacing, minimumShortWidth: minimumShortWidth)
-        let packed = Self.pack(widths.map { min($0.rawValue, units) }, units: units)
-        rows = packed.enumerated().map { index, items in
-            let sizes = items.map { min(widths[$0].rawValue, units) }
-            let stretches = index < packed.count - 1
-            return Row(
-                items: items,
-                widths: Self.cardWidths(sizes, units: units, rowWidth: rowWidth, spacing: spacing, stretches: stretches)
-            )
+        self.init(widths: widths, rowWidths: [rowWidth], spacing: spacing, minimumShortWidth: minimumShortWidth)
+    }
+
+    /// Rows that take their widths in turn: on iPhone Duo's inner display they alternate
+    /// between the leading and trailing pages, which are seldom the same width. Each row is
+    /// packed and sized for its own page, so neither page is cut to the narrower one.
+    ///
+    /// - Parameter rowWidths: The widths rows take in turn, repeated. No widths, no rows.
+    public init(widths: [Width], rowWidths: [CGFloat], spacing: CGFloat, minimumShortWidth: CGFloat) {
+        var remaining = Array(widths.indices)
+        var packed: [(items: [Int], sizes: [Int], units: Int, width: CGFloat)] = []
+        while !remaining.isEmpty, !rowWidths.isEmpty {
+            let rowWidth = rowWidths[packed.count % rowWidths.count]
+            let units = Self.units(rowWidth: rowWidth, spacing: spacing, minimumShortWidth: minimumShortWidth)
+            let size = { (card: Int) in min(widths[card].rawValue, units) }
+            var items = [remaining.removeFirst()]
+            var free = units - size(items[0])
+            while free > 0,
+                  let position = remaining.prefix(Self.lookahead(units: units)).firstIndex(where: { size($0) <= free }) {
+                let item = remaining.remove(at: position)
+                items.append(item)
+                free -= size(item)
+            }
+            packed.append((items, items.map(size), units, rowWidth))
+        }
+        rows = packed.enumerated().map { index, row in
+            Row(items: row.items, widths: Self.cardWidths(
+                row.sizes, units: row.units, rowWidth: row.width, spacing: spacing,
+                stretches: index < packed.count - 1
+            ))
         }
     }
 
@@ -75,23 +96,6 @@ public struct MemoryMosaic: Equatable, Sendable {
     /// How many later cards a gap may take one from: a row's worth.
     private static func lookahead(units: Int) -> Int {
         units / Width.short.rawValue
-    }
-
-    private static func pack(_ sizes: [Int], units: Int) -> [[Int]] {
-        var remaining = Array(sizes.indices)
-        var rows: [[Int]] = []
-        while !remaining.isEmpty {
-            var row = [remaining.removeFirst()]
-            var free = units - sizes[row[0]]
-            while free > 0,
-                  let position = remaining.prefix(lookahead(units: units)).firstIndex(where: { sizes[$0] <= free }) {
-                let item = remaining.remove(at: position)
-                row.append(item)
-                free -= sizes[item]
-            }
-            rows.append(row)
-        }
-        return rows
     }
 
     /// A card of `size` units spans `size / 2` short columns and the gaps between them. A

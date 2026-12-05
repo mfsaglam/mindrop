@@ -439,7 +439,7 @@ apps (News and Wallet ship such extensions).
 ## iPhone Duo
 
 Built from Apple's guidance (developer.apple.com/iphone-duo/prepare and the iPhone Duo tech
-talks) but not yet seen on a Duo. Its simulator needs a release Xcode 27.1 with the iOS 27.1
+talks) and checked on the Duo simulator, not yet on a Duo. Its simulator needs a release Xcode 27.1 with the iOS 27.1
 runtime: the iOS 27.2 beta runtime lists the Duo as unsupported. On a regular iPhone
 everything looks exactly as before; that was checked on the iPhone 18 Pro Max simulator.
 
@@ -461,9 +461,19 @@ everything looks exactly as before; that was checked on the iPhone 18 Pro Max si
     device folds and only the gap at the fold grows.
   - It is nil on every other iPhone, and on the inner display held upright. There the fold
     runs across a scrolling screen, and Apple says scrolling content needn't avoid it.
-- **The memory mosaic (`MemoryMosaicGrid`)** lays out rows as wide as the narrower page and
-  puts them two by two, one on each page, so a card never lies across the fold. The outer
-  margins stay as they are, and the gap at the fold is wider.
+- **The memory mosaic (`MemoryMosaicGrid`)** puts rows two by two, one on each page, so a
+  card never lies across the fold. Each row is packed for its own page
+  (`MemoryMosaic(rowWidths:)`): the trailing page, beside the vertical toolbar, is often
+  narrower, and fitting both to it left a wide gap on the leading page. The outer margins
+  stay as they are, and the gap at the fold is the hinge's.
+- **The folder's buttons sit at the foot of the vertical toolbar** on both displays: Choose
+  Memories, Search and the cobalt New Memory, top to bottom, in reach of the thumb. iPad
+  keeps them in the top toolbar.
+- **The sidebar stays 280 points wide** with the folder open beside it, so the leading page
+  of the folder is narrow and holds one card a row. A sidebar as wide as the leading page
+  was tried and dropped: `NavigationSplitView` then lays the sidebar over the folder and
+  dims it, and at the widest it keeps beside the folder (about 418 points) the folder's
+  scroll content stays under the sidebar.
 - **Recently Deleted's grid (`CardGrid`)** shows as many columns as fit, never fewer than
   two. A card is at least 160 points wide, more with larger text.
   - Across the fold it follows Apple's advice for grids: an even number of columns, the same

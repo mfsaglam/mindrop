@@ -9,7 +9,7 @@ import UIKit
 /// of a row as tall as the tallest. Built a row at a time as it scrolls in.
 ///
 /// On iPhone Duo's inner display, where the screen folds down the middle, rows sit two by
-/// two, one on each page, so no card lies across the fold.
+/// two, one on each page and as wide as that page, so no card lies across the fold.
 struct MemoryMosaicGrid<Card: View>: View {
     let memories: [Memory]
     let width: (Memory) -> MemoryMosaic.Width
@@ -52,9 +52,9 @@ struct MemoryMosaicGrid<Card: View>: View {
     @ViewBuilder
     private var rows: some View {
         if let fold = space.fold {
-            // Both pages hold the same rows, as wide as the narrower page allows.
-            let page = min(fold.leading, space.width - fold.trailing)
-            let rows = mosaicRows(rowWidth: page)
+            // Rows alternate between the pages, each as wide as its own page: the trailing
+            // one is often narrower, beside the vertical toolbar.
+            let rows = mosaicRows(rowWidths: [fold.leading, space.width - fold.trailing])
             let spreads = stride(from: 0, to: rows.count, by: 2).map { index in
                 MosaicSpread(leading: rows[index], trailing: index + 1 < rows.count ? rows[index + 1] : nil)
             }
@@ -71,15 +71,15 @@ struct MemoryMosaicGrid<Card: View>: View {
             }
         } else {
             LazyVStack(alignment: .leading, spacing: spacing) {
-                ForEach(mosaicRows(rowWidth: space.width)) { row($0) }
+                ForEach(mosaicRows(rowWidths: [space.width])) { row($0) }
             }
         }
     }
 
-    private func mosaicRows(rowWidth: CGFloat) -> [MosaicRow] {
+    private func mosaicRows(rowWidths: [CGFloat]) -> [MosaicRow] {
         let sizes = memories.map(width)
         let mosaic = MemoryMosaic(
-            widths: sizes, rowWidth: rowWidth, spacing: spacing, minimumShortWidth: minimumShortWidth
+            widths: sizes, rowWidths: rowWidths, spacing: spacing, minimumShortWidth: minimumShortWidth
         )
         return mosaic.rows.map { row in
             MosaicRow(cards: zip(row.items, row.widths).map {

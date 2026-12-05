@@ -78,6 +78,31 @@ struct MemoryMosaicTests {
         #expect(rows.flatMap(\.widths).allSatisfy { abs($0 - 200) < 0.001 })
     }
 
+    @Test("Rows take their widths in turn, each packed for its own page")
+    func alternatingWidths() {
+        // iPhone Duo: a 419-point leading page holds three shorts, a 220-point trailing one two.
+        let mosaic = MemoryMosaic(
+            widths: [.short, .short, .short, .short, .short, .short, .short, .short],
+            rowWidths: [419, 220], spacing: 12, minimumShortWidth: 100
+        )
+        #expect(mosaic.rows.map(\.items) == [[0, 1, 2], [3, 4], [5, 6, 7]])
+        #expect(mosaic.rows[0].widths.allSatisfy { abs($0 - (419 - 24) / 3) < 0.001 })
+        #expect(mosaic.rows[1].widths.allSatisfy { abs($0 - (220 - 12) / 2) < 0.001 })
+    }
+
+    @Test("A long card fills whichever page its row is on")
+    func longOnEachPage() {
+        let mosaic = MemoryMosaic(widths: [.long, .long], rowWidths: [419, 337], spacing: 12, minimumShortWidth: 100)
+        #expect(mosaic.rows.map(\.widths) == [[419], [337]])
+    }
+
+    @Test("One width is the single-column mosaic")
+    func oneWidth() {
+        let widths: [Width] = [.short, .medium, .long, .short, .short]
+        #expect(MemoryMosaic(widths: widths, rowWidths: [358], spacing: 12, minimumShortWidth: 100) == mosaic(widths))
+        #expect(MemoryMosaic(widths: widths, rowWidths: [], spacing: 12, minimumShortWidth: 100).rows.isEmpty)
+    }
+
     @Test("No cards, no rows")
     func empty() {
         #expect(mosaic([]).rows.isEmpty)

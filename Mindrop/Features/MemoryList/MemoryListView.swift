@@ -99,7 +99,6 @@ struct MemoryListView: View {
     private var hasNoMemories: Bool { model.isEmpty }
 
     var body: some View {
-        let searchBeforePrimaryAction = isSplitColumn && UIDevice.current.userInterfaceIdiom == .phone
         ScrollView {
             if isShowingFolders {
                 folderList
@@ -119,10 +118,7 @@ struct MemoryListView: View {
         .searchable(text: searchText, isPresented: $isSearching, placement: .toolbar, prompt: "Search memories")
         .searchToolbarBehavior(.minimize)
         .toolbar {
-            if searchBeforePrimaryAction {
-                DefaultToolbarItem(kind: .search, placement: .topBarTrailing)
-            }
-            ToolbarItemGroup(placement: searchBeforePrimaryAction ? .topBarTrailing : .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
                 if let folderID, isSelecting {
                     FolderSelectionMenu(
                         repository: repository, folderID: folderID, selection: selectedMemories,
@@ -138,9 +134,9 @@ struct MemoryListView: View {
                         }
                         .labelStyle(.iconOnly)
                     }
-                    // On a single-column iPhone, New Memory sits at the bottom, in reach of
-                    // the thumb: saving quickly is what Mindrop is for.
-                    if isSplitColumn {
+                    // On iPhone, New Memory sits at the bottom, in reach of the thumb: saving
+                    // quickly is what Mindrop is for.
+                    if controlsOnTop {
                         Button(action: createMemory) { Label("New Memory", systemImage: "plus") }
                     }
                 }
@@ -158,13 +154,13 @@ struct MemoryListView: View {
                             .disabled(results.isEmpty && expiredResults.isEmpty)
                     }
                 }
-                if !isSplitColumn { ToolbarSpacer(.fixed, placement: .bottomBar) }
+                if !controlsOnTop { ToolbarSpacer(.fixed, placement: .bottomBar) }
             } else if !isSplitColumn {
                 ToolbarItem(placement: .memoryLeading) {
                     Button { sheet = .settings } label: { Label("Settings", systemImage: "gearshape") }
                 }
             }
-            if !isSplitColumn {
+            if !controlsOnTop {
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)
                 if !isSelecting {
                     ToolbarSpacer(.fixed, placement: .bottomBar)
@@ -405,9 +401,10 @@ struct MemoryListView: View {
         }
     }
 
-    /// On iPad every control sits in the top toolbar, beside New Memory and Search. iPhone,
-    /// iPhone Duo included, keeps Choose Memories at the bottom, in reach. The category
-    /// filter is the chips above the grid on both.
+    /// On iPad every control sits in the top toolbar, beside New Memory and Search. iPhone
+    /// keeps Choose Memories, Search and the cobalt New Memory at the bottom, in reach; on
+    /// iPhone Duo that is the foot of the vertical bar, the same on both displays. The
+    /// category filter is the chips above the grid everywhere.
     private var controlsOnTop: Bool {
         isSplitColumn && UIDevice.current.userInterfaceIdiom == .pad
     }
