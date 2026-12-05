@@ -20,7 +20,7 @@ public final class MenuBarModel {
     }
 
     public let repository: MemoryRepository
-    private let copyToPasteboard: (String) -> Void
+    private let copyToPasteboard: (ClipboardItem) -> Void
     private let now: () -> Date
 
     // MARK: - The memory being written
@@ -50,7 +50,7 @@ public final class MenuBarModel {
 
     public init(
         repository: MemoryRepository,
-        copy: @escaping (String) -> Void,
+        copy: @escaping (ClipboardItem) -> Void,
         now: @escaping () -> Date = { .now }
     ) {
         self.repository = repository
@@ -132,7 +132,7 @@ public final class MenuBarModel {
     public var stack: [Memory] { repository.stackMemories }
 
     public func copy(_ memory: Memory) {
-        copyToPasteboard(memory.value)
+        copyToPasteboard(ClipboardItem(memory: memory, now: now()))
         copiedID = memory.id
         repository.recordUse(of: memory)
     }

@@ -541,7 +541,7 @@ struct MemoryListView: View {
                 Menu {
                     if sensitiveAccess.canShow(memory) {
                         Button {
-                            Clipboard.copy(memory.value)
+                            Clipboard.copy(memory)
                         } label: {
                             Label("Copy", systemImage: "document.on.document")
                         }

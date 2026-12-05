@@ -318,7 +318,7 @@ struct MacLibraryView: View {
                     MacMemoryRow(memory: memory, query: query, isSelected: session.selectedMemoryID == memory.id)
                 } actions: {
                     if sensitiveAccess.canShow(memory) {
-                        Button("Copy") { Clipboard.copy(memory.value) }
+                        Button("Copy") { Clipboard.copy(memory) }
                     }
                     if repository.isEligibleForStack(memory), !repository.isInStack(memory.id) {
                         Button("Add to Stack", systemImage: "square.stack") {

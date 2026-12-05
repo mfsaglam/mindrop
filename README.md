@@ -506,6 +506,11 @@ only the user turns it on or off; nothing turns it on by itself, whatever the ca
   Opening a sensitive memory asks for Face ID (or Touch ID, or the passcode) straight away;
   cancelling leaves a **Show Value** button. Copying is a second tap after unlocking, and the
   Wi-Fi QR code is hidden too. Edit asks first, because the editor shows the value.
+- **A copied value stays on this device and leaves the clipboard after 90 seconds**
+  (`ClipboardItem`). On iPhone and iPad it is copied local-only, so Universal Clipboard does
+  not offer it to the Mac, and with an expiry date. The Mac has no such options: it marks
+  the copy with `org.nspasteboard.ConcealedType`, which clipboard managers skip, and clears
+  it after 90 seconds unless something else was copied since.
 - **One unlock covers every sensitive memory until Mindrop goes to the background**
   (`SensitiveAccess`), the way locked notes stay open while you work with them. Not on
   merely becoming inactive: the Face ID prompt itself does that.

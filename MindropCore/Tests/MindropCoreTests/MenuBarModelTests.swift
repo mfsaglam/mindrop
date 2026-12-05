@@ -8,14 +8,15 @@ import Testing
 @MainActor
 struct MenuBarModelTests {
     private final class Pasteboard {
-        var copied: [String] = []
+        var items: [ClipboardItem] = []
+        var copied: [String] { items.map(\.text) }
     }
 
     private func makeModel(now: @escaping @Sendable () -> Date = { Date(timeIntervalSince1970: 1_000) })
         throws -> (MenuBarModel, MemoryRepository, Pasteboard) {
         let (repository, _, _) = try makeRepository(now: now)
         let pasteboard = Pasteboard()
-        let model = MenuBarModel(repository: repository, copy: { pasteboard.copied.append($0) }, now: now)
+        let model = MenuBarModel(repository: repository, copy: { pasteboard.items.append($0) }, now: now)
         return (model, repository, pasteboard)
     }
 
@@ -130,6 +131,18 @@ struct MenuBarModelTests {
         model.copy(at: 4)
 
         #expect(pasteboard.copied == ["C24"])
+    }
+
+    @Test("A sensitive memory is copied concealed, to leave the clipboard again")
+    func sensitiveCopy() throws {
+        let (model, repository, pasteboard) = try makeModel()
+        let ssn = try repository.create(keyword: "atlas ssn", value: "123-45-6789", isSensitive: true)
+
+        model.copy(ssn)
+
+        let item = try #require(pasteboard.items.first)
+        #expect(item.isConcealed)
+        #expect(item.expiresAt == Date(timeIntervalSince1970: 1_000).addingTimeInterval(ClipboardItem.sensitiveLifetime))
     }
 
     @Test("A memory opened from Spotlight disappears once it is deleted")

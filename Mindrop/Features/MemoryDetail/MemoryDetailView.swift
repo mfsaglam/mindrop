@@ -56,7 +56,11 @@ struct MemoryDetailView: View {
     var body: some View {
         Group {
             if let memory {
-                content(for: memory)
+                // Drawn again the moment it expires, so Recover and the end of suggestions
+                // appear without leaving the screen.
+                TimelineView(.explicit(memory.expiresAt.map { [$0] } ?? [])) { context in
+                    content(for: memory, now: max(context.date, .now))
+                }
             } else {
                 // Reachable from a Spotlight result whose memory has since been deleted.
                 ContentUnavailableView {
@@ -76,7 +80,7 @@ struct MemoryDetailView: View {
     /// The keyword above one glass card holding the value, touched with the category's
     /// colour, and Copy, Share and the value's own action below it. On iPhone Duo's inner
     /// display, the value on the leading page and what to do with it on the trailing one.
-    private func content(for memory: Memory) -> some View {
+    private func content(for memory: Memory, now: Date) -> some View {
         let narrowsActions = narrowsActions
         let canShow = sensitiveAccess.canShow(memory)
         let url = canShow ? ValueDetector.webAddress(in: memory.value) : nil
@@ -108,16 +112,18 @@ struct MemoryDetailView: View {
                         .padding(.top, -artworkTitleOverlap)
                 }
                 if showsMediaTitle, let media {
-                    mediaActionFirst(for: memory, title: media.title, details: media.details, hasHeader: headerArtwork != nil)
+                    mediaActionFirst(
+                        for: memory, title: media.title, details: media.details, hasHeader: headerArtwork != nil, now: now
+                    )
                 } else {
                     FoldSpread(spacing: 18) {
                         header(for: memory)
 
-                        expiry(for: memory)
+                        expiry(for: memory, now: now)
 
                         valueCard(for: memory, url: url, preview: preview?.card)
 
-                        if !memory.isDeleted, !memory.isSensitive, (memory.expiresAt ?? .distantFuture) > .now,
+                        if !memory.isDeleted, !memory.isSensitive, !memory.isExpired(at: now),
                            case .suggestions(let titles) = memory.media {
                             let undo = model.undoableDismissal(for: memory)
                             if !titles.isEmpty || undo != nil {
@@ -227,6 +233,13 @@ struct MemoryDetailView: View {
             unsavedPreview = (request, preview)
         }
         .sensoryFeedback(.success, trigger: copyCount)
+        // A new copy cancels the wait, so a second tap is not cut short by the first.
+        .task(id: copyCount) {
+            guard didCopy else { return }
+            try? await Task.sleep(for: .seconds(1.6))
+            guard !Task.isCancelled else { return }
+            withAnimation { didCopy = false }
+        }
         .alert("Couldn’t save", isPresented: $model.changeFailed) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -244,7 +257,7 @@ struct MemoryDetailView: View {
     }
 
     private func mediaActionFirst(
-        for memory: Memory, title: MemoryMedia.Title, details: MemoryMedia.Details?, hasHeader: Bool
+        for memory: Memory, title: MemoryMedia.Title, details: MemoryMedia.Details?, hasHeader: Bool, now: Date
     ) -> some View {
         VStack(alignment: .leading, spacing: 18) {
             if !hasHeader {
@@ -263,7 +276,7 @@ struct MemoryDetailView: View {
                     mediaCategoryMenu(for: memory)
                 }
             }
-            expiry(for: memory)
+            expiry(for: memory, now: now)
             if model.isEligibleForStack(memory) {
                 stackToggle(for: memory)
             }
@@ -317,7 +330,7 @@ struct MemoryDetailView: View {
     private func mediaSecondaryActions(for memory: Memory, iconsOnly: Bool) -> some View {
         if iconsOnly {
             Button {
-                copy(memory.value)
+                copy(memory)
             } label: {
                 copyLabel.labelStyle(.iconOnly).padding(6)
             }
@@ -429,7 +442,7 @@ struct MemoryDetailView: View {
 
     private func mediaTitleButton(_ title: MemoryMedia.Title, details: MemoryMedia.Details?, for memory: Memory) -> some View {
         Button {
-            copy(memory.value)
+            copy(memory)
         } label: {
             MediaCaption(title: title, details: details, highlight: highlight, prominent: true)
                 .contentShape(.rect)
@@ -513,7 +526,7 @@ struct MemoryDetailView: View {
             if sensitiveAccess.canShow(memory) {
                 if case .matched(let title, let details) = memory.media {
                     Button {
-                        copy(memory.value)
+                        copy(memory)
                     } label: {
                         MediaTitleRow(title: title, details: details, highlight: highlight)
                             .foregroundStyle(.primary)
@@ -523,7 +536,7 @@ struct MemoryDetailView: View {
                     .accessibilityHint("Double tap to copy to the clipboard")
                 } else if let preview, let url {
                     Button {
-                        copy(memory.value)
+                        copy(memory)
                     } label: {
                         LinkPreviewView(card: preview, savedValue: memory.value, highlight: highlight)
                             .id(url)
@@ -538,7 +551,7 @@ struct MemoryDetailView: View {
                     VStack(alignment: .leading, spacing: 18) {
                         // Shown laid out, copied exactly as saved.
                         Button {
-                            copy(memory.value)
+                            copy(memory)
                         } label: {
                             MemoryValueView(value: memory.value, category: url == nil ? category : .link, highlight: highlight)
                                 .foregroundStyle(.primary)
@@ -674,7 +687,7 @@ struct MemoryDetailView: View {
     @ViewBuilder
     private func linkSecondaryActions(for memory: Memory, singleLine: Bool = false) -> some View {
         Button {
-            copy(memory.value)
+            copy(memory)
         } label: {
             copyLabel
                 .fixedSize(horizontal: singleLine, vertical: true)
@@ -711,7 +724,7 @@ struct MemoryDetailView: View {
         return GlassEffectContainer(spacing: 10) {
             HStack(spacing: 10) {
                 Button {
-                    copy(memory.value)
+                    copy(memory)
                 } label: {
                     copyLabel
                         .foregroundStyle(labelColor)
@@ -746,10 +759,9 @@ struct MemoryDetailView: View {
 
     /// The exact expiry date and the remaining time to expire or be deleted.
     @ViewBuilder
-    private func expiry(for memory: Memory) -> some View {
+    private func expiry(for memory: Memory, now: Date) -> some View {
         if let expiresAt = memory.expiresAt {
             let dateFormat = Date.FormatStyle.dateTime.day().month(.wide).year()
-            let now = Date.now
             if memory.isExpired(at: now) {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -881,13 +893,12 @@ struct MemoryDetailView: View {
         }
     }
 
-    private func copy(_ value: String) {
-        Clipboard.copy(value)
+    /// "Copied" is reset by the `.task(id: copyCount)` in `content(for:)`, so each copy
+    /// shows it for the full time.
+    private func copy(_ memory: Memory) {
+        Clipboard.copy(memory)
         copyCount += 1
         withAnimation { didCopy = true }
-        Task {
-            try? await Task.sleep(for: .seconds(1.6))
-            withAnimation { didCopy = false }
-        }
+        AccessibilityNotification.Announcement(String(localized: "Copied")).post()
     }
 }

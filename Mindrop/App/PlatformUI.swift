@@ -1,18 +1,42 @@
+import MindropDomain
 import SwiftUI
 #if os(macOS)
 import AppKit
 #else
 import UIKit
+import UniformTypeIdentifiers
 #endif
 
+/// Copies a memory's value exactly as saved, by the rules in `ClipboardItem`: a sensitive
+/// value is kept to this device and leaves the clipboard again.
 enum Clipboard {
-    static func copy(_ value: String) {
+    static func copy(_ memory: Memory) {
+        copy(ClipboardItem(memory: memory, now: .now))
+    }
+
+    static func copy(_ item: ClipboardItem) {
         #if os(macOS)
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
-        pasteboard.setString(value, forType: .string)
+        pasteboard.setString(item.text, forType: .string)
+        if item.isConcealed {
+            // The nspasteboard.org marker that clipboard managers honour by not keeping it.
+            // The Mac has no way to keep one item from Universal Clipboard.
+            pasteboard.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
+        }
+        if let expiresAt = item.expiresAt {
+            // AppKit has no expiry: clear it then, unless something else was copied since.
+            let change = pasteboard.changeCount
+            Task {
+                try? await Task.sleep(for: .seconds(max(0, expiresAt.timeIntervalSinceNow)))
+                if pasteboard.changeCount == change { pasteboard.clearContents() }
+            }
+        }
         #else
-        UIPasteboard.general.string = value
+        var options: [UIPasteboard.OptionsKey: Any] = [:]
+        if item.isConcealed { options[.localOnly] = true }
+        if let expiresAt = item.expiresAt { options[.expirationDate] = expiresAt }
+        UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: item.text]], options: options)
         #endif
     }
 }
