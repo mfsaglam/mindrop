@@ -1,11 +1,9 @@
 import MindropCore
 import MindropDomain
-import MindropTheme
 import SwiftUI
 #if os(iOS)
-import MindropWidgetData
-import UIKit
-import WidgetKit
+import MindropFeatures
+import MindropTheme
 #endif
 
 /// Preferences that only the app reads, so they live in the app's own defaults rather
@@ -27,9 +25,8 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     #endif
     @AppStorage(Preference.syncsWithICloud) private var syncsWithICloud = true
-    #if DEBUG && os(iOS)
-    @AppStorage(ThemeSetting.defaultsKey, store: ThemeSetting.defaults) private var chosenTheme: Theme = .cobalt
-    @State private var appIcon = AppIcon(alternateIconName: UIApplication.shared.alternateIconName)
+    #if os(iOS)
+    @Environment(SupportModel.self) private var support
     #endif
     #if os(macOS)
     @State private var opensAtLogin = LaunchAtLogin.isEnabled
@@ -76,10 +73,27 @@ struct SettingsView: View {
                     }
                 }
 
+                #if os(iOS)
+                // Off with the rest of Mindrop Supporter until it ships (`SupporterPerks`).
+                if SupporterPerks.isEnabled {
+                    Section {
+                        NavigationLink {
+                            SupportView(support: support)
+                        } label: {
+                            if support.isSupporter {
+                                Label("Mindrop Supporter", systemImage: "heart.fill")
+                            } else {
+                                Label("Become a Supporter", systemImage: "heart")
+                            }
+                        }
+                    }
+                }
+                #endif
+
                 Section {
                     Link("Privacy Policy", destination: URL(string: "https://mfsaglam.github.io/mindrop/privacy.html")!)
                     Link("Terms of Use", destination: URL(string: "https://mfsaglam.github.io/mindrop/terms.html")!)
-                    Link("Support", destination: URL(string: "https://mfsaglam.github.io/mindrop/support.html")!)
+                    Link("Help", destination: URL(string: "https://mfsaglam.github.io/mindrop/support.html")!)
                 }
 
                 if TMDBClient.configured != nil || repository.memories.contains(where: { $0.media != nil }) {
@@ -119,31 +133,6 @@ struct SettingsView: View {
                     } label: {
                         Label { Text(verbatim: "TMDB Requests") } icon: { Image(systemName: "network") }
                     }
-                    #if os(iOS)
-                    // Themes and app icons are off in release builds until Mindrop Supporter
-                    // ships; here they can be reviewed. The Home Screen widget follows the theme.
-                    Picker(selection: $chosenTheme) {
-                        ForEach(Theme.allCases, id: \.self) { theme in
-                            Text(verbatim: theme.rawValue.capitalized)
-                        }
-                    } label: {
-                        Label { Text(verbatim: "Theme") } icon: { Image(systemName: "paintpalette") }
-                    }
-                    .onChange(of: chosenTheme) {
-                        WidgetCenter.shared.reloadTimelines(ofKind: StackWidgetSnapshot.homeScreenKind)
-                    }
-                    Picker(selection: $appIcon) {
-                        ForEach(AppIcon.allCases, id: \.self) { icon in
-                            Text(verbatim: icon.rawValue.capitalized)
-                        }
-                    } label: {
-                        Label { Text(verbatim: "App Icon") } icon: { Image(systemName: "app.badge") }
-                    }
-                    .onChange(of: appIcon) {
-                        let name = appIcon.alternateIconName
-                        Task { try? await UIApplication.shared.setAlternateIconName(name) }
-                    }
-                    #endif
                 } header: {
                     Text(verbatim: "Debug")
                 }

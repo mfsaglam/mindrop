@@ -30,7 +30,8 @@ bağlı bir satın alma ekliyoruz. Başlamadan önce `CLAUDE.md`, `README.md`, `
   - yeni satır: **"Destekçi Ol"** / **"Become a Supporter"**
   - mevcut bağlantı: **"Yardım"** / **"Help"**
 
-  Metinler onayıma tabi; değiştirmeden önce bana göster.
+  Metinler onaylandı (6 Aralık 2026): bu adlar, destek ekranının hikâyesi ve düğmeleri.
+  Bundan sonraki değişiklikleri önce bana göster.
 
 ## Destekçinin küçük faydaları
 
@@ -54,7 +55,7 @@ kullanıcının işini gören hiçbir şey olmasın. Liste:
   - **Uygulandı, kapalı duruyor.** Kobalt (varsayılan) ile dört destekçi teması: Grafit,
     Okyanus, Erik ve Kehribar. Paletler `MindropTheme` paket hedefinde, kontrast kurallarıyla
     birlikte testli. `SupporterPerks.isEnabled` release derlemelerinde `false`: herkes Kobalt
-    görür. Debug derlemelerinde açık ve Ayarlar'ın Debug bölümünde bir seçici var; README
+    görür. Debug derlemelerinde açık ve seçim destek ekranında yapılır; README
     "Themes" ve `DESIGN.md` → "Temalar" ayrıntıları anlatır.
   - Kapsam (karar verildi): iPhone ve iPad uygulamasının ekranları ve Ana Ekran widget'ı.
     Kilit Ekranı widget'ı sistemin renklerini kullandığı için, Mac paneli, uzantılar ve
@@ -67,15 +68,12 @@ kullanıcının işini gören hiçbir şey olmasın. Liste:
     görünüyorlar.
 - **Ayarlar'da bir teşekkür kartı.** "Mindrop'u destekliyorsun, teşekkürler" gibi sade bir
   durum ve destekçi işareti.
-- **TestFlight beta erişimi.** Destekçilere Ayarlar'da TestFlight genel bağlantısı gösterilir.
-  Kod gerektirmeyen ve kullanıcıya kişisel veri sormayan bir fayda. Bilinçli olarak kabul
-  edilen iki nokta:
-  - Genel bağlantıyı bilen herkes katılabilir; bu bir teşekkür jestidir, gerçek bir
-    ayrıcalık değil. Metin bunu "özel erişim" diye sunmasın.
-  - Destekçiler yayınlanmamış özellikleri görür.
+- **TestFlight beta erişimi: yok (karar verildi).** Destekçilere TestFlight bağlantısı
+  gösterilmez; faydalar tema, ikon ve teşekkür kartıyla sınırlı.
 
 İkon ve tema seçicileri yalnızca destek ekranının içinde durur. Destekçi olmayan kullanıcı
-Ayarlar'da kilitli seçenekler görmez.
+Ayarlar'da kilitli seçenekler görmez. Destek ekranında ise ikisini de etkin olmayan bir
+önizleme olarak görür (karar verildi): görmek satın almaya teşvik eder.
 
 Listeyi genişletme. Yeni bir fayda önermek istersen önce bana sor. Yanıt hep şu soruya göre
 verilecek: "Bu, destekçi olmayan kullanıcıya bir şeyin eksik olduğunu hissettirir mi?" Evet
@@ -100,10 +98,12 @@ ise olmaz.
 - **Ayarlar'da her zaman görünen bir "Destekçi Ol" satırı.** Satın alma, faydaların kısa
   listesi, ikon ve tema seçimi ve "Satın Alımları Geri Yükle" burada.
 - **"How Mindrop Works" ekranının sonunda tek bir satır** olabilir. Önce sor.
-- **Mac:** Universal Purchase sayesinde Mac'te satın alan da destekçi olur, ama Mac'te ikon
-  yok ve temalar bu sürümde Mac paneline taşınmıyor; orada yalnızca teşekkür kartı kalır.
-  Satın almanın Mac'in Ayarlar penceresinde de olup olmayacağını, yoksa Mac'in yalnızca
-  destekçi durumunu mu göstereceğini önce sor.
+- **Mac: sonraki bir sürümde (karar verildi).** Temalar Mac paneline sonra eklenecek. Bu
+  sürümde Mac'te Mindrop Destekçisi'nden hiçbir şey yok: satın alma, teşekkür kartı ya da
+  tema seçimi yok ve Mac uygulaması StoreKit bağlamıyor. Universal Purchase sayesinde
+  iPhone'da yapılan satın alma o gün Mac'te de geçerli olacak. Seçili tema cihaza özel
+  (App Group'ta duruyor); Mac'in iPhone'daki seçimi izlemesi istenirse iCloud ile
+  eşitlemek gerekir. O sürümde bunu ya da Mac'e kendi seçicisini önce sor.
 - **Kendiliğinden açılan ödeme ekranı yok.** Açılışta, kayıt sırasında, bir özelliğe
   dokunurken ya da tanıtımda destek ekranı çıkmaz.
 - İleride çok nazik, tek seferlik bir hatırlatma düşünülebilir. Örneğin 50. kayıttan sonra
@@ -159,7 +159,12 @@ Bu küçük bir özellik. `CLAUDE.md` kural 6'ya uy: tören yok, gereğinden faz
 `StoreKitSupportPurchasing` (`MindropStore`, yalnızca iOS uygulaması bağlar),
 `SupportModel` ve testleri, `AppStore/Mindrop.storekit` ve şemadaki referansı, açılışta
 başlatma ve iade sonrası Kobalt'a dönüş. README "Mindrop Supporter purchase" anlatır.
-Kalan: destek ekranı, Ayarlar satırları, metinler ve çevirileri, Mac kararı.
+**Uygulandı (destek ekranı):** `SupportView`, Ayarlar'da "Destekçi Ol" satırı ve
+"Support" bağlantısının "Yardım" olması, seçicilerin Debug bölümünden destek ekranına
+taşınması, 15 dilde metinler. Ekranın başında ikimizin fotoğrafı ve Mindrop'un eşimle
+birlikte bulunan bir fikirden doğduğunu anlatan metin, "Fatih & Gamze" imzalı. Tema ve
+ikon seçimi satın almadan önce etkin olmayan bir önizleme. Fotoğraf eklendi (`SupporterPhoto`),
+metinler onaylandı, TestFlight kaldırıldı, Mac sonraki sürüme kaldı.
 
 - **Yeni adaptör hedefi `MindropStore` (+ StoreKit):**
   - StoreKit 2 ile ürünü yükler, satın alır, geri yükler.

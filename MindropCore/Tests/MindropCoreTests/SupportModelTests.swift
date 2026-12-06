@@ -158,6 +158,8 @@ struct SupportModelTests {
         await harness.model.restore()
         #expect(harness.model.restoreFoundNothing)
         #expect(!harness.model.isSupporter)
+        harness.model.dismissRestoreResult()
+        #expect(!harness.model.restoreFoundNothing)
 
         harness.store.restoreFinds(true)
         await harness.model.restore()

@@ -54,6 +54,20 @@ private extension MindropSession {
 }
 #endif
 
+#if os(iOS) && DEBUG
+/// A store that says this person is a supporter, for reviewing the support screen and the
+/// perks without Xcode's StoreKit testing: launch with `--supporter-demo`.
+private struct SupporterDemoStore: SupportPurchasing {
+    func product() async throws -> SupportProduct? {
+        SupportProduct(id: StoreKitSupportPurchasing.productID, displayName: "Mindrop Supporter", displayPrice: "$4.99")
+    }
+    func purchase() async throws -> SupportPurchaseOutcome { .purchased }
+    func restore() async throws {}
+    func isSupporter() async -> Bool { true }
+    func supporterChanges() -> AsyncStream<Bool> { AsyncStream { _ in } }
+}
+#endif
+
 @main
 struct MindropApp: App {
     #if os(iOS)
@@ -62,11 +76,18 @@ struct MindropApp: App {
     /// Mindrop Supporter. Kept here, not in the session: started with the first screen so
     /// a refund or an approved Ask to Buy is heard while the app runs.
     @State private var support = SupportModel(
-        store: StoreKitSupportPurchasing(),
+        store: Self.supportStore,
         icon: AppIcon(alternateIconName: UIApplication.shared.alternateIconName),
         setIcon: { try await UIApplication.shared.setAlternateIconName($0.alternateIconName) },
         themeChanged: { WidgetCenter.shared.reloadTimelines(ofKind: StackWidgetSnapshot.homeScreenKind) }
     )
+
+    private static var supportStore: any SupportPurchasing {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--supporter-demo") { return SupporterDemoStore() }
+        #endif
+        return StoreKitSupportPurchasing()
+    }
     #else
     @NSApplicationDelegateAdaptor(MacServices.self) private var appDelegate
     @State private var session = MindropSession.shared
@@ -98,6 +119,7 @@ struct MindropApp: App {
         #else
         WindowGroup {
             RootView(session: session)
+                .environment(support)
                 .task { await support.start() }
         }
         #endif

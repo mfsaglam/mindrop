@@ -30,7 +30,13 @@ struct AppIconTests {
         let package = root.appending(path: "Mindrop/Resources/\(name).icon")
         #expect(FileManager.default.fileExists(atPath: package.appending(path: "icon.json").path))
         #expect(FileManager.default.fileExists(atPath: package.appending(path: "Assets/01-search-mark.svg").path))
+        // Xcode writes the setting as a list or as one space-separated string; either way
+        // it runs up to the next setting, the primary icon's name.
         let project = try String(contentsOf: root.appending(path: "Mindrop.xcodeproj/project.xcproj"), encoding: .utf8)
-        #expect(project.contains("\"\(name)\""))
+        let setting = try #require(project.firstRange(of: "\"ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES\""))
+        let end = try #require(project.firstRange(of: "\"ASSETCATALOG_COMPILER_APPICON_NAME\""))
+        let listed = project[setting.upperBound..<end.lowerBound]
+            .split { !$0.isLetter && !$0.isNumber && $0 != "_" }
+        #expect(listed.contains(Substring(name)))
     }
 }

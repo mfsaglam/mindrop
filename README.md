@@ -1131,8 +1131,8 @@ system's appearance, so each theme also has a light widget background.
 
 - **Off until Mindrop Supporter ships.** `SupporterPerks.isEnabled` is `false` in release
   builds, TestFlight included: everyone sees Cobalt, whatever was chosen, and there is no
-  icon to choose. Debug builds turn it on, and Settings' Debug section has Theme and App
-  Icon pickers for reviewing them.
+  icon to choose. Debug builds turn it on: Settings shows Become a Supporter, where a
+  supporter picks both (see "Mindrop Supporter purchase").
 - **`MindropTheme`** (package, Foundation only) holds the palettes as sRGB values and
   `ThemeSetting`: the choice, kept in the widget's App Group defaults
   (`group.mfsaglam.Mindrop.widget`, key `theme`) so the widget reads it too, and the rule
@@ -1162,8 +1162,23 @@ system's appearance, so each theme also has a light widget background.
 ## Mindrop Supporter purchase
 
 The purchase behind the themes and icons: one non-consumable,
-`mfsaglam.Mindrop.plus`, shared with Family Sharing. Nothing free becomes paid. The
-screen that sells it is not built yet; the plumbing is.
+`mfsaglam.Mindrop.plus`, shared with Family Sharing. Nothing free becomes paid, and
+Mindrop never opens the screen by itself.
+
+- **The screen.** Settings › Become a Supporter (Mindrop Supporter once bought) opens
+  `SupportView` (`Mindrop/Features/Support`), on iPhone and iPad, while
+  `SupporterPerks.isEnabled` is on. A photo of the two of us and how Mindrop began, signed
+  "Fatih & Gamze", then the theme and icon choices, then the price on the purchase button
+  with "one-time, shared with your family" under it, and Restore Purchase. Before buying,
+  the choices are a preview: each says what it gives, and a tap does nothing (taps are
+  blocked rather than `disabled`, whose dimming would hide the colours). A supporter sees
+  a thank-you card above them, and they work. The photo is the `SupporterPhoto` image in the asset
+  catalog, a square crop around the two of us at 396 px (a 132 pt circle at 3x). The icon previews are
+  `IconPreview<Name>` images exported from each `.icon` package with Icon Composer's
+  `ictool` (`--platform iOS --rendition Default --width 64 --height 64 --scale 3`); export
+  again after changing an icon.
+- **Help, not Support.** The website's help link in Settings is called Help, so it is not
+  confused with supporting Mindrop.
 
 - **`SupportPurchasing`** (port, `MindropCore`): the product and its local price, buy,
   restore, whether this person is a supporter, and a stream of changes made outside a
@@ -1181,10 +1196,14 @@ screen that sells it is not built yet; the plumbing is.
   and the widget reloads; the icon stays, since changing it would show a system alert the
   user did not ask for. Someone who never bought is left alone.
 - **Wiring.** `MindropApp` owns the model on iOS and starts it with the first screen. The
-  Mac app does not link StoreKit yet: whether it sells the purchase is still open.
+  Mac app has none of Mindrop Supporter in this release and does not link StoreKit; themes
+  come to the Mac panel in a later one.
 - **Testing locally.** The Mindrop scheme runs with `AppStore/Mindrop.storekit` ($4.99,
   English and Turkish names). In Xcode, Debug › StoreKit › Manage Transactions refunds,
-  approves Ask to Buy and clears purchases.
+  approves Ask to Buy and clears purchases. Without Xcode (a simulator launch from the
+  command line, say), the store cannot be reached; launching a Debug build with
+  `--supporter-demo` makes this person a supporter instead, and launching without it
+  afterwards behaves like a refund.
 
 ## Icon
 

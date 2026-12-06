@@ -137,6 +137,11 @@ public final class SupportModel {
         }
     }
 
+    /// The screen has told the user a restore found nothing.
+    public func dismissRestoreResult() {
+        restoreFoundNothing = false
+    }
+
     // MARK: - Perks
 
     public func chooseTheme(_ theme: Theme) {
