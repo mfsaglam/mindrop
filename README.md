@@ -1203,7 +1203,9 @@ Mindrop never opens the screen by itself.
   approves Ask to Buy and clears purchases. Without Xcode (a simulator launch from the
   command line, say), the store cannot be reached; launching a Debug build with
   `--supporter-demo` makes this person a supporter instead, and launching without it
-  afterwards behaves like a refund.
+  afterwards behaves like a refund. `--supporter-offer` shows the screen before buying,
+  with a $4.99 price; the App Review screenshot (`AppStore/in-app-purchase.md`) is taken
+  with it.
 
 ## Icon
 

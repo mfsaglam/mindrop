@@ -55,15 +55,17 @@ private extension MindropSession {
 #endif
 
 #if os(iOS) && DEBUG
-/// A store that says this person is a supporter, for reviewing the support screen and the
-/// perks without Xcode's StoreKit testing: launch with `--supporter-demo`.
+/// A store for reviewing the support screen and the perks without Xcode's StoreKit testing.
+/// Launch with `--supporter-demo` to be a supporter, or `--supporter-offer` to see the
+/// screen before buying, with its price (the App Review screenshot).
 private struct SupporterDemoStore: SupportPurchasing {
+    var supporter: Bool
     func product() async throws -> SupportProduct? {
         SupportProduct(id: StoreKitSupportPurchasing.productID, displayName: "Mindrop Supporter", displayPrice: "$4.99")
     }
     func purchase() async throws -> SupportPurchaseOutcome { .purchased }
     func restore() async throws {}
-    func isSupporter() async -> Bool { true }
+    func isSupporter() async -> Bool { supporter }
     func supporterChanges() -> AsyncStream<Bool> { AsyncStream { _ in } }
 }
 #endif
@@ -84,7 +86,9 @@ struct MindropApp: App {
 
     private static var supportStore: any SupportPurchasing {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("--supporter-demo") { return SupporterDemoStore() }
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("--supporter-demo") { return SupporterDemoStore(supporter: true) }
+        if arguments.contains("--supporter-offer") { return SupporterDemoStore(supporter: false) }
         #endif
         return StoreKitSupportPurchasing()
     }

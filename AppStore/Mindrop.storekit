@@ -20,12 +20,12 @@
       "internalID" : "6B1C7A53",
       "localizations" : [
         {
-          "description" : "Support Mindrop once, with themes and icons as thanks.",
+          "description" : "Themes and icons as thanks for your support.",
           "displayName" : "Mindrop Supporter",
           "locale" : "en_US"
         },
         {
-          "description" : "Bir kez destekle, teşekkür olarak tema ve ikonlar.",
+          "description" : "Desteğin için teşekkür: tema ve ikonlar.",
           "displayName" : "Mindrop Destekçisi",
           "locale" : "tr"
         }

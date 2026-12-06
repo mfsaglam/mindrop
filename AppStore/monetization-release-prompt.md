@@ -93,6 +93,14 @@ ise olmaz.
 - App Store Small Business Program'a başvurulduğunu kontrol et (komisyon %15). Bu hesap
   tarafında; koddan doğrulanamaz, bana sor.
 
+**Hazırlandı (6 Aralık 2026), App Store Connect'e girilmedi:** `AppStore/in-app-purchase.md`
+formları sırasıyla anlatıyor. İçinde ürün, elle fiyat önerileri (Türkiye ₺149.99 ve sekiz
+ülke daha), 15 dilde ad ve açıklama, inceleme ekran görüntüsü
+(`AppStore/InAppPurchase/review-screenshot.jpg`, Debug'da `--supporter-offer` ile alındı)
+ve cihazda test listesi var. `.storekit` açıklamaları 45 karakter sınırına göre
+kısaltıldı. Fiyat onaylandı (6 Aralık 2026): $4.99 ve önerilen elle fiyatlar. Small
+Business Program'a kayıt hâlâ yanıt bekliyor.
+
 ## Kullanıcı destek seçeneğini nerede görür
 
 - **Ayarlar'da her zaman görünen bir "Destekçi Ol" satırı.** Satın alma, faydaların kısa
