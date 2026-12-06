@@ -419,7 +419,8 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   `context.displaySize` for that family to the App Group, and the preview reads it when
   Mindrop becomes active. Sizes vary by iPhone (a large widget is 349.67 × 365 on iPhone 17,
   366.67 × 382 on iPhone Air) and Apple publishes no table for the newer ones. A size not
-  drawn yet is estimated from the width of one that was, else from a 6.3-inch iPhone's.
+  drawn yet is estimated from the width of one that was (large and extra large also share a
+  height), else from a 6.3-inch iPhone's.
 - **The preview has no background**: only the grid's lines, the text and a thin
   light-cobalt frame, as the widget looks on a clear or tinted Home Screen. A line-drawn
   grid among filled folders and cards stands apart without a colour of its own (a

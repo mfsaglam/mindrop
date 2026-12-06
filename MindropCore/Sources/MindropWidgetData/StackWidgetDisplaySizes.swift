@@ -75,9 +75,11 @@ public struct StackWidgetDisplaySizes: Codable, Equatable, Sendable {
     private func estimate(_ size: StackWidgetSize, available: Double) -> Size {
         let columns = Double(size.columnCount)
         let room = (available - Self.gap * (columns - 1)) / columns
-        let column = min(room, knownColumn ?? Self.estimatedColumn)
+        let known = knownColumn ?? Self.estimatedColumn
+        let column = min(room, known)
         let side = (column - Self.gap) / 2
-        let tall = side * 2 + Self.largeExtra
+        // Large and extra large share a height, which an iPad keeps square.
+        let tall = knownTall.map { $0 * column / known } ?? side * 2 + Self.largeExtra
         switch size {
         case .small: return Size(width: side, height: side)
         case .medium: return Size(width: column, height: side)
@@ -92,5 +94,10 @@ public struct StackWidgetDisplaySizes: Codable, Equatable, Sendable {
         if let size = sizes[.extraLarge] { return (size.width - Self.gap) / 2 }
         if let size = sizes[.small] { return size.width * 2 + Self.gap }
         return nil
+    }
+
+    /// A large or extra-large widget's height, from whichever of the two is recorded.
+    private var knownTall: Double? {
+        (sizes[.large] ?? sizes[.extraLarge])?.height
     }
 }

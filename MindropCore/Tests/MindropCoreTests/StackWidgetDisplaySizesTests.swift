@@ -46,6 +46,15 @@ struct StackWidgetDisplaySizesTests {
         #expect(size == Size(width: 752, height: 382))
     }
 
+    @Test("Large and extra large share a recorded height, as on an iPad's square large widget")
+    func tallSizesShareHeight() {
+        let iPad = Sizes().recording(.large, width: 342, height: 342)
+        #expect(iPad.frame(for: .extraLarge, available: 1000) == Size(width: 708, height: 342))
+        let fromExtraLarge = Sizes().recording(.extraLarge, width: 708, height: 342)
+        #expect(fromExtraLarge.frame(for: .large, available: 1000) == Size(width: 342, height: 342))
+        #expect(iPad.frame(for: .extraLarge, available: 708) == Size(width: 708, height: 342))
+    }
+
     @Test("An empty measure changes nothing")
     func emptyMeasureIgnored() {
         let sizes = Sizes().recording(.small, width: 170, height: 170)
