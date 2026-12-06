@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mindrop for Mac — App Store screenshots</title>
+<!--
+  Mac App Store screenshots, 2880 × 1800 (16:10). Each <section> is one screenshot, laid
+  out at 1440 × 900 and drawn at 2×. `render.sh` renders them one by one (#1 … #6).
+
+  The app's pieces are drawn as isolated components, never inside a Mac or a window:
+  the capture card, the Spotlight line, the Stack, the options, a locked memory and the
+  shortcut. Their colours, sizes and type follow `Mindrop/App/MenuBar/MenuBarPanelView.swift`
+  point for point (the `.ui` blocks are in points and zoomed up), so update them together.
+-->
+<link rel="stylesheet" href="symbols.css">
+<style>
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../../../docs/assets/bricolage-grotesque.ttf") format("truetype");
+  font-weight: 200 800;
+}
+
+:root {
+  --cobalt: #3456D1;
+  --night: #101522;
+  --night-start: #263554;
+  --row: #25324A;
+  --light-cobalt: #B9CAFF;
+  --folder-accent: #E0E8FF;   /* FolderAccent, dark appearance */
+  --paper: #F7F4EC;
+  --ivory: #FCFAF5;
+  --label: rgba(255, 255, 255, 0.85);
+  --secondary: rgba(255, 255, 255, 0.55);
+  --tertiary: rgba(255, 255, 255, 0.25);
+  --orange: #FF9F0A;
+  --sans: -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; }
+body { width: 2880px; }
+
+/* One screenshot. */
+.shot {
+  zoom: 2;
+  width: 1440px;
+  height: 900px;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 560px 1fr;
+  column-gap: 32px;
+  padding: 0 96px 0 104px;
+  align-items: center;
+}
+.shot.light { background: var(--paper); color: var(--night); }
+.shot.dark { background: linear-gradient(135deg, var(--night-start) 0%, var(--night) 72%); color: var(--ivory); }
+body.single .shot:not(.active) { display: none; }
+
+/* Marketing type: Bricolage Grotesque 700 headline, 400 for the line under it. */
+.copy { align-self: center; padding-bottom: 24px; }
+.copy h1 {
+  margin: 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 700;
+  font-size: 84px;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+.copy h1 span { display: block; white-space: nowrap; }
+.light .copy h1 em { font-style: normal; color: var(--cobalt); }
+.dark .copy h1 em { font-style: normal; color: var(--light-cobalt); }
+.copy p {
+  margin: 32px 0 0;
+  max-width: 470px;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.28;
+  letter-spacing: -0.005em;
+}
+.light .copy p { color: rgba(16, 21, 34, 0.72); }
+.dark .copy p { color: rgba(252, 250, 245, 0.74); }
+
+/* A thin hand-drawn ring around one word. */
+.ring { position: relative; display: inline-block; }
+.ring svg { position: absolute; left: -44px; top: -16px; width: calc(100% + 74px); height: calc(100% + 32px); overflow: visible; }
+
+.stage { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 36px; }
+
+/* ---- App components, in points ---- */
+
+.ui { font-family: var(--sans); color: var(--label); -webkit-font-smoothing: antialiased; }
+/* The panel's own surface: #101522, 14 pt corners, a 1 pt light edge. */
+.surface {
+  width: 360px;
+  padding: 12px;
+  background: var(--night);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 14px;
+}
+.light .surface { box-shadow: 0 18px 40px rgba(16, 21, 34, 0.22), 0 2px 6px rgba(16, 21, 34, 0.12); }
+.dark .surface { box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45); }
+
+.symbol {
+  display: inline-block;
+  background: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  flex: none;
+}
+
+/* Capture card */
+.card {
+  padding: 12px;
+  background: rgba(37, 50, 74, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.card.focused { border-color: var(--cobalt); }
+.card-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--secondary); }
+.field { display: flex; flex-direction: column; gap: 2px; }
+.keyword { font-size: 14px; color: #fff; line-height: 17px; }
+.value { font-size: 16px; font-weight: 600; color: #fff; line-height: 20px; }
+.caret { display: inline-block; width: 1.5px; height: 18px; margin-left: 1px; vertical-align: -3px; background: #fff; }
+.divider { height: 1px; background: rgba(224, 232, 255, 0.22); }
+.card-foot { display: flex; justify-content: flex-end; align-items: center; }
+.primary {
+  display: inline-flex; gap: 6px; align-items: center;
+  padding: 5px 12px; border-radius: 999px;
+  background: var(--cobalt); color: #fff;
+  font-size: 12px; font-weight: 600; line-height: 15px;
+}
+.primary .key { opacity: 0.8; }
+
+/* Spotlight line */
+.spotlight { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.25); }
+.mark { flex: none; width: 28px; height: 28px; border-radius: 7px; background: var(--cobalt); display: flex; align-items: center; justify-content: center; }
+.mark svg { width: 70%; height: 70%; }
+.spot-line { font-size: 13px; font-weight: 600; line-height: 16px; color: var(--label); white-space: nowrap; }
+.spot-hint { font-size: 11px; line-height: 14px; color: var(--secondary); white-space: nowrap; margin-top: 1px; }
+
+/* Stack */
+.stack-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 10px 4px; }
+.stack-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--folder-accent); }
+.stack-keys { font-size: 11px; color: var(--secondary); }
+.rows { display: flex; flex-direction: column; gap: 2px; }
+.row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; }
+.row.selected { background: var(--row); }
+.index { flex: none; width: 22px; height: 22px; border-radius: 6px; background: var(--row); color: var(--secondary); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.row-keyword { font-size: 12px; line-height: 15px; color: var(--secondary); white-space: nowrap; }
+.row-value { font-size: 15px; line-height: 19px; font-weight: 600; color: var(--label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mono { font-family: var(--mono); }
+.copied { flex: none; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--folder-accent); }
+.copied .symbol { width: 12px; height: 11px; }
+.badge { flex: none; display: flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 159, 10, 0.16); color: var(--orange); font-size: 11px; font-weight: 600; }
+.badge .symbol { width: 11px; height: 11px; }
+
+/* Options */
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
+.chip { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 8px; background: var(--row); color: var(--label); line-height: 15px; }
+.chip .spacer { flex: 1; min-width: 4px; }
+.chip .chosen { color: var(--folder-accent); }
+.chip .s-chevrons { width: 6px; height: 9px; color: var(--secondary); margin-left: 2px; }
+.switch { flex: none; width: 26px; height: 15px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); position: relative; margin-left: 4px; }
+.switch::after { content: ""; position: absolute; top: 1.5px; left: 1.5px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.4); }
+.switch.on { background: var(--cobalt); }
+.switch.on::after { left: 12.5px; }
+
+/* A memory opened from Spotlight */
+.opened { padding: 12px; border-radius: 12px; background: var(--row); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.opened-head { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--secondary); }
+.opened-head .s-xmark { width: 10px; height: 10px; color: var(--secondary); }
+.bordered { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 6px; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.12); font-size: 11px; color: var(--label); line-height: 14px; }
+.bordered .s-lock-open { width: 12px; height: 11px; }
+
+/* The shortcut, as the introduction shows it */
+.shortcut-box { padding: 12px; border-radius: 12px; background: rgba(37, 50, 74, 0.55); display: flex; flex-direction: column; gap: 8px; }
+.shortcut-box .lead { font-size: 12px; color: var(--label); }
+.keys { display: flex; gap: 6px; align-items: center; }
+.keycap { min-width: 28px; height: 28px; padding: 0 4px; border-radius: 7px; background: var(--row); border: 1px solid rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--label); }
+.keys .link { margin-left: auto; font-size: 13px; color: #419CFF; }
+</style>
+</head>
+<body>
+
+<!-- The QI mark, drawn once and reused. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="qi" viewBox="150 173 720 648">
+      <circle cx="395.52" cy="477.96" r="182.56" fill="none" stroke="#fff" stroke-width="67.2"/>
+      <path d="M529.92 612.36L615.04 697.48" fill="none" stroke="#fff" stroke-width="67.2" stroke-linecap="round"/>
+      <rect x="776.32" y="260.68" width="64.96" height="472.64" rx="24.64" fill="#fff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 1 · Capture now, find later: the whole promise, a capture card and the Spotlight line it becomes. -->
+<section class="shot light" id="s1">
+  <div class="copy">
+    <h1><span>Capture it now.</span><span><em>Find it later.</em></span></h1>
+    <p>Save an idea or a detail under a keyword. Spotlight brings it back when you need it.</p>
+  </div>
+  <div class="stage">
+    <div style="zoom: 1.62; display: flex; flex-direction: column; gap: 22px; align-items: center">
+      <div class="ui surface" style="margin-right: 30px">
+        <div class="card focused">
+          <div class="field"><span class="card-label">Keyword</span><span class="keyword">film recommendation</span></div>
+          <div class="divider"></div>
+          <div class="field"><span class="card-label">Value</span><span class="value">Arrival (2016)<span class="caret"></span></span></div>
+          <div class="card-foot"><span class="primary">Save <span class="key">⌘↩</span></span></div>
+        </div>
+      </div>
+      <div class="ui surface" style="margin-left: 30px">
+        <div class="spotlight">
+          <span class="mark"><svg><use href="#qi"/></svg></span>
+          <div><div class="spot-line">Arrival (2016) · film recommendation</div><div class="spot-hint">Found when you type “film recommendation”</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Capture: one shortcut from any app, then two fields. -->
+<section class="shot dark" id="s2">
+  <div class="copy">
+    <h1><span>Capture it</span><span><em>in a keystroke.</em></span></h1>
+    <p>Press ⌃⌘M in any app. Type a keyword and a value, and it’s saved.</p>
+  </div>
+  <div class="stage">
+    <div style="zoom: 1.62; display: flex; flex-direction: column; gap: 22px; align-items: center">
+      <div class="ui surface" style="margin-right: 30px">
+        <div class="shortcut-box">
+          <span class="lead">Open it from anywhere and start typing:</span>
+          <div class="keys"><span class="keycap">⌃</span><span class="keycap">⌘</span><span class="keycap">M</span><span class="link">Change</span></div>
+        </div>
+      </div>
+      <div class="ui surface" style="margin-left: 30px">
+        <div class="card focused">
+          <div class="field"><span class="card-label">Keyword</span><span class="keyword">gate</span></div>
+          <div class="divider"></div>
+          <div class="field"><span class="card-label">Value</span><span class="value">C24<span class="caret"></span></span></div>
+          <div class="card-foot"><span class="primary">Save <span class="key">⌘↩</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Find: Spotlight lines for an info, an idea and a how-to. -->
+<section class="shot light" id="s3">
+  <div class="copy">
+    <h1><span>Find it in</span><span><em class="ring">Spotlight.<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M8 22 C 6 8, 40 3, 62 4 S 98 10, 96 22 S 70 38, 44 37 S 2 32, 10 16" fill="none" stroke="#3456D1" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></em></span></h1>
+    <p>Type the keyword you chose. What you saved is right there.</p>
+  </div>
+  <div class="stage">
+    <div style="zoom: 1.62; display: flex; flex-direction: column; gap: 16px; align-items: center">
+      <div class="ui surface" style="margin-right: 30px">
+        <div class="spotlight">
+          <span class="mark"><svg><use href="#qi"/></svg></span>
+          <div><div class="spot-line">C24 · gate</div><div class="spot-hint">Found when you type “gate”</div></div>
+        </div>
+      </div>
+      <div class="ui surface">
+        <div class="spotlight">
+          <span class="mark"><svg><use href="#qi"/></svg></span>
+          <div><div class="spot-line">Arrival (2016) · film recommendation</div><div class="spot-hint">Found when you type “film recommendation”</div></div>
+        </div>
+      </div>
+      <div class="ui surface" style="margin-left: 30px">
+        <div class="spotlight">
+          <span class="mark"><svg><use href="#qi"/></svg></span>
+          <div><div class="spot-line">305XL black · printer ink</div><div class="spot-hint">Found when you type “printer ink”</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · The Stack: what you reach for most, a click from the clipboard. -->
+<section class="shot dark" id="s4">
+  <div class="copy">
+    <h1><span>Keep it</span><span><em>at hand.</em></span></h1>
+    <p>Pin details to your Stack. Copy one with a click or ⌘1–9.</p>
+  </div>
+  <div class="stage">
+    <div class="ui surface" style="zoom: 1.78">
+      <div class="stack-head"><span class="stack-title">Stack · 5</span><span class="stack-keys">⌘1–5</span></div>
+      <div class="rows">
+        <div class="row">
+          <span class="index">1</span>
+          <div class="row-text"><span class="row-keyword">gate</span><span class="row-value mono">C24</span></div>
+          <span class="badge"><span class="symbol s-timer"></span>in 23 hr.</span>
+        </div>
+        <div class="row selected">
+          <span class="index">2</span>
+          <div class="row-text"><span class="row-keyword">seat</span><span class="row-value mono">18A</span></div>
+          <span class="copied"><span class="symbol s-checkmark"></span>Copied</span>
+        </div>
+        <div class="row">
+          <span class="index">3</span>
+          <div class="row-text"><span class="row-keyword">hotel booking</span><span class="row-value mono">Q7M4LX</span></div>
+        </div>
+        <div class="row">
+          <span class="index">4</span>
+          <div class="row-text"><span class="row-keyword">parking</span><span class="row-value">Level B2 blue zone 147</span></div>
+        </div>
+        <div class="row">
+          <span class="index">5</span>
+          <div class="row-text"><span class="row-keyword">printer ink</span><span class="row-value">305XL black</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Options: how long it stays, its category, the Stack. -->
+<section class="shot light" id="s5">
+  <div class="copy">
+    <h1><span>Keep it a day.</span><span><em>Or for good.</em></span></h1>
+    <p>Let a gate number expire tonight and keep a recipe for years. Mindrop can sort it for you.</p>
+  </div>
+  <div class="stage">
+    <div class="ui surface" style="zoom: 1.78">
+      <div class="options">
+        <span class="chip">Category<span class="spacer"></span><span class="chosen">Automatic</span><span class="symbol s-chevrons"></span></span>
+        <span class="chip">Keep<span class="spacer"></span><span class="chosen">1 Day</span><span class="symbol s-chevrons"></span></span>
+        <span class="chip">Sensitive<span class="spacer"></span><span class="switch"></span></span>
+        <span class="chip">Add to Stack<span class="spacer"></span><span class="switch on"></span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · Sensitive: Spotlight shows the keyword and a lock, the value opens with Touch ID. -->
+<section class="shot dark" id="s6">
+  <div class="copy">
+    <h1><span>Private things</span><span><em>stay private.</em></span></h1>
+    <p>Mark a memory Sensitive. Spotlight shows only its keyword; Touch ID shows the rest.</p>
+  </div>
+  <div class="stage">
+    <div style="zoom: 1.62; display: flex; flex-direction: column; gap: 22px; align-items: center">
+      <div class="ui surface" style="margin-right: 30px">
+        <div class="spotlight">
+          <span class="mark"><svg><use href="#qi"/></svg></span>
+          <div><div class="spot-line">door code · 🔒</div><div class="spot-hint">Found when you type “door code”</div></div>
+        </div>
+      </div>
+      <div class="ui surface" style="margin-left: 30px">
+        <div class="opened">
+          <div class="opened-head"><span>door code</span><span class="symbol s-xmark"></span></div>
+          <span class="bordered"><span class="symbol s-lock-open"></span>Show Value</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // #3 renders the third screenshot alone; no fragment shows them all, for review.
+  const n = location.hash.slice(1);
+  if (n) {
+    document.body.classList.add("single");
+    document.getElementById("s" + n).classList.add("active");
+  }
+</script>
+</body>
+</html>

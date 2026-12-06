@@ -1,56 +1,50 @@
 #if os(iOS)
 import MindropWidgetData
 import SwiftUI
+import WidgetKit
 
-/// The two-column grid shared by the Home Screen widgets and the preview in Mindrop.
+extension StackWidgetSize {
+    /// The Home Screen widget's size in `family`; any other family lays out as the medium.
+    init(_ family: WidgetFamily) {
+        switch family {
+        case .systemSmall: self = .small
+        case .systemLarge: self = .large
+        case .systemExtraLarge: self = .extraLarge
+        default: self = .medium
+        }
+    }
+}
+
+/// The mosaic shared by the Home Screen widgets and the Stack preview in Mindrop: each
+/// record takes a third, half or whole row by its value's length (`StackWidgetMosaic`),
+/// so values are read at a glance and long ones are not cut off. Only rows that hold
+/// records are drawn: filling a widget, they share its height by `rowWeights`, so short
+/// values stay compact and long ones get the lines they need, and a lone record is shown
+/// as the small widget shows it.
 struct StackWidgetGrid: View {
     let records: [StackWidgetSnapshot.Record]
     var fillsAvailableHeight = false
+    /// Rows in each column.
     var rowCount = StackWidgetGrid.mediumRowCount
-    var inset: CGFloat = 8
+    /// Columns of rows, read top to bottom, then left to right.
+    var columnCount = 1
+    var inset: CGFloat = 4
+    /// Keeps the keyword under the widget's New Memory button clear of it.
+    var reservesTopTrailingCorner = false
 
-    static let columnCount = 2
-    static let mediumRowCount = 3
-    static let capacity = columnCount * mediumRowCount
+    static let mediumRowCount = 2
+    /// Room the New Memory button takes beside the keyword under it.
+    static let cornerButtonClearance: CGFloat = 34
+
+    static func capacity(rowCount: Int, columnCount: Int = 1) -> Int {
+        StackWidgetMosaic.capacity(rowCount: rowCount * columnCount)
+    }
 
     static var background: LinearGradient {
         LinearGradient(
             colors: [Color(.stackPreviewTop), Color(.stackPreviewBottom)],
             startPoint: .topLeading, endPoint: .bottomTrailing
         )
-    }
-
-    var body: some View {
-        Group {
-            if fillsAvailableHeight {
-                GeometryReader { geometry in
-                    grid(rowHeight: geometry.size.height / CGFloat(rowCount))
-                }
-            } else {
-                grid(rowHeight: nil)
-            }
-        }
-        .padding(inset)
-    }
-
-    private func grid(rowHeight: CGFloat?) -> some View {
-        VStack(spacing: 0) {
-            ForEach(0..<rowCount, id: \.self) { row in
-                HStack(spacing: 0) {
-                    ForEach(0..<Self.columnCount, id: \.self) { column in
-                        cell(at: row * Self.columnCount + column, rowHeight: rowHeight)
-                    }
-                }
-                .overlay(alignment: .top) {
-                    if row > 0 {
-                        Self.divider.frame(height: 1)
-                    }
-                }
-            }
-        }
-        .overlay {
-            Self.divider.frame(width: 1)
-        }
     }
 
     static var divider: some View {
@@ -60,33 +54,220 @@ struct StackWidgetGrid: View {
             .accessibilityHidden(true)
     }
 
-    private func cell(at index: Int, rowHeight: CGFloat?) -> some View {
-        Group {
-            if records.indices.contains(index) {
-                let record = records[index]
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(record.keyword)
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
-                    Text(record.value)
-                        .font(rowHeight == nil ? .headline : .subheadline.weight(.semibold))
-                        .monospacedDigit()
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.85)
+    var body: some View {
+        let mosaic = StackWidgetMosaic(records: records, rowCount: rowCount * columnCount)
+        if mosaic.records.count == 1, let record = mosaic.records.first {
+            StackWidgetSingleRecord(
+                record: record,
+                reservesTopTrailingCorner: reservesTopTrailingCorner,
+                valueLineLimit: fillsAvailableHeight ? nil : 4
+            )
+            .padding(16)
+        } else {
+            let weights = mosaic.rowWeights
+            let columns = stride(from: 0, to: mosaic.rows.count, by: max(rowCount, 1)).map { start in
+                start..<min(start + rowCount, mosaic.rows.count)
+            }
+            HStack(spacing: 0) {
+                ForEach(columns.indices, id: \.self) { column in
+                    if column > 0 {
+                        Self.divider.frame(width: 1)
+                    }
+                    let range = columns[column]
+                    self.column(
+                        Array(mosaic.rows[range]),
+                        weights: Array(weights[range]),
+                        // The button sits over the last column's first row.
+                        reservesCorner: reservesTopTrailingCorner && column == columns.count - 1
+                    )
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: rowHeight == nil)
-                .padding(.horizontal, 10)
-                .padding(.vertical, rowHeight == nil ? 6 : 2)
-                .accessibilityElement(children: .combine)
-            } else {
-                Color.clear.accessibilityHidden(true)
+            }
+            .padding(inset)
+        }
+    }
+
+    @ViewBuilder
+    private func column(_ rows: [[StackWidgetMosaic.Tile]], weights: [Double], reservesCorner: Bool) -> some View {
+        if fillsAvailableHeight {
+            WeightedRows(weights: weights) {
+                ForEach(rows.indices, id: \.self) { index in
+                    row(rows[index], at: index, reservesCorner: reservesCorner)
+                }
+            }
+        } else {
+            VStack(spacing: 0) {
+                ForEach(rows.indices, id: \.self) { index in
+                    row(rows[index], at: index, reservesCorner: reservesCorner)
+                        .frame(minHeight: 64)
+                }
             }
         }
-        .frame(height: rowHeight)
-        .frame(minWidth: 0, maxWidth: .infinity, minHeight: rowHeight == nil ? 54 : nil, alignment: .leading)
+    }
+
+    private func row(_ tiles: [StackWidgetMosaic.Tile], at index: Int, reservesCorner: Bool) -> some View {
+        ProportionalRow(fractions: tiles.map { StackWidgetMosaic.fraction(of: $0, in: tiles) }) {
+            ForEach(tiles.indices, id: \.self) { offset in
+                StackWidgetTile(
+                    tile: tiles[offset],
+                    reservesTopTrailingCorner: reservesCorner && index == 0 && offset == tiles.count - 1,
+                    valueLineLimit: fillsAvailableHeight ? nil : 3
+                )
+                .overlay(alignment: .leading) {
+                    if offset > 0 {
+                        Self.divider.frame(width: 1)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .top) {
+            if index > 0 {
+                Self.divider.frame(height: 1)
+            }
+        }
+    }
+}
+
+/// The Stack's first record on its own, as the small widget shows it: a short value as
+/// large as the space allows, the first line of a long one large and the rest below it.
+struct StackWidgetSingleRecord: View {
+    let record: StackWidgetSnapshot.Record
+    var reservesTopTrailingCorner = false
+    /// Lines a long value may take; none fills whatever height it is given.
+    var valueLineLimit: Int? = nil
+
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    var body: some View {
+        let lines = record.value.split(maxSplits: 1, whereSeparator: \.isNewline)
+        let firstLine = lines.first.map(String.init) ?? record.value
+        let width = StackWidgetMosaic.Width(value: firstLine)
+        VStack(alignment: .leading, spacing: 4) {
+            if !record.keyword.isEmpty {
+                Text(record.keyword)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(renderingMode == .fullColor ? Color(.stackWidgetAccent) : .secondary)
+                    .lineLimit(2)
+                    .padding(.trailing, reservesTopTrailingCorner ? StackWidgetGrid.cornerButtonClearance : 0)
+            }
+            Spacer(minLength: 0)
+            Text(firstLine)
+                .font(Self.valueFont(width))
+                .monospacedDigit()
+                .lineLimit(width == .full ? valueLineLimit : 1)
+                .minimumScaleFactor(width == .full ? 0.8 : 0.5)
+            if lines.count > 1 {
+                Text(String(lines[1]))
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .lineLimit(valueLineLimit)
+                    .minimumScaleFactor(0.85)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private static func valueFont(_ width: StackWidgetMosaic.Width) -> Font {
+        switch width {
+        case .third: .system(size: 60, weight: .bold)
+        case .half: .system(size: 40, weight: .bold)
+        case .full: .title2.bold()
+        }
+    }
+}
+
+/// One record of the mosaic: a small keyword above a value sized by the tile's width.
+private struct StackWidgetTile: View {
+    let tile: StackWidgetMosaic.Tile
+    var reservesTopTrailingCorner = false
+    /// Lines a whole-row value may take; none fills whatever height the row is given.
+    var valueLineLimit: Int?
+
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if !tile.record.keyword.isEmpty {
+                Text(tile.record.keyword)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(renderingMode == .fullColor ? Color(.stackWidgetAccent) : .secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                    .padding(.trailing, reservesTopTrailingCorner ? StackWidgetGrid.cornerButtonClearance : 0)
+            }
+            Spacer(minLength: 0)
+            Text(tile.record.value)
+                .font(valueFont)
+                .monospacedDigit()
+                .lineLimit(tile.width == .full ? valueLineLimit : 1)
+                .minimumScaleFactor(tile.width == .full ? 0.8 : 0.5)
+        }
+        .multilineTextAlignment(.leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var valueFont: Font {
+        switch tile.width {
+        case .third: .largeTitle.bold()
+        case .half: .title.bold()
+        case .full: .title3.bold()
+        }
+    }
+}
+
+/// Lays its subviews out side by side, each at its share of the width and all at the
+/// height of the tallest.
+struct ProportionalRow: Layout {
+    let fractions: [Double]
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? subviews.reduce(0) { $0 + $1.sizeThatFits(.unspecified).width }
+        let height = proposal.height ?? zip(subviews, fractions).map { subview, fraction in
+            subview.sizeThatFits(ProposedViewSize(width: width * fraction, height: nil)).height
+        }.max() ?? 0
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        for (subview, fraction) in zip(subviews, fractions) {
+            let width = bounds.width * fraction
+            subview.place(
+                at: CGPoint(x: x, y: bounds.minY),
+                proposal: ProposedViewSize(width: width, height: bounds.height)
+            )
+            x += width
+        }
+    }
+}
+/// Stacks its subviews to fill the height it is given, each taking its weight's share.
+private struct WeightedRows: Layout {
+    let weights: [Double]
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let height = proposal.height ?? subviews.reduce(0) {
+            $0 + $1.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+        }
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let total = weights.prefix(subviews.count).reduce(0, +)
+        guard total > 0 else { return }
+        var y = bounds.minY
+        for (subview, weight) in zip(subviews, weights) {
+            let height = bounds.height * weight / total
+            subview.place(
+                at: CGPoint(x: bounds.minX, y: y),
+                proposal: ProposedViewSize(width: bounds.width, height: height)
+            )
+            y += height
+        }
     }
 }
 #endif

@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mindrop-tmdb",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": true,
+
+  // Film and TV titles people save pass through this Worker. Invocation logs are off:
+  // they record each request as "<method> <URL>", the title in the query included.
+  // Traces stay off too: they cannot leave query strings out. The Worker's own logs
+  // carry a route's kind and a status, never a title.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false, "head_sampling_rate": 1 },
+    "traces": { "enabled": false }
+  },
+
+  // Approximate and per Cloudflare location, keyed by the client's address: there is no
+  // account to key on. 300 a minute covers a large library's first lookup.
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 300, "period": 60 }
+    }
+  ]
+
+  // The TMDB token is a secret, never set here: npx wrangler secret put TMDB_TOKEN
+}

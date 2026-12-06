@@ -21,14 +21,11 @@ struct MemoryStackView: View {
     @State private var changeFailed = false
     #if os(iOS)
     @State private var editMode: EditMode = .inactive
+    @AppStorage(StackWidgetPreview.chosenSizeKey) private var chosenSize: StackWidgetSize?
+    @State private var installedSizes: Set<StackWidgetSize> = []
 
     private var usesDuoToolbar: Bool {
         isSplitColumn && UIDevice.current.userInterfaceIdiom == .phone
-    }
-
-    /// How the Home Screen widget will look, above the list on iPad.
-    private var showsWidgetPreview: Bool {
-        isSplitColumn && UIDevice.current.userInterfaceIdiom == .pad
     }
     #endif
 
@@ -111,20 +108,24 @@ struct MemoryStackView: View {
         #if os(macOS)
         List(selection: selection) { rows(memories) }
         #else
+        let records = memories.map(StackWidgetSnapshot.Record.init(memory:))
+        let size = StackWidgetSize.preview(chosen: chosenSize, installed: installedSizes, records: records)
+        let shown = Set(size.shownIndices(of: records))
+        let faded = Set(memories.indices.filter { !shown.contains($0) }.map { memories[$0].id })
         List {
-            if showsWidgetPreview, !memories.isEmpty {
-                // iPhone shows this on its library screen; iPad has no such screen.
-                StackWidgetPreview(memories: memories)
-                    .frame(maxWidth: 420, alignment: .leading)
-                    .padding(.bottom, 8)
-                    .accessibilityHidden(true)
+            if !memories.isEmpty {
+                // The Stack as the widget shows it, at a size the person can change; the
+                // cards below it are where it is edited.
+                widgetPreview(memories: memories, records: records, size: size, fadesSome: !faded.isEmpty)
                     .moveDisabled(true)
-                    .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+                    .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 11, trailing: 16))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             }
-            rows(memories)
+            rows(memories, faded: faded)
         }
+            .animation(.smooth, value: faded)
+            .readsInstalledStackWidgets($installedSizes)
             .listStyle(.plain)
             .modifier(FolderPullScrollFeedback(
                 feedback: pullFeedback,
@@ -136,9 +137,42 @@ struct MemoryStackView: View {
         #endif
     }
 
-    private func rows(_ memories: [Memory]) -> some View {
+    #if os(iOS)
+    private func widgetPreview(
+        memories: [Memory], records: [StackWidgetSnapshot.Record], size: StackWidgetSize, fadesSome: Bool
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Picker("Widget Size", selection: Binding {
+                size
+            } set: { picked in
+                chosenSize = StackWidgetSize.choice(picking: picked, installed: installedSizes, records: records)
+            }) {
+                ForEach(StackWidgetSize.offered, id: \.self) { size in
+                    Text(size.title).tag(size)
+                }
+            }
+            .pickerStyle(.segmented)
+
+            StackWidgetPreview(memories: memories, size: size)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 2) {
+                StackWidgetSizeNoteText(note: StackWidgetSize.note(for: size, installed: installedSizes, records: records))
+                if fadesSome {
+                    Text("Faded memories don’t fit in this size.")
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 4)
+        }
+    }
+    #endif
+
+    private func rows(_ memories: [Memory], faded: Set<UUID> = []) -> some View {
         ForEach(Array(memories.enumerated()), id: \.element.id) { index, memory in
             row(for: memory, index: index, count: memories.count)
+                .fadedOutOfWidget(faded.contains(memory.id))
         }
         .onMove { offsets, destination in
             var order = memories.map(\.id)
@@ -158,31 +192,39 @@ struct MemoryStackView: View {
         }
         .tag(memory.id)
         #else
-        Menu {
-            actions(for: memory, index: index, count: count)
-        } label: {
-            HStack(spacing: 12) {
-                StackMemoryLabel(memory: memory)
-                Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .frame(minHeight: 60)
-            .memoryCellSurface()
-        } primaryAction: {
+        // A context menu, not a Menu: holding still shows the actions, and moving the
+        // finger picks the memory up for the List's onMove, without Edit.
+        // The folder's card, a whole row wide: the Stack keeps one order, which a mosaic
+        // filling its gaps would scramble. Its memories are never sensitive, so the value
+        // always shows and the copy button is always there.
+        Button {
             openMemory(memory.id)
+        } label: {
+            MemoryCard(
+                memory: memory,
+                width: MemoryCard.mosaicWidth(for: memory, showsArtwork: false, canShow: true),
+                reservesCorner: true,
+                spansRow: true
+            )
         }
         .buttonStyle(.plain)
+        .overlay(alignment: .topTrailing) {
+            MemoryCardCopyButton(memory: memory)
+        }
+        // Lift the card, not the whole List row.
+        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
+        .contextMenu {
+            actions(for: memory, index: index, count: count)
+        }
+        .accessibilityAction(named: Text("Copy")) { Clipboard.copy(memory) }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button("Remove from Stack", systemImage: "minus.circle") {
                 remove(memory.id)
             }
             .tint(.red)
         }
-        .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+        // The folder grid's spacing between cards.
+        .listRowInsets(EdgeInsets(top: CardGridMetrics.spacing / 2, leading: 16, bottom: CardGridMetrics.spacing / 2, trailing: 16))
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
         #endif
@@ -190,6 +232,8 @@ struct MemoryStackView: View {
 
     @ViewBuilder
     private func actions(for memory: Memory, index: Int, count: Int) -> some View {
+        // First, as in a folder card's menu.
+        Button("Copy", systemImage: "document.on.document") { Clipboard.copy(memory) }
         if index > 0 {
             Button("Move Up", systemImage: "arrow.up") { move(memory.id, by: -1) }
         }
@@ -318,10 +362,12 @@ private struct StackMemoryLabel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(memory.keyword)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            if memory.hasKeyword {
+                Text(memory.keyword)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
             Text(memory.value)
                 .font(.headline)
                 .lineLimit(2)
@@ -331,22 +377,132 @@ private struct StackMemoryLabel: View {
     }
 }
 
+extension View {
+    /// A memory the widget leaves out at the previewed size: faded, and said so to VoiceOver.
+    @ViewBuilder
+    func fadedOutOfWidget(_ isFaded: Bool) -> some View {
+        if isFaded {
+            opacity(0.4).accessibilityValue(Text("Not in the widget"))
+        } else {
+            self
+        }
+    }
+}
+
 #if os(iOS)
-/// The Stack as the medium Home Screen widget shows it: its first six memories, two by three.
-/// Here rather than beside `StackWidgetGrid`, which the widget extension shares.
+/// The Stack as the Home Screen widget shows it at `size`, drawn at the widget's real size
+/// on this iPhone (`StackWidgetDisplaySizes`, which the widget records), so a value the
+/// widget would cut short is cut short here too. Centred, as the Home Screen centres it.
+/// The library screen and the Stack show it at the same size (`chosenSizeKey`).
 struct StackWidgetPreview: View {
     let memories: [Memory]
+    let size: StackWidgetSize
+
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var displaySizes = StackWidgetDisplaySizes.read(from: StackWidgetDisplaySizes.fileURL)
+
+    /// The size the person picked; none follows the Home Screen and the Stack.
+    static let chosenSizeKey = "stackWidgetPreviewSize"
 
     var body: some View {
-        StackWidgetGrid(records: memories.prefix(StackWidgetGrid.capacity).map(
-            StackWidgetSnapshot.Record.init(memory:)
-        ))
-            .memoryCellSurface()
+        let records = memories.prefix(size.capacity).map(StackWidgetSnapshot.Record.init(memory:))
+        WidgetProportions(size: size, displaySizes: displaySizes) {
+            Group {
+                if size == .small, let record = records.first {
+                    StackWidgetSingleRecord(record: record)
+                        .padding(16)
+                } else {
+                    StackWidgetGrid(
+                        records: records, fillsAvailableHeight: true,
+                        rowCount: size.rowCount, columnCount: size.columnCount
+                    )
+                }
+            }
+            // Clear, drawn in lines: the widget as a clear or tinted Home Screen shows it.
+            // Filled folders and cards around it, a line-drawn grid tells it apart without a
+            // colour of its own. The frame keeps the size readable, which is what it previews.
+            .contentShape(.rect(cornerRadius: CornerRadius.card, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                    .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
+                    .strokeBorder(Color(.stackWidgetAccent).opacity(0.24), lineWidth: 1)
                     .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
+        }
+        .frame(maxWidth: .infinity)
+        .animation(.smooth, value: size)
+        .task(id: scenePhase) {
+            // A widget placed or resized meanwhile has recorded its size.
+            guard scenePhase == .active else { return }
+            displaySizes = StackWidgetDisplaySizes.read(from: StackWidgetDisplaySizes.fileURL)
+        }
+    }
+}
+
+/// Takes the frame of a Home Screen widget of `size`: the size the widget recorded on this
+/// device, else an estimate, never wider than the width offered (`StackWidgetDisplaySizes`).
+private struct WidgetProportions: Layout {
+    let size: StackWidgetSize
+    let displaySizes: StackWidgetDisplaySizes
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let frame = displaySizes.frame(for: size, available: proposal.width ?? .infinity)
+        return CGSize(width: frame.width, height: frame.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        // `bounds` is already the widget's shape, from `sizeThatFits`.
+        for subview in subviews {
+            subview.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+        }
+    }
+}
+
+extension StackWidgetSize {
+    /// The sizes the picker offers here: the extra-large widget is iPad's alone.
+    @MainActor static var offered: [Self] {
+        UIDevice.current.userInterfaceIdiom == .pad ? allCases : phoneSizes
+    }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .small: "Small"
+        case .medium: "Medium"
+        case .large: "Large"
+        case .extraLarge: "Extra Large"
+        }
+    }
+}
+
+private struct StackWidgetSizeNoteText: View {
+    let note: StackWidgetSizeNote
+
+    var body: some View {
+        switch note {
+        case .onHomeScreen: Text("On your Home Screen")
+        case .suggested: Text("Suggested for this Stack")
+        case .suggests(let size): Text("Suggested: \(String(localized: size.title))")
+        }
+    }
+}
+
+extension View {
+    /// Keeps `sizes` to the Stack widgets on the Home Screen, read again whenever Mindrop
+    /// comes back, as a widget may have been added or removed meanwhile.
+    func readsInstalledStackWidgets(_ sizes: Binding<Set<StackWidgetSize>>) -> some View {
+        modifier(InstalledStackWidgetsReader(sizes: sizes))
+    }
+}
+
+private struct InstalledStackWidgetsReader: ViewModifier {
+    @Binding var sizes: Set<StackWidgetSize>
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content.task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            sizes = await InstalledStackWidgets.sizes()
+        }
     }
 }
 #endif

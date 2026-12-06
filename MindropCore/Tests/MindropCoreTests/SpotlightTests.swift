@@ -36,6 +36,16 @@ struct SpotlightMetadataTests {
         }
     }
 
+    @Test("A quick memory is drawn and matched by its value alone, in every placement", arguments: KeywordPlacement.allCases)
+    func quickMemoryShowsValueAlone(placement: KeywordPlacement) {
+        let quick = makeMemory(keyword: "", value: "Parked on level 3")
+        let attributes = SpotlightAttributesFactory.make(for: quick, placement: placement)
+
+        #expect(attributes.displayName == "Parked on level 3")
+        #expect(attributes.textContent == nil)
+        #expect(attributes.keywords.isEmpty)
+    }
+
     @Test("What ships: the keyword on the drawn line, icons and Call, not Directions")
     func shippingOptions() {
         // The only placement Spotlight finds the keyword in, on iOS 26 and 27.

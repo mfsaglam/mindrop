@@ -1,6 +1,7 @@
 # App Store copy
 
 Paste-ready text for App Store Connect, plus the captions that go on the screenshots.
+This file is the iPhone listing; the Mac listing and its screenshots are in [Mac/copy.md](Mac/copy.md).
 Character limits are Apple's; the counts in brackets are what the text below actually uses.
 
 Listing locales at launch: **English (U.S.)** as primary, **Turkish**. Every other language

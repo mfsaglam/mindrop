@@ -7,8 +7,8 @@ import MindropDomain
 /// iPhone. On a device without Apple Intelligence, or with it turned off, every answer
 /// is nil and memories simply stay uncategorised.
 nonisolated struct AppleIntelligenceCategorizer: MemoryCategorizing {
-    /// 3: Media titles and confirmed TMDB matches.
-    let version = 3
+    /// 3: Media titles and confirmed TMDB matches. 4: Ideas.
+    let version = 4
 
     /// Receives every request in Debug builds; nil in Release.
     let log: CategorizationLog?
@@ -36,6 +36,7 @@ nonisolated struct AppleIntelligenceCategorizer: MemoryCategorizing {
         (.vehicle, "licence plates, VINs, tyre sizes, car or bike details"),
         (.link, "web addresses"),
         (.media, "films, television series, books, and named works to watch or read"),
+        (.idea, "ideas, plans and thoughts of your own: things to make, try, start or write someday, gift and business ideas"),
         (.other, "anything else"),
     ]
 
@@ -53,7 +54,10 @@ nonisolated struct AppleIntelligenceCategorizer: MemoryCategorizing {
         - Being made of digits does not make something a code. A social security number is \
         a document, a card number is finance, a date is people, a button pattern is home.
         - The note may be in any language.
-        - A saved film, series, or book title belongs in media. For example, "film önerisi → Dune (2021)", +        "dizi → Fringe", and "okunacak kitap → Kürk Mantolu Madonna" are media.
+        - A saved film, series, or book title belongs in media. For example, "film önerisi → Dune (2021)", \
+        "dizi → Fringe", and "okunacak kitap → Kürk Mantolu Madonna" are media.
+        - A thought or plan of the person's own belongs in idea. For example, "uygulama fikri → \
+        fotoğraftan tarif çıkaran bir uygulama" and "hediye fikri → Deniz'e seramik atölyesi" are ideas.
 
         Reply with exactly one word, which must be one of: \
         \(descriptions.map(\.0.rawValue).joined(separator: ", ")).

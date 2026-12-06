@@ -8,14 +8,15 @@ import Testing
 @MainActor
 struct MenuBarModelTests {
     private final class Pasteboard {
-        var copied: [String] = []
+        var items: [ClipboardItem] = []
+        var copied: [String] { items.map(\.text) }
     }
 
     private func makeModel(now: @escaping @Sendable () -> Date = { Date(timeIntervalSince1970: 1_000) })
         throws -> (MenuBarModel, MemoryRepository, Pasteboard) {
         let (repository, _, _) = try makeRepository(now: now)
         let pasteboard = Pasteboard()
-        let model = MenuBarModel(repository: repository, copy: { pasteboard.copied.append($0) }, now: now)
+        let model = MenuBarModel(repository: repository, copy: { pasteboard.items.append($0) }, now: now)
         return (model, repository, pasteboard)
     }
 
@@ -90,6 +91,34 @@ struct MenuBarModelTests {
         #expect(preview.line.contains("B2 mavi bölge 147"))
     }
 
+    @Test("Details alone save a quick memory, whose Spotlight line is the value")
+    func quickMemory() throws {
+        let (model, repository, _) = try makeModel()
+        model.value = "Parked on B2, blue zone"
+
+        let preview = try #require(model.spotlightPreview)
+        #expect(preview.keyword == nil)
+        #expect(preview.line == "Parked on B2, blue zone")
+
+        let saved = try #require(model.save())
+        #expect(!saved.hasKeyword)
+        #expect(repository.memories == [saved])
+    }
+
+    @Test("Sensitive with no keyword is refused, since Spotlight would show nothing to find")
+    func sensitiveQuickMemoryIsRefused() throws {
+        let (model, repository, _) = try makeModel()
+        model.value = "4821"
+        model.isSensitive = true
+        #expect(model.sensitiveNeedsKeyword)
+        #expect(model.spotlightPreview == nil)
+
+        #expect(model.save() == nil)
+
+        #expect(model.problem == .sensitiveNeedsKeyword)
+        #expect(repository.memories.isEmpty)
+    }
+
     @Test("Escape clears what is being written first, then lets the panel close")
     func escapeClearsThenCloses() throws {
         let (model, _, _) = try makeModel()
@@ -113,11 +142,11 @@ struct MenuBarModelTests {
         #expect(model.selection == 1)
         #expect(model.copySelection())
 
-        #expect(pasteboard.copied == [seat.value])
-        #expect(model.copiedID == seat.id)
-        model.copiedFeedbackEnded(for: gate.id)
-        #expect(model.copiedID == seat.id)
+        #expect(pasteboard.copied == [gate.value])
+        #expect(model.copiedID == gate.id)
         model.copiedFeedbackEnded(for: seat.id)
+        #expect(model.copiedID == gate.id)
+        model.copiedFeedbackEnded(for: gate.id)
         #expect(model.copiedID == nil)
     }
 
@@ -130,6 +159,18 @@ struct MenuBarModelTests {
         model.copy(at: 4)
 
         #expect(pasteboard.copied == ["C24"])
+    }
+
+    @Test("A sensitive memory is copied concealed, to leave the clipboard again")
+    func sensitiveCopy() throws {
+        let (model, repository, pasteboard) = try makeModel()
+        let ssn = try repository.create(keyword: "atlas ssn", value: "123-45-6789", isSensitive: true)
+
+        model.copy(ssn)
+
+        let item = try #require(pasteboard.items.first)
+        #expect(item.isConcealed)
+        #expect(item.expiresAt == Date(timeIntervalSince1970: 1_000).addingTimeInterval(ClipboardItem.sensitiveLifetime))
     }
 
     @Test("A memory opened from Spotlight disappears once it is deleted")

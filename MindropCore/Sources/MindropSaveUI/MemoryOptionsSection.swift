@@ -7,9 +7,9 @@ import SwiftUI
 /// editor and the share sheet's save form, so both offer the same choices in the same
 /// words.
 ///
-/// The footer says what Spotlight will show: the line itself once there is a keyword and
-/// details, and that anyone using this device may see it, next to the switch that prevents
-/// it.
+/// The footer says what Spotlight will show: the line itself once there are details, and
+/// that anyone using this device may see it, next to the switch that prevents it. A
+/// sensitive memory is shown by its keyword alone, so the footer asks for one.
 public struct MemoryOptionsSection: View {
     let keyword: String
     let value: String
@@ -39,15 +39,16 @@ public struct MemoryOptionsSection: View {
         self.sensitiveToggleTint = sensitiveToggleTint
     }
 
-    /// The line Spotlight will show, as it is built for the index. Nil until both fields
-    /// hold something.
+    /// The line Spotlight will show, as it is built for the index. Nil until there are
+    /// details, and while the keyword is too short to save. Without a keyword it is the
+    /// value alone.
     private var spotlightLine: String? {
-        let keyword = MemoryNormalizer.normalizeKeyword(keyword)
-        let value = MemoryNormalizer.normalizeValue(value)
-        guard !keyword.isEmpty, !value.isEmpty else { return nil }
-        let draft = Memory(keyword: keyword, value: value, createdAt: .now, updatedAt: .now)
+        guard let fields = try? MemoryNormalizer.validate(keyword: keyword, value: value) else { return nil }
+        let draft = Memory(keyword: fields.keyword, value: fields.value, createdAt: .now, updatedAt: .now)
         return SpotlightAttributesFactory.make(for: draft).displayName
     }
+
+    private var hasKeyword: Bool { !MemoryNormalizer.normalizeKeyword(keyword).isEmpty }
 
     public var body: some View {
         Section {
@@ -55,7 +56,7 @@ public struct MemoryOptionsSection: View {
                 Label {
                     localized("Sensitive")
                 } icon: {
-                    Image(systemName: "lock.fill")
+                    Image(systemName: "eye.slash.fill")
                 }
             }
             .tint(sensitiveToggleTint)
@@ -75,7 +76,9 @@ public struct MemoryOptionsSection: View {
             }
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
-                if isSensitive {
+                if isSensitive, !hasKeyword {
+                    localized("A sensitive memory needs a keyword: Spotlight shows only the keyword, and Mindrop hides the value until you unlock it.")
+                } else if isSensitive {
                     localized("Spotlight shows only the keyword, and Mindrop hides the value until you unlock it.")
                 } else if let spotlightLine {
                     // The line is user content: interpolated, never looked up.

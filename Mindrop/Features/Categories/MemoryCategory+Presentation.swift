@@ -19,6 +19,7 @@ extension MemoryCategory {
         case .health: "Health"
         case .link: "Links"
         case .media: "Media"
+        case .idea: "Ideas"
         case .other: "Other"
         }
     }
@@ -28,7 +29,7 @@ extension MemoryCategory {
         switch self {
         case .network: "wifi"
         case .account: "key.fill"
-        case .code: "lock.circle.fill"
+        case .code: "number"
         case .finance: "banknote.fill"
         case .contact: "phone.fill"
         case .people: "person.2.fill"
@@ -39,6 +40,7 @@ extension MemoryCategory {
         case .health: "cross.case.fill"
         case .link: "link"
         case .media: "film"
+        case .idea: "lightbulb.fill"
         case .other: "square.grid.2x2.fill"
         }
     }
@@ -63,6 +65,7 @@ extension MemoryCategory {
         case .health: .red
         case .link: .mint
         case .media: .red.mix(with: .purple, by: 0.5)
+        case .idea: .yellow.mix(with: .orange, by: 0.5)
         case .other: .gray
         }
     }

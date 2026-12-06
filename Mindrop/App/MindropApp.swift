@@ -291,7 +291,8 @@ final class MindropSession {
         }
     }
 
-    /// Film and TV titles, when a TMDB connection is configured.
+    /// Film and TV titles, when a TMDB connection is configured. On hold: `TMDBClient.isEnabled`
+    /// is false, so `configured` is nil and this returns without a request.
     private static func lookUpMedia(in repository: MemoryRepository) async {
         guard let catalog = TMDBClient.configured else { return }
         let lookup = MediaLookup(

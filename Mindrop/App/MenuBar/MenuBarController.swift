@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import MindropCore
+import MindropDomain
 import MindropFeatures
 import Observation
 import SwiftUI

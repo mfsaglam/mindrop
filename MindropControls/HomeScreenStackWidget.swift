@@ -1,4 +1,6 @@
+import AppIntents
 import Foundation
+import MindropIntents
 import MindropWidgetData
 import SwiftUI
 import WidgetKit
@@ -17,38 +19,6 @@ struct HomeScreenStackWidget: Widget {
     }
 }
 
-private enum HomeScreenStackLayout {
-    case small, medium, large, extraLarge
-
-    init(_ family: WidgetFamily) {
-        switch family {
-        case .systemSmall: self = .small
-        case .systemLarge: self = .large
-        case .systemExtraLarge: self = .extraLarge
-        default: self = .medium
-        }
-    }
-
-    var featuredCount: Int {
-        switch self {
-        case .small, .large: 1
-        case .medium: 0
-        case .extraLarge: 2
-        }
-    }
-
-    var gridRows: Int {
-        switch self {
-        case .small: 0
-        case .medium: StackWidgetGrid.mediumRowCount
-        case .large: 4
-        case .extraLarge: 5
-        }
-    }
-
-    var capacity: Int { featuredCount + StackWidgetGrid.columnCount * gridRows }
-}
-
 private struct HomeScreenStackEntry: TimelineEntry {
     let date: Date
     let records: [StackWidgetSnapshot.Record]
@@ -56,12 +26,13 @@ private struct HomeScreenStackEntry: TimelineEntry {
 
 private struct HomeScreenStackProvider: TimelineProvider {
     func placeholder(in context: Context) -> HomeScreenStackEntry {
-        HomeScreenStackEntry(date: .now, records: examples(for: HomeScreenStackLayout(context.family)))
+        HomeScreenStackEntry(date: .now, records: examples(for: StackWidgetSize(context.family)))
     }
 
     func getSnapshot(in context: Context, completion: @escaping (HomeScreenStackEntry) -> Void) {
+        recordDisplaySize(context)
         let now = Date.now
-        let layout = HomeScreenStackLayout(context.family)
+        let layout = StackWidgetSize(context.family)
         let records = context.isPreview
             ? examples(for: layout)
             : storedSnapshot().visibleRecords(at: now, capacity: layout.capacity)
@@ -69,7 +40,8 @@ private struct HomeScreenStackProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<HomeScreenStackEntry>) -> Void) {
-        let layout = HomeScreenStackLayout(context.family)
+        recordDisplaySize(context)
+        let layout = StackWidgetSize(context.family)
         let timeline = storedSnapshot().displayTimeline(startingAt: .now, capacity: layout.capacity)
         completion(Timeline(
             entries: timeline.frames.map { HomeScreenStackEntry(date: $0.date, records: $0.records) },
@@ -77,11 +49,23 @@ private struct HomeScreenStackProvider: TimelineProvider {
         ))
     }
 
+    /// Tells Mindrop this device's real size for the family, so the Stack's preview is drawn
+    /// at it. The gallery's previews count: opening it once teaches every size.
+    private func recordDisplaySize(_ context: Context) {
+        let url = StackWidgetDisplaySizes.fileURL
+        let sizes = StackWidgetDisplaySizes.read(from: url)
+        let updated = sizes.recording(
+            StackWidgetSize(context.family),
+            width: context.displaySize.width, height: context.displaySize.height
+        )
+        if updated != sizes { try? updated.write(to: url) }
+    }
+
     private func storedSnapshot() -> StackWidgetSnapshot {
         StackWidgetSnapshot.read(from: StackWidgetSnapshot.fileURL) ?? StackWidgetSnapshot(records: [])
     }
 
-    private func examples(for layout: HomeScreenStackLayout) -> [StackWidgetSnapshot.Record] {
+    private func examples(for layout: StackWidgetSize) -> [StackWidgetSnapshot.Record] {
         typealias Record = StackWidgetSnapshot.Record
         let parking = Record(keyword: String(localized: "Parking"), value: "B2 · 147")
         if layout == .small { return [parking] }
@@ -113,12 +97,12 @@ private struct HomeScreenStackContent: View {
 
     @Environment(\.widgetFamily) private var family
     @Environment(\.widgetContentMargins) private var contentMargins
-    @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
         if let first = records.first {
-            populatedLayout(HomeScreenStackLayout(family), first: first)
+            populatedLayout(StackWidgetSize(family), first: first)
                 .privacySensitive()
+                .overlay(alignment: .topTrailing) { NewMemoryButton() }
         } else {
             VStack(alignment: .leading, spacing: 5) {
                 Label("Stack is Empty", systemImage: "square.stack")
@@ -135,99 +119,46 @@ private struct HomeScreenStackContent: View {
     }
 
     @ViewBuilder
-    private func populatedLayout(_ layout: HomeScreenStackLayout, first: StackWidgetSnapshot.Record) -> some View {
-        switch layout {
-        case .small:
-            ViewThatFits(in: .vertical) {
-                singleRecord(first, keywordFont: .subheadline, valueFont: .title2)
-                    .fixedSize(horizontal: false, vertical: true)
-                singleRecord(first, keywordFont: .caption, valueFont: .subheadline)
-            }
-            .accessibilityElement(children: .combine)
-            .padding(contentMargins)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        case .medium:
-            StackWidgetGrid(records: records, fillsAvailableHeight: true)
-        case .large:
-            GeometryReader { geometry in
-                VStack(spacing: 0) {
-                    featuredRecord(first)
-                        .frame(height: geometry.size.height * 0.36)
-                    StackWidgetGrid.divider.frame(height: 1)
-                    grid(belowFeaturedIn: layout)
+    private func populatedLayout(_ layout: StackWidgetSize, first: StackWidgetSnapshot.Record) -> some View {
+        if layout == .small {
+            StackWidgetSingleRecord(record: first, reservesTopTrailingCorner: true)
+                .padding(contentMargins)
+        } else {
+            StackWidgetGrid(
+                records: records,
+                fillsAvailableHeight: true,
+                rowCount: layout.rowCount,
+                columnCount: layout.columnCount,
+                reservesTopTrailingCorner: true
+            )
+        }
+    }
+}
+
+/// The plus in the widget's top-right corner: it opens Mindrop on a blank editor with Show
+/// in Stack on (`NewStackMemoryIntent`), while the rest of the widget opens the Stack. It
+/// sits over the corner of the first row, whose keyword stops short of it
+/// (`reservesTopTrailingCorner`).
+private struct NewMemoryButton: View {
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    var body: some View {
+        Button(intent: NewStackMemoryIntent()) {
+            Image(systemName: "plus")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(renderingMode == .fullColor ? Color.white : Color.primary)
+                .widgetAccentable()
+                .frame(width: 30, height: 30)
+                .background {
+                    Circle().fill(renderingMode == .fullColor
+                        ? AnyShapeStyle(Color(.stackWidgetButton))
+                        : AnyShapeStyle(.primary.opacity(0.2)))
                 }
-            }
-            .padding(12)
-        case .extraLarge:
-            GeometryReader { geometry in
-                HStack(spacing: 0) {
-                    VStack(spacing: 0) {
-                        featuredRecord(first)
-                            .frame(height: geometry.size.height * 0.6)
-                        StackWidgetGrid.divider.frame(height: 1)
-                        if let second = records.dropFirst().first {
-                            featuredRecord(second, valueFont: .largeTitle)
-                        } else {
-                            Color.clear.accessibilityHidden(true)
-                        }
-                    }
-                    .frame(width: geometry.size.width * 0.38)
-                    StackWidgetGrid.divider.frame(width: 1)
-                    grid(belowFeaturedIn: layout)
-                }
-            }
-            .padding(12)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
         }
-    }
-
-    private func grid(belowFeaturedIn layout: HomeScreenStackLayout) -> some View {
-        StackWidgetGrid(
-            records: Array(records.dropFirst(layout.featuredCount)),
-            fillsAvailableHeight: true,
-            rowCount: layout.gridRows,
-            inset: 0
-        )
-    }
-
-    private func featuredRecord(_ record: StackWidgetSnapshot.Record, valueFont: Font = .title) -> some View {
-        let lines = record.value.split(maxSplits: 1, whereSeparator: \.isNewline)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(record.keyword)
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(renderingMode == .fullColor ? Color(.stackWidgetAccent) : .secondary)
-                .lineLimit(2)
-            Text(lines.first.map(String.init) ?? record.value)
-                .font(valueFont.bold())
-                .monospacedDigit()
-                .lineLimit(lines.count > 1 ? 2 : 4)
-                .minimumScaleFactor(0.7)
-            if lines.count > 1 {
-                Text(String(lines[1]))
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.85)
-            }
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func singleRecord(
-        _ record: StackWidgetSnapshot.Record, keywordFont: Font, valueFont: Font
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(record.keyword)
-                .font(keywordFont.weight(.medium))
-                .foregroundStyle(.secondary)
-                .lineLimit(2)
-            Text(record.value)
-                .font(valueFont.bold())
-                .monospacedDigit()
-                .lineLimit(5)
-                .minimumScaleFactor(0.7)
-        }
+        .buttonStyle(.plain)
+        .padding(3)
+        .accessibilityLabel(Text("New Memory"))
     }
 }

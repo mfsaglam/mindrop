@@ -5,7 +5,6 @@ import SwiftUI
 /// Preferences that only the app reads, so they live in the app's own defaults rather
 /// than the App Group.
 enum Preference {
-    static let groupsByCategory = "groupsByCategory"
     static let syncsWithICloud = "syncsWithICloud"
     static let automaticDriveBackup = "automaticDriveBackup"
     static let automaticDriveBackupDefault = true
@@ -21,7 +20,6 @@ struct SettingsView: View {
     #if os(iOS)
     @Environment(\.dismiss) private var dismiss
     #endif
-    @AppStorage(Preference.groupsByCategory) private var groupsByCategory = true
     @AppStorage(Preference.syncsWithICloud) private var syncsWithICloud = true
     #if os(macOS)
     @State private var opensAtLogin = LaunchAtLogin.isEnabled
@@ -49,13 +47,6 @@ struct SettingsView: View {
                     Text("So the shortcut and iCloud are always ready.")
                 }
                 #endif
-                Section {
-                    Toggle("Group by Category", isOn: $groupsByCategory)
-                        .tint(Color(.brandCobalt))
-                } footer: {
-                    Text("Show memories in sections by category. Turn this off for a single list, most recent first.")
-                }
-
                 Section {
                     Toggle("iCloud Sync", isOn: $syncsWithICloud)
                         .tint(Color(.brandCobalt))

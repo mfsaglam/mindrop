@@ -46,7 +46,7 @@ let package = Package(
             name: "MindropCoreTests",
             dependencies: [
                 "MindropDomain", "MindropCore", "MindropSpotlight", "MindropCloud", "MindropBackup",
-                "MindropFeatures", "MindropWidgetData",
+                "MindropFeatures", "MindropWidgetData", "MindropIntents",
             ]
         ),
     ]

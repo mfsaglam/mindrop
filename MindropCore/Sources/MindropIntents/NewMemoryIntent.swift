@@ -26,6 +26,27 @@ public struct NewMemoryIntent: AppIntent {
     }
 }
 
+/// The plus on the Stack widget: a blank editor with Show in Stack already on, since the
+/// person asked for it from the Stack. Kept out of Shortcuts and Siri, which have New Memory;
+/// it reuses that one's title and description, already translated.
+#if os(iOS)
+public struct NewStackMemoryIntent: AppIntent {
+    public static let title: LocalizedStringResource = "New Memory"
+    public static let description = IntentDescription("Open Mindrop to start a new memory.")
+    public static let isDiscoverable = false
+    /// Always runs in the app, even when started from the widget's extension.
+    public static let openAppWhenRun = true
+
+    public init() {}
+
+    @MainActor
+    public func perform() async throws -> some IntentResult {
+        NewMemoryRequest.shared.request(scanning: false, addingToStack: true)
+        return .result()
+    }
+}
+#endif
+
 /// Opens Mindrop on the camera, to scan a value: a router sticker, a parking ticket, a
 /// Wi-Fi QR code. The editor follows, waiting for the keyword. Behind the Scan control, the
 /// Action button and Siri ("Scan with Mindrop").
@@ -56,13 +77,15 @@ public final class NewMemoryRequest {
     public var isPending = false
     /// The request came from Scan, so the editor opens on the camera.
     public private(set) var scans = false
+    /// The request came from the Stack widget, so Show in Stack starts on.
+    public private(set) var addsToStack = false
     #if os(macOS)
     @ObservationIgnored private var macHandler: (() -> Void)?
     #endif
 
-    private init() {}
+    package init() {}
 
-    public func request(scanning: Bool) {
+    public func request(scanning: Bool, addingToStack: Bool = false) {
         #if os(macOS)
         if let macHandler {
             macHandler()
@@ -70,6 +93,7 @@ public final class NewMemoryRequest {
         }
         #endif
         scans = scanning
+        addsToStack = addingToStack
         isPending = true
     }
 

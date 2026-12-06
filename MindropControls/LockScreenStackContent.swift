@@ -1,14 +1,15 @@
 import MindropWidgetData
 import SwiftUI
-import UIKit
 
+/// The Lock Screen shows values only: the person saved them and knows what they are, and
+/// the room a keyword would take goes to larger values. VoiceOver still reads each keyword.
 struct LockScreenStackContent: View {
     typealias Record = StackWidgetSnapshot.Record
 
     let records: [Record]
     let layout: LockScreenStackLayout
 
-    private let columnSpacing: CGFloat = 8
+    private let columnSpacing: CGFloat = 10
 
     var body: some View {
         Group {
@@ -33,47 +34,82 @@ struct LockScreenStackContent: View {
     @ViewBuilder
     private func arrangement(first: Record) -> some View {
         if records.count == 1 {
-            cell(first, valueSize: 28, keywordSize: 11, valueLines: 2)
+            focus(first)
         } else {
             switch layout {
+            case .automatic:
+                automatic
             case .focus:
-                cell(first, valueSize: 28, keywordSize: 11, valueLines: 2)
+                focus(first)
             case .stacked:
-                VStack(spacing: 4) {
+                VStack(alignment: .leading, spacing: 2) {
                     ForEach(records.indices, id: \.self) { index in
-                        cell(records[index], valueSize: 16)
+                        cell(records[index], valueSize: 24)
                     }
                 }
             case .sideBySide:
-                columns(records.prefix(2), valueSize: 21)
+                columns(records.prefix(2), valueSize: 30)
                     .overlay { separator.frame(width: 1) }
             case .priority:
                 featured(first)
             case .grid:
-                GeometryReader { geometry in
-                    Group {
-                        if fitsGrid(first.value, in: geometry.size.width) {
-                            VStack(spacing: 4) {
-                                columns(records.prefix(2), valueSize: 15)
-                                if records.count > 2 {
-                                    columns(records.dropFirst(2).prefix(2), valueSize: 15)
-                                }
-                            }
-                        } else {
-                            featured(first)
+                if StackWidgetMosaic.Width(value: first.value) == .full {
+                    featured(first)
+                } else {
+                    VStack(spacing: 4) {
+                        columns(records.prefix(2), valueSize: 22)
+                        if records.count > 2 {
+                            columns(records.dropFirst(2).prefix(2), valueSize: 22)
                         }
                     }
-                    .frame(maxHeight: .infinity)
                 }
             }
         }
     }
 
+    /// One row while it shows every record that fits, two rows otherwise (`StackWidgetMosaic`).
+    private var automatic: some View {
+        let rows = StackWidgetMosaic(records: records, rowCount: StackWidgetMosaic.lockScreenRowCount).rows
+        return VStack(alignment: .leading, spacing: 3) {
+            ForEach(rows.indices, id: \.self) { index in
+                if index > 0 {
+                    separator.frame(height: 1)
+                }
+                let size = Self.valueSize(for: rows[index], rowCount: rows.count)
+                HStack(spacing: columnSpacing) {
+                    ForEach(rows[index].indices, id: \.self) { column in
+                        cell(rows[index][column].record, valueSize: size)
+                    }
+                }
+                .frame(maxHeight: .infinity)
+            }
+        }
+    }
+
+    /// The size every value of a row shares: the smallest its widest tile allows.
+    private static func valueSize(for row: [StackWidgetMosaic.Tile], rowCount: Int) -> CGFloat {
+        row.map { tile in
+            switch (rowCount, tile.width) {
+            case (1, .third): 28
+            case (1, .half): 34
+            case (1, .full): 20
+            case (_, .third): 24
+            case (_, .half): 21
+            case (_, .full): 15
+            }
+        }.min() ?? 15
+    }
+
+    private func focus(_ record: Record) -> some View {
+        let isLong = StackWidgetMosaic.Width(value: record.value) == .full
+        return cell(record, valueSize: isLong ? 20 : 40, valueLines: isLong ? 3 : 1)
+    }
+
     private func featured(_ first: Record) -> some View {
         VStack(spacing: 2) {
-            cell(first, valueSize: 21, keywordSize: 10)
+            cell(first, valueSize: 26)
             separator.frame(height: 1)
-            columns(records.dropFirst().prefix(2), valueSize: 14)
+            columns(records.dropFirst().prefix(2), valueSize: 18)
         }
     }
 
@@ -91,35 +127,21 @@ struct LockScreenStackContent: View {
         }
     }
 
-    private func cell(
-        _ record: Record, valueSize: CGFloat, keywordSize: CGFloat = 10, valueLines: Int = 1
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(record.keyword)
-                .font(.system(size: keywordSize, weight: .medium))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-            Text(record.value)
-                .font(.system(size: valueSize, weight: .bold))
-                .monospacedDigit()
-                .lineLimit(valueLines)
-                .minimumScaleFactor(0.8)
-        }
-        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .privacySensitive()
+    private func cell(_ record: Record, valueSize: CGFloat, valueLines: Int = 1) -> some View {
+        Text(record.value)
+            .font(.system(size: valueSize, weight: .bold))
+            .monospacedDigit()
+            .lineLimit(valueLines)
+            .minimumScaleFactor(0.6)
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel(Text(record.keyword.isEmpty ? record.value : record.keyword))
+            .accessibilityValue(Text(record.keyword.isEmpty ? "" : record.value))
+            .privacySensitive()
     }
 
     private var separator: some View {
         Rectangle()
             .fill(.primary.opacity(0.24))
             .accessibilityHidden(true)
-    }
-
-    private func fitsGrid(_ value: String, in width: CGFloat) -> Bool {
-        let font = UIFont.monospacedDigitSystemFont(ofSize: 15 * 0.8, weight: .bold)
-        let columnWidth = (width - columnSpacing) / 2
-        return !value.contains(where: \.isNewline) && value.size(withAttributes: [.font: font]).width <= columnWidth
     }
 }

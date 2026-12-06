@@ -195,6 +195,17 @@ struct MemoryRepositoryTests {
         #expect(indexer.operations.isEmpty)
     }
 
+    @Test("A quick memory is saved, indexed by its value, and found by its words")
+    func quickMemory() async throws {
+        let (repository, store, indexer) = try makeRepository()
+        let memory = try repository.create(keyword: "", value: "Parked on level 3, row F")
+        await repository.indexingTask?.value
+
+        #expect(try store.load() == [memory])
+        #expect(indexer.attributes(of: memory.id)?.displayName == "Parked on level 3, row F")
+        #expect(repository.results(for: "row level") == [memory])
+    }
+
     @Test("An edit with a short keyword leaves the saved memory unchanged")
     func shortKeywordDoesNotOverwrite() async throws {
         let (repository, store, indexer) = try makeRepository()

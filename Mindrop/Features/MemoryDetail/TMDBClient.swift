@@ -17,7 +17,20 @@ nonisolated struct TMDBClient: MediaCatalog {
         self.session = session
     }
 
+    /// Film and TV lookup is on hold: the code stays for a later release, but nothing calls
+    /// TMDB or the proxy while this is false, whatever token or proxy URL is configured, and
+    /// memories matched earlier show no TMDB artwork that is not already in the disk cache.
+    static let isEnabled = false
+
+    private static let imageHost = "image.tmdb.org"
+
+    /// Whether `url` is TMDB artwork, which is not downloaded while lookup is off.
+    static func isArtwork(_ url: URL) -> Bool {
+        url.host() == imageHost
+    }
+
     static let configured: Self? = {
+        guard isEnabled else { return nil }
         let language = Locale.preferredLanguages.first ?? "en-US"
         #if DEBUG
         if let token = ProcessInfo.processInfo.environment["MINDROP_TMDB_READ_TOKEN"]?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -122,7 +135,7 @@ nonisolated struct TMDBClient: MediaCatalog {
 
     private static func imageURL(path: String?, size: String) -> URL? {
         guard let path, path.wholeMatch(of: /\/[0-9A-Za-z_-]+\.(?:jpg|jpeg|png|webp)/) != nil else { return nil }
-        return URL(string: "https://image.tmdb.org/t/p/\(size)\(path)")
+        return URL(string: "https://\(imageHost)/t/p/\(size)\(path)")
     }
 
     private func search(_ title: String, query: String, year: Int?, kind: MemoryMedia.Kind?) async throws -> [Candidate] {

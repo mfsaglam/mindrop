@@ -98,10 +98,12 @@ private struct WatchStackWidgetContent: View {
 
     private func field(_ record: StackWidgetSnapshot.Record, emphasized: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(record.keyword)
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            if !record.keyword.isEmpty {
+                Text(record.keyword)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
             Text(record.value)
                 .font(emphasized ? .title2.bold() : .headline)
                 .monospacedDigit()

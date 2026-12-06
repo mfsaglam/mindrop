@@ -8,7 +8,7 @@ Anahtar kelimeyi ve değeri girip kaydetmek temel akıştır. Kullanıcı klasö
 
 ## Otomatik kategoriler ve klasörler
 
-- **Kategori**, kaydın türünü belirtir. Wi‑Fi, Bağlantılar ve Kodlar gibi kategoriler otomatik belirlenir. **Medya** film, dizi ve kitapları toplar. Kesinleşen TMDB eşleşmeleri otomatik olarak Medya’ya alınır. Elle seçilen kategori korunur.
+- **Kategori**, kaydın türünü belirtir. Wi‑Fi, Bağlantılar ve Kodlar gibi kategoriler otomatik belirlenir. **Medya** film, dizi ve kitapları toplar. Kesinleşen TMDB eşleşmeleri otomatik olarak Medya’ya alınır. Elle seçilen kategori korunur. **Fikirler** kullanıcının kendi düşüncelerini ve planlarını toplar: yapılacak, denenecek ya da yazılacak şeyler, hediye ve iş fikirleri.
 - **Klasör**, kullanıcının kendi bağlamını belirtir. Her kayıt tek bir klasöre aittir. Mindrop başlangıçta Genel klasörünü sağlar. Kullanıcı İş, Aile veya Roma Seyahati gibi klasörler oluşturup kayıtlarını bunlara taşıyabilir.
 - Standart iPhone’da ve iPhone Duo’nun dış ekranında ana ekran klasör listesidir ve klasöre dokunulunca kayıt ızgarası açılır. iPad, Mac ve iPhone Duo’nun geniş iç ekranında klasörler sol kenar çubuğunda, seçili klasörün kayıtları sağ sütunda görünür. İlk açılışta Genel seçilir. Silinmiş kayıt varsa Son Silinenler de listelenir.
 - Kayıtları kategori başlıkları altında göster. iPad ve iPhone Duo’da kayıtlar kart ızgarasında, Mac’te sistem listesinde görünür. Kayıt detayı sağ sütunda açılır ve geri dönünce seçili klasörün kayıtları görünür. Dar iPad penceresinde veya iPhone Duo dış ekrana geçtiğinde düzen tek sütuna iner ve seçili klasör korunur. Örneğin İş klasöründe Wi‑Fi ve Bağlantılar ayrı bölümler olabilir.
@@ -23,7 +23,7 @@ Anahtar kelimeyi ve değeri girip kaydetmek temel akıştır. Kullanıcı klasö
 
 ### Film ve harita detayları
 
-- **Film ve dizi kayıtları.** Başlıkla veya IMDb bağlantısıyla kaydet. Tek bir sonuç, başlık ve yıl ile ya da IMDb kimliğiyle doğrulanırsa eşleşme otomatik uygulanır. Diğer güçlü adaylar detay ekranında onaya sunulur. Eşleşmede önce TMDB’nin yatay görseli, o yüklenemezse afiş kullanılır. Görseller ve yapım bilgileri kayıt tamamlandıktan sonra yüklenir. [TMDB API kullanım koşulları](https://developer.themoviedb.org/docs/faq)
+- **Film ve dizi kayıtları.** Beklemede: TMDB eşleştirmesi şimdilik kapalı, uygulama TMDB’ye görsel dahil istek göndermez. Özellik açıldığında: başlıkla veya IMDb bağlantısıyla kaydet. Tek bir sonuç, başlık ve yıl ile ya da IMDb kimliğiyle doğrulanırsa eşleşme otomatik uygulanır. Diğer güçlü adaylar detay ekranında onaya sunulur. Eşleşmede önce TMDB’nin yatay görseli, o yüklenemezse afiş kullanılır. Görseller ve yapım bilgileri kayıt tamamlandıktan sonra yüklenir. [TMDB API kullanım koşulları](https://developer.themoviedb.org/docs/faq)
 - **Harita bağlantısı.** Google Maps veya Apple Maps paylaşım bağlantısının işaret ettiği yer güvenilir biçimde belirlenebiliyorsa detayda mekân adını, varsa adresini ve işaretli küçük bir harita önizlemesini göster. Asıl bağlantıyı sakla ve **Google Maps’te aç** veya **Apple Haritalar’da aç** eylemi sun. Konumu çözülemeyen bağlantılarda da aynı açma eylemi kullanılabilir. Küçük harita için konum elde edilebilen kayıtlarda iOS’taki MapKit önizlemesini değerlendir. [MapKit harita görüntüleri](https://developer.apple.com/documentation/mapkit/mkmapsnapshotter) · [Apple Maps bağlantıları](https://developer.apple.com/documentation/mapkit/unified-map-urls) · [Google Maps bağlantıları](https://developers.google.com/maps/documentation/urls/get-started)
 
 ## Geçici kayıtlar
@@ -34,7 +34,7 @@ Anahtar kelimeyi ve değeri girip kaydetmek temel akıştır. Kullanıcı klasö
 
 ## Yığın ve widget’lar
 
-**Yığın**, kullanıcının bir süre gözünün önünde tutmak istediği kayıtların sıralı listesidir. iPhone’da Genel’in hemen üstündeki önizlemeden, iPad ve Mac’te kenar çubuğundan açılır. Örneğin `parking` kaydı Seyahat klasöründen ve Yığın’dan açılabilir. iCloud eşitlemesi açıksa Yığın üyeliği ve sırası cihazlar arasında eşitlenir. Üyelik ve sıra ayrı birleştirilir, böylece bir cihazdan çıkarılan kayıt başka cihazdaki sıralama değişikliğiyle geri gelmez.
+**Yığın**, kullanıcının bir süre gözünün önünde tutmak istediği kayıtların sıralı listesidir. iPhone’da ana ekranın en üstündeki Yığın şeridinin başlığından, iPad ve Mac’te kenar çubuğundan açılır. Örneğin `parking` kaydı Seyahat klasöründen ve Yığın’dan açılabilir. iCloud eşitlemesi açıksa Yığın üyeliği ve sırası cihazlar arasında eşitlenir. Üyelik ve sıra ayrı birleştirilir, böylece bir cihazdan çıkarılan kayıt başka cihazdaki sıralama değişikliğiyle geri gelmez.
 
 - **Yığında Göster** seçeneği yeni kayıt formunda ve kayıt detayında yer alır. Yeni seçimler listenin sonuna eklenir.
 - Yığın’a uygun bir kaydın bağlam menüsünde **Yığına Ekle** eylemi **Kopyala**’nın hemen altında yer alır.
@@ -52,31 +52,36 @@ Anahtar kelimeyi ve değeri girip kaydetmek temel akıştır. Kullanıcı klasö
 
 ### Ana Ekran widget’ı ve uygulama önizlemesi
 
-Küçük boy widget, Yığın’daki ilk uygun kaydı gösterir. Anahtar kelime iki, değer beş satıra kadar uzayabilir. Kısa değerler büyük yazıyla görünür. Uzun değerlerde yazı alana göre küçülür.
+Ana Ekran widget’ında değer bir bakışta okunmalı. Bu yüzden orta ve daha büyük boylar kayıtları **mozaik** düzende gösterir: her kayıt, değerinin uzunluğuna göre satırın üçte birini, yarısını ya da tamamını alır. `C24`, `18A` ve `412` gibi 1–4 karakterlik değerler üçte bir hücrede en büyük yazıyla yan yana durur. `EU 42` ve `09:30` gibi 9 karaktere kadar değerler yarım hücreye, daha uzun ve çok satırlı değerler tam satıra yerleşir. Böylece otopark konumu gibi uzun değerler kesilmeden okunur.
 
-Orta boy widget, Yığın’daki ilk altı uygun kaydı iki sütunlu, üç satırlı ızgarada gösterir. Kullanılmayan hücreler boş görünür ve ızgara çizgileri tüm satır ve sütunlar boyunca devam eder. Dolu hücrelerde küçük anahtar kelimenin altında daha büyük değer bulunur. `C24` ve `18A` gibi kısa değerler tek satırda görünür. Otopark konumu gibi uzun değerler iki satıra yayılabilir.
+Satırlar Yığın sırasıyla dolar. Bir satırda boşluk kalırsa sıradaki ilk sığan kayıt o boşluğa geçer. Kalan boşluk satırdaki hücrelere oranla paylaştırılır. Yer bulamayan kayıtlar o boyda gösterilmez. Yalnızca kayıt içeren satırlar çizilir ve widget’ın yüksekliğini paylaşır: kısa değerli satır kompakt kalır, tam satırdaki uzun değer satır sayısı arttıkça daha fazla yükseklik alır ve sığdığı kadar satıra uzar. Yığın’da tek kayıt varsa orta ve büyük boy da küçük boyun tek kayıt görünümünü kullanır; uzun bir değerin tamamı okunabilir. Anahtar kelime küçük ve kobalt, değer büyük ve kalın görünür. Kural, `MindropWidgetData` içindeki `StackWidgetMosaic` türünde tanımlıdır.
 
-Büyük boy widget iPhone ve iPad’de ilk dokuz uygun kaydı gösterir. İlk kayıt üstte tam genişlikte yer alır. Sonraki sekiz kayıt altta iki sütun ve dört satıra yerleşir.
+Küçük boy widget, Yığın’daki ilk uygun kaydı gösterir. Kısa değer widget’ın izin verdiği en büyük yazıyla görünür. Çok satırlı bir değerde ilk satır büyük, devamı daha küçük yazıyla altında yer alır.
 
-Çok büyük boy widget iPad’de ilk on iki uygun kaydı gösterir. İlk iki kayıt solda alt alta öne çıkar. Sonraki on kayıt sağda iki sütun ve beş satıra yerleşir.
+Orta boy widget iki satırlık mozaikte en fazla altı kayıt gösterir. Örneğin `C24`, `18A` ve `412` üst satırda yan yana durur, otopark konumu alt satırın tamamını kullanır.
 
-Öne çıkan kayıtları Yığın sırası belirler. Çok satırlı bir değerde ilk satırı daha büyük göster ve devamına daha küçük yazıyla yer ayır. Tüm boylar dokunulduğunda Mindrop’ta Yığın’ı açar. Yığın boşsa widget, kayıt seçme eylemini gösterir.
+Büyük boy widget iPhone ve iPad’de dört satırlık mozaikte en fazla on iki kayıt gösterir. Çok büyük boy widget iPad’de iki sütunda dörder satır kullanır. Okuma sırası önce sol sütunda yukarıdan aşağıya, sonra sağ sütundadır.
 
-Mindrop ana ekranında **Yığın** başlığı ve şevron, Genel’in hemen üstündeki ızgaranın üzerinde yer alır. Önizleme Yığın ekranını açar. Yığın boşken **Kayıt Seç** düğmesi doğrudan kayıt seçiciyi açar. Önizleme ve orta boy widget aynı ızgara bileşenini kullanır. Uygulamadaki Yığın önizlemesi ve Yığın kayıt satırları düz kobalt yüzeye sahiptir. Widget kendi gradyanını kullanır.
+Tüm boylar dokunulduğunda Mindrop’ta Yığın’ı açar. Yığın boşsa widget, kayıt seçme eylemini gösterir. Yeni kayıt eklemek her an bir dokunuş uzaklıkta olmalı: Yığın’da kayıt varken her boyun sağ üst köşesinde kobalt bir artı düğmesi durur ve Mindrop’u doğrudan Yeni Kayıt ekranıyla açar. Düğme ilk satırın köşesinin üstündedir. Altındaki hücrenin anahtar kelimesi düğmeden önce biter, değerler ve diğer hücreler yerinde kalır. Ana Ekran’da widget’a uzun basınca açılan menü sisteme aittir, uygulama bu menüye eylem ekleyemez.
+
+Mindrop ana ekranında **Yığın** başlığı, sağında kayıt sayısı ve şevronla, widget mozaiğinin ilk satırını gösteren şeridin üzerinde yer alır. Başlık Yığın ekranını, şeritteki bir hücre o kaydı açar. Yığın boşken **Kayıt Seç** düğmesi doğrudan kayıt seçiciyi açar. Şerit widget’larla aynı mozaik kuralını (`StackWidgetMosaic`) kullanır ama yüksekliği metne göredir; widget’ın gerçek boyundaki önizlemesi Yığın ekranındadır ve boyunu orada seçilen boydan, Ana Ekran’daki widget’tan ya da önerilen boydan alır. Ana Ekran’daki widget’ın boyunu ise kullanıcı seçer, widget kendi boyunu değiştiremez. Uygulamadaki Yığın önizlemesi zeminsizdir, sadece çizgiler, yazılar ve ince bir çerçeve; Yığın kayıt satırları düz kobalt yüzeye sahiptir. Widget kendi gradyanını kullanır.
 
 ### Kilit ekranı düzenleri
 
-iPhone’da saatin altındaki dikdörtgen Yığın widget’ı (`accessoryRectangular`) beş düzen sunar. Varsayılan düzen Alt alta’dır. Kullanıcı kilit ekranını özelleştirirken eklenmiş widget’a dokunup **Düzen** alanından seçim yapar. Widget’a normal görünümde dokununca Mindrop’ta Yığın açılır.
+iPhone’da saatin altındaki dikdörtgen Yığın widget’ı (`accessoryRectangular`) altı düzen sunar. Varsayılan düzen Otomatik’tir. Kullanıcı kilit ekranını özelleştirirken eklenmiş widget’a dokunup **Düzen** alanından seçim yapar. Widget’a normal görünümde dokununca Mindrop’ta Yığın açılır.
+
+Kilit ekranında yalnızca değerler görünür, anahtar kelime yazılmaz. Değerleri kullanıcı kendisi kaydettiği için neyin ne olduğunu bilir; anahtar kelimenin alacağı yer daha büyük değerlere kalır. VoiceOver her değeri anahtar kelimesiyle birlikte okur.
 
 | Düzen | Kapasite | Yerleşim |
 | --- | --- | --- |
-| Tek odak | 1 kayıt | Küçük anahtar kelime üstte, en büyük değer altta. Örnek kayıt `Kalkış kapısı` ve `C24`. |
-| Alt alta | 2 kayıt | İki kayıt dikey dizilir. Her değer tam genişliği kullanır. `C24` ile `B2 · Mavi · 147` gibi farklı uzunluktaki değerler aynı anda okunabilir. |
-| Yan yana | 2 kayıt | Eşit iki sütunda anahtar kelimeler değerlerin üstünde yer alır. `C24` ve `18A` gibi kısa değerler için daha büyük yazı kullanılabilir. |
-| Öncelikli | 3 kayıt | Yığın’ın ilk kaydı üstte tam genişlikte ve daha büyük gösterilir. İki kısa kayıt altta yan yana yer alır. |
-| Dörtlü ızgara | En fazla 4 kısa kayıt | İki sütun ve iki satırda kapı, koltuk, oda ve dolap gibi kısa kayıtlar gösterilir. İlk değer bir sütuna sığmazsa üstte tam genişliği kullanır ve altta en fazla iki kayıt gösterilir. |
+| Otomatik | En fazla 6 kayıt | Ana Ekran’daki mozaik kuralıyla en fazla iki satır. Kayıtlar tek satıra sığıyorsa tek satırda büyük yazı kullanılır: `C24` ve `18A` yan yana 34 pt, üç kısa değer 28 pt. Bir uzun değer veya dördüncü kısa değer ikinci satırı açar; iki satırda kısa değerler 24 pt, uzun değer tam genişlikte 15 pt. |
+| Tek odak | 1 kayıt | Tek değer 40 pt. Uzun değer üç satıra kadar uzar. Örnek değer `C24`. |
+| Alt alta | 2 kayıt | İki değer dikey dizilir ve tam genişliği kullanır. `C24` ile `B2 · Mavi · 147` gibi farklı uzunluktaki değerler aynı anda okunabilir. |
+| Yan yana | 2 kayıt | Eşit iki sütunda `C24` ve `18A` gibi kısa değerler büyük yazıyla durur. |
+| Öncelikli | 3 kayıt | Yığın’ın ilk değeri üstte tam genişlikte ve daha büyük gösterilir. İki kısa değer altta yan yana yer alır. |
+| Dörtlü ızgara | En fazla 4 kısa kayıt | İki sütun ve iki satırda kapı, koltuk, oda ve dolap gibi kısa değerler gösterilir. İlk değer 9 karakterden uzunsa üstte tam genişliği kullanır ve altta en fazla iki değer gösterilir. |
 
-Her düzende anahtar kelime ve değer birlikte okunabilmeli. Kapasiteyi kısa kodlar ve daha uzun değerlerle birlikte değerlendir. Taslaktaki `#263554` → `#101522` gradient’i duvar kâğıdını temsil eder. Widget, kilit ekranının sistem görünümüne uyum sağlar. [Apple’ın widget tasarım rehberi](https://developer.apple.com/design/human-interface-guidelines/widgets)
+Hiçbir düzende tek kayıt varsa Tek odak gibi görünür. Değer sığmazsa önce küçülür; Otomatik’te sığmayan kayıt bir sonraki satıra ya da widget’ın dışına kalır. Taslaktaki `#263554` → `#101522` gradient’i duvar kâğıdını temsil eder. Widget, kilit ekranının sistem görünümüne uyum sağlar. [Apple’ın widget tasarım rehberi](https://developer.apple.com/design/human-interface-guidelines/widgets)
 
 ### Apple Watch
 

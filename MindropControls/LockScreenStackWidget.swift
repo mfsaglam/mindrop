@@ -5,11 +5,12 @@ import SwiftUI
 import WidgetKit
 
 enum LockScreenStackLayout: String, AppEnum {
-    case focus, stacked, sideBySide, priority, grid
+    case automatic, focus, stacked, sideBySide, priority, grid
 
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Layout")
 
     static let caseDisplayRepresentations: [Self: DisplayRepresentation] = [
+        .automatic: "Automatic",
         .focus: "Single Focus",
         .stacked: "Stacked",
         .sideBySide: "Side by Side",
@@ -19,6 +20,7 @@ enum LockScreenStackLayout: String, AppEnum {
 
     var capacity: Int {
         switch self {
+        case .automatic: StackWidgetMosaic.capacity(rowCount: StackWidgetMosaic.lockScreenRowCount)
         case .focus: 1
         case .stacked, .sideBySide: 2
         case .priority: 3
@@ -30,7 +32,7 @@ enum LockScreenStackLayout: String, AppEnum {
 struct ConfigureLockScreenStack: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Stack"
 
-    @Parameter(title: "Layout", default: .stacked)
+    @Parameter(title: "Layout", default: .automatic)
     var layout: LockScreenStackLayout
 }
 
@@ -60,7 +62,7 @@ private struct LockScreenStackEntry: TimelineEntry {
 
 private struct LockScreenStackProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> LockScreenStackEntry {
-        sampleEntry(layout: .stacked)
+        sampleEntry(layout: .automatic)
     }
 
     func snapshot(for configuration: ConfigureLockScreenStack, in context: Context) async -> LockScreenStackEntry {
@@ -92,6 +94,8 @@ private struct LockScreenStackProvider: AppIntentTimelineProvider {
             .init(keyword: String(localized: "Room"), value: "412"),
             .init(keyword: String(localized: "Locker"), value: "B17"),
         ]
-        return LockScreenStackEntry(date: .now, layout: layout, records: Array(examples.prefix(layout.capacity)))
+        // Three short values show Automatic at its largest: one row.
+        let count = layout == .automatic ? 3 : layout.capacity
+        return LockScreenStackEntry(date: .now, layout: layout, records: Array(examples.prefix(count)))
     }
 }

@@ -43,11 +43,11 @@ public enum WatchHandoff {
     }
 
     /// A new memory from what was typed on the watch, normalised as the app does, or nil if
-    /// the keyword or the value is empty.
+    /// the value is empty, or it is sensitive with no keyword. The keyword may be left out.
     public static func newMemory(keyword: String, value: String, isSensitive: Bool, now: Date = .now) -> Memory? {
         let keyword = MemoryNormalizer.normalizeKeyword(keyword)
         let value = MemoryNormalizer.normalizeValue(value)
-        guard !keyword.isEmpty, !value.isEmpty else { return nil }
+        guard !value.isEmpty, !(isSensitive && keyword.isEmpty) else { return nil }
         return Memory(keyword: keyword, value: value, createdAt: now, updatedAt: now, isSensitive: isSensitive)
     }
 }

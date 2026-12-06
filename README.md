@@ -1,6 +1,7 @@
 # Mindrop
 
-Save a value under a keyword. Search the keyword in Spotlight. See the value.
+Save a value under a keyword. Search the keyword in Spotlight. See the value. Or, for a
+quick memory, save the value alone and find it by its own words.
 
 Spotlight is the product; the app is the place to create, edit and copy what Spotlight shows.
 
@@ -43,6 +44,7 @@ Mindrop/
 │   └── Sources/MindropCloud/         CloudKit: iCloud sync and backups
 │   └── Sources/MindropBackup/        encrypted iCloud Drive backups, and finding them with a metadata query
 │   └── Sources/MindropFeatures/      screen models for the detail screen and the library list, without SwiftUI
+├── Server/tmdb-proxy/           Cloudflare Worker between the app and TMDB, holding the TMDB token
 │   └── Sources/MindropIntents/       NewMemoryIntent, shared by the app and MindropControls
 │   └── Sources/MindropSaveUI/        the save form, shared by both extensions
 │       ├── ImageLinesSection.swift      an image's lines as pills, also used by the app's editor
@@ -105,15 +107,23 @@ swift Tools/RenderAppIcon.swift --check
 
 ### Film and TV lookup
 
+**On hold.** `TMDBClient.isEnabled` is `false`, so no build sends a request to TMDB, its
+image servers or the proxy, whatever token or proxy URL is set; the rest of this section
+describes the feature for when it is turned back on. The code, the `MediaLookup` tests and
+the proxy stay in place. Memories already matched keep their stored media details, and show
+only artwork already in the disk cache.
+
 For direct TMDB lookup in a Debug build, add `MINDROP_TMDB_READ_TOKEN` with your TMDB API Read Access Token under **Edit Scheme → Run → Arguments → Environment Variables** in a local Xcode scheme. Use a user scheme in the Git-ignored `xcuserdata` directory to keep the token local.
 
-For production, store the licensed TMDB token as a server-side secret. The proxy attaches it as an `Authorization: Bearer` header to requests it sends to TMDB. Set `MINDROP_TMDB_PROXY_URL` on the Release build to the proxy’s public HTTPS base URL that serves the TMDB v3 `search/movie`, `search/tv`, `find/{id}`, `movie/{id}`, and `tv/{id}` routes. Forward `append_to_response` and `include_image_language` on detail requests. Movie details append images, credits, and videos. TV details append images and videos, and include creator credits in the detail response. The app retains the overview, genres, credits, and best supported trailer alongside the existing title metadata. A build without a configured provider can still save and display records.
+For production, store the licensed TMDB token as a server-side secret. The proxy attaches it as an `Authorization: Bearer` header to requests it sends to TMDB. The proxy is a Cloudflare Worker in [Server/tmdb-proxy](Server/tmdb-proxy/README.md), with its setup, tests and checks. Set `MINDROP_TMDB_PROXY_URL` on the Release build to the proxy’s public HTTPS base URL that serves the TMDB v3 `search/movie`, `search/tv`, `find/{id}`, `movie/{id}`, and `tv/{id}` routes. Forward `append_to_response` and `include_image_language` on detail requests. Movie details append images, credits, and videos. TV details append images and videos, and include creator credits in the detail response. The app retains the overview, genres, credits, and best supported trailer alongside the existing title metadata. A build without a configured provider can still save and display records.
 
 Verify that a unique IMDb match preserves the original URL and that a unique exact title and year, such as `Dune (2021)`, can apply automatically. A distinctive title without a year, such as `Lord of the Rings Two Towers`, should offer the matching title for confirmation. A short title such as `Up` needs a year or a media hint such as `film önerisi`. If the first lookup finds no match, Apple Intelligence can refine the title on supported devices, and any verified result still requires confirmation. An edit made during lookup should survive the old response. Sensitive records are skipped. See the [TMDB license and attribution terms](https://developer.themoviedb.org/docs/faq).
 
 Open **Memory Detail Artwork** in Xcode Canvas to test backdrop, title logo, **Poster fallback**, and delayed or missing images. The film and TV scenarios use real TMDB artwork. [MemoryDetailArtworkPreview.swift](Mindrop/Features/MemoryDetail/MemoryDetailArtworkPreview.swift)
 
 Dismiss an unconfirmed suggestion using the trailing glass cross. The action saves an empty suggestion list for the current record. The same control offers undo for five seconds and restores the original candidates if the record still matches that dismissal. Use the shared control for future suggestion types. In Xcode Canvas, **Dismiss and Undo Suggestion** runs this flow with an in-memory record and a **Reset suggestion** button. [MediaSuggestionPreview.swift](Mindrop/Features/MemoryDetail/MediaSuggestionPreview.swift) · [SuggestionDismissButton.swift](Mindrop/App/SuggestionDismissButton.swift)
+
+A wrong match is taken off with **Not This Title** in the detail screen's Actions menu, after a confirmation. It saves an empty suggestion list, so the memory keeps its value (already the matched title's name, when it was typed as a title) and the lookup does not run again until the value is edited.
 
 **Action First** runs the app’s film and TV detail layout with preview data. Switch off **Trailer available** to verify that the main action opens the TMDB title page. [MediaActionFirstPreview.swift](Mindrop/Features/MemoryDetail/MediaActionFirstPreview.swift)
 
@@ -126,7 +136,7 @@ Per memory:
 | Field | Value | Reason |
 |---|---|---|
 | `uniqueIdentifier` | the memory's UUID | how a tapped result routes back to the memory |
-| `displayName` | the **value**, and the keyword when placement is `.displayedName` | what Spotlight draws, and the only field it matches against |
+| `displayName` | the **value**, and the keyword when placement is `.displayedName`; a quick memory's value alone | what Spotlight draws, and the only field it matches against |
 | `title` | the same string | fallback for surfaces that read the title |
 | `textContent` | the keyword, when placement is `.bodyText` | drawn as a smaller second line |
 | `keywords` | the keyword, plus each of its words | not displayed, and not matched on iOS 26 or 27 |
@@ -346,7 +356,8 @@ laid out to be read (`MemoryValueView`, using `ValueLayout`):
 - **A QR code under a Wi-Fi memory**, for showing a guest the screen, made on the device by
   Core Image. If the value names the network ("Network: Home / Password: …", also in
   Turkish), the code joins it; otherwise it carries just the password, which a camera
-  offers to copy.
+  offers to copy. With a network name there is also **Copy Password**, which copies the
+  password alone; without one the value is the password, and Copy already copies it.
 
 Display only: tapping the value still copies it **exactly as saved**, never the grouped
 form. The category chip, the expiry chip and Edit work as before.
@@ -361,14 +372,102 @@ and row surfaces. The colours are defined in
 [`MemoryScreenDarkBackground`](Mindrop/Resources/Assets.xcassets/MemoryScreenDarkBackground.colorset/Contents.json)
 and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemorySheetDarkRowBackground.colorset/Contents.json).
 
-- **The list is a grid of glass cards**, two columns (more on iPhone Duo's inner display; see
-  [iPhone Duo](#iphone-duo)): the keyword small at the top, the value as the card's
-  headline. Every card uses regular glass. Grouped by category, the section heading carries
-  the coloured category symbol. In the flat list, each card shows its own symbol. A long
-  press offers Copy and Delete (Recover and Delete for an expired one): a grid has no swipe
-  actions. Recently Deleted is a glass row under the cards.
+- **The iPhone's first screen has three parts**, under an inline title so that all three
+  fit on screen: the Stack, Recently Saved and Folders (`MemoryListView`, `HomeStackStrip`,
+  `CompactFolderRow`). The Stack is the widget's first row (`StackWidgetMosaic` with one
+  row), drawn in lines with no background like the widget, but only as tall as its text;
+  at accessibility sizes each memory takes a whole row, two at most. A tap opens that
+  memory and a long press offers Copy and Remove from Stack; the heading opens the Stack
+  screen, where the widget is previewed at its real size. An empty Stack shows Choose
+  Memories instead. Recently Saved is two mosaic rows of the newest live memories, ordered
+  by when they were saved, not edited (`MemoryListModel.recentMemories`, with tests), with
+  their copy buttons. Its All opens the whole library: the `.search` route, which iPhone
+  had no other use for, titled All Memories and not starting in the search field. A memory
+  just saved is outlined there for a moment, as it is in a folder. Folders are one group of
+  52 pt rows (icon, name, the newest pictures, count); Recently Deleted is the group's last
+  row and New Folder sits in the heading. This replaced a widget preview at its real size,
+  which took 40% of the screen, pushed the folders below it and ran its text across the
+  grid's lines at large sizes, and 68 pt folder rows with the icon above the name.
+- **The list is a mosaic of cards** (`MemoryMosaic`, `MemoryMosaicGrid`), the Home Screen
+  widget's language: each card is as wide as its value needs. Up to five characters
+  (`C24`, `EU 42`) take a third of an iPhone row in large type, up to sixteen
+  (`Q7M4LX`, `305XL black`) half, anything longer or multi-line the whole row. A hidden
+  sensitive value takes half whatever its length; a card with artwork at least half. As in
+  the widget, a row starts with the next memory and a gap takes the first of the next few
+  that fits; a row with room left stretches its cards, except the last. iPad fits more
+  thirds a row; the largest text sizes give one card a row. Each card shows its category's
+  symbol (none for Other or no category, nor on a third-width card, where the keyword needs
+  the room) and the keyword in light cobalt above the value, a sensitive one with the
+  crossed-out eye right after it. A link without a title shows its site and the last part
+  of its path in words (`LinkLabel`). A copy button in the top right corner copies the
+  value without opening the memory, under Copy's rules (a link copies its address), and
+  turns into a checkmark for a moment, with a success haptic. It isn't there while
+  choosing, on a value still locked or on an expired card; VoiceOver has a Copy action on
+  the card instead. A long press offers Copy and Delete (Recover and Delete for an expired
+  one): a grid has no swipe actions. Recently Deleted is a glass row under the cards.
+- **Category chips above the grid filter it**: All, then each category the shown memories
+  are in, with how many the search finds there. They appear once there are two categories:
+  a single category's chip would only repeat All. A filter lapses when its folder is down
+  to one category, since no chip is left to show or clear it. They replace the filter menu and the old
+  section headings; there is no Group by Category setting any more.
 - **Search sits at the bottom right**, a toolbar item after a flexible spacer, not centred.
-- **With nothing saved, the list is the onboarding** (`SpotlightGuide`): sample Spotlight
+- **Folders are held and dragged into order** on the library's first screen and in the
+  split view's sidebar. Holding still shows Rename and Delete Folder in a context menu (it
+  was a `Menu`, whose long press left no room for a drag); moving the finger picks the
+  folder up. General stays first, Stack and Recently Deleted stay where they are. The
+  screen uses `reorderable()` (iOS 27; on iOS 26 folders keep their order and the menu
+  still works). The sidebar uses `List`'s `onMove`: in a `List` with rows outside the
+  folders' `ForEach`, `reorderContainer` reported every drop as the end.
+- **The Stack's memories are held and dragged the same way**, without Edit first. Their
+  rows were a `Menu` too; now a context menu holds Move Up, Move Down and Remove from
+  Stack, and the `List`'s `onMove` takes the drag. Its preview is clipped to the card,
+  or the whole `List` row lifts. Edit (and the Duo's arrows button) still reorders by handle.
+- **The Stack's rows are the folder's cards, a row wide** (`MemoryCard` with `spansRow`):
+  category symbol, cobalt keyword, a value sized by its length, the expiry and the copy
+  button, instead of a grey keyword over a headline and a chevron. Not the mosaic: the
+  Stack has one order, and a mosaic filling its gaps would scramble it under a drag. A row
+  has room for the category symbol even beside a short value. The context menu starts
+  with Copy, as a folder card's does.
+- **The Stack screen is where the widget is edited**: a size picker (Small, Medium,
+  Large; Extra Large on iPad), a live preview at that size, then the cards. Cards the
+  widget leaves out at that size are faded, and update as the Stack is reordered. Not
+  always the last ones: the mosaic fills a gap a long record leaves with a later short one.
+  `StackWidgetSize` (in `MindropWidgetData`, with tests) is the one rule for what a size
+  shows; the widget extension lays out through it too, so the preview and the widget
+  can't disagree. The preview is drawn at the widget's real size on this iPhone and
+  centred, as the Home Screen centres it, so it cuts a value where the widget would.
+- **The widget records its own size** (`StackWidgetDisplaySizes`, in `MindropWidgetData`,
+  with tests): each time WidgetKit draws it, the gallery's previews included, it writes
+  `context.displaySize` for that family to the App Group, and the preview reads it when
+  Mindrop becomes active. Sizes vary by iPhone (a large widget is 349.67 × 365 on iPhone 17,
+  366.67 × 382 on iPhone Air) and Apple publishes no table for the newer ones. A size not
+  drawn yet is estimated from the width of one that was (large and extra large also share a
+  height), else from a 6.3-inch iPhone's.
+- **The preview has no background**: only the grid's lines, the text and a thin
+  light-cobalt frame, as the widget looks on a clear or tinted Home Screen. A line-drawn
+  grid among filled folders and cards stands apart without a colour of its own (a
+  coloured block looked pasted on), and the frame keeps the size readable. It shares
+  `StackWidgetGrid` with the widget; only the widget's `containerBackground` differs.
+- **Which size is previewed**: the one picked on the Stack screen (kept in
+  `UserDefaults`), otherwise the largest Stack
+  widget on the Home Screen (`InstalledStackWidgets`, from WidgetKit's
+  `currentConfigurations`, read again when Mindrop comes back), otherwise the suggested
+  size: the smallest iPhone size that shows the whole Stack without cutting a value, which
+  is estimated from character counts. A lone long value is suggested a larger size than a
+  short one. Picking the automatic size forgets the choice.
+- **What joins the Stack goes on top** (`MemoryStack.setMembership`): from the editor's Show
+  in Stack, Add to Stack, the Stack's picker (in the order chosen) or the Mac panel. The
+  widget, the watch and Command-1 show what was just added; it used to land at the end,
+  out of their sight. New memories still join only when asked: the Stack stays a short,
+  chosen list rather than a copy of the most recent saves. Two devices adding at once get
+  the same rank, and the UUID breaks the tie, as before.
+- **The Stack widget's plus starts the editor with Show in Stack on**
+  (`NewStackMemoryIntent`, hidden from Shortcuts): asked for from the Stack, the memory
+  lands on top of it. The switch shows it and can turn it off; making the memory sensitive
+  turns it off. Control Center, the Action button and Siri keep `NewMemoryIntent`, which
+  starts with it off.
+- **With nothing saved, the first screen is the onboarding** (`SpotlightGuide`), above the
+  Folders group, and so is General: sample Spotlight
   searches typed out in glass, each showing its result the way Spotlight draws a memory,
   then three steps (save under a keyword, swipe down on the Home Screen, type the keyword)
   and Save Your First Memory. There is no separate onboarding screen. It also shows when
@@ -395,6 +494,14 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   category's colour, which reads "Copied" for a moment; Share; and the value's own action
   when it has one (`MemoryAction`): Open for a web address, Directions to an address in
   Apple Maps, or Call for a number in Contacts, Family & People or Health.
+- **Actions (`…`) beside Edit** holds what a memory needs less often: Move to Folder (once
+  there is a folder of the user's own), Keep for a memory kept forever (1 Day, 1 Week,
+  1 Month from now), Not This Title for a film or TV match, and Delete, which asks first,
+  moves it to Recently Deleted and closes the screen. The rules are in
+  `MemoryDetailModel`, with tests.
+- **At the end, quietly**: the memory's folder, when it was saved, and when its keyword or
+  value last changed, if they have. A matched film or TV title is the screen's heading, not
+  a copy button; Copy sits right below it.
 - **The value's typeface follows its category** (`ValueStyle`). Monospaced, which tells 0
   from O and l from 1, for Codes & PINs, Banking, Accounts, Wi-Fi, IDs & Documents and
   Vehicles, and always for card numbers and IBANs; the system font for people and places;
@@ -412,7 +519,7 @@ apps (News and Wallet ship such extensions).
 ## iPhone Duo
 
 Built from Apple's guidance (developer.apple.com/iphone-duo/prepare and the iPhone Duo tech
-talks) but not yet seen on a Duo. Its simulator needs a release Xcode 27.1 with the iOS 27.1
+talks) and checked on the Duo simulator, not yet on a Duo. Its simulator needs a release Xcode 27.1 with the iOS 27.1
 runtime: the iOS 27.2 beta runtime lists the Duo as unsupported. On a regular iPhone
 everything looks exactly as before; that was checked on the iPhone 18 Pro Max simulator.
 
@@ -434,8 +541,24 @@ everything looks exactly as before; that was checked on the iPhone 18 Pro Max si
     device folds and only the gap at the fold grows.
   - It is nil on every other iPhone, and on the inner display held upright. There the fold
     runs across a scrolling screen, and Apple says scrolling content needn't avoid it.
-- **The grid (`CardGrid`)** shows as many columns as fit, never fewer than two. A card is at
-  least 160 points wide, more with larger text.
+- **The memory mosaic (`MemoryMosaicGrid`)** puts rows two by two, one on each page, so a
+  card never lies across the fold. Each row is packed for its own page
+  (`MemoryMosaic(rowWidths:)`): the trailing page, beside the vertical toolbar, is often
+  narrower, and fitting both to it left a wide gap on the leading page. The outer margins
+  stay as they are, and the gap at the fold is the hinge's.
+- **The folder's buttons sit at the foot of the vertical toolbar** on both displays: Choose
+  Memories, Search and the cobalt New Memory, top to bottom, in reach of the thumb. iPad
+  keeps them in the top toolbar.
+  - Held upright, the inner display's toolbar runs along the bottom at regular width. There
+    Search is a field between Choose Memories and New Memory (`.automatic`, not
+    `.minimize`): minimised, its magnifier merged with the checkmark into one wide capsule.
+- **The sidebar stays 280 points wide** with the folder open beside it, so the leading page
+  of the folder is narrow and holds one card a row. A sidebar as wide as the leading page
+  was tried and dropped: `NavigationSplitView` then lays the sidebar over the folder and
+  dims it, and at the widest it keeps beside the folder (about 418 points) the folder's
+  scroll content stays under the sidebar.
+- **Recently Deleted's grid (`CardGrid`)** shows as many columns as fit, never fewer than
+  two. A card is at least 160 points wide, more with larger text.
   - Across the fold it follows Apple's advice for grids: an even number of columns, the same
     on each page.
   - The outer margins stay as they are, and the gap at the fold is wider. A card never lies
@@ -446,6 +569,9 @@ everything looks exactly as before; that was checked on the iPhone 18 Pro Max si
 - **Full-width rows and empty states stay on the leading page** (`onLeadingPage()`): the
   Recently Deleted row, the footnotes and the empty views. Nothing is read or tapped across
   the fold.
+- **The pull arc stays centred** over the folder, Stack or Recently Deleted, on the fold
+  itself when the sidebar is hidden. It shows only while a finger pulls and holds nothing
+  to read or tap; on the leading page it sat off to the side of the screen it belongs to.
 - **To ship it**: build with a release Xcode 27.1 or later, because App Store Connect takes
   no beta builds. iPhone Duo screenshots in App Store Connect add a badge to the product page.
 
@@ -481,7 +607,8 @@ Forever (the default), 1 Day, 1 Week, 1 Month, or Until a Date — shared as
 - **Recover** (a long press in the list, or a button on the detail screen) brings an expired
   memory back for good, not on a new timer, and reindexes it.
 - **Before it expires** the row says "Expires tomorrow", and the detail screen's expiry
-  chip offers 1 More Day, 1 More Week or Keep Forever.
+  chip offers 1 More Day, 1 More Week or Keep Forever. A memory kept forever gets an expiry
+  from the detail screen's Actions menu (Keep: 1 Day, 1 Week, 1 Month).
 - **Not a category.** How long something is kept says nothing about what it is: a hotel
   room code is still a code. Changing only the expiry does not move a memory up the list.
 - Older files decode as kept forever: `expiresAt` is optional.
@@ -502,14 +629,25 @@ only the user turns it on or off; nothing turns it on by itself, whatever the ca
   it is still found, and tapping the result opens Mindrop. Spotlight itself cannot ask for
   Face ID, so leaving the value out is the only way to hide it there.
 - **In the app the value is dots until unlocked**, in the list and on the detail screen.
+  The card and the editor's switch mark it with an eye with a slash, not a lock, so it is
+  never mistaken for the Codes & PINs symbol (a number sign).
   Opening a sensitive memory asks for Face ID (or Touch ID, or the passcode) straight away;
   cancelling leaves a **Show Value** button. Copying is a second tap after unlocking, and the
   Wi-Fi QR code is hidden too. Edit asks first, because the editor shows the value.
+- **A copied value stays on this device and leaves the clipboard after 90 seconds**
+  (`ClipboardItem`). On iPhone and iPad it is copied local-only, so Universal Clipboard does
+  not offer it to the Mac, and with an expiry date. The Mac has no such options: it marks
+  the copy with `org.nspasteboard.ConcealedType`, which clipboard managers skip, and clears
+  it after 90 seconds unless something else was copied since.
 - **One unlock covers every sensitive memory until Mindrop goes to the background**
   (`SensitiveAccess`), the way locked notes stay open while you work with them. Not on
   merely becoming inactive: the Face ID prompt itself does that.
 - **In-app search matches a sensitive memory's keyword only**, so typing part of a hidden
   value does not reveal which memory holds it.
+- **A sensitive memory needs a keyword**, the one exception to [quick memories](#quick-memories):
+  with no keyword, its Spotlight line would be the lock alone. `MemoryNormalizer.validate`
+  refuses it (`sensitiveNeedsKeyword`), so turning Sensitive on with the keyword empty asks
+  for one, and so does clearing the keyword of a sensitive memory.
 - **An iPhone without a passcode shows the value**: there is nothing for iOS to ask for, and
   the phone is open to anyone anyway.
 - Changing only the switch is not an edit: the memory keeps its place and its category, and
@@ -551,7 +689,11 @@ here or in iCloud, and turning it back on sends whatever changed in the meantime
   folder assignments, and Stack entries. Each contains an encrypted string field named
   `payload`. Folder names, placement, and Stack changes sync independently of memory text.
   Stack membership and rank merge separately, including when removal and reorder happen
-  offline. Existing folder and Stack files seed this metadata on upgrade. A device with no
+  offline. A folder's order travels in its record with its name
+  (`MemoryFolders.move`). A move between neighbours with room between them rewrites only
+  the moved folder, so a rename or move of another folder on another device survives; when
+  there is no room, every folder is renumbered 1024 apart, and later moves fit again.
+  Existing folder and Stack files seed this metadata on upgrade. A device with no
   local organization contributes no assignments. The first upgraded launch fetches the zone
   again so it can read metadata an older build may have previously skipped.
 - **Pushes.** The remote-notification background mode lets iCloud wake Mindrop when another
@@ -607,6 +749,8 @@ refresh the app's build version so iCloud Drive picks up its document container 
 
 The watch app saves memories without reaching for the iPhone. The iPhone files the memory,
 adds it to Spotlight, gets its category from Apple Intelligence, and sends it to iCloud.
+The details come first and the keyword is optional, as in the editor, so a dictated line is
+enough for a [quick memory](#quick-memories).
 
 The Stack widget shows the first eligible memory on compatible watch faces and the first two
 in the watchOS 10+ Smart Stack. Tapping it opens a read-only Stack on the watch. The iPhone sends
@@ -648,8 +792,9 @@ and simulators have no iCloud account. Both need a real iPhone and Apple Watch.
 
 ## New Memory from anywhere
 
-One intent, `NewMemoryIntent`, opens Mindrop on a blank editor with the keyboard up. It is
-offered in three places:
+One intent, `NewMemoryIntent`, opens Mindrop on a blank editor with the keyboard up in the
+value, so each of these is also the way to a [quick memory](#quick-memories). It is offered
+in three places:
 
 - **Control Center and the Lock Screen**: the *New Memory* control, from the
   `MindropControls` widget extension. Added through Control Center → + → Add a Control →
@@ -685,7 +830,9 @@ shortcut, Control-Command-M by default. The design and the reasons are in
   closes when it loses the keyboard or on Escape. It follows its content's height through
   `MenuBarPresentation.contentHeightChanged`, deferred to the next run loop turn: letting
   the hosting view size the window recursed through layout until the stack overflowed.
-- `MenuBarPanelView.swift` draws it: the capture card, focused as the panel opens; the
+- `MenuBarPanelView.swift` draws it: the capture card, the details on top and focused as
+  the panel opens, the optional keyword under them (Return moves down, Return in the
+  keyword or Command-Return saves); the
   options and Spotlight's line once something is typed; the Stack, copied with a click,
   Return on a row chosen with the arrow keys, or Command-1 to 9; the introduction on first
   run; Settings (Command-,) and Quit (Command-Q).
@@ -716,14 +863,15 @@ Login and a Spotlight result opening the panel still need checking on a signed b
 **Sensitive** under the arrow. It is for automations (arriving at a hotel, a scanned NFC
 tag) and for text handed on from other actions.
 
-- **The keyword is the shortcut's to give**, typed by whoever built it or asked for when it
-  runs ("What will you type in Spotlight to find it?"). Mindrop never makes one up. Run with
-  nothing filled in, the action asks for the keyword, then the details. The keyword prompt
-  turns off capitals and autocorrect, as the editor's field does.
-- The same rules as the editor: a keyword under 4 characters, or empty details, stops the
-  shortcut with the editor's wording ("Use a keyword with at least 4 characters so
-  Spotlight can find it.").
-- On success it says "Saved. Type “bike lock” in Spotlight to find it."
+- **The keyword is the shortcut's to give, and optional.** Whoever builds the shortcut types
+  one or leaves it out; Mindrop never makes one up. Run with nothing filled in, the action
+  asks for the details only and saves a [quick memory](#quick-memories). The keyword field
+  turns off capitals and autocorrect, as the editor's does.
+- The same rules as the editor: a keyword under 4 characters, empty details, or Sensitive
+  with no keyword stops the shortcut with the editor's wording ("Use a keyword with at least
+  4 characters so Spotlight can find it.").
+- On success it says "Saved. Type “bike lock” in Spotlight to find it.", or without a
+  keyword "Saved. Type a few of its words in Spotlight to find it."
 - No date for Keep: a shortcut can't usefully fix one in advance.
 - It lives in the app target, not `MindropIntents`, because it needs the store. It runs in
   the app's process in the background, with its own repository, like the share extension,
@@ -731,26 +879,57 @@ tag) and for text handed on from other actions.
   It then posts `SaveMemoryIntent.didSave`, and a running app reloads at once (Siri over
   it, or Shortcuts beside it in Split View), which also categorises the memory and sends
   it to iCloud. Otherwise the app catches up when it next comes to the foreground.
-- No App Shortcut or Siri phrase: Siri would have to ask for the keyword and details by
-  voice, and "Save to Mindrop" sits too close to New Memory's "Add a memory to Mindrop" in
-  several languages. The action is in the Shortcuts library under Mindrop all the same.
+- No App Shortcut or Siri phrase: "Save to Mindrop" sits too close to New Memory's "Add a
+  memory to Mindrop" in several languages. Now that the keyword is optional Siri would only
+  have to ask for the details, so a phrase could be reconsidered. The action is in the
+  Shortcuts library under Mindrop all the same.
 
 How Mindrop Works lists it under **Shortcuts**.
 
 Verified on the iPhone 18 Pro Max simulator: the action is listed under Mindrop, asks for
 the keyword and details when they are empty, saves without opening the app (the memory is
 in the list afterwards), and a three-letter keyword stops it with the editor's message.
+Not yet verified since the keyword became optional: a run that asks for the details only.
+
+## Quick memories
+
+A memory can be saved with its details alone. The keyword is optional everywhere a memory
+is made: the editor, the share sheet, the Mac panel, the watch and the Shortcuts action.
+
+- **Nothing fills the keyword in.** It stays empty: not a copy of the value, and not a
+  shared word such as "quick". Spotlight matches only `displayName`, which already holds
+  the value, so a quick memory is found by the words in its value. A copied value would
+  only draw it twice (`"Gate B12 · Gate B12"`), and a shared word would put the same
+  noise on every line and could not be told apart from a keyword the user typed.
+- **Spotlight draws the value alone**, as with `.hidden`, in every placement
+  (`SpotlightAttributesFactory.displayName`). No format version bump was needed: memories
+  saved before have keywords, and their lines do not change.
+- **An empty keyword is the whole model.** `Memory.keyword` stays a `String`; `hasKeyword`
+  tells the two apart. Older app versions decode such a memory from a file or from iCloud
+  as it is, but their editor still asks for a keyword before it saves an edit.
+- **A keyword that is typed follows the old rule**: at least 4 characters
+  (`MemoryNormalizer.isTooShort` while typing, `validate` on save).
+- **Not for sensitive memories**: see [Sensitive memories](#sensitive-memories).
+- **Where it shows.** Lists, the Stack, widgets and the watch leave the keyword line out.
+  The detail screen says "No Keyword", and Edit adds one. A dialog names a quick memory by
+  the first line of its value, cut to 40 characters (`Memory.name`). The Spotlight guide
+  takes its examples from memories with a keyword only, since it animates typing one.
 
 ## The editor's layout
 
-The editor and the share sheet's save form have the same sections:
+The editor and the share sheet's save form have the same sections, the details first:
 
-- **Keyword**, with the footer "What you'll type in Spotlight to find it." (the 4-character
-  hint replaces it when the keyword is too short).
-- **Details**, two lines tall to start. In the editor a grey **+** on its right opens a
-  menu with Scan (shown only where the iPhone can scan) and Choose Photo, and the system's
-  **Paste** button sits under the field on the right.
+- **Details**, two lines tall to start, with the keyboard up in it for a new memory. In the
+  editor a grey **+** on its right opens a menu with Scan (shown only where the iPhone can
+  scan) and Choose Photo, and the system's **Paste** button sits under the field on the
+  right. For a new memory, Return (labelled Done) saves: a vertical `TextField` cannot
+  submit, so the editor takes a change that only adds one line break as a Return
+  (`TypedReturn`) and saves instead. A paste, a scan or a picked image line keeps its line
+  breaks; editing a memory keeps Return as a line break.
 - **From the Image**, only once there is an image: shared, or chosen with Choose Photo.
+- **Keyword (Optional)**, with the footer "Optional. What you’ll type in Spotlight to find
+  it; without one, words in the details find it." The 4-character hint replaces it once the
+  field is left with a keyword too short; Return in the field saves.
 - **Sensitive and Keep** together (`MemoryOptionsSection`): most memories use neither. The
   footer says what Spotlight will show: the line itself ("Shows in Spotlight as “… · …”,
   where anyone using this iPhone may see it.") once both fields hold something, the
@@ -766,9 +945,9 @@ tried and dropped: the system button keeps its own filled look there too.
 
 ## Scan and Paste
 
-Both fill the details only. The keyword is always typed by the user: it is what they will search for later, so
-Mindrop never fills or suggests it. Once the details are filled and the keyword is still
-empty, the cursor moves to the keyword.
+Both fill the details only. The keyword is typed by the user or left empty: it is what they
+will search for later, so Mindrop never fills or suggests it. Once the details are filled and
+the keyword is still empty, the cursor moves to the keyword, where Save works as it is.
 
 - **Scan** (`ValueScanner`) opens VisionKit's `DataScannerViewController` with Live Text
   highlighting. It outlines text and QR codes, and the one the user taps becomes the
@@ -853,17 +1032,19 @@ still separate from this copy and terminology review.
 
 Each memory is filed under one of a fixed set of categories (`MemoryCategory`) by the
 on-device Apple Intelligence model, through the Foundation Models framework. The list is in
-sections by category (uncategorised last), or, with *Group by Category* off in Settings, one
-list newest first with each category's symbol. A filter menu narrows either. The detail
+one mosaic newest first, each card with its category's symbol, and chips above it filter by
+category. The detail
 screen shows the category and lets the user pick another, or hand it back with *Automatic*.
 Until anything is categorised the list stays flat, so without Apple Intelligence it looks as
 it always did.
 
 - **A colour per category**, from the category palette (Wi-Fi blue, Banking green,
-  Health red, …), on section headers, the cards' glass and the detail screen's tile. The
+  Health red, …), on the chips, the cards' symbols and the detail screen's tile. The
   names stay in the text colour, so they read well whatever the tint.
 - **Media** groups film, series, and book titles. Apple Intelligence can suggest it on-device.
   A confirmed TMDB match also assigns Media automatically and retains manual category choices.
+- **Ideas** gathers the user's own thoughts and plans: things to make, try or write, gift and
+  business ideas. A lightbulb in amber; the value is set as prose.
 - **Fixed, not free-form.** A model naming categories freely produces "Wi-Fi", "WiFi
   Password" and "Network" for the same thing, which defeats a filter and cannot be
   translated. The reply is checked against the raw values.
@@ -895,7 +1076,7 @@ it always did.
   too quickly to wait for the model; the app categorises whatever they saved the next time
   it comes to the foreground.
 - **Without Apple Intelligence** — an older iPhone, the feature turned off, the model still
-  downloading — memories stay uncategorised and the filter menu does not appear, so the app
+  downloading — memories stay uncategorised and no category chips appear, so the app
   looks as it did. Categories can still be set by hand.
 - **Speed.** About 16 seconds per memory on the simulator, one at a time in the
   background. Not yet measured on a device.
@@ -908,7 +1089,12 @@ it always did.
 
 Values are treated as arbitrary text. With iCloud Sync on (the default), memories go to the
 user's private iCloud database, keyword, value and category end-to-end encrypted (see *iCloud
-sync and Recently Deleted*); nothing else leaves the device. A memory the user marks
+sync and Recently Deleted*). Two features reach the network, and never for a sensitive,
+deleted or expired memory: film and TV lookup, when it is turned on (it is on hold; see
+*Film and TV lookup*), sends a title or IMDb ID, an optional year
+and the device language through the developer's Cloudflare proxy to TMDB
+(`Server/tmdb-proxy`, which logs no titles), and link previews fetch a single-URL value's
+page directly, without cookies. The keyword never leaves the device for either. A memory the user marks
 as sensitive is kept out of Spotlight and hidden in the app until Face ID or the passcode
 (see *Sensitive memories*); its value is stored like any other. Categorisation sends the keyword and the first 200 characters of the value to
 the on-device model only; Apple Intelligence's on-device model does not use the network. The camera is used only while the scanner is open; frames are read on the device and nothing but the tapped text is kept. Storage lives in the App Group container with file
@@ -919,8 +1105,8 @@ metadata stays private.
 
 ## Tests
 
-216 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
-and value validation, value preservation, file persistence across processes, Spotlight
+245 Swift Testing cases in `MindropCore/Tests`, covering creation, editing, deletion, keyword
+and value validation, quick memories without a keyword, value preservation, file persistence across processes, Spotlight
 metadata, index recovery after failures, routing by UUID, missing memories, and share
 extension input, categorisation (automatic and manual, stale results, edits), and temporary
 memories (lifetimes, expiry, recovery, deletion after 7 days), sensitive memories (what

@@ -21,7 +21,7 @@ struct MemoryEditorView: View {
 
     let mode: Mode
     let repository: MemoryRepository
-    /// Opens on the camera, for the Scan control: the value is scanned, the keyword typed.
+    /// Opens on the camera, for the Scan control: the value is scanned, a keyword may follow.
     var startsScanning = false
     private let folderID: UUID
     private let onCreate: (() -> Void)?
@@ -34,9 +34,10 @@ struct MemoryEditorView: View {
     @State private var lifetime: MemoryLifetime.Option
     @State private var untilDate: Date
     @State private var isSensitive: Bool
-    @State private var addsToStack = false
+    @State private var addsToStack: Bool
     @State private var saveError: String?
-    @State private var hasVisitedDetails = false
+    /// The keyword field was left with a keyword in it, so a short one is pointed out.
+    @State private var hasLeftKeyword = false
     @State private var keywordWarningID: UUID?
     @State private var highlightsKeywordWarning = false
     @State private var valueWarningID: UUID?
@@ -52,6 +53,7 @@ struct MemoryEditorView: View {
     init(
         mode: Mode, repository: MemoryRepository, startsScanning: Bool = false,
         initialDetails: String = "", folderID: UUID = MemoryFolders.generalID,
+        addsToStack: Bool = false,
         onCreate: (() -> Void)? = nil, onClose: (() -> Void)? = nil
     ) {
         self.mode = mode
@@ -71,19 +73,28 @@ struct MemoryEditorView: View {
         // An existing expiry shows as its date, so saving a text edit leaves it exactly
         // where it was.
         _isSensitive = State(initialValue: mode.memory?.isSensitive ?? false)
+        // On when the Stack widget's plus opened the editor; the switch still shows it.
+        _addsToStack = State(initialValue: addsToStack && mode.memory == nil)
         let expiresAt = mode.memory?.expiresAt
         _lifetime = State(initialValue: expiresAt == nil ? .forever : .date)
         _untilDate = State(initialValue: expiresAt ?? .now.addingTimeInterval(7 * 24 * 60 * 60))
     }
 
     private var normalizedKeyword: String { MemoryNormalizer.normalizeKeyword(keyword) }
-    private var isKeywordTooShort: Bool { normalizedKeyword.count < MemoryNormalizer.minimumKeywordLength }
+    /// The keyword is optional; one that is typed must be long enough for Spotlight.
+    private var isKeywordTooShort: Bool { MemoryNormalizer.isTooShort(keyword: keyword) }
+    /// Spotlight shows a sensitive memory by its keyword alone.
+    private var sensitiveNeedsKeyword: Bool { isSensitive && normalizedKeyword.isEmpty }
+    private var keywordIsMissing: Bool { isKeywordTooShort || sensitiveNeedsKeyword }
     private var isValueEmpty: Bool { MemoryNormalizer.normalizeValue(value).isEmpty }
+    private var isCreating: Bool {
+        if case .create = mode { true } else { false }
+    }
 
     var body: some View {
         editor
-            // A new memory starts with the keyboard up, so the control and the Action
-            // button land the user straight in typing.
+            // A new memory starts with the keyboard up in the value, so the control and the
+            // Action button land the user straight in typing what to keep.
             .onAppear {
                 #if os(macOS)
                 if case .create = mode {
@@ -95,11 +106,11 @@ struct MemoryEditorView: View {
                     isScanning = true
                     return
                 }
-                if case .create = mode { focusedField = .keyword }
+                if case .create = mode { focusedField = .details }
                 #endif
             }
             #if os(iOS)
-            // Scanned or not, the keyword comes next.
+            // Scanned or not, the keyword comes next; it can be left empty.
             .sheet(isPresented: $isScanning, onDismiss: { if keyword.isEmpty { focusedField = .keyword } }) {
                 ValueScanner { fill($0) }
             }
@@ -114,16 +125,24 @@ struct MemoryEditorView: View {
                     imageLines = .read([])
                 }
             }
-            .onChange(of: focusedField) { _, field in
-                if field == .details, !normalizedKeyword.isEmpty {
-                    hasVisitedDetails = true
+            .onChange(of: focusedField) { previous, field in
+                if previous == .keyword, field != .keyword, !normalizedKeyword.isEmpty {
+                    hasLeftKeyword = true
                 }
             }
-            .onChange(of: isKeywordTooShort) { _, isShort in
-                if !isShort { highlightsKeywordWarning = false }
+            .onChange(of: keywordIsMissing) { _, isMissing in
+                if !isMissing { highlightsKeywordWarning = false }
             }
             .onChange(of: isValueEmpty) { _, isEmpty in
                 if !isEmpty { showsValueWarning = false }
+            }
+            // A new memory saves on Return in the details, for a quick memory in one go.
+            // An edit keeps Return as a line break; a pasted or scanned value keeps its own.
+            .onChange(of: value) { previous, text in
+                guard isCreating, focusedField == .details,
+                      let before = TypedReturn.textBefore(text, previous: previous) else { return }
+                value = before
+                save()
             }
             .task(id: keywordWarningID) {
                 guard let warningID = keywordWarningID else { return }
@@ -142,12 +161,17 @@ struct MemoryEditorView: View {
     }
 
     private var keywordHint: some View {
-        let showsLengthHint = isKeywordTooShort && (highlightsKeywordWarning || (hasVisitedDetails && !normalizedKeyword.isEmpty))
-        let message: LocalizedStringKey = showsLengthHint
-            ? "Use a keyword with at least 4 characters so Spotlight can find it."
-            : "What you’ll type in Spotlight to find it."
+        let showsLengthHint = isKeywordTooShort && (highlightsKeywordWarning || hasLeftKeyword)
+        let showsSensitiveHint = sensitiveNeedsKeyword && highlightsKeywordWarning
+        let message: LocalizedStringKey = if showsLengthHint {
+            "Use a keyword with at least 4 characters so Spotlight can find it."
+        } else if showsSensitiveHint {
+            "A sensitive memory needs a keyword."
+        } else {
+            "Optional. What you’ll type in Spotlight to find it; without one, words in the details find it."
+        }
         return Text(message)
-            .foregroundStyle(showsLengthHint && highlightsKeywordWarning ? Color.pink : Color.secondary)
+            .foregroundStyle((showsLengthHint || showsSensitiveHint) && highlightsKeywordWarning ? Color.pink : Color.secondary)
             .shakeOnInvalidSave(trigger: keywordWarningID, reduceMotion: reduceMotion)
     }
 
@@ -244,23 +268,12 @@ struct MemoryEditorView: View {
         NavigationStack {
             MemorySheetForm {
                 Section {
-                    TextField("Keyword", text: $keyword)
-                        #if os(iOS)
-                        .textInputAutocapitalization(.never)
-                        .submitLabel(.next)
-                        #endif
-                        .autocorrectionDisabled()
-                        .focused($focusedField, equals: .keyword)
-                        .onSubmit { focusedField = .details }
-                } footer: {
-                    keywordHint
-                }
-                Section {
                     HStack(alignment: .top, spacing: 12) {
                         TextField("Value", text: $value, axis: .vertical)
                             .lineLimit(2...)
                             #if os(iOS)
                             .textInputAutocapitalization(.never)
+                            .submitLabel(isCreating ? .done : .return)
                             #endif
                             .autocorrectionDisabled()
                             .focused($focusedField, equals: .details)
@@ -288,6 +301,18 @@ struct MemoryEditorView: View {
                     }
                 }
                 ImageLinesSection(state: imageLines, value: $value)
+                Section {
+                    TextField("Keyword (Optional)", text: $keyword)
+                        #if os(iOS)
+                        .textInputAutocapitalization(.never)
+                        .submitLabel(.done)
+                        #endif
+                        .autocorrectionDisabled()
+                        .focused($focusedField, equals: .keyword)
+                        .onSubmit(save)
+                } footer: {
+                    keywordHint
+                }
                 memoryOptions
                 if case .create = mode {
                     Section { stackOption }
@@ -338,8 +363,9 @@ struct MemoryEditorView: View {
 
     #endif
 
-    /// Takes a scanned or pasted value, then asks for the keyword if there is none yet:
-    /// the keyword is always typed, since it is what the user will search for.
+    /// Takes a scanned or pasted value, then offers the keyword if there is none yet. It is
+    /// never filled in for the user, since it is what they will search for, and it may stay
+    /// empty: Save works from here.
     private func fill(_ text: String) {
         let text = MemoryNormalizer.normalizeValue(text)
         guard !text.isEmpty else { return }
@@ -360,11 +386,11 @@ struct MemoryEditorView: View {
     }
 
     private func save() {
-        let needsKeyword = isKeywordTooShort
+        let needsKeyword = keywordIsMissing
         let needsValue = isValueEmpty
         if needsKeyword || needsValue {
             if needsKeyword {
-                hasVisitedDetails = true
+                hasLeftKeyword = true
                 highlightsKeywordWarning = true
                 keywordWarningID = UUID()
             }
@@ -372,7 +398,8 @@ struct MemoryEditorView: View {
                 showsValueWarning = true
                 valueWarningID = UUID()
             }
-            focusedField = needsKeyword ? .keyword : .details
+            // The value comes first on the form, so it is fixed first.
+            focusedField = needsValue ? .details : .keyword
             return
         }
 

@@ -10,7 +10,7 @@ import UIKit
 
 struct MemoryListView: View {
     private enum Sheet: Hashable, Identifiable {
-        case newMemory(folderID: UUID, scanning: Bool = false)
+        case newMemory(folderID: UUID, scanning: Bool = false, addsToStack: Bool = false)
         case folderEditor(FolderEditorView.Mode)
         case stackPicker
         case settings
@@ -23,6 +23,9 @@ struct MemoryListView: View {
     var folderID: UUID? = nil
     var isSplitColumn = false
     var isGlobalSearch = false
+    /// The whole library from Recently Saved's All: the global search, titled for what it
+    /// lists and not starting in the search field.
+    var showsAllMemories = false
     let folderPullFeedback: FolderPullFeedback
 
     @State private var localQuery = ""
@@ -35,8 +38,9 @@ struct MemoryListView: View {
     @State private var isConfirmingEmptyTrash = false
     @State private var shouldRequestReviewAfterDismissal = false
     @State private var reviewRequestID: UUID?
-    @AppStorage(Preference.groupsByCategory) private var groupsByCategory = true
-    @ScaledMetric(relativeTo: .title3) private var folderIconWidth: CGFloat = 24
+    @State private var didCreateMemory = false
+    /// The memory just saved, outlined for a moment where it appears.
+    @State private var highlightedMemoryID: UUID?
     @Environment(\.sensitiveAccess) private var sensitiveAccess
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.requestReview) private var requestReview
@@ -49,6 +53,7 @@ struct MemoryListView: View {
         folderID: UUID? = nil,
         isSplitColumn: Bool = false,
         isGlobalSearch: Bool = false,
+        showsAllMemories: Bool = false,
         folderPullFeedback: FolderPullFeedback
     ) {
         self.repository = repository
@@ -56,6 +61,7 @@ struct MemoryListView: View {
         self.folderID = folderID
         self.isSplitColumn = isSplitColumn
         self.isGlobalSearch = isGlobalSearch
+        self.showsAllMemories = showsAllMemories
         self.folderPullFeedback = folderPullFeedback
         _model = State(initialValue: MemoryListModel(repository: repository, folderID: folderID))
     }
@@ -65,11 +71,15 @@ struct MemoryListView: View {
     }
 
     private var query: String { searchText.wrappedValue }
+    /// The iPhone's first screen, whether it shows the library's sections or search results.
+    private var isLibraryHome: Bool { !isGlobalSearch && folderID == nil && !isSplitColumn }
+
     private var isShowingFolders: Bool { !isGlobalSearch && folderID == nil && query.allSatisfy(\.isWhitespace) }
 
     private var listTitle: Text {
         if let folderID { return repository.folders.title(for: folderID) }
-        return isGlobalSearch ? Text("Search memories") : Text("Mindrop")
+        if isGlobalSearch { return showsAllMemories ? Text("All Memories") : Text("Search memories") }
+        return Text("Mindrop")
     }
 
     private var canPullForFeedback: Bool {
@@ -87,7 +97,6 @@ struct MemoryListView: View {
         newMemoryRequest.isPending && (!isSplitColumn || isCurrentLibraryScreen)
     }
 
-    private var categories: [MemoryCategory] { model.categories }
     private var activeCategory: MemoryCategory? { model.activeCategory }
     private var results: [Memory] { model.results(for: query) }
     private var expiredResults: [Memory] { model.expiredResults(for: query) }
@@ -96,18 +105,11 @@ struct MemoryListView: View {
 
     private var selectedMemories: [Memory] { model.selectedMemories(selectedIDs) }
 
-    /// Sections only once something is categorised: a list of nothing but "No Category"
-    /// would just be the flat list with a heading.
-    private var showsSections: Bool {
-        groupsByCategory && !categories.isEmpty
-    }
-
     /// Nothing saved at all, not even expired: the list shows the Spotlight guide, which is
     /// also how a new user learns what Mindrop does.
     private var hasNoMemories: Bool { model.isEmpty }
 
     var body: some View {
-        let searchBeforePrimaryAction = isSplitColumn && UIDevice.current.userInterfaceIdiom == .phone
         ScrollView {
             if isShowingFolders {
                 folderList
@@ -122,15 +124,14 @@ struct MemoryListView: View {
             enabled: canPullForFeedback,
             onLaunch: createMemory
         ))
-        .animation(.default, value: showsSections)
+        .animation(.default, value: activeCategory)
         .navigationTitle(listTitle)
+        // The first screen's sections need the room more than the app's name does.
+        .navigationBarTitleDisplayMode(isLibraryHome ? .inline : .automatic)
         .searchable(text: searchText, isPresented: $isSearching, placement: .toolbar, prompt: "Search memories")
-        .searchToolbarBehavior(.minimize)
+        .searchToolbarBehavior(searchShowsField ? .automatic : .minimize)
         .toolbar {
-            if searchBeforePrimaryAction {
-                DefaultToolbarItem(kind: .search, placement: .topBarTrailing)
-            }
-            ToolbarItemGroup(placement: searchBeforePrimaryAction ? .topBarTrailing : .primaryAction) {
+            ToolbarItemGroup(placement: .primaryAction) {
                 if let folderID, isSelecting {
                     FolderSelectionMenu(
                         repository: repository, folderID: folderID, selection: selectedMemories,
@@ -140,27 +141,18 @@ struct MemoryListView: View {
                         showsSelectionCount: true
                     )
                 } else {
-                    if folderID == nil, !isSplitColumn {
-                        Button("New Folder", systemImage: "folder.badge.plus") {
-                            sheet = .folderEditor(.create)
-                        }
-                        .labelStyle(.iconOnly)
-                    }
-                    // On a single-column iPhone, New Memory sits at the bottom, in reach of
-                    // the thumb: saving quickly is what Mindrop is for.
-                    if isSplitColumn {
+                    // On iPhone, New Memory sits at the bottom, in reach of the thumb: saving
+                    // quickly is what Mindrop is for.
+                    if controlsOnTop {
                         Button(action: createMemory) { Label("New Memory", systemImage: "plus") }
                     }
                 }
             }
-            if !filtersOnTop {
+            if !controlsOnTop {
                 ToolbarSpacer(.flexible, placement: .bottomBar)
             }
             if folderID != nil {
-                ToolbarItemGroup(placement: filtersOnTop ? .topBarTrailing : .bottomBar) {
-                    if !categories.isEmpty {
-                        categoryMenu
-                    }
+                ToolbarItemGroup(placement: controlsOnTop ? .topBarTrailing : .bottomBar) {
                     if isSelecting {
                         Button("Done") { selectedIDs = nil }
                     } else {
@@ -169,18 +161,13 @@ struct MemoryListView: View {
                             .disabled(results.isEmpty && expiredResults.isEmpty)
                     }
                 }
-                if !isSplitColumn { ToolbarSpacer(.fixed, placement: .bottomBar) }
-            } else if !isSplitColumn {
-                ToolbarItemGroup(placement: .memoryLeading) {
+                if !controlsOnTop { ToolbarSpacer(.fixed, placement: .bottomBar) }
+            } else if isLibraryHome {
+                ToolbarItem(placement: .memoryLeading) {
                     Button { sheet = .settings } label: { Label("Settings", systemImage: "gearshape") }
-                    if !isShowingFolders, !categories.isEmpty {
-                        categoryMenu
-                    }
                 }
-            } else if !categories.isEmpty {
-                ToolbarItem(placement: filtersOnTop ? .topBarTrailing : .bottomBar) { categoryMenu }
             }
-            if !isSplitColumn {
+            if !controlsOnTop {
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)
                 if !isSelecting {
                     ToolbarSpacer(.fixed, placement: .bottomBar)
@@ -200,10 +187,14 @@ struct MemoryListView: View {
         // One sheet modifier for both: a second `.sheet` on the same view never presented.
         .sheet(item: $sheet, onDismiss: sheetDidDismiss) { sheet in
             switch sheet {
-            case .newMemory(let folderID, let scanning):
+            case .newMemory(let folderID, let scanning, let addsToStack):
                 MemoryEditorView(
                     mode: .create, repository: repository, startsScanning: scanning, folderID: folderID,
-                    onCreate: { shouldRequestReviewAfterDismissal = AppReviewPrompt.recordSuccessfulCreation() }
+                    addsToStack: addsToStack,
+                    onCreate: {
+                        didCreateMemory = true
+                        shouldRequestReviewAfterDismissal = AppReviewPrompt.recordSuccessfulCreation()
+                    }
                 )
             case .folderEditor(let mode):
                 FolderEditorView(folders: repository.folders, mode: mode)
@@ -214,6 +205,12 @@ struct MemoryListView: View {
             }
         }
         .task(id: reviewRequestID) { await requestReviewAfterDismissal() }
+        .task(id: highlightedMemoryID) {
+            guard highlightedMemoryID != nil else { return }
+            try? await Task.sleep(for: .seconds(1.6))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.4)) { highlightedMemoryID = nil }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { reviewRequestID = nil }
         }
@@ -221,7 +218,8 @@ struct MemoryListView: View {
             if item != nil { reviewRequestID = nil }
         }
         .onDisappear { reviewRequestID = nil }
-        // A Control Center control, the Action button or Siri asked for a new memory.
+        // A Control Center control, the Action button, Siri or the Stack widget's plus asked
+        // for a new memory.
         // Replaces Settings if it was open: the user came here to write something down.
         .onChange(of: shouldHandleNewMemoryRequest, initial: true) { _, shouldHandle in
             guard shouldHandle else { return }
@@ -233,10 +231,14 @@ struct MemoryListView: View {
                 guard folderID == openFolderID, isGlobalSearch == (session.path.first == .search) else { return }
             }
             newMemoryRequest.isPending = false
-            sheet = .newMemory(folderID: MemoryFolders.generalID, scanning: newMemoryRequest.scans)
+            sheet = .newMemory(
+                folderID: MemoryFolders.generalID,
+                scanning: newMemoryRequest.scans,
+                addsToStack: newMemoryRequest.addsToStack
+            )
         }
         .onChange(of: isGlobalSearch, initial: true) { _, search in
-            if search { isSearching = true }
+            if search, !showsAllMemories { isSearching = true }
         }
         // "Search in Mindrop" in Spotlight: the same search here, across every category.
         .onChange(of: session.pendingSearch, initial: true) { _, pending in
@@ -265,61 +267,24 @@ struct MemoryListView: View {
         var artwork: [LinkPreviewArtwork.StoredArtwork] = []
     }
 
+    /// The iPhone's first screen: the Stack, the newest memories and the folders. Before
+    /// anything is saved, the Spotlight guide takes the Stack's and the memories' place.
     private var folderList: some View {
-        let summaries = model.memoriesByFolder.mapValues { memories in
-            var summary = FolderSummary(count: memories.count)
-            for memory in memories where summary.artwork.count < CompactFolderRow.maximumThumbnailCount {
-                if let artwork = LinkPreviewArtwork.storedArtwork(for: memory), !summary.artwork.contains(artwork) {
-                    summary.artwork.append(artwork)
-                }
+        VStack(alignment: .leading, spacing: 24) {
+            if model.libraryIsEmpty {
+                SpotlightGuide(newMemory: createMemory)
+            } else {
+                stackSection(repository.stackMemories)
+                recentSection
             }
-            return summary
-        }
-        let general = summaries[MemoryFolders.generalID, default: FolderSummary()]
-        let deletedCount = model.deletedCount
-        return LazyVStack(spacing: 10) {
-            stackPreview(repository.stackMemories)
-                .padding(.bottom, 6)
-            NavigationLink(value: LibraryRoute.folder(MemoryFolders.generalID)) {
-                CompactFolderRow(title: Text("General"), count: general.count, artwork: general.artwork)
-            }
-            .buttonStyle(.plain)
-            ForEach(repository.folders.custom) { folder in
-                let summary = summaries[folder.id, default: FolderSummary()]
-                Menu {
-                    FolderMenuActions(
-                        rename: { sheet = .folderEditor(.rename(folder.id)) },
-                        delete: { pendingFolderDeletion = folder }
-                    )
-                } label: {
-                    CompactFolderRow(title: Text(folder.name), count: summary.count, artwork: summary.artwork)
-                } primaryAction: {
-                    session.path.append(.folder(folder.id))
-                }
-                .buttonStyle(.plain)
-                .menuOrder(.fixed)
-            }
-            if deletedCount > 0 {
-                Menu {
-                    Button(role: .destructive) {
-                        isConfirmingEmptyTrash = true
-                    } label: {
-                        Label("Empty Trash", systemImage: "trash")
-                    }
-                } label: {
-                    folderLabel(Text("Recently Deleted"), icon: Image(systemName: "trash"), count: deletedCount)
-                } primaryAction: {
-                    session.path.append(.recentlyDeleted)
-                }
-                .buttonStyle(.plain)
-            }
+            folderSection
         }
         .padding(.top, 8)
         .onLeadingPage()
     }
 
     @ViewBuilder
-    private func stackPreview(_ memories: [Memory]) -> some View {
+    private func stackSection(_ memories: [Memory]) -> some View {
         if memories.isEmpty {
             Button {
                 sheet = .stackPicker
@@ -327,7 +292,7 @@ struct MemoryListView: View {
                 HStack(spacing: 10) {
                     stackTitle
                     Spacer(minLength: 0)
-                    Label("Choose Memories", systemImage: "plus")
+                    Label("Choose Memories", systemImage: "rectangle.stack.badge.plus")
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(Color(.folderAccent))
                 }
@@ -338,23 +303,25 @@ struct MemoryListView: View {
             }
             .buttonStyle(.plain)
         } else {
-            NavigationLink(value: LibraryRoute.stack) {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 10) {
-                        stackTitle
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.forward")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 8) {
+                NavigationLink(value: LibraryRoute.stack) {
+                    HomeSectionHeader(title: Text("Stack")) {
+                        FolderRowCount(count: memories.count, inline: true)
+                            .font(.subheadline)
                     }
-                    .padding(.horizontal, 2)
-
-                    StackWidgetPreview(memories: memories)
+                    .contentShape(.rect)
                 }
-                .contentShape(.rect)
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+
+                HomeStackStrip(
+                    memories: memories,
+                    open: { session.path.append(.memory($0.id)) },
+                    remove: { memory in
+                        model.perform { try repository.setStackMembership([memory.id], included: false) }
+                    }
+                )
             }
-            .buttonStyle(.plain)
         }
     }
 
@@ -368,26 +335,117 @@ struct MemoryListView: View {
         .font(.subheadline.weight(.semibold))
     }
 
-    private func folderLabel(
-        _ title: Text, icon: Image = Image(systemName: "folder"), count: Int
-    ) -> some View {
-        HStack(spacing: 12) {
-            icon
-                .font(.title3)
-                .foregroundStyle(Color(.folderAccent))
-                .frame(width: folderIconWidth)
-                .accessibilityHidden(true)
-            title
-                .font(.headline)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
-            Spacer(minLength: 0)
-            FolderRowCount(count: count)
+    /// The newest memories, two rows of the mosaic at most: what was just saved can be read
+    /// and copied without opening a folder.
+    @ViewBuilder
+    private var recentSection: some View {
+        let recent = model.recentMemories(limit: Self.recentLimit)
+        if !recent.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                HomeSectionHeader(title: Text("Recently Saved")) {
+                    // Two memories always fit two rows: All would list nothing more.
+                    if model.liveMemoryCount > 2 { allMemoriesLink }
+                }
+                mosaic(recent, areExpired: false, maximumRowCount: 2)
+            }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 6)
-        .frame(minHeight: 60)
-        .memoryCellSurface()
-        .accessibilityElement(children: .combine)
+    }
+
+    private var allMemoriesLink: some View {
+        NavigationLink(value: LibraryRoute.search) {
+            HStack(spacing: 4) {
+                Text("All")
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(Color(.folderAccent))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("All Memories"))
+    }
+
+    /// Enough for two rows of short values.
+    private static let recentLimit = 6
+
+    private var folderSection: some View {
+        let summaries = model.memoriesByFolder.mapValues { memories in
+            var summary = FolderSummary(count: memories.count)
+            for memory in memories where summary.artwork.count < CompactFolderRow.maximumThumbnailCount {
+                if let artwork = LinkPreviewArtwork.storedArtwork(for: memory), !summary.artwork.contains(artwork) {
+                    summary.artwork.append(artwork)
+                }
+            }
+            return summary
+        }
+        let general = summaries[MemoryFolders.generalID, default: FolderSummary()]
+        let custom = repository.folders.custom
+        let deletedCount = model.deletedCount
+        let rowCount = 1 + custom.count + (deletedCount > 0 ? 1 : 0)
+        return VStack(alignment: .leading, spacing: 8) {
+            HomeSectionHeader(title: Text("Folders")) {
+                Button("New Folder", systemImage: "folder.badge.plus") {
+                    sheet = .folderEditor(.create)
+                }
+                .labelStyle(.iconOnly)
+                .font(.body.weight(.medium))
+                .foregroundStyle(Color(.folderAccent))
+                .frame(minWidth: 44, minHeight: 32, alignment: .trailing)
+                .contentShape(.rect)
+            }
+            VStack(spacing: 0) {
+                NavigationLink(value: LibraryRoute.folder(MemoryFolders.generalID)) {
+                    CompactFolderRow(
+                        title: Text("General"), count: general.count, artwork: general.artwork,
+                        position: .init(index: 0, count: rowCount)
+                    )
+                }
+                .buttonStyle(.plain)
+                // Over the folders themselves, which the reorder container moves.
+                ForEach(custom) { folder in
+                    let summary = summaries[folder.id, default: FolderSummary()]
+                    let offset = custom.firstIndex { $0.id == folder.id } ?? 0
+                    // A context menu, not a Menu: holding still shows Rename and Delete, and
+                    // moving the finger picks the folder up to reorder it.
+                    Button {
+                        session.path.append(.folder(folder.id))
+                    } label: {
+                        CompactFolderRow(
+                            title: Text(folder.name), count: summary.count, artwork: summary.artwork,
+                            position: .init(index: offset + 1, count: rowCount)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        FolderMenuActions(
+                            rename: { sheet = .folderEditor(.rename(folder.id)) },
+                            delete: { pendingFolderDeletion = folder }
+                        )
+                    }
+                }
+                .reorderableFolders()
+                if deletedCount > 0 {
+                    Menu {
+                        Button(role: .destructive) {
+                            isConfirmingEmptyTrash = true
+                        } label: {
+                            Label("Empty Trash", systemImage: "trash")
+                        }
+                    } label: {
+                        CompactFolderRow(
+                            title: Text("Recently Deleted"), systemImage: "trash", count: deletedCount,
+                            artwork: [], position: .init(index: rowCount - 1, count: rowCount)
+                        )
+                    } primaryAction: {
+                        session.path.append(.recentlyDeleted)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .folderReorderContainer(repository.folders) { model.changeFailed = true }
+        }
     }
 
     @ViewBuilder
@@ -397,80 +455,52 @@ struct MemoryListView: View {
             SpotlightGuide(newMemory: createMemory)
         }
 
-        if usesCategoryBlocks {
-            // On iPad, small categories sit side by side instead of one card to a row.
-            CategoryBlockGrid(sections: results.groupedByCategory()) { section in
-                sectionHeader(section)
-            } cards: { section in
-                cards(section.memories, showsCategory: false)
+        let chips = model.categoryChips(for: query)
+        VStack(alignment: .leading, spacing: CardGridMetrics.spacing) {
+            // Filters by category; the cards no longer sit in sections, so each shows its
+            // category's symbol instead.
+            if !chips.isEmpty {
+                CategoryChipBar(chips: chips, selection: activeCategory, select: { model.categoryFilter = $0 })
             }
-            if !expiredResults.isEmpty {
-                CardGrid { expiredSection }
-            }
-        } else {
-            CardGrid {
-                if showsSections {
-                    ForEach(results.groupedByCategory()) { section in
-                        Section {
-                            cards(section.memories, showsCategory: false)
-                        } header: {
-                            sectionHeader(section)
-                        }
-                    }
-                } else {
-                    cards(results, showsCategory: true)
-                }
+            mosaic(results, areExpired: false)
+            if !expiredResults.isEmpty { expiredSection }
+        }
+        .padding(.top, chips.isEmpty ? 12 : 4)
+    }
 
-                if !expiredResults.isEmpty { expiredSection }
-            }
-            .padding(.top, showsSections ? 0 : 12)
+    /// The cards in the mosaic, as wide as their values need.
+    private func mosaic(_ memories: [Memory], areExpired: Bool, maximumRowCount: Int? = nil) -> some View {
+        let showsArtwork = folderID != nil
+        let sensitiveAccess = sensitiveAccess
+        return MemoryMosaicGrid(memories: memories, width: { memory in
+            MemoryCard.mosaicWidth(for: memory, showsArtwork: showsArtwork, canShow: sensitiveAccess.canShow(memory))
+        }, maximumRowCount: maximumRowCount) { memory, width in
+            card(memory, width: width, isExpired: areExpired)
         }
     }
 
-    /// On iPad every control sits in the top toolbar, beside New Memory and Search. iPhone,
-    /// iPhone Duo included, keeps the filter and Choose Memories at the bottom, in reach.
-    private var filtersOnTop: Bool {
+    /// On iPad every control sits in the top toolbar, beside New Memory and Search. iPhone
+    /// keeps Choose Memories, Search and the cobalt New Memory at the bottom, in reach; on
+    /// iPhone Duo that is the foot of the vertical bar, the same on both displays. The
+    /// category filter is the chips above the grid everywhere.
+    private var controlsOnTop: Bool {
         isSplitColumn && UIDevice.current.userInterfaceIdiom == .pad
     }
 
-    /// Category blocks need room for three cards a row; iPhone keeps one grid with headings.
-    private var usesCategoryBlocks: Bool {
-        showsSections && UIDevice.current.userInterfaceIdiom == .pad
-    }
-
-    private func sectionHeader(_ section: CategorySection) -> some View {
-        Group {
-            if let category = section.category {
-                category.label
-            } else {
-                Label("No Category", systemImage: "tag")
-            }
-        }
-        .sectionHeaderStyle()
+    /// A split column at the bottom (iPhone Duo's inner display) has the width for a search
+    /// field between Choose Memories and New Memory. Minimised there, the magnifier merged
+    /// into one wide capsule with the checkmark. A narrow iPhone and the iPad's top toolbar
+    /// keep the magnifier.
+    private var searchShowsField: Bool {
+        isSplitColumn && !controlsOnTop
     }
 
     private var expiredSection: some View {
-        Section {
-            ForEach(expiredResults) { memory in
-                if isSelecting {
-                    selectionCard(memory, showsCategory: !showsSections)
-                } else {
-                    Menu {
-                        Button { recover(memory) } label: { Label("Recover", systemImage: "arrow.uturn.backward") }
-                        moveMenu(for: memory)
-                        deleteAction(for: memory)
-                    } label: {
-                        memoryCard(memory, showsCategory: !showsSections)
-                    } primaryAction: {
-                        session.path.append(.memory(memory.id))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        } header: {
+        VStack(alignment: .leading, spacing: CardGridMetrics.spacing) {
             Label("Expired", systemImage: "calendar.badge.minus")
                 .sectionHeaderStyle()
-        } footer: {
+                .onLeadingPage()
+            mosaic(expiredResults, areExpired: true)
             Text("Expired memories are deleted for good 7 days after they expire.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -484,6 +514,11 @@ struct MemoryListView: View {
     }
 
     private func sheetDidDismiss() {
+        if didCreateMemory {
+            didCreateMemory = false
+            // The newest memory is the one just saved, here or wherever it went.
+            highlightedMemoryID = model.recentMemories(limit: 1).first?.id
+        }
         guard shouldRequestReviewAfterDismissal else { return }
         shouldRequestReviewAfterDismissal = false
         reviewRequestID = UUID()
@@ -497,22 +532,6 @@ struct MemoryListView: View {
         guard scenePhase == .active, isCurrentLibraryScreen, sheet == nil, !isSearching, !isSelecting,
               !model.changeFailed, pendingDeletion.isEmpty, pendingFolderDeletion == nil, !isConfirmingEmptyTrash else { return }
         AppReviewPrompt.requestIfEligible { requestReview() }
-    }
-
-    private var categoryMenu: some View {
-        Menu {
-            Picker("Category", selection: $model.categoryFilter) {
-                Label("All", systemImage: "line.3.horizontal.decrease").tag(MemoryCategory?.none)
-                ForEach(categories, id: \.self) { category in
-                    category.menuLabel.tag(Optional(category))
-                }
-            }
-        } label: {
-            Label(
-                "Category",
-                systemImage: activeCategory == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill"
-            )
-        }
     }
 
     @ViewBuilder
@@ -531,17 +550,19 @@ struct MemoryListView: View {
         }
     }
 
-    /// In sections the header already names the category, so the card's icon is dropped.
-    /// A long press opens the card's actions.
-    private func cards(_ memories: [Memory], showsCategory: Bool) -> some View {
-        ForEach(memories) { memory in
-            if isSelecting {
-                selectionCard(memory, showsCategory: showsCategory)
-            } else {
-                Menu {
+    /// A tap opens the memory; a long press opens its actions. While choosing, a tap picks it.
+    @ViewBuilder
+    private func card(_ memory: Memory, width: MemoryMosaic.Width, isExpired: Bool) -> some View {
+        if isSelecting {
+            selectionCard(memory, width: width)
+        } else {
+            Menu {
+                if isExpired {
+                    Button { recover(memory) } label: { Label("Recover", systemImage: "arrow.uturn.backward") }
+                } else {
                     if sensitiveAccess.canShow(memory) {
                         Button {
-                            Clipboard.copy(memory.value)
+                            Clipboard.copy(memory)
                         } label: {
                             Label("Copy", systemImage: "document.on.document")
                         }
@@ -551,19 +572,44 @@ struct MemoryListView: View {
                             model.addToStack(memory)
                         }
                     }
-                    moveMenu(for: memory)
-                    deleteAction(for: memory)
-                } label: {
-                    memoryCard(memory, showsCategory: showsCategory)
-                } primaryAction: {
-                    session.path.append(.memory(memory.id))
                 }
-                .buttonStyle(.plain)
+                moveMenu(for: memory)
+                deleteAction(for: memory)
+            } label: {
+                memoryCard(memory, width: width, reservesCorner: showsCopyButton(for: memory, isExpired: isExpired))
+            } primaryAction: {
+                session.path.append(.memory(memory.id))
+            }
+            .buttonStyle(.plain)
+            .overlay(alignment: .topTrailing) {
+                if showsCopyButton(for: memory, isExpired: isExpired) {
+                    MemoryCardCopyButton(
+                        memory: memory,
+                        onArtwork: folderID != nil && LinkPreviewArtwork.storedArtwork(for: memory) != nil
+                    )
+                }
+            }
+            .accessibilityAction(named: Text("Copy")) {
+                if showsCopyButton(for: memory, isExpired: isExpired) { Clipboard.copy(memory) }
+            }
+            .overlay {
+                if memory.id == highlightedMemoryID {
+                    RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
+                        .strokeBorder(Color(.stackWidgetAccent), lineWidth: 2)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                        .transition(.opacity)
+                }
             }
         }
     }
 
-    private func selectionCard(_ memory: Memory, showsCategory: Bool) -> some View {
+    /// Not on an expired card, whose menu has no Copy either, nor on a value still locked.
+    private func showsCopyButton(for memory: Memory, isExpired: Bool) -> Bool {
+        !isExpired && sensitiveAccess.canShow(memory)
+    }
+
+    private func selectionCard(_ memory: Memory, width: MemoryMosaic.Width) -> some View {
         let isSelected = selectedIDs?.contains(memory.id) == true
         return Button {
             if isSelected {
@@ -572,16 +618,18 @@ struct MemoryListView: View {
                 selectedIDs?.insert(memory.id)
             }
         } label: {
-            memoryCard(memory, showsCategory: showsCategory, isSelected: isSelected)
+            memoryCard(memory, width: width, isSelected: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    private func memoryCard(_ memory: Memory, showsCategory: Bool, isSelected: Bool? = nil) -> some View {
+    private func memoryCard(
+        _ memory: Memory, width: MemoryMosaic.Width, isSelected: Bool? = nil, reservesCorner: Bool = false
+    ) -> some View {
         MemoryCard(
-            memory: memory, showsCategory: showsCategory, query: query,
-            isSelected: isSelected, showsArtwork: folderID != nil
+            memory: memory, width: width, query: query,
+            isSelected: isSelected, showsArtwork: folderID != nil, reservesCorner: reservesCorner
         )
     }
 
@@ -615,7 +663,7 @@ struct MemoryListView: View {
 }
 
 private extension View {
-    /// A section's heading over the cards: the category's tinted symbol and its name.
+    /// The Expired heading over its cards.
     func sectionHeaderStyle() -> some View {
         font(.headline)
             .padding(.top, 16)

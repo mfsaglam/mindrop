@@ -72,8 +72,9 @@ struct FolderPullIndicator: View {
             .compositingGroup()
             .opacity(reveal * reveal * (3 - 2 * reveal) * (atThreshold ? 1 : 0.82))
             .padding(.top, 30)
+            // Centred over the screen it pulls, even across iPhone Duo's fold: it is only
+            // drawn while a finger pulls, and holds nothing to read or tap.
             .frame(maxWidth: .infinity)
-            .onLeadingPage()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
             .transaction { transaction in

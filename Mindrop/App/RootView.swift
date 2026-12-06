@@ -116,9 +116,11 @@ private struct PhoneLibraryView: View {
                     .navigationDestination(for: LibraryRoute.self) { route in
                         switch route {
                         case .search:
+                            // On iPhone search happens on the first screen; this route is
+                            // Recently Saved's All, the whole library ready to search.
                             MemoryListView(
                                 repository: repository, session: session, isGlobalSearch: true,
-                                folderPullFeedback: libraryPullFeedback
+                                showsAllMemories: true, folderPullFeedback: libraryPullFeedback
                             )
                             .memoryScreenBackground(usesGradient: true)
                         case .folder(let id):

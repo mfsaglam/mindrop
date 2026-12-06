@@ -19,6 +19,31 @@ struct SensitiveMemoryTests {
         #expect(attributes.keywords.contains("atlas ssn"))
     }
 
+    @Test("A copied sensitive value stays on this device and leaves the clipboard again")
+    func copyIsConcealedAndExpires() {
+        let now = Date(timeIntervalSince1970: 1_000)
+        var memory = makeMemory(keyword: "atlas ssn", value: "123-45-6789")
+        memory.isSensitive = true
+
+        let item = ClipboardItem(memory: memory, now: now)
+
+        #expect(item.text == "123-45-6789")
+        #expect(item.isConcealed)
+        #expect(item.expiresAt == now.addingTimeInterval(ClipboardItem.sensitiveLifetime))
+        #expect(ClipboardItem("6789", from: memory, now: now).isConcealed)
+    }
+
+    @Test("Any other value is copied as saved, and stays until something else is copied")
+    func copyOfOrdinaryValue() {
+        let memory = makeMemory(keyword: "gate", value: "C24")
+
+        let item = ClipboardItem(memory: memory, now: .now)
+
+        #expect(item.text == "C24")
+        #expect(!item.isConcealed)
+        #expect(item.expiresAt == nil)
+    }
+
     @Test("New memories are not sensitive unless asked")
     func offByDefault() throws {
         let (repository, _, _) = try makeRepository()

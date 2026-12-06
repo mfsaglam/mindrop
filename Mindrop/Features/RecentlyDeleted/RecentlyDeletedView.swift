@@ -134,8 +134,8 @@ struct RecentlyDeletedView: View {
     }
 
     private var deletionTitle: Text {
-        // The keyword is user content, so it is interpolated, never looked up.
-        Text("Delete “\(pendingDeletion?.keyword ?? "")” for Good?")
+        // The name is user content, so it is interpolated, never looked up.
+        Text("Delete “\(pendingDeletion?.name ?? "")” for Good?")
     }
 
     private func recover(_ memory: Memory) {
@@ -196,9 +196,11 @@ private struct DeletedMemoryCard: View {
                         .foregroundStyle(category.tint)
                         .accessibilityLabel(Text(category.title))
                 }
-                Text(memory.keyword)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                if memory.hasKeyword {
+                    Text(memory.keyword)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
                 if memory.isSensitive {
                     SensitiveBadge()
                 }

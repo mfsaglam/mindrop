@@ -60,7 +60,7 @@ enum ValueStyle: Equatable {
             self = .phone
         case .link:
             self = .link
-        case .people, .address, .media:
+        case .people, .address, .media, .idea:
             self = .prose
         case .health, .home, .other, nil:
             // Categories that hold both: a blood type is prose, an insurance number or an

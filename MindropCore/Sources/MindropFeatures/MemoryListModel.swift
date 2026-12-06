@@ -29,13 +29,35 @@ public final class MemoryListModel {
         repository.categories(in: folderID)
     }
 
-    /// The filter, unless its last memory has since left that category.
+    /// The filter, unless its last memory has since left that category, or only one
+    /// category is left: then there are no chips to show it or clear it.
     public var activeCategory: MemoryCategory? {
-        categoryFilter.flatMap { categories.contains($0) ? $0 : nil }
+        let categories = categories
+        guard categories.count > 1 else { return nil }
+        return categoryFilter.flatMap { categories.contains($0) ? $0 : nil }
     }
 
     public func results(for query: String) -> [Memory] {
         repository.results(for: query, in: activeCategory, folderID: folderID)
+    }
+
+    /// A chip above the grid that filters by category: All (a nil category) or one the
+    /// shown memories are in, with how many of them the search finds there.
+    public struct CategoryChip: Identifiable, Equatable, Sendable {
+        public let category: MemoryCategory?
+        public let count: Int
+        public var id: String { category?.rawValue ?? "all" }
+    }
+
+    /// All, then each category in menu order. None until there are two categories: with
+    /// one, its chip repeats All, or nearly, and only takes room.
+    public func categoryChips(for query: String) -> [CategoryChip] {
+        let categories = categories
+        guard categories.count > 1 else { return [] }
+        let found = repository.results(for: query, folderID: folderID)
+        let counts = Dictionary(grouping: found.compactMap(\.category?.category), by: { $0 }).mapValues(\.count)
+        return [CategoryChip(category: nil, count: found.count)]
+            + categories.map { CategoryChip(category: $0, count: counts[$0, default: 0]) }
     }
 
     /// Hidden while filtering by category: an expired memory is no longer really in one.
@@ -65,6 +87,22 @@ public final class MemoryListModel {
     /// The live memories in each folder, in list order. A folder with none is absent.
     public var memoriesByFolder: [UUID: [Memory]] {
         Dictionary(grouping: repository.results(for: ""), by: { repository.folders.folderID(for: $0.id) })
+    }
+
+    /// The library's newest live memories, most recently saved first: what the iPhone's
+    /// first screen shows under Recently Saved. Saving orders them, not editing, so fixing a
+    /// typo in an old memory doesn't bring it back to the top.
+    public func recentMemories(limit: Int) -> [Memory] {
+        Array(
+            repository.results(for: "")
+                .sorted { ($0.createdAt, $0.id.uuidString) > ($1.createdAt, $1.id.uuidString) }
+                .prefix(max(limit, 0))
+        )
+    }
+
+    /// Live memories in the whole library, which Recently Saved shows a few of.
+    public var liveMemoryCount: Int {
+        repository.results(for: "").count
     }
 
     public var deletedCount: Int {

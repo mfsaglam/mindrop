@@ -1,6 +1,7 @@
 # Mindrop — notes for agents
 
-Save a value under a keyword, find it through Spotlight. iOS 26 app plus macOS, share/action
+Save a value under a keyword, or with no keyword as a quick memory, and find it through
+Spotlight. iOS 26 app plus macOS, share/action
 extensions, Control Center widgets and an Apple Watch app. README.md is the product and
 behaviour reference; DESIGN.md and `skills/mindrop-design` cover the look.
 
@@ -17,6 +18,16 @@ as above (and do not export `SDKROOT` to the CLT SDK).
 ```bash
 xcodebuild -project Mindrop.xcodeproj -scheme Mindrop -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' build
 ```
+
+**Film and TV lookup (TMDB) is on hold.** `TMDBClient.isEnabled` is `false`, so the app sends
+no request to TMDB, its image servers or the proxy, whatever token or proxy URL is set. The code stays as a
+future feature: keep `MediaLookup`, its ports, `TMDBClient`, the media views and the proxy
+compiling and tested, but don't turn the switch on or build new features on it until the
+owner says so.
+
+The TMDB proxy is a Cloudflare Worker in `Server/tmdb-proxy` (plain JavaScript, no
+dependencies but Wrangler). Its tests need Node.js 22 or later: `npm test` there. Never put
+the TMDB token in its config or code; it is the `TMDB_TOKEN` Wrangler secret.
 
 `Mindrop.xcodeproj/project.xcproj` is Xcode's JSON project format with synchronized folders:
 a new file in a target's folder joins that target with no project edit.

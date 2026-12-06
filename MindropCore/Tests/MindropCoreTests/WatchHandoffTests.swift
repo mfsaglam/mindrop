@@ -17,13 +17,15 @@ struct WatchHandoffTests {
         #expect(received?.category == nil)
     }
 
-    @Test("What is typed on the watch is normalised as in the app, and must not be empty")
+    @Test("What is typed on the watch is normalised as in the app; the value must not be empty")
     func newMemory() throws {
         let memory = try #require(WatchHandoff.newMemory(keyword: "  gym   locker ", value: " 4826\n", isSensitive: false))
         #expect(memory.keyword == "gym locker")
         #expect(memory.value == "4826")
 
-        #expect(WatchHandoff.newMemory(keyword: "  ", value: "4826", isSensitive: false) == nil)
+        let quick = try #require(WatchHandoff.newMemory(keyword: "  ", value: "4826", isSensitive: false))
+        #expect(!quick.hasKeyword)
+        #expect(WatchHandoff.newMemory(keyword: "  ", value: "4826", isSensitive: true) == nil)
         #expect(WatchHandoff.newMemory(keyword: "gym locker", value: "\n", isSensitive: false) == nil)
     }
 
