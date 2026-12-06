@@ -16,6 +16,9 @@ struct MemoryCard: View {
     var showsArtwork = false
     /// Room in the top trailing corner for a `MemoryCardCopyButton` laid over the card.
     var reservesCorner = false
+    /// The card takes a whole row, as in the Stack: its header has room for the category's
+    /// symbol even when the value is short.
+    var spansRow = false
 
     @Environment(\.sensitiveAccess) private var sensitiveAccess
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -77,11 +80,11 @@ struct MemoryCard: View {
     }
 
     /// The category's symbol, the keyword and the sensitive badge. No symbol for Other or a
-    /// memory without a category, where it would say nothing, nor on a short card, where the
-    /// keyword needs the room beside the corner button.
+    /// memory without a category, where it would say nothing, nor on a short mosaic card,
+    /// where the keyword needs the room beside the corner button.
     private func header(onArtwork: Bool) -> some View {
         HStack(spacing: 6) {
-            if width != .short, let category = memory.category?.category, category != .other {
+            if width != .short || spansRow, let category = memory.category?.category, category != .other {
                 Image(systemName: category.symbolName)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(category.tint)
@@ -131,7 +134,7 @@ struct MemoryCard: View {
             .lineLimit(valueLineLimit)
             .minimumScaleFactor(width == .short ? 0.6 : 0.85)
 
-            if let expiry = ExpiryText(memory: memory, isCompact: width == .short) {
+            if let expiry = ExpiryText(memory: memory, isCompact: width == .short && !spansRow) {
                 expiry
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(onArtwork ? Color.white : .orange)

@@ -400,6 +400,12 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   rows were a `Menu` too; now a context menu holds Move Up, Move Down and Remove from
   Stack, and the `List`'s `onMove` takes the drag. Its preview is clipped to the card,
   or the whole `List` row lifts. Edit (and the Duo's arrows button) still reorders by handle.
+- **The Stack's rows are the folder's cards, a row wide** (`MemoryCard` with `spansRow`):
+  category symbol, cobalt keyword, a value sized by its length, the expiry and the copy
+  button, instead of a grey keyword over a headline and a chevron. Not the mosaic: the
+  Stack has one order, and a mosaic filling its gaps would scramble it under a drag. A row
+  has room for the category symbol even beside a short value. The context menu starts
+  with Copy, as a folder card's does.
 - **What joins the Stack goes on top** (`MemoryStack.setMembership`): from the editor's Show
   in Stack, Add to Stack, the Stack's picker (in the order chosen) or the Mac panel. The
   widget, the watch and Command-1 show what was just added; it used to land at the end,

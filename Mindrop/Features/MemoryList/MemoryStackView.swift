@@ -160,34 +160,37 @@ struct MemoryStackView: View {
         #else
         // A context menu, not a Menu: holding still shows the actions, and moving the
         // finger picks the memory up for the List's onMove, without Edit.
+        // The folder's card, a whole row wide: the Stack keeps one order, which a mosaic
+        // filling its gaps would scramble. Its memories are never sensitive, so the value
+        // always shows and the copy button is always there.
         Button {
             openMemory(memory.id)
         } label: {
-            HStack(spacing: 12) {
-                StackMemoryLabel(memory: memory)
-                Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .frame(minHeight: 60)
-            .memoryCellSurface()
+            MemoryCard(
+                memory: memory,
+                width: MemoryCard.mosaicWidth(for: memory, showsArtwork: false, canShow: true),
+                reservesCorner: true,
+                spansRow: true
+            )
         }
         .buttonStyle(.plain)
+        .overlay(alignment: .topTrailing) {
+            MemoryCardCopyButton(memory: memory)
+        }
         // Lift the card, not the whole List row.
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
         .contextMenu {
             actions(for: memory, index: index, count: count)
         }
+        .accessibilityAction(named: Text("Copy")) { Clipboard.copy(memory) }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button("Remove from Stack", systemImage: "minus.circle") {
                 remove(memory.id)
             }
             .tint(.red)
         }
-        .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+        // The folder grid's spacing between cards.
+        .listRowInsets(EdgeInsets(top: CardGridMetrics.spacing / 2, leading: 16, bottom: CardGridMetrics.spacing / 2, trailing: 16))
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
         #endif
@@ -195,6 +198,8 @@ struct MemoryStackView: View {
 
     @ViewBuilder
     private func actions(for memory: Memory, index: Int, count: Int) -> some View {
+        // First, as in a folder card's menu.
+        Button("Copy", systemImage: "document.on.document") { Clipboard.copy(memory) }
         if index > 0 {
             Button("Move Up", systemImage: "arrow.up") { move(memory.id, by: -1) }
         }
