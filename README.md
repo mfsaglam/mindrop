@@ -412,8 +412,14 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   always the last ones: the mosaic fills a gap a long record leaves with a later short one.
   `StackWidgetSize` (in `MindropWidgetData`, with tests) is the one rule for what a size
   shows; the widget extension lays out through it too, so the preview and the widget
-  can't disagree. The preview is drawn in the widget's own proportions
-  (`WidgetProportions`), so it cuts a value where the widget would.
+  can't disagree. The preview is drawn at the widget's real size on this iPhone and
+  centred, as the Home Screen centres it, so it cuts a value where the widget would.
+- **The widget records its own size** (`StackWidgetDisplaySizes`, in `MindropWidgetData`,
+  with tests): each time WidgetKit draws it, the gallery's previews included, it writes
+  `context.displaySize` for that family to the App Group, and the preview reads it when
+  Mindrop becomes active. Sizes vary by iPhone (a large widget is 349.67 × 365 on iPhone 17,
+  366.67 × 382 on iPhone Air) and Apple publishes no table for the newer ones. A size not
+  drawn yet is estimated from the width of one that was, else from a 6.3-inch iPhone's.
 - **The preview has no background**: only the grid's lines, the text and a thin
   light-cobalt frame, as the widget looks on a clear or tinted Home Screen. A line-drawn
   grid among filled folders and cards stands apart without a colour of its own (a

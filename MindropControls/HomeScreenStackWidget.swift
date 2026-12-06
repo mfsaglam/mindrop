@@ -30,6 +30,7 @@ private struct HomeScreenStackProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (HomeScreenStackEntry) -> Void) {
+        recordDisplaySize(context)
         let now = Date.now
         let layout = StackWidgetSize(context.family)
         let records = context.isPreview
@@ -39,12 +40,25 @@ private struct HomeScreenStackProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<HomeScreenStackEntry>) -> Void) {
+        recordDisplaySize(context)
         let layout = StackWidgetSize(context.family)
         let timeline = storedSnapshot().displayTimeline(startingAt: .now, capacity: layout.capacity)
         completion(Timeline(
             entries: timeline.frames.map { HomeScreenStackEntry(date: $0.date, records: $0.records) },
             policy: timeline.refreshAt.map { .after($0) } ?? .never
         ))
+    }
+
+    /// Tells Mindrop this device's real size for the family, so the Stack's preview is drawn
+    /// at it. The gallery's previews count: opening it once teaches every size.
+    private func recordDisplaySize(_ context: Context) {
+        let url = StackWidgetDisplaySizes.fileURL
+        let sizes = StackWidgetDisplaySizes.read(from: url)
+        let updated = sizes.recording(
+            StackWidgetSize(context.family),
+            width: context.displaySize.width, height: context.displaySize.height
+        )
+        if updated != sizes { try? updated.write(to: url) }
     }
 
     private func storedSnapshot() -> StackWidgetSnapshot {

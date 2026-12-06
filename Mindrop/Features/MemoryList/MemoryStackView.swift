@@ -390,19 +390,23 @@ extension View {
 }
 
 #if os(iOS)
-/// The Stack as the Home Screen widget shows it at `size`, drawn in the widget's own
-/// proportions, so a value the widget would cut short is cut short here too. The library
-/// screen and the Stack show it at the same size (`chosenSizeKey`).
+/// The Stack as the Home Screen widget shows it at `size`, drawn at the widget's real size
+/// on this iPhone (`StackWidgetDisplaySizes`, which the widget records), so a value the
+/// widget would cut short is cut short here too. Centred, as the Home Screen centres it.
+/// The library screen and the Stack show it at the same size (`chosenSizeKey`).
 struct StackWidgetPreview: View {
     let memories: [Memory]
     let size: StackWidgetSize
+
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var displaySizes = StackWidgetDisplaySizes.read(from: StackWidgetDisplaySizes.fileURL)
 
     /// The size the person picked; none follows the Home Screen and the Stack.
     static let chosenSizeKey = "stackWidgetPreviewSize"
 
     var body: some View {
         let records = memories.prefix(size.capacity).map(StackWidgetSnapshot.Record.init(memory:))
-        WidgetProportions(size: size) {
+        WidgetProportions(size: size, displaySizes: displaySizes) {
             Group {
                 if size == .small, let record = records.first {
                     StackWidgetSingleRecord(record: record)
@@ -425,36 +429,25 @@ struct StackWidgetPreview: View {
                     .accessibilityHidden(true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .animation(.smooth, value: size)
+        .task(id: scenePhase) {
+            // A widget placed or resized meanwhile has recorded its size.
+            guard scenePhase == .active else { return }
+            displaySizes = StackWidgetDisplaySizes.read(from: StackWidgetDisplaySizes.fileURL)
+        }
     }
 }
 
-/// Takes the shape of a Home Screen widget of `size`, as wide as the width offered allows:
-/// at most the sizes of a 6.3-inch iPhone, where a small widget is 170 points square.
+/// Takes the frame of a Home Screen widget of `size`: the size the widget recorded on this
+/// device, else an estimate, never wider than the width offered (`StackWidgetDisplaySizes`).
 private struct WidgetProportions: Layout {
     let size: StackWidgetSize
-
-    private static let fullWidth: CGFloat = 364
-    private static let gap: CGFloat = 24
-    private static let largeExtra: CGFloat = 42
-
-    func frame(width offered: CGFloat) -> CGSize {
-        // An extra-large widget is two large ones side by side.
-        let columns: CGFloat = size == .extraLarge ? 2 : 1
-        let column = min((offered - Self.gap * (columns - 1)) / columns, Self.fullWidth)
-        let side = (column - Self.gap) / 2
-        switch size {
-        case .small: return CGSize(width: side, height: side)
-        case .medium: return CGSize(width: column, height: side)
-        case .large: return CGSize(width: column, height: side * 2 + Self.largeExtra)
-        case .extraLarge:
-            return CGSize(width: column * 2 + Self.gap, height: side * 2 + Self.largeExtra)
-        }
-    }
+    let displaySizes: StackWidgetDisplaySizes
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        frame(width: proposal.width ?? Self.fullWidth * (size == .extraLarge ? 2 : 1))
+        let frame = displaySizes.frame(for: size, available: proposal.width ?? .infinity)
+        return CGSize(width: frame.width, height: frame.height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
