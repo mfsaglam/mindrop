@@ -332,13 +332,14 @@ struct MemoryListView: View {
         } else {
             NavigationLink(value: LibraryRoute.stack) {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 10) {
+                    // The chevron right after the title, as a folder row's follows its count.
+                    HStack(spacing: 4) {
                         stackTitle
-                        Spacer(minLength: 0)
                         Image(systemName: "chevron.forward")
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.secondary)
                             .accessibilityHidden(true)
+                        Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 2)
 
