@@ -30,6 +30,8 @@ public struct StackWidgetMosaic: Equatable, Sendable {
     public struct Tile: Equatable, Sendable {
         public let record: StackWidgetSnapshot.Record
         public let width: Width
+        /// The record's position in the records the mosaic was given.
+        public let index: Int
     }
 
     public static let rowUnits = 6
@@ -48,7 +50,9 @@ public struct StackWidgetMosaic: Equatable, Sendable {
     /// Every row starts with the next record in Stack order. A gap a row leaves is filled
     /// with the first later record that fits it; records that find no room are left out.
     public init(records: [StackWidgetSnapshot.Record], rowCount: Int) {
-        var remaining = records.map { Tile(record: $0, width: Width(value: $0.value)) }
+        var remaining = records.enumerated().map {
+            Tile(record: $0.element, width: Width(value: $0.element.value), index: $0.offset)
+        }
         var rows: [[Tile]] = []
         while rows.count < rowCount, !remaining.isEmpty {
             var row = [remaining.removeFirst()]
@@ -71,18 +75,23 @@ public struct StackWidgetMosaic: Equatable, Sendable {
     static let charactersPerLine = 32
     static let maximumLines = 5
 
+    /// Lines `value` is likely to need at `charactersPerLine` characters a line.
+    static func estimatedLines(of value: String, charactersPerLine: Int = charactersPerLine) -> Int {
+        let lines = value.split(whereSeparator: \.isNewline).reduce(0) { total, line in
+            total + (line.count + charactersPerLine - 1) / charactersPerLine
+        }
+        return max(lines, 1)
+    }
+
     /// How much of the height each row takes, relative to the others. A row of short values
     /// counts one. A row with a whole-row value counts 0.6 more for each further line it is
     /// likely to need, up to five lines, so long values get room and short ones stay compact.
     public var rowWeights: [Double] {
         rows.map { row in
             let lines = row.map { tile in
-                guard tile.width == .full else { return 1 }
-                return tile.record.value.split(whereSeparator: \.isNewline).reduce(0) { total, line in
-                    total + (line.count + Self.charactersPerLine - 1) / Self.charactersPerLine
-                }
+                tile.width == .full ? Self.estimatedLines(of: tile.record.value) : 1
             }.max() ?? 1
-            return 1 + 0.6 * Double(min(max(lines, 1), Self.maximumLines) - 1)
+            return 1 + 0.6 * Double(min(lines, Self.maximumLines) - 1)
         }
     }
 
@@ -91,33 +100,5 @@ public struct StackWidgetMosaic: Equatable, Sendable {
     public static func fraction(of tile: Tile, in row: [Tile]) -> Double {
         let used = row.reduce(0) { $0 + $1.width.rawValue }
         return used == 0 ? 0 : Double(tile.width.rawValue) / Double(used)
-    }
-}
-
-/// The widget size the Stack preview in Mindrop takes: the smallest Home Screen size that
-/// shows every record in the Stack, and the large size once the medium one leaves one out.
-public enum StackWidgetPreviewSize: Equatable, Sendable {
-    case small, medium, large
-
-    public static let mediumRowCount = 2
-    public static let largeRowCount = 4
-
-    public init(records: [StackWidgetSnapshot.Record]) {
-        if records.count <= 1 {
-            self = .small
-        } else if StackWidgetMosaic(records: records, rowCount: Self.mediumRowCount).records.count == records.count {
-            self = .medium
-        } else {
-            self = .large
-        }
-    }
-
-    /// Mosaic rows the size draws; the small size shows one record on its own.
-    public var rowCount: Int {
-        switch self {
-        case .small: 0
-        case .medium: Self.mediumRowCount
-        case .large: Self.largeRowCount
-        }
     }
 }

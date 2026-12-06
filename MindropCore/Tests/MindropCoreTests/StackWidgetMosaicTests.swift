@@ -109,35 +109,88 @@ struct StackWidgetLockScreenMosaicTests {
     }
 }
 
-@Suite("Stack preview size")
-struct StackWidgetPreviewSizeTests {
+@Suite("Stack widget size")
+struct StackWidgetSizeTests {
     typealias Record = StackWidgetSnapshot.Record
+    typealias Size = StackWidgetSize
 
     private func records(_ values: [String]) -> [Record] {
         values.enumerated().map { Record(keyword: "record \($0.offset)", value: $0.element) }
     }
 
-    @Test("One record shows as the small widget")
-    func small() {
-        #expect(StackWidgetPreviewSize(records: records(["C24"])) == .small)
-        #expect(StackWidgetPreviewSize(records: records(["Level B2 · Blue zone · Bay 147"])) == .small)
-        #expect(StackWidgetPreviewSize.small.rowCount == 0)
+    private let coffee = "Comandante C40 — 22 clicks for V60, 14 for espresso, 30 for French press. Clean burrs every 2 weeks."
+
+    @Test("The small size shows the first record only")
+    func smallShowsFirst() {
+        #expect(Size.small.shownIndices(of: records(["C24", "18A"])) == [0])
+        #expect(Size.small.shownIndices(of: []) == [])
     }
 
-    @Test("The medium size holds the Stack while two rows show every record")
-    func medium() {
-        #expect(StackWidgetPreviewSize(records: records(["C24", "18A"])) == .medium)
-        #expect(StackWidgetPreviewSize(records: records(["C24", "18A", "412", "B17", "4", "6"])) == .medium)
-        #expect(StackWidgetPreviewSize(records: records(["Via Roma 12, Florence", "4F7K-2Q", "2580"])) == .medium)
-        #expect(StackWidgetPreviewSize.medium.rowCount == 2)
+    @Test("A larger size reads its capacity, then the mosaic leaves out what finds no room")
+    func shownIndices() {
+        let values = ["Via Roma 12, Florence", "Level B2 · Blue zone · Bay 147", "C24"]
+        // Two whole rows fill the medium size; the short code after them is left out.
+        #expect(Size.medium.shownIndices(of: records(values)) == [0, 1])
+        // A short record further down fills the gap a long one could not.
+        #expect(Size.medium.shownIndices(of: records(["C24", "Via Roma 12", "18A", "412"])) == [0, 2, 3, 1])
+        #expect(Size.large.shownIndices(of: records(values)) == [0, 1, 2])
+        // Only the first twelve are read, however short.
+        let thirteen = records((1...13).map(String.init))
+        #expect(Size.large.shownIndices(of: thirteen) == Array(0..<12))
+        #expect(Size.extraLarge.shownIndices(of: thirteen) == Array(0..<13))
     }
 
-    @Test("The large size takes over once two rows leave a record out")
-    func large() {
-        #expect(StackWidgetPreviewSize(records: records(["C24", "18A", "412", "B17", "4", "6", "9"])) == .large)
-        #expect(StackWidgetPreviewSize(records: records([
-            "Via Roma 12, Florence", "Level B2 · Blue zone · Bay 147", "C24",
-        ])) == .large)
-        #expect(StackWidgetPreviewSize.large.rowCount == 4)
+    @Test("A short lone record suits the small size; a long one a larger size")
+    func suggestsForOne() {
+        #expect(Size.suggested(for: records(["C24"])) == .small)
+        #expect(Size.suggested(for: records(["Level B2 · Blue zone · Bay 147"])) == .small)
+        #expect(Size.suggested(for: records([coffee])) == .medium)
+        #expect(Size.suggested(for: records([String(repeating: "word ", count: 40)])) == .large)
+    }
+
+    @Test("The medium size suits the Stack while two rows show every record uncut")
+    func suggestsMedium() {
+        #expect(Size.suggested(for: records(["C24", "18A"])) == .medium)
+        #expect(Size.suggested(for: records(["C24", "18A", "412", "B17", "4", "6"])) == .medium)
+        #expect(Size.suggested(for: records(["Via Roma 12, Florence", "4F7K-2Q", "2580"])) == .medium)
+    }
+
+    @Test("The large size takes over once two rows leave a record out or cut one short")
+    func suggestsLarge() {
+        #expect(Size.suggested(for: records(["C24", "18A", "412", "B17", "4", "6", "9"])) == .large)
+        #expect(Size.suggested(for: records(["Via Roma 12, Florence", "Level B2 · Blue zone · Bay 147", "C24"])) == .large)
+        // Everything fits in two rows, but the long value needs more lines than they have.
+        #expect(Size.medium.shownIndices(of: records(["C24", coffee])).count == 2)
+        #expect(Size.suggested(for: records(["C24", coffee])) == .large)
+    }
+
+    @Test("When nothing shows the Stack uncut, the suggestion stays at the largest iPhone size")
+    func suggestsAtMostLarge() {
+        #expect(Size.suggested(for: records((1...20).map(String.init))) == .large)
+        #expect(!Size.large.showsUncut(records((1...20).map(String.init))))
+    }
+
+    @Test("The picked size wins; otherwise the largest on the Home Screen; otherwise the suggestion")
+    func preview() {
+        let two = records(["C24", "18A"])
+        #expect(Size.preview(chosen: .small, installed: [.large], records: two) == .small)
+        #expect(Size.preview(chosen: nil, installed: [.small, .large], records: two) == .large)
+        #expect(Size.preview(chosen: nil, installed: [], records: two) == .medium)
+    }
+
+    @Test("Picking the automatic size forgets the choice, so the preview keeps following")
+    func choice() {
+        let two = records(["C24", "18A"])
+        #expect(Size.choice(picking: .medium, installed: [], records: two) == nil)
+        #expect(Size.choice(picking: .large, installed: [], records: two) == .large)
+        #expect(Size.choice(picking: .small, installed: [.small], records: two) == nil)
+    }
+
+    @Test("The note says when the size is on the Home Screen, suggested, or what is suggested instead")
+    func note() {
+        let two = records(["C24", "18A"])
+        #expect(Size.note(for: .large, installed: [.large], records: two) == .onHomeScreen)
+        #expect(Size.note(for: .medium, installed: [], records: two) == .suggested)
+        #expect(Size.note(for: .small, installed: [], records: two) == .suggests(.medium))
     }
 }

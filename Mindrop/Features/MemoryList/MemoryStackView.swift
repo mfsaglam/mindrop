@@ -21,14 +21,11 @@ struct MemoryStackView: View {
     @State private var changeFailed = false
     #if os(iOS)
     @State private var editMode: EditMode = .inactive
+    @AppStorage(StackWidgetPreview.chosenSizeKey) private var chosenSize: StackWidgetSize?
+    @State private var installedSizes: Set<StackWidgetSize> = []
 
     private var usesDuoToolbar: Bool {
         isSplitColumn && UIDevice.current.userInterfaceIdiom == .phone
-    }
-
-    /// How the Home Screen widget will look, above the list on iPad.
-    private var showsWidgetPreview: Bool {
-        isSplitColumn && UIDevice.current.userInterfaceIdiom == .pad
     }
     #endif
 
@@ -111,20 +108,24 @@ struct MemoryStackView: View {
         #if os(macOS)
         List(selection: selection) { rows(memories) }
         #else
+        let records = memories.map(StackWidgetSnapshot.Record.init(memory:))
+        let size = StackWidgetSize.preview(chosen: chosenSize, installed: installedSizes, records: records)
+        let shown = Set(size.shownIndices(of: records))
+        let faded = Set(memories.indices.filter { !shown.contains($0) }.map { memories[$0].id })
         List {
-            if showsWidgetPreview, !memories.isEmpty {
-                // iPhone shows this on its library screen; iPad has no such screen.
-                StackWidgetPreview(memories: memories)
-                    .frame(maxWidth: 420, alignment: .leading)
-                    .padding(.bottom, 8)
-                    .accessibilityHidden(true)
+            if !memories.isEmpty {
+                // The Stack as the widget shows it, at a size the person can change; the
+                // cards below it are where it is edited.
+                widgetPreview(memories: memories, records: records, size: size, fadesSome: !faded.isEmpty)
                     .moveDisabled(true)
-                    .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
+                    .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 11, trailing: 16))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             }
-            rows(memories)
+            rows(memories, faded: faded)
         }
+            .animation(.smooth, value: faded)
+            .readsInstalledStackWidgets($installedSizes)
             .listStyle(.plain)
             .modifier(FolderPullScrollFeedback(
                 feedback: pullFeedback,
@@ -136,9 +137,42 @@ struct MemoryStackView: View {
         #endif
     }
 
-    private func rows(_ memories: [Memory]) -> some View {
+    #if os(iOS)
+    private func widgetPreview(
+        memories: [Memory], records: [StackWidgetSnapshot.Record], size: StackWidgetSize, fadesSome: Bool
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Picker("Widget Size", selection: Binding {
+                size
+            } set: { picked in
+                chosenSize = StackWidgetSize.choice(picking: picked, installed: installedSizes, records: records)
+            }) {
+                ForEach(StackWidgetSize.offered, id: \.self) { size in
+                    Text(size.title).tag(size)
+                }
+            }
+            .pickerStyle(.segmented)
+
+            StackWidgetPreview(memories: memories, size: size)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 2) {
+                StackWidgetSizeNoteText(note: StackWidgetSize.note(for: size, installed: installedSizes, records: records))
+                if fadesSome {
+                    Text("Faded memories don’t fit in this size.")
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 4)
+        }
+    }
+    #endif
+
+    private func rows(_ memories: [Memory], faded: Set<UUID> = []) -> some View {
         ForEach(Array(memories.enumerated()), id: \.element.id) { index, memory in
             row(for: memory, index: index, count: memories.count)
+                .fadedOutOfWidget(faded.contains(memory.id))
         }
         .onMove { offsets, destination in
             var order = memories.map(\.id)
@@ -343,33 +377,135 @@ private struct StackMemoryLabel: View {
     }
 }
 
+extension View {
+    /// A memory the widget leaves out at the previewed size: faded, and said so to VoiceOver.
+    @ViewBuilder
+    func fadedOutOfWidget(_ isFaded: Bool) -> some View {
+        if isFaded {
+            opacity(0.4).accessibilityValue(Text("Not in the widget"))
+        } else {
+            self
+        }
+    }
+}
+
 #if os(iOS)
-/// The Stack as a Home Screen widget shows it, at the smallest widget size that holds every
-/// memory (`StackWidgetPreviewSize`): small for one, medium while two rows hold them all,
-/// then large. Here rather than beside `StackWidgetGrid`, which the widget extension shares.
+/// The Stack as the Home Screen widget shows it at `size`, drawn in the widget's own
+/// proportions, so a value the widget would cut short is cut short here too. The library
+/// screen and the Stack show it at the same size (`chosenSizeKey`).
 struct StackWidgetPreview: View {
     let memories: [Memory]
+    let size: StackWidgetSize
+
+    /// The size the person picked; none follows the Home Screen and the Stack.
+    static let chosenSizeKey = "stackWidgetPreviewSize"
 
     var body: some View {
-        let records = memories.prefix(StackWidgetGrid.capacity(rowCount: StackWidgetPreviewSize.largeRowCount))
-            .map(StackWidgetSnapshot.Record.init(memory:))
-        let size = StackWidgetPreviewSize(records: records)
-        Group {
-            if size == .small, let record = records.first {
-                StackWidgetSingleRecord(record: record, valueLineLimit: 4)
-                    .padding(16)
-                    .frame(minHeight: 128)
-            } else {
-                StackWidgetGrid(records: records, rowCount: size.rowCount)
+        let records = memories.prefix(size.capacity).map(StackWidgetSnapshot.Record.init(memory:))
+        WidgetProportions(size: size) {
+            Group {
+                if size == .small, let record = records.first {
+                    StackWidgetSingleRecord(record: record)
+                        .padding(16)
+                } else {
+                    StackWidgetGrid(
+                        records: records, fillsAvailableHeight: true,
+                        rowCount: size.rowCount, columnCount: size.columnCount
+                    )
+                }
+            }
+            .memoryCellSurface()
+            .overlay {
+                RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
+                    .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
+                    .allowsHitTesting(false)
             }
         }
-        .memoryCellSurface()
-        .overlay {
-            RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
-                .allowsHitTesting(false)
-        }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .animation(.smooth, value: size)
+    }
+}
+
+/// Takes the shape of a Home Screen widget of `size`, as wide as the width offered allows:
+/// at most the sizes of a 6.3-inch iPhone, where a small widget is 170 points square.
+private struct WidgetProportions: Layout {
+    let size: StackWidgetSize
+
+    private static let fullWidth: CGFloat = 364
+    private static let gap: CGFloat = 24
+    private static let largeExtra: CGFloat = 42
+
+    func frame(width offered: CGFloat) -> CGSize {
+        // An extra-large widget is two large ones side by side.
+        let columns: CGFloat = size == .extraLarge ? 2 : 1
+        let column = min((offered - Self.gap * (columns - 1)) / columns, Self.fullWidth)
+        let side = (column - Self.gap) / 2
+        switch size {
+        case .small: return CGSize(width: side, height: side)
+        case .medium: return CGSize(width: column, height: side)
+        case .large: return CGSize(width: column, height: side * 2 + Self.largeExtra)
+        case .extraLarge:
+            return CGSize(width: column * 2 + Self.gap, height: side * 2 + Self.largeExtra)
+        }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        frame(width: proposal.width ?? Self.fullWidth * (size == .extraLarge ? 2 : 1))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        // `bounds` is already the widget's shape, from `sizeThatFits`.
+        for subview in subviews {
+            subview.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+        }
+    }
+}
+
+extension StackWidgetSize {
+    /// The sizes the picker offers here: the extra-large widget is iPad's alone.
+    @MainActor static var offered: [Self] {
+        UIDevice.current.userInterfaceIdiom == .pad ? allCases : phoneSizes
+    }
+
+    var title: LocalizedStringResource {
+        switch self {
+        case .small: "Small"
+        case .medium: "Medium"
+        case .large: "Large"
+        case .extraLarge: "Extra Large"
+        }
+    }
+}
+
+private struct StackWidgetSizeNoteText: View {
+    let note: StackWidgetSizeNote
+
+    var body: some View {
+        switch note {
+        case .onHomeScreen: Text("On your Home Screen")
+        case .suggested: Text("Suggested for this Stack")
+        case .suggests(let size): Text("Suggested: \(String(localized: size.title))")
+        }
+    }
+}
+
+extension View {
+    /// Keeps `sizes` to the Stack widgets on the Home Screen, read again whenever Mindrop
+    /// comes back, as a widget may have been added or removed meanwhile.
+    func readsInstalledStackWidgets(_ sizes: Binding<Set<StackWidgetSize>>) -> some View {
+        modifier(InstalledStackWidgetsReader(sizes: sizes))
+    }
+}
+
+private struct InstalledStackWidgetsReader: ViewModifier {
+    @Binding var sizes: Set<StackWidgetSize>
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content.task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            sizes = await InstalledStackWidgets.sizes()
+        }
     }
 }
 #endif

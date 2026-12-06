@@ -35,6 +35,8 @@ struct MemoryListView: View {
     @State private var isConfirmingEmptyTrash = false
     @State private var shouldRequestReviewAfterDismissal = false
     @State private var reviewRequestID: UUID?
+    @AppStorage(StackWidgetPreview.chosenSizeKey) private var chosenStackWidgetSize: StackWidgetSize?
+    @State private var installedStackWidgetSizes: Set<StackWidgetSize> = []
     @ScaledMetric(relativeTo: .title3) private var folderIconWidth: CGFloat = 24
     @Environment(\.sensitiveAccess) private var sensitiveAccess
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -340,11 +342,17 @@ struct MemoryListView: View {
                     }
                     .padding(.horizontal, 2)
 
-                    StackWidgetPreview(memories: memories)
+                    // At the size the Stack screen previews it.
+                    StackWidgetPreview(memories: memories, size: StackWidgetSize.preview(
+                        chosen: chosenStackWidgetSize,
+                        installed: installedStackWidgetSizes,
+                        records: memories.map(StackWidgetSnapshot.Record.init(memory:))
+                    ))
                 }
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .readsInstalledStackWidgets($installedStackWidgetSizes)
         }
     }
 

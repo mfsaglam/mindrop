@@ -406,6 +406,21 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   Stack has one order, and a mosaic filling its gaps would scramble it under a drag. A row
   has room for the category symbol even beside a short value. The context menu starts
   with Copy, as a folder card's does.
+- **The Stack screen is where the widget is edited**: a size picker (Small, Medium,
+  Large; Extra Large on iPad), a live preview at that size, then the cards. Cards the
+  widget leaves out at that size are faded, and update as the Stack is reordered. Not
+  always the last ones: the mosaic fills a gap a long record leaves with a later short one.
+  `StackWidgetSize` (in `MindropWidgetData`, with tests) is the one rule for what a size
+  shows; the widget extension lays out through it too, so the preview and the widget
+  can't disagree. The preview is drawn in the widget's own proportions
+  (`WidgetProportions`), so it cuts a value where the widget would.
+- **Which size is previewed**: the one picked on the Stack screen (kept in
+  `UserDefaults`, shared with the library screen's preview), otherwise the largest Stack
+  widget on the Home Screen (`InstalledStackWidgets`, from WidgetKit's
+  `currentConfigurations`, read again when Mindrop comes back), otherwise the suggested
+  size: the smallest iPhone size that shows the whole Stack without cutting a value, which
+  is estimated from character counts. A lone long value is suggested a larger size than a
+  short one. Picking the automatic size forgets the choice.
 - **What joins the Stack goes on top** (`MemoryStack.setMembership`): from the editor's Show
   in Stack, Add to Stack, the Stack's picker (in the order chosen) or the Mac panel. The
   widget, the watch and Command-1 show what was just added; it used to land at the end,

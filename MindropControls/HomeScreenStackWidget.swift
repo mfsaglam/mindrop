@@ -19,36 +19,6 @@ struct HomeScreenStackWidget: Widget {
     }
 }
 
-private enum HomeScreenStackLayout {
-    case small, medium, large, extraLarge
-
-    init(_ family: WidgetFamily) {
-        switch family {
-        case .systemSmall: self = .small
-        case .systemLarge: self = .large
-        case .systemExtraLarge: self = .extraLarge
-        default: self = .medium
-        }
-    }
-
-    /// Rows in each column of the mosaic.
-    var rowCount: Int {
-        switch self {
-        case .small: 0
-        case .medium: StackWidgetGrid.mediumRowCount
-        case .large, .extraLarge: 4
-        }
-    }
-
-    var columnCount: Int { self == .extraLarge ? 2 : 1 }
-
-    /// The records the layout can show, all of them short; longer values take more room
-    /// and leave the rest out.
-    var capacity: Int {
-        self == .small ? 1 : StackWidgetGrid.capacity(rowCount: rowCount, columnCount: columnCount)
-    }
-}
-
 private struct HomeScreenStackEntry: TimelineEntry {
     let date: Date
     let records: [StackWidgetSnapshot.Record]
@@ -56,12 +26,12 @@ private struct HomeScreenStackEntry: TimelineEntry {
 
 private struct HomeScreenStackProvider: TimelineProvider {
     func placeholder(in context: Context) -> HomeScreenStackEntry {
-        HomeScreenStackEntry(date: .now, records: examples(for: HomeScreenStackLayout(context.family)))
+        HomeScreenStackEntry(date: .now, records: examples(for: StackWidgetSize(context.family)))
     }
 
     func getSnapshot(in context: Context, completion: @escaping (HomeScreenStackEntry) -> Void) {
         let now = Date.now
-        let layout = HomeScreenStackLayout(context.family)
+        let layout = StackWidgetSize(context.family)
         let records = context.isPreview
             ? examples(for: layout)
             : storedSnapshot().visibleRecords(at: now, capacity: layout.capacity)
@@ -69,7 +39,7 @@ private struct HomeScreenStackProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<HomeScreenStackEntry>) -> Void) {
-        let layout = HomeScreenStackLayout(context.family)
+        let layout = StackWidgetSize(context.family)
         let timeline = storedSnapshot().displayTimeline(startingAt: .now, capacity: layout.capacity)
         completion(Timeline(
             entries: timeline.frames.map { HomeScreenStackEntry(date: $0.date, records: $0.records) },
@@ -81,7 +51,7 @@ private struct HomeScreenStackProvider: TimelineProvider {
         StackWidgetSnapshot.read(from: StackWidgetSnapshot.fileURL) ?? StackWidgetSnapshot(records: [])
     }
 
-    private func examples(for layout: HomeScreenStackLayout) -> [StackWidgetSnapshot.Record] {
+    private func examples(for layout: StackWidgetSize) -> [StackWidgetSnapshot.Record] {
         typealias Record = StackWidgetSnapshot.Record
         let parking = Record(keyword: String(localized: "Parking"), value: "B2 · 147")
         if layout == .small { return [parking] }
@@ -116,7 +86,7 @@ private struct HomeScreenStackContent: View {
 
     var body: some View {
         if let first = records.first {
-            populatedLayout(HomeScreenStackLayout(family), first: first)
+            populatedLayout(StackWidgetSize(family), first: first)
                 .privacySensitive()
                 .overlay(alignment: .topTrailing) { NewMemoryButton() }
         } else {
@@ -135,7 +105,7 @@ private struct HomeScreenStackContent: View {
     }
 
     @ViewBuilder
-    private func populatedLayout(_ layout: HomeScreenStackLayout, first: StackWidgetSnapshot.Record) -> some View {
+    private func populatedLayout(_ layout: StackWidgetSize, first: StackWidgetSnapshot.Record) -> some View {
         if layout == .small {
             StackWidgetSingleRecord(record: first, reservesTopTrailingCorner: true)
                 .padding(contentMargins)

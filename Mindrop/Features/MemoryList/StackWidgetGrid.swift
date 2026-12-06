@@ -3,6 +3,18 @@ import MindropWidgetData
 import SwiftUI
 import WidgetKit
 
+extension StackWidgetSize {
+    /// The Home Screen widget's size in `family`; any other family lays out as the medium.
+    init(_ family: WidgetFamily) {
+        switch family {
+        case .systemSmall: self = .small
+        case .systemLarge: self = .large
+        case .systemExtraLarge: self = .extraLarge
+        default: self = .medium
+        }
+    }
+}
+
 /// The mosaic shared by the Home Screen widgets and the Stack preview in Mindrop: each
 /// record takes a third, half or whole row by its value's length (`StackWidgetMosaic`),
 /// so values are read at a glance and long ones are not cut off. Only rows that hold
