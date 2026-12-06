@@ -34,7 +34,7 @@ struct MemoryEditorView: View {
     @State private var lifetime: MemoryLifetime.Option
     @State private var untilDate: Date
     @State private var isSensitive: Bool
-    @State private var addsToStack = false
+    @State private var addsToStack: Bool
     @State private var saveError: String?
     /// The keyword field was left with a keyword in it, so a short one is pointed out.
     @State private var hasLeftKeyword = false
@@ -53,6 +53,7 @@ struct MemoryEditorView: View {
     init(
         mode: Mode, repository: MemoryRepository, startsScanning: Bool = false,
         initialDetails: String = "", folderID: UUID = MemoryFolders.generalID,
+        addsToStack: Bool = false,
         onCreate: (() -> Void)? = nil, onClose: (() -> Void)? = nil
     ) {
         self.mode = mode
@@ -72,6 +73,8 @@ struct MemoryEditorView: View {
         // An existing expiry shows as its date, so saving a text edit leaves it exactly
         // where it was.
         _isSensitive = State(initialValue: mode.memory?.isSensitive ?? false)
+        // On when the Stack widget's plus opened the editor; the switch still shows it.
+        _addsToStack = State(initialValue: addsToStack && mode.memory == nil)
         let expiresAt = mode.memory?.expiresAt
         _lifetime = State(initialValue: expiresAt == nil ? .forever : .date)
         _untilDate = State(initialValue: expiresAt ?? .now.addingTimeInterval(7 * 24 * 60 * 60))

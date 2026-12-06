@@ -406,6 +406,11 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   out of their sight. New memories still join only when asked: the Stack stays a short,
   chosen list rather than a copy of the most recent saves. Two devices adding at once get
   the same rank, and the UUID breaks the tie, as before.
+- **The Stack widget's plus starts the editor with Show in Stack on**
+  (`NewStackMemoryIntent`, hidden from Shortcuts): asked for from the Stack, the memory
+  lands on top of it. The switch shows it and can turn it off; making the memory sensitive
+  turns it off. Control Center, the Action button and Siri keep `NewMemoryIntent`, which
+  starts with it off.
 - **With nothing saved, the list is the onboarding** (`SpotlightGuide`): sample Spotlight
   searches typed out in glass, each showing its result the way Spotlight draws a memory,
   then three steps (save under a keyword, swipe down on the Home Screen, type the keyword)

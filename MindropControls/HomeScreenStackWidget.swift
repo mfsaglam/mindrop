@@ -151,14 +151,15 @@ private struct HomeScreenStackContent: View {
     }
 }
 
-/// The plus in the widget's top-right corner: it opens Mindrop on a blank editor, while the
-/// rest of the widget opens the Stack. It sits over the corner of the first row, whose
-/// keyword stops short of it (`reservesTopTrailingCorner`).
+/// The plus in the widget's top-right corner: it opens Mindrop on a blank editor with Show
+/// in Stack on (`NewStackMemoryIntent`), while the rest of the widget opens the Stack. It
+/// sits over the corner of the first row, whose keyword stops short of it
+/// (`reservesTopTrailingCorner`).
 private struct NewMemoryButton: View {
     @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
-        Button(intent: NewMemoryIntent()) {
+        Button(intent: NewStackMemoryIntent()) {
             Image(systemName: "plus")
                 .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(renderingMode == .fullColor ? Color.white : Color.primary)

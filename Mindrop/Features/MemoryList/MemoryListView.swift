@@ -10,7 +10,7 @@ import UIKit
 
 struct MemoryListView: View {
     private enum Sheet: Hashable, Identifiable {
-        case newMemory(folderID: UUID, scanning: Bool = false)
+        case newMemory(folderID: UUID, scanning: Bool = false, addsToStack: Bool = false)
         case folderEditor(FolderEditorView.Mode)
         case stackPicker
         case settings
@@ -180,9 +180,10 @@ struct MemoryListView: View {
         // One sheet modifier for both: a second `.sheet` on the same view never presented.
         .sheet(item: $sheet, onDismiss: sheetDidDismiss) { sheet in
             switch sheet {
-            case .newMemory(let folderID, let scanning):
+            case .newMemory(let folderID, let scanning, let addsToStack):
                 MemoryEditorView(
                     mode: .create, repository: repository, startsScanning: scanning, folderID: folderID,
+                    addsToStack: addsToStack,
                     onCreate: { shouldRequestReviewAfterDismissal = AppReviewPrompt.recordSuccessfulCreation() }
                 )
             case .folderEditor(let mode):
@@ -201,7 +202,8 @@ struct MemoryListView: View {
             if item != nil { reviewRequestID = nil }
         }
         .onDisappear { reviewRequestID = nil }
-        // A Control Center control, the Action button or Siri asked for a new memory.
+        // A Control Center control, the Action button, Siri or the Stack widget's plus asked
+        // for a new memory.
         // Replaces Settings if it was open: the user came here to write something down.
         .onChange(of: shouldHandleNewMemoryRequest, initial: true) { _, shouldHandle in
             guard shouldHandle else { return }
@@ -213,7 +215,11 @@ struct MemoryListView: View {
                 guard folderID == openFolderID, isGlobalSearch == (session.path.first == .search) else { return }
             }
             newMemoryRequest.isPending = false
-            sheet = .newMemory(folderID: MemoryFolders.generalID, scanning: newMemoryRequest.scans)
+            sheet = .newMemory(
+                folderID: MemoryFolders.generalID,
+                scanning: newMemoryRequest.scans,
+                addsToStack: newMemoryRequest.addsToStack
+            )
         }
         .onChange(of: isGlobalSearch, initial: true) { _, search in
             if search { isSearching = true }
