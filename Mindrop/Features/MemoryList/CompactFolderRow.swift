@@ -49,7 +49,7 @@ struct CompactFolderRow: View {
         HStack(spacing: Self.iconSpacing) {
             Image(systemName: systemImage)
                 .font(.title3)
-                .foregroundStyle(Color(.folderAccent))
+                .foregroundStyle(.themeFolder)
                 .frame(width: iconWidth)
                 .accessibilityHidden(true)
             title
@@ -66,7 +66,7 @@ struct CompactFolderRow: View {
         .padding(.trailing, 14)
         .padding(.vertical, 8)
         .frame(minHeight: 52)
-        .background(Color(.memorySheetDarkRowBackground), in: shape)
+        .background(.themeSurface, in: shape)
         .overlay(alignment: .top) {
             if !position.roundsTop {
                 // From the name on, as a system list insets its separators.

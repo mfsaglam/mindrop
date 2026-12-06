@@ -1,6 +1,7 @@
 import MindropCore
 import MindropDomain
 import MindropSpotlight
+import MindropTheme
 import SwiftUI
 #if os(iOS)
 import MindropWidgetData
@@ -18,6 +19,7 @@ enum LibraryRoute: Hashable {
 struct RootView: View {
     let session: MindropSession
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(ThemeSetting.defaultsKey, store: ThemeSetting.defaults) private var chosenTheme: Theme = .cobalt
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -64,6 +66,7 @@ struct RootView: View {
         }
         .memoryScreenBackground()
         .preferredColorScheme(.dark)
+        .environment(\.mindropTheme, ThemeSetting.effective(chosenTheme))
         .environment(\.sensitiveAccess, session.sensitiveAccess)
         .task { await session.start() }
         #if os(iOS)

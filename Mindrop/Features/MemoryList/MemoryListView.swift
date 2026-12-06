@@ -174,7 +174,7 @@ struct MemoryListView: View {
                     ToolbarItem(placement: .bottomBar) {
                         Button(action: createMemory) { Label("New Memory", systemImage: "plus") }
                             .buttonStyle(.glassProminent)
-                            .tint(Color(.brandCobalt))
+                            .themeTint()
                     }
                 }
             }
@@ -294,7 +294,7 @@ struct MemoryListView: View {
                     Spacer(minLength: 0)
                     Label("Choose Memories", systemImage: "rectangle.stack.badge.plus")
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Color(.folderAccent))
+                        .foregroundStyle(.themeFolder)
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
@@ -330,7 +330,7 @@ struct MemoryListView: View {
             Text("Stack")
         } icon: {
             Image(systemName: "square.stack")
-                .foregroundStyle(Color(.folderAccent))
+                .foregroundStyle(.themeFolder)
         }
         .font(.subheadline.weight(.semibold))
     }
@@ -360,7 +360,7 @@ struct MemoryListView: View {
                     .accessibilityHidden(true)
             }
             .font(.subheadline.weight(.medium))
-            .foregroundStyle(Color(.folderAccent))
+            .foregroundStyle(.themeFolder)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -391,7 +391,7 @@ struct MemoryListView: View {
                 }
                 .labelStyle(.iconOnly)
                 .font(.body.weight(.medium))
-                .foregroundStyle(Color(.folderAccent))
+                .foregroundStyle(.themeFolder)
                 .frame(minWidth: 44, minHeight: 32, alignment: .trailing)
                 .contentShape(.rect)
             }
@@ -595,7 +595,7 @@ struct MemoryListView: View {
             .overlay {
                 if memory.id == highlightedMemoryID {
                     RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                        .strokeBorder(Color(.stackWidgetAccent), lineWidth: 2)
+                        .strokeBorder(.themeKeyword, lineWidth: 2)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                         .transition(.opacity)

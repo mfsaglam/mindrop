@@ -42,6 +42,7 @@ struct FolderPullScrollFeedback: ViewModifier {
 struct FolderPullIndicator: View {
     let feedback: FolderPullFeedback
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.mindropTheme) private var theme
 
     var body: some View {
         let progress = feedback.progress
@@ -50,7 +51,7 @@ struct FolderPullIndicator: View {
         let stretch = 1.6 * (1 - exp(-extraPull / 0.47))
         let reveal = min(max((fill - 0.10) / 0.18, 0), 1)
         let atThreshold = progress >= 1
-        let accent = Color(.folderAccent)
+        let accent = theme.color(.folder)
 
         FolderPullArc(fill: fill, stretch: stretch)
             .stroke(

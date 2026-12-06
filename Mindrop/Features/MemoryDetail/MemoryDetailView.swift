@@ -344,7 +344,7 @@ struct MemoryDetailView: View {
             set: { model.setInStack($0, for: memory) }
         ))
         .toggleStyle(.switch)
-        .tint(Color(.brandCobalt))
+        .themeTint()
     }
 
     private func mediaActionFirst(
@@ -405,7 +405,7 @@ struct MemoryDetailView: View {
     private func mediaPrimaryLink(
         _ title: LocalizedStringResource, symbol: String, destination: URL, singleLine: Bool
     ) -> some View {
-        let tint = Color(.brandCobalt)
+        let tint = environment.mindropTheme.color(.accent)
         return Link(destination: destination) {
             Label { Text(title) } icon: { Image(systemName: symbol) }
                 .font(.headline)
@@ -489,7 +489,7 @@ struct MemoryDetailView: View {
             if !presentation.genres.isEmpty {
                 Text(verbatim: presentation.genres.joined(separator: " · "))
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color(.folderAccent))
+                    .foregroundStyle(.themeFolder)
             }
             if !presentation.credits.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {

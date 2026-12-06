@@ -87,7 +87,7 @@ struct SpotlightGuide: View {
     private var panelBackground: AnyShapeStyle {
         #if os(iOS)
         if newMemory == nil && colorScheme == .dark {
-            return AnyShapeStyle(Color(.memorySheetDarkRowBackground))
+            return AnyShapeStyle(.themeSurface)
         }
         #endif
         return AnyShapeStyle(.quaternary.opacity(0.4))

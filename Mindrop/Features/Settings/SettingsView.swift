@@ -1,6 +1,12 @@
 import MindropCore
 import MindropDomain
+import MindropTheme
 import SwiftUI
+#if os(iOS)
+import MindropWidgetData
+import UIKit
+import WidgetKit
+#endif
 
 /// Preferences that only the app reads, so they live in the app's own defaults rather
 /// than the App Group.
@@ -21,6 +27,10 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     #endif
     @AppStorage(Preference.syncsWithICloud) private var syncsWithICloud = true
+    #if DEBUG && os(iOS)
+    @AppStorage(ThemeSetting.defaultsKey, store: ThemeSetting.defaults) private var chosenTheme: Theme = .cobalt
+    @State private var appIcon = AppIcon(alternateIconName: UIApplication.shared.alternateIconName)
+    #endif
     #if os(macOS)
     @State private var opensAtLogin = LaunchAtLogin.isEnabled
     #endif
@@ -35,7 +45,7 @@ struct SettingsView: View {
                             .frame(maxWidth: 220)
                     }
                     Toggle("Open at Login", isOn: $opensAtLogin)
-                        .tint(Color(.brandCobalt))
+                        .themeTint()
                         .onChange(of: opensAtLogin) { _, enabled in
                             do {
                                 try LaunchAtLogin.setEnabled(enabled)
@@ -49,7 +59,7 @@ struct SettingsView: View {
                 #endif
                 Section {
                     Toggle("iCloud Sync", isOn: $syncsWithICloud)
-                        .tint(Color(.brandCobalt))
+                        .themeTint()
                         .onChange(of: syncsWithICloud) { session.syncPreferenceChanged() }
                     NavigationLink("iCloud Drive Backups") {
                         DriveBackupsView(repository: repository, session: session)
@@ -109,6 +119,31 @@ struct SettingsView: View {
                     } label: {
                         Label { Text(verbatim: "TMDB Requests") } icon: { Image(systemName: "network") }
                     }
+                    #if os(iOS)
+                    // Themes and app icons are off in release builds until Mindrop Supporter
+                    // ships; here they can be reviewed. The Home Screen widget follows the theme.
+                    Picker(selection: $chosenTheme) {
+                        ForEach(Theme.allCases, id: \.self) { theme in
+                            Text(verbatim: theme.rawValue.capitalized)
+                        }
+                    } label: {
+                        Label { Text(verbatim: "Theme") } icon: { Image(systemName: "paintpalette") }
+                    }
+                    .onChange(of: chosenTheme) {
+                        WidgetCenter.shared.reloadTimelines(ofKind: StackWidgetSnapshot.homeScreenKind)
+                    }
+                    Picker(selection: $appIcon) {
+                        ForEach(AppIcon.allCases, id: \.self) { icon in
+                            Text(verbatim: icon.rawValue.capitalized)
+                        }
+                    } label: {
+                        Label { Text(verbatim: "App Icon") } icon: { Image(systemName: "app.badge") }
+                    }
+                    .onChange(of: appIcon) {
+                        let name = appIcon.alternateIconName
+                        Task { try? await UIApplication.shared.setAlternateIconName(name) }
+                    }
+                    #endif
                 } header: {
                     Text(verbatim: "Debug")
                 }

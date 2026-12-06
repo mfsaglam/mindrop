@@ -57,7 +57,7 @@ struct MemoryCard: View {
             if let isSelected {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.body.weight(.medium))
-                    .foregroundStyle(onArtwork ? Color.white : (isSelected ? Color(.folderAccent) : .secondary))
+                    .foregroundStyle(onArtwork ? AnyShapeStyle(.white) : (isSelected ? AnyShapeStyle(.themeFolder) : AnyShapeStyle(.secondary)))
                     .shadow(color: onArtwork ? .black.opacity(0.6) : .clear, radius: 2)
                     .padding(12)
                     .allowsHitTesting(false)
@@ -97,7 +97,7 @@ struct MemoryCard: View {
                     .font(.footnote.weight(.semibold))
                     // The widget's keyword cobalt; over artwork, white, which the gradient and
                     // shadow keep legible.
-                    .foregroundStyle(onArtwork ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(Color(.stackWidgetAccent)))
+                    .foregroundStyle(onArtwork ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.themeKeyword))
                     .lineLimit(1)
             }
             if memory.isSensitive {
@@ -197,11 +197,11 @@ struct MemoryCardCopyButton: View {
         } label: {
             Image(systemName: isCopied ? "checkmark" : "document.on.document")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(onArtwork ? AnyShapeStyle(.white) : AnyShapeStyle(Color(.stackWidgetAccent)))
+                .foregroundStyle(onArtwork ? AnyShapeStyle(.white) : AnyShapeStyle(.themeKeyword))
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: diameter, height: diameter)
                 .background(
-                    onArtwork ? AnyShapeStyle(.black.opacity(0.42)) : AnyShapeStyle(Color(.stackWidgetAccent).opacity(0.16)),
+                    onArtwork ? AnyShapeStyle(.black.opacity(0.42)) : AnyShapeStyle(.themeKeyword.opacity(0.16)),
                     in: .circle
                 )
                 // A 44-point target around the smaller circle.

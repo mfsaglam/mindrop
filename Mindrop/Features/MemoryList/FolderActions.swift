@@ -30,7 +30,7 @@ struct LibrarySidebarLabel: View {
 
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: symbol)
-                .foregroundStyle(highlightForeground ?? Color(.folderAccent))
+                .foregroundStyle(highlightForeground.map(AnyShapeStyle.init) ?? AnyShapeStyle(.themeFolder))
                 .frame(width: iconWidth)
                 .accessibilityHidden(true)
             title

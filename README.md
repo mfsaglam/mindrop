@@ -1121,6 +1121,44 @@ guessing at timing.
 What the unit tests cannot cover, and what therefore needs the checklist above: whether iOS
 actually shows the items.
 
+## Themes and app icons
+
+Mindrop's screens and the Home Screen widget draw one of five palettes: **Cobalt**, the
+brand's and the default, and four that are a thank-you for Mindrop Supporter (see
+[the brief](AppStore/monetization-release-prompt.md)): **Graphite**, **Ocean**, **Plum** and
+**Amber**. Every theme is dark, as Mindrop's screens are always dark; the widget follows the
+system's appearance, so each theme also has a light widget background.
+
+- **Off until Mindrop Supporter ships.** `SupporterPerks.isEnabled` is `false` in release
+  builds, TestFlight included: everyone sees Cobalt, whatever was chosen, and there is no
+  icon to choose. Debug builds turn it on, and Settings' Debug section has Theme and App
+  Icon pickers for reviewing them.
+- **`MindropTheme`** (package, Foundation only) holds the palettes as sRGB values and
+  `ThemeSetting`: the choice, kept in the widget's App Group defaults
+  (`group.mfsaglam.Mindrop.widget`, key `theme`) so the widget reads it too, and the rule
+  for which theme is drawn. `ThemeTests` check that Cobalt keeps the brand's exact colours
+  and that every theme stays readable: white on the accent at least 4.5:1, keywords and
+  folder symbols at least 7:1 on every surface, secondary text on cards at least 4.5:1,
+  the accent no fainter against the screen than Cobalt's own, and the widget's keywords at
+  least 4.5:1 in light and dark.
+- **`ThemeStyle`** (`Mindrop/Features/Themes`, shared with the widget extension) turns a
+  palette into SwiftUI: `RootView` sets `\.mindropTheme`, and views draw `.themeAccent`,
+  `.themeSurface`, `.themeKeyword` and the others, or call `.themeTint()`; a view that needs
+  a `Color` asks `theme.color(_:)`.
+- **The Home Screen widget** reads the theme with its records and draws the theme's
+  gradient, keywords and New Memory button. Mindrop reloads it when the theme changes. The
+  Lock Screen widget takes the system's colours and is not themed; neither are the Mac
+  panel, the extensions or the Apple Watch, which keep Cobalt from their asset catalogs.
+- **App icons.** Five alternate icons on iPhone and iPad: **Ivory** (the brand inverted,
+  cobalt on ivory) and **Graphite**, **Ocean**, **Plum** and **Amber**, named and coloured
+  after the themes. Each is a `mindrop_icon_<name>.icon` package in `Mindrop/Resources`: the
+  primary icon's SVG with other colours in `icon.json`, each with its own dark appearance;
+  tinted and clear come from the system. The iOS target lists them in
+  `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES`; the Mac target excludes them. `AppIcon`
+  (`MindropTheme`) names them for `setAlternateIconName(_:)`, and `AppIconTests` check that
+  every one has its package and is listed in the project. The theme and the icon are chosen
+  apart: iOS shows an alert whenever the icon changes, so a theme must not change it.
+
 ## Icon
 
 The iPhone, iPad, Mac, and Apple Watch apps share

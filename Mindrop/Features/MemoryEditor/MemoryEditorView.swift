@@ -29,6 +29,7 @@ struct MemoryEditorView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.mindropTheme) private var theme
     @State private var keyword: String
     @State private var value: String
     @State private var lifetime: MemoryLifetime.Option
@@ -189,13 +190,13 @@ struct MemoryEditorView: View {
             option: $lifetime,
             date: $untilDate,
             earliestDate: mode.memory?.expiresAt.map { min($0, .now) } ?? .now,
-            sensitiveToggleTint: Color(.brandCobalt)
+            sensitiveToggleTint: theme.color(.accent)
         )
     }
 
     private var stackOption: some View {
         Toggle("Show in Stack", isOn: $addsToStack)
-            .tint(Color(.brandCobalt))
+            .themeTint()
             .disabled(isSensitive)
     }
 

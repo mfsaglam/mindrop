@@ -69,6 +69,37 @@ iPhone, iPad ve Mac’te Mindrop’un ana ekranları sistem görünümü açıkk
 - **Kilit ekranı widget’ı.** Saatin altındaki dikdörtgen alanda yalnızca değerleri göster; anahtar kelime yazılmaz, yalnızca VoiceOver’da okunur. Widget’ın rengi kilit ekranına uyum sağlar. Varsayılan düzen Otomatik: Ana Ekran’daki mozaik kuralıyla en fazla iki satır, kayıtlar tek satıra sığıyorsa tek satırda daha büyük yazı. Altı düzen arasından kilit ekranında seçim yapılabilir. Dörtlü ızgarada ilk değer 9 karakterden uzunsa tam genişlikte göster ve altta iki kayda yer ver. Widget’a dokununca Yığın’ı aç. Kilit ekranı ve Ana Ekran widget’ları için kaynak, Mindrop’un Yığın’dan ürettiği salt okunur veri kopyasıdır. [Kilit ekranı düzenleri](FOLDERS-AND-WIDGETS.md#kilit-ekranı-düzenleri)
 - **Apple Watch widget’ı.** Uygun saat kadranlarında dikdörtgen komplikasyon ilk uygun kaydı gösterir. Akıllı Gruplama’da ilk iki uygun kayıt alt alta, anahtar kelimeler küçük ve değerler belirgin görünür. Akıllı Gruplama’nın zemini Yığın gradient’ini, komplikasyon kadranın sistem görünümünü kullanır. Widget’a dokunulduğunda saatte tam değerlerin okunabildiği Yığın ekranını aç. [Apple Watch düzenleri](FOLDERS-AND-WIDGETS.md#apple-watch)
 
+### Temalar
+
+Mindrop’un ekranları ve Ana Ekran widget’ı beş paletten birini kullanır. **Kobalt** markanın ve herkesin varsayılanıdır. Diğer dördü Mindrop Destekçisi’ne teşekkürdür ve destekçi özelliği yayınlanana kadar kapalıdır; açıldığında seçim destek ekranında yapılır. Hepsi koyudur, çünkü ekranlar her zaman koyu kalır. Yüzeyler kısık doygunlukta tutulur: kategori simgeleri sistem renklerini kullanır ve hiçbiri zeminde kaybolmamalı.
+
+| Tema | Karakter | Gradyan başı | Zemin | Yüzey | Vurgu | Anahtar kelime | Klasör simgesi |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Kobalt | Marka | `#263554` | `#101522` | `#25324A` | `#3456D1` | `#B9CAFF` | `#E0E8FF` |
+| Grafit | Nötr, OLED’de neredeyse siyah; kobalt vurgu | `#2B2D33` | `#0E0F12` | `#24262C` | `#3456D1` | `#B9CAFF` | `#E3E5EA` |
+| Okyanus | Serin, petrol mavisi | `#1C4049` | `#08191D` | `#1A3A42` | `#0E7480` | `#9BE4EA` | `#D6F6F8` |
+| Erik | Derin mor | `#3B2A55` | `#150E21` | `#30244A` | `#6E45C9` | `#D5C4FF` | `#EEE6FF` |
+| Kehribar | Sıcak; setteki tek sıcak ton | `#4A3020` | `#1B110A` | `#3D281B` | `#A8501A` | `#FFCFA6` | `#FFEBDA` |
+
+Ana Ekran widget’ı sistemin görünümünü izler. Açık görünümde zemin beyazdan temanın açık tonuna iner (Kobalt `#F1F4FF`, Grafit `#F2F3F5`, Okyanus `#EDF7F8`, Erik `#F4F0FC`, Kehribar `#FBF2EA`) ve anahtar kelimeler vurgu rengindedir. Koyu görünümde zemin temanın koyu gradyanıdır (Kobalt `#2A3956` → `#192438`, Grafit `#2E3036` → `#1C1D21`, Okyanus `#1F4750` → `#132D33`, Erik `#3D2D5A` → `#251A38`, Kehribar `#4C3323` → `#2E1F14`) ve anahtar kelimeler temanın açık anahtar kelime rengindedir. Yeni Kayıt düğmesi her iki görünümde de vurgu rengidir. Kilit Ekranı widget’ı, Mac paneli, uzantılar ve saat Kobalt’ta kalır.
+
+Her tema şu eşikleri sağlar ve testler bunu denetler: vurgu üzerindeki beyaz yazı en az 4,5:1; anahtar kelime ve klasör simgesi her yüzeyde en az 7:1; kart üzerindeki ikincil yazı en az 4,5:1; vurgu, zemine karşı Kobalt’ınkinden soluk değil; widget’ın anahtar kelimeleri açık ve koyu görünümde en az 4,5:1. Yeni bir tema da aynı eşikleri sağlamalı; Orman (yeşil) Okyanus’a fazla yakın olduğu ve Finans ile Bağlantı kategorilerinin simgeleriyle çakıştığı için elendi.
+
+### Alternatif ikonlar
+
+iPhone ve iPad’de beş destekçi ikonu var; temalar gibi destekçi özelliği yayınlanana kadar kapalıdır. Hepsi varsayılan ikonun büyüteç ve imleç işaretini aynı çizim ve oranlarla kullanır; yalnızca zemin ve işaret rengi değişir, böylece ikon her renkte Mindrop olarak tanınır. Tek renkli ve gece laciverti ikon yoktur: tek renkliyi iOS’un renkli görünümü, gece lacivertini varsayılan ikonun koyu görünümü zaten verir.
+
+| İkon | Açık: zemin (üst → alt) · işaret | Koyu: zemin (üst → alt) · işaret |
+| --- | --- | --- |
+| Kobalt (varsayılan) | `#4466DD` → `#3456D1` · `#FCFAF5` | `#263554` → `#101522` · `#B9CAFF` |
+| Fildişi | `#FFFDF8` → `#EFEADF` · `#3456D1` | `#263554` → `#101522` · `#FCFAF5` |
+| Grafit | `#4A4D55` → `#2B2D33` · `#FCFAF5` | `#2B2D33` → `#0E0F12` · `#E3E5EA` |
+| Okyanus | `#1A8D99` → `#0E7480` · `#FCFAF5` | `#1C4049` → `#08191D` · `#9BE4EA` |
+| Erik | `#8462D9` → `#6E45C9` · `#FCFAF5` | `#3B2A55` → `#150E21` · `#D5C4FF` |
+| Kehribar | `#C4672B` → `#A8501A` · `#FCFAF5` | `#4A3020` → `#1B110A` · `#FFCFA6` |
+
+Grafit, Okyanus, Erik ve Kehribar temalarla aynı adı ve rengi taşır, ama tema ve ikon ayrı seçilir. İşaret zemine karşı açık görünümde en az 5:1, koyu görünümde en az 11:1’dir.
+
 ### Bağlantı önizlemeleri — ilk uygulama için alınan kararlar
 
 İlk test sürümü, değeri tek bir URL olan kayıtların **detay ekranında** harita, YouTube ve genel web kartlarını kapsar. Üç örnek de **Bağlantı** kategorisinde kalır. Kullanıcının verdiği anahtar kelime üstte, bağlantının götürdüğü içeriğin önizlemesi mevcut değer kartında görünür. Kartın altında bağlantıya uygun, metni görünür bir açma eylemi yer alır. Kart ve kontroller için uygulamanın mevcut kategori rengini, cam yüzeylerini ve kapsül düğmelerini kullan. Taslaklar içerik yerleşimini örnekler. Renk, düğme biçimi ve kontrast için kaynak çalışan uygulamadır. [Harita taslağı](Design/LinkPreviews/map.jpg) · [YouTube taslağı](Design/LinkPreviews/youtube.jpg) · [Web taslağı](Design/LinkPreviews/web.jpg)

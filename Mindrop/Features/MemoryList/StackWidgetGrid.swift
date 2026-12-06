@@ -1,4 +1,5 @@
 #if os(iOS)
+import MindropTheme
 import MindropWidgetData
 import SwiftUI
 import WidgetKit
@@ -40,9 +41,10 @@ struct StackWidgetGrid: View {
         StackWidgetMosaic.capacity(rowCount: rowCount * columnCount)
     }
 
-    static var background: LinearGradient {
+    /// The full-colour widget's background, in the theme's light or dark colours.
+    static func background(_ theme: Theme, in scheme: ColorScheme) -> LinearGradient {
         LinearGradient(
-            colors: [Color(.stackPreviewTop), Color(.stackPreviewBottom)],
+            colors: [theme.color(.widgetTop, in: scheme), theme.color(.widgetBottom, in: scheme)],
             startPoint: .topLeading, endPoint: .bottomTrailing
         )
     }
@@ -146,7 +148,7 @@ struct StackWidgetSingleRecord: View {
             if !record.keyword.isEmpty {
                 Text(record.keyword)
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(renderingMode == .fullColor ? Color(.stackWidgetAccent) : .secondary)
+                    .foregroundStyle(renderingMode == .fullColor ? AnyShapeStyle(.themeKeyword) : AnyShapeStyle(.secondary))
                     .lineLimit(2)
                     .padding(.trailing, reservesTopTrailingCorner ? StackWidgetGrid.cornerButtonClearance : 0)
             }
@@ -191,7 +193,7 @@ private struct StackWidgetTile: View {
             if !tile.record.keyword.isEmpty {
                 Text(tile.record.keyword)
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(renderingMode == .fullColor ? Color(.stackWidgetAccent) : .secondary)
+                    .foregroundStyle(renderingMode == .fullColor ? AnyShapeStyle(.themeKeyword) : AnyShapeStyle(.secondary))
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                     .padding(.trailing, reservesTopTrailingCorner ? StackWidgetGrid.cornerButtonClearance : 0)

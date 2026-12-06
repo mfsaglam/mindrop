@@ -46,6 +46,10 @@ depends only on targets above it, and the compiler enforces it:
 | `MindropBackup` | `DriveMemoryBackup` (iCloud Drive, Keychain key), `MetadataQueryDriveDiscovery` | + Security |
 | `MindropFeatures` | Screen models: `MemoryDetailModel`, `MemoryListModel`, `MenuBarModel` (the Mac panel) | + Observation (no SwiftUI) |
 
+Beside them, small targets that extensions link on their own: `MindropSaveUI`,
+`MindropIntents`, `MindropWidgetData` and `MindropTheme` (the theme palettes and the rule
+for which one is drawn, shared by the app and the Home Screen widget; Foundation only).
+
 The `MindropCore` *product* bundles all six, so Xcode targets link one product and import
 the modules they use. The app target has `MemberImportVisibility` on: a file must import
 every module whose members it touches. Cross-target internals use `package` access, which

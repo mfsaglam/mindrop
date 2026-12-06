@@ -50,6 +50,11 @@
         }, {
           "target": "MindropMac",
           "exclusions": [
+            "Resources/mindrop_icon_ivory.icon",
+            "Resources/mindrop_icon_graphite.icon",
+            "Resources/mindrop_icon_ocean.icon",
+            "Resources/mindrop_icon_plum.icon",
+            "Resources/mindrop_icon_amber.icon",
             "App/HomeScreenActions.swift",
             "App/WatchLink.swift",
             "Features/MemoryEditor/ValueScanner.swift",
@@ -75,6 +80,7 @@
           "target": "MindropControls",
           "inclusions": [
             "Features/MemoryList/StackWidgetGrid.swift",
+            "Features/Themes/ThemeStyle.swift",
             "Resources/StackWidgetColors.xcassets",
             "Resources/mindrop_icon.icon",
           ],
@@ -221,11 +227,21 @@
           "product-name": "MindropSaveUI",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "product-name": "MindropTheme",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "MindropWidgetData",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],
       "build-settings": {
+        "ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES": [
+          "mindrop_icon_ivory",
+          "mindrop_icon_graphite",
+          "mindrop_icon_ocean",
+          "mindrop_icon_plum",
+          "mindrop_icon_amber",
+        ],
         "ASSETCATALOG_COMPILER_APPICON_NAME": "mindrop_icon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
         "CODE_SIGN_ENTITLEMENTS": "Mindrop/Mindrop.entitlements",
@@ -284,6 +300,9 @@
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "product-name": "MindropSaveUI",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "MindropTheme",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],
@@ -445,6 +464,9 @@
       "package-product-members": [
         {
           "product-name": "MindropIntents",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "MindropTheme",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "product-name": "MindropWidgetData",

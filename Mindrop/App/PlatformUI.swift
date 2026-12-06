@@ -58,6 +58,7 @@ extension View {
 
 private struct MemoryScreenBackground: ViewModifier {
     let usesGradient: Bool
+    @Environment(\.mindropTheme) private var theme
 
     func body(content: Content) -> some View {
         content
@@ -70,14 +71,14 @@ private struct MemoryScreenBackground: ViewModifier {
         if usesGradient {
             LinearGradient(
                 stops: [
-                    .init(color: Color(.memoryScreenDarkGradientStart), location: 0),
-                    .init(color: Color(.memoryScreenDarkBackground), location: 0.78)
+                    .init(color: theme.color(.gradientStart), location: 0),
+                    .init(color: theme.color(.background), location: 0.78)
                 ],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
         } else {
-            Color(.memoryScreenDarkBackground)
+            theme.color(.background)
         }
     }
 }
@@ -115,7 +116,7 @@ extension View {
 
     func memoryCellSurface(cornerRadius: CGFloat = CornerRadius.card, opacity: Double = 1) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        return background(Color(.memorySheetDarkRowBackground).opacity(opacity), in: shape)
+        return background(.themeSurface.opacity(opacity), in: shape)
             .clipShape(shape)
             .contentShape(shape)
     }
@@ -129,7 +130,7 @@ struct MemorySheetForm<Content: View>: View {
             ForEach(sections: content) { section in
                 Section {
                     ForEach(section.content) { row in
-                        row.listRowBackground(Color(.memorySheetDarkRowBackground))
+                        row.listRowBackground(Rectangle().fill(.themeSurface))
                     }
                 } header: {
                     section.header

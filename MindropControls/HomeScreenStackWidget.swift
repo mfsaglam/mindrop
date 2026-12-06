@@ -1,6 +1,7 @@
 import AppIntents
 import Foundation
 import MindropIntents
+import MindropTheme
 import MindropWidgetData
 import SwiftUI
 import WidgetKit
@@ -10,7 +11,8 @@ struct HomeScreenStackWidget: Widget {
         StaticConfiguration(kind: StackWidgetSnapshot.homeScreenKind, provider: HomeScreenStackProvider()) { entry in
             HomeScreenStackContent(records: entry.records)
                 .widgetURL(StackWidgetSnapshot.stackURL)
-                .containerBackground(for: .widget) { StackWidgetGrid.background }
+                .containerBackground(for: .widget) { HomeScreenStackBackground(theme: entry.theme) }
+                .environment(\.mindropTheme, entry.theme)
         }
         .configurationDisplayName("Stack")
         .description("Keep memories from your Stack on the Home Screen.")
@@ -22,6 +24,8 @@ struct HomeScreenStackWidget: Widget {
 private struct HomeScreenStackEntry: TimelineEntry {
     let date: Date
     let records: [StackWidgetSnapshot.Record]
+    /// Read with the records, so a theme chosen in Mindrop shows at the next reload.
+    var theme = ThemeSetting.current
 }
 
 private struct HomeScreenStackProvider: TimelineProvider {
@@ -135,6 +139,16 @@ private struct HomeScreenStackContent: View {
     }
 }
 
+/// The theme's gradient, in its light or dark colours as the Home Screen is.
+private struct HomeScreenStackBackground: View {
+    let theme: Theme
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        StackWidgetGrid.background(theme, in: colorScheme)
+    }
+}
+
 /// The plus in the widget's top-right corner: it opens Mindrop on a blank editor with Show
 /// in Stack on (`NewStackMemoryIntent`), while the rest of the widget opens the Stack. It
 /// sits over the corner of the first row, whose keyword stops short of it
@@ -151,7 +165,7 @@ private struct NewMemoryButton: View {
                 .frame(width: 30, height: 30)
                 .background {
                     Circle().fill(renderingMode == .fullColor
-                        ? AnyShapeStyle(Color(.stackWidgetButton))
+                        ? AnyShapeStyle(.themeAccent)
                         : AnyShapeStyle(.primary.opacity(0.2)))
                 }
                 .frame(width: 44, height: 44)

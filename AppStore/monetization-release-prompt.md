@@ -38,28 +38,31 @@ Faydalar kozmetik ya da "teşekkür" niteliğinde olsun. Kullanımı kolaylaşt�
 kullanıcının işini gören hiçbir şey olmasın. Liste:
 
 - **Alternatif uygulama ikonları.**
-  - Varsayılan ikondan gerçekten farklı olsunlar. Varsayılan ikon kobalt zemin üzerinde
-    fildişi işaret, koyu görünümü gece laciverti zemin üzerinde açık kobalt işaret (README
-    "Icon"). iOS 26 koyu, renkli ve şeffaf görünümleri zaten sistemden veriyor. Bu yüzden
-    "kobalt" ve "gece laciverti" varyant sayılmaz. Örnek: fildişi zemin üzerinde kobalt
-    işaret, tek renkli bir varyant ve `DESIGN.md`'deki markaya uygun bir iki ton daha.
-    Önerdiğin varyantları çizmeden önce bana göster.
-  - Her varyant `mindrop_icon.icon` ile aynı SVG çizimini kullanan ayrı bir `.icon` paketi
-    olur ve kendi koyu ve renkli görünümünü taşır. Bunlar `Tools/RenderAppIcon.swift`'ten
-    üretilmez; o araç yalnızca yedek ikonları ve sistem şablonlarını çizer.
+  - **Uygulandı, kapalı duruyor.** Beş destekçi ikonu: Fildişi (ters çevrilmiş marka),
+    Grafit, Okyanus, Erik ve Kehribar; son dördü temalarla aynı adı ve rengi taşır. Her biri
+    `Mindrop/Resources/mindrop_icon_<ad>.icon` paketi: `mindrop_icon.icon` ile aynı SVG,
+    yalnızca `icon.json`'daki renkler farklı, kendi koyu görünümüyle. iOS hedefinin
+    `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` listesinde; Mac hedefinden hariç.
+    `AppIcon` (`MindropTheme`) listeyi ve `setAlternateIconName` adlarını tutar. README
+    "Themes and app icons" ve `DESIGN.md` → "Alternatif ikonlar" ayrıntıları anlatır.
+  - Tema ve ikon ayrı seçilir: ikon değişince iOS bir uyarı gösterir, tema seçimi ikonu
+    kendiliğinden değiştirmemeli.
   - iPhone ve iPad'de seçilebilir. Mac menü çubuğu uygulamasında Dock ikonu olmadığı için
-    orada gerekmez.
+    orada gerekmez; saat Kobalt'ta kalır.
+  - Destekçi ile yapılacak: seçiciyi destek ekranına taşı; ikon adları için 15 dilde metin.
 - **Uygulama temaları.**
-  - Mindrop'un ekranları bugün sistem görünümünden bağımsız olarak tek bir koyu kobalt
-    paleti kullanıyor (`DESIGN.md` → "Uygulama"): gradyan, form zemini, düz kobalt kart
-    yüzeyi ve vurgu rengi. Varsayılan tema herkes için bu palet olarak kalır.
-  - Destekçiler birkaç alternatif palet arasından seçebilir. Her tema kontrast kurallarına
-    ve Increase Contrast'a uyar; kategori renkleri, hassas kayıt işareti ve uyarılar her
-    temada okunur kalır.
-  - Kapsam (karar verildi): bu sürümde temalar iPhone ve iPad uygulamasının ekranlarında.
-    iPad'in bölünmüş düzeninde her temayı ayrıca kontrol et. Mac paneli, widget'lar,
-    uzantılar ve saat bu sürümde tema almaz; App Group'a tema yazılmaz.
-  - Paletleri çizmeden önce bana göster.
+  - **Uygulandı, kapalı duruyor.** Kobalt (varsayılan) ile dört destekçi teması: Grafit,
+    Okyanus, Erik ve Kehribar. Paletler `MindropTheme` paket hedefinde, kontrast kurallarıyla
+    birlikte testli. `SupporterPerks.isEnabled` release derlemelerinde `false`: herkes Kobalt
+    görür. Debug derlemelerinde açık ve Ayarlar'ın Debug bölümünde bir seçici var; README
+    "Themes" ve `DESIGN.md` → "Temalar" ayrıntıları anlatır.
+  - Kapsam (karar verildi): iPhone ve iPad uygulamasının ekranları ve Ana Ekran widget'ı.
+    Kilit Ekranı widget'ı sistemin renklerini kullandığı için, Mac paneli, uzantılar ve
+    saat bu sürümde tema almaz.
+  - Destekçi ile yapılacak: seçiciyi destek ekranına taşı, `ThemeSetting.effective`
+    kuralına destekçi durumunu ekle (destekçi değilse Kobalt) ve iade sonrası davranışı
+    bu kurala bağla. Tema adları için 15 dilde metin gerekir; bugün yalnızca Debug'da,
+    çevrilmeden görünüyorlar.
 - **Ayarlar'da bir teşekkür kartı.** "Mindrop'u destekliyorsun, teşekkürler" gibi sade bir
   durum ve destekçi işareti.
 - **TestFlight beta erişimi.** Destekçilere Ayarlar'da TestFlight genel bağlantısı gösterilir.
@@ -169,10 +172,13 @@ Bu küçük bir özellik. `CLAUDE.md` kural 6'ya uy: tören yok, gereğinden faz
 - **Uygulama hedefi:**
   - Destek ekranı ve Ayarlar satırı yalnızca çizer ve niyeti iletir.
   - İkon değişimi (`setAlternateIconName`) ince bir çağrı olarak burada kalır.
-  - Tema paletleri uygulamanın renk varlıklarında durur; ekranlar seçili temayı ortam
-    üzerinden okur.
-- **App Group'a yazma gerekmez.** Uzantılar, widget'lar ve saat destekçi durumuyla
-  ilgilenmez. Bir fayda onlara dokunacaksa önce sor.
+  - Tema paletleri `MindropTheme` hedefinde durur; ekranlar seçili temayı ortam
+    üzerinden okur (`ThemeStyle`).
+- **App Group:** Seçili tema zaten widget'ın App Group'unda
+  (`group.mfsaglam.Mindrop.widget`) duruyor, çünkü Ana Ekran widget'ı temayı izliyor.
+  Destekçi durumu oraya yazılmaz: widget yalnızca uygulamanın kaydettiği seçimi okur, ve
+  uygulama destekçi olmayan biri için seçimi Kobalt'a döndürür. Başka bir fayda uzantılara
+  ya da saate dokunacaksa önce sor.
 - `MemoryRepository` ve `MindropSession`'a yeni sorumluluk eklenmez.
 - **StoreKit yapılandırması:**
   - Yerel test için bir `.storekit` dosyası ekle.
@@ -196,7 +202,8 @@ Bu küçük bir özellik. `CLAUDE.md` kural 6'ya uy: tören yok, gereğinden faz
   - iade (destekçi durumunun geri alınması, seçicilerin kilitlenmesi, temanın varsayılana
     dönmesi)
   - Aile Paylaşımı
-  - ikon ve tema seçimi (temalar iPhone'da ve iPad'in bölünmüş düzeninde)
+  - ikon ve tema seçimi (temalar iPhone'da, iPad'in bölünmüş düzeninde ve Ana Ekran
+    widget'ında, açık ve koyu görünümde)
   - satın alma başarısız olduğunda ya da iptal edildiğinde ekranın davranışı
 - Destekçi olmayan bir kullanıcının uygulamada hiçbir farkla karşılaşmadığı doğrulandı.
   Ayarlar'daki "Destekçi Ol" satırı ve "Yardım" olarak yeniden adlandırılan bağlantı tek

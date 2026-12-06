@@ -48,7 +48,7 @@ struct MemoryStackView: View {
                     } actions: {
                         Button("Choose Memories") { showsPicker = true }
                             .buttonStyle(.borderedProminent)
-                            .tint(Color(.brandCobalt))
+                            .themeTint()
                     }
                     if isSplitColumn {
                         emptyState.frame(maxWidth: .infinity, alignment: .center)
@@ -331,7 +331,7 @@ struct StackMemoryPicker: View {
                         HStack(spacing: 12) {
                             StackMemoryLabel(memory: memory)
                             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(isSelected ? Color(.folderAccent) : .secondary)
+                                .foregroundStyle(isSelected ? AnyShapeStyle(.themeFolder) : AnyShapeStyle(.secondary))
                                 .accessibilityHidden(true)
                         }
                         .contentShape(.rect)
@@ -424,7 +424,7 @@ struct StackWidgetPreview: View {
             .contentShape(.rect(cornerRadius: CornerRadius.card, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                    .strokeBorder(Color(.stackWidgetAccent).opacity(0.24), lineWidth: 1)
+                    .strokeBorder(.themeKeyword.opacity(0.24), lineWidth: 1)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }

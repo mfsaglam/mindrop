@@ -13,6 +13,10 @@ import PackageDescription
 //                     SwiftUI, so they are testable here.
 //
 // The `MindropCore` product bundles all six so the app targets link a single product.
+//
+// Beside them, small targets that extensions link on their own: `MindropSaveUI`,
+// `MindropIntents`, `MindropWidgetData` and `MindropTheme` (the palettes, shared by the app
+// and the Home Screen widget; Foundation only).
 let package = Package(
     name: "MindropCore",
     defaultLocalization: "en",
@@ -27,6 +31,7 @@ let package = Package(
         .library(name: "MindropSaveUI", targets: ["MindropSaveUI"]),
         .library(name: "MindropIntents", targets: ["MindropIntents"]),
         .library(name: "MindropWidgetData", targets: ["MindropWidgetData"]),
+        .library(name: "MindropTheme", targets: ["MindropTheme"]),
     ],
     targets: [
         .target(name: "MindropDomain"),
@@ -42,11 +47,12 @@ let package = Package(
         ),
         .target(name: "MindropIntents"),
         .target(name: "MindropWidgetData"),
+        .target(name: "MindropTheme"),
         .testTarget(
             name: "MindropCoreTests",
             dependencies: [
                 "MindropDomain", "MindropCore", "MindropSpotlight", "MindropCloud", "MindropBackup",
-                "MindropFeatures", "MindropWidgetData", "MindropIntents",
+                "MindropFeatures", "MindropWidgetData", "MindropIntents", "MindropTheme",
             ]
         ),
     ]

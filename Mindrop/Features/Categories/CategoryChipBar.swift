@@ -40,22 +40,22 @@ private struct CategoryChipButton: View {
                 if let category = chip.category {
                     Image(systemName: category.symbolName)
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(isSelected ? Color(.memoryScreenDarkBackground) : category.tint)
+                        .foregroundStyle(isSelected ? AnyShapeStyle(.themeBackground) : AnyShapeStyle(category.tint))
                         .accessibilityHidden(true)
                     Text(category.title)
                 } else {
                     Text("All")
                 }
                 Text(chip.count, format: .number)
-                    .foregroundStyle(isSelected ? AnyShapeStyle(Color(.memoryScreenDarkBackground).opacity(0.7)) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(isSelected ? AnyShapeStyle(.themeBackground.opacity(0.7)) : AnyShapeStyle(.secondary))
             }
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
-            .foregroundStyle(isSelected ? Color(.memoryScreenDarkBackground) : .primary)
+            .foregroundStyle(isSelected ? AnyShapeStyle(.themeBackground) : AnyShapeStyle(.primary))
             .padding(.horizontal, 14)
             .frame(minHeight: height)
             .background(
-                isSelected ? AnyShapeStyle(Color(.stackWidgetAccent)) : AnyShapeStyle(Color(.memorySheetDarkRowBackground)),
+                isSelected ? AnyShapeStyle(.themeKeyword) : AnyShapeStyle(.themeSurface),
                 in: .capsule
             )
             // A 44-point target around the smaller chip.

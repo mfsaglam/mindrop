@@ -25,7 +25,7 @@ struct DriveBackupsView: View {
                     #if os(macOS)
                     .toggleStyle(.switch)
                     #endif
-                    .tint(Color(.brandCobalt))
+                    .themeTint()
                     .disabled(isWorking)
                     .onChange(of: automatic) { _, enabled in
                         if enabled { Task { await enableAutomaticBackups() } }

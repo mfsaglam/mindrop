@@ -69,7 +69,7 @@ struct HomeStackStrip: View {
         }
         .overlay {
             RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                .strokeBorder(Color(.stackWidgetAccent).opacity(0.24), lineWidth: 1)
+                .strokeBorder(.themeKeyword.opacity(0.24), lineWidth: 1)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
@@ -109,7 +109,7 @@ private struct HomeStackTile: View {
             if !memory.keyword.isEmpty {
                 Text(memory.keyword)
                     .font(.caption.weight(.medium))
-                    .foregroundStyle(Color(.stackWidgetAccent))
+                    .foregroundStyle(.themeKeyword)
                     .lineLimit(1)
             }
             Text(memory.value)
