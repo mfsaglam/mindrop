@@ -24,8 +24,8 @@ Changing them here changes the iPhone listing too.
 | Subtitle | Keep the current one, or move both platforms to the story: `Capture now. Find it later.` [27] |
 | Primary / secondary category | Utilities / Productivity |
 | Age rating | 4+ |
-| App Privacy | Unchanged by the Mac app: it collects nothing the iPhone app doesn't. Review it against [privacy.html](../../docs/privacy.html), not the old claims in [../copy.md](../copy.md). |
-| Price | Free |
+| App Privacy | Unchanged by the Mac app: it collects nothing the iPhone app doesn't. Review it against [privacy.html](../../docs/privacy.html) and the App Privacy row in [../copy.md](../copy.md). |
+| Price | Free, with one optional in-app purchase, Mindrop Supporter. Its perks are iPhone and iPad only for now, so the Mac description doesn't mention it. |
 
 ---
 

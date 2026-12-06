@@ -138,11 +138,23 @@ ise olmaz.
      destekleyebilirsin" mesajını açık ve sade ver.
    - Destekçi faydalarını abartmadan yaz.
    - Gizlilik iddialarını README'nin "Privacy" bölümüyle birebir uyumlu yap.
+
+   **Uygulandı ve onaylandı (6 Aralık 2026).** İngilizce ve Türkçe iPhone metni yeniden
+   yazıldı: tanıtım metni, açıklama, 1.3 için "Yenilikler" ve inceleme notu. Türkçe metin
+   Mac metni gibi "sen" diliyle yazıldı. Mac metnine destek seçeneği eklenmedi, çünkü
+   faydalar bu sürümde yalnızca iPhone ve iPad'de; yalnızca ortak "Price" satırı güncellendi.
+   3 numaralı ekran görüntüsünün altyazısı ("Tek liste. Klasör yok") yeni ana ekrana artık
+   uymuyor.
 2. **Web sitesi ve hukuki metinler.** `docs/terms.html` ve `docs/privacy.html` sayfalarına
    isteğe bağlı satın alma, iade (Apple üzerinden) ve geri yükleme bilgisini ekle. App
    Store Connect'teki gizlilik etiketi ("Data Not Collected"), satın alma yalnızca StoreKit
    üzerinden yapılıp hiçbir sunucuya bilgi gönderilmediği sürece doğru kalır; bunu
    koruyacak şekilde uygula ve etiketin son halini bana sor.
+
+   **Uygulandı ve onaylandı (6 Aralık 2026).** `terms.html` 6. bölüm (satın almanın ne
+   olduğu, bağış olmadığı, Aile Paylaşımı, geri yükleme, Apple üzerinden iade ve iadede ne
+   olduğu), `privacy.html` 7. bölüm (yalnızca StoreKit; geliştiriciye hiçbir şey gitmez) ve
+   `support.html`'de bir soru. Etiket: "Data Not Collected" (onaylandı).
 
 **Bu sürüm için engel olmayan: TMDB koşulları.** Film ve dizi araması beklemede
 (`TMDBClient.isEnabled` `false`): uygulama TMDB'ye hiç istek göndermiyor ve Ayarlar'daki

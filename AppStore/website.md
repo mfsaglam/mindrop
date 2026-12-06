@@ -58,11 +58,15 @@ changes to storage, syncing, data collection, or monetization.
 
 ## Release facts to revisit
 
-`AppStore/copy.md` contains earlier listing copy that predates iCloud Sync,
-Sensitive memories, and category grouping. Its claims about no Face ID,
-no encryption, and nothing leaving the phone must be revised before submission.
-Do not use those old claims as the basis of the App Privacy questionnaire.
-Review the questionnaire against the shipping build and Apple’s definitions.
+`AppStore/copy.md` was rewritten for 1.3 (December 2026): it describes iCloud
+Sync, Sensitive memories and the optional Mindrop Supporter purchase as they work,
+and its App Privacy row follows `privacy.html`. Still review the questionnaire
+against the shipping build and Apple’s definitions.
+
+Mindrop Supporter is covered on three pages: `terms.html` (section 6: what the
+purchase is, Family Sharing, restoring, refunds through Apple), `privacy.html`
+(section 7: StoreKit only, nothing sent to the developer) and a question on
+`support.html`. Keep them in step with the app if the perks or the product change.
 
 The website alone does not finish App Store submission: also complete the current
 App Privacy questionnaire, age rating, screenshots, review information, export
