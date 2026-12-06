@@ -251,6 +251,38 @@ struct MemoryListModelTests {
         #expect(model.expiredResults(for: "").isEmpty)
     }
 
+    @Test("Recently Saved lists the newest live memories across folders, by when they were saved")
+    func recentMemories() throws {
+        let clock = TestClock()
+        let folders = MemoryFolders()
+        try folders.add(named: "Travel")
+        let travel = try #require(folders.custom.first)
+        let (repository, _, _) = try makeRepository(folders: folders, now: clock.reading)
+        let model = MemoryListModel(repository: repository)
+        #expect(model.recentMemories(limit: 4).isEmpty)
+
+        let parking = try repository.create(keyword: "parking", value: "B2")
+        clock.now = clock.now.addingTimeInterval(60)
+        let gate = try repository.create(keyword: "gate", value: "C24", folderID: travel.id)
+        clock.now = clock.now.addingTimeInterval(60)
+        let ticket = try repository.create(keyword: "ticket", value: "Q7M4LX", expiresAt: clock.now.addingTimeInterval(30))
+        clock.now = clock.now.addingTimeInterval(60)
+        let router = try repository.create(keyword: "router", value: "SuperFast2026!")
+        clock.now = clock.now.addingTimeInterval(60)
+        let seat = try repository.create(keyword: "seat", value: "18A")
+
+        #expect(model.recentMemories(limit: 3).map(\.id) == [seat.id, router.id, gate.id], "Expired memories are left out")
+        #expect(model.liveMemoryCount == 4)
+        #expect(!model.recentMemories(limit: 10).contains { $0.id == ticket.id })
+
+        clock.now = clock.now.addingTimeInterval(60)
+        try repository.update(parking, keyword: "parking", value: "Level B2 blue zone 147")
+        try repository.delete(ids: [seat.id])
+
+        #expect(model.recentMemories(limit: 4).map(\.id) == [router.id, gate.id, parking.id], "Editing doesn't reorder")
+        #expect(model.recentMemories(limit: 0).isEmpty)
+    }
+
     @Test("Folders list their live memories; the selection only counts memories still in the folder")
     func foldersAndSelection() throws {
         let folders = MemoryFolders()

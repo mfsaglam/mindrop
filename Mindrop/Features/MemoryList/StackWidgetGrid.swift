@@ -221,7 +221,7 @@ private struct StackWidgetTile: View {
 
 /// Lays its subviews out side by side, each at its share of the width and all at the
 /// height of the tallest.
-private struct ProportionalRow: Layout {
+struct ProportionalRow: Layout {
     let fractions: [Double]
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

@@ -34,7 +34,7 @@ Anahtar kelimeyi ve değeri girip kaydetmek temel akıştır. Kullanıcı klasö
 
 ## Yığın ve widget’lar
 
-**Yığın**, kullanıcının bir süre gözünün önünde tutmak istediği kayıtların sıralı listesidir. iPhone’da Genel’in hemen üstündeki önizlemeden, iPad ve Mac’te kenar çubuğundan açılır. Örneğin `parking` kaydı Seyahat klasöründen ve Yığın’dan açılabilir. iCloud eşitlemesi açıksa Yığın üyeliği ve sırası cihazlar arasında eşitlenir. Üyelik ve sıra ayrı birleştirilir, böylece bir cihazdan çıkarılan kayıt başka cihazdaki sıralama değişikliğiyle geri gelmez.
+**Yığın**, kullanıcının bir süre gözünün önünde tutmak istediği kayıtların sıralı listesidir. iPhone’da ana ekranın en üstündeki Yığın şeridinin başlığından, iPad ve Mac’te kenar çubuğundan açılır. Örneğin `parking` kaydı Seyahat klasöründen ve Yığın’dan açılabilir. iCloud eşitlemesi açıksa Yığın üyeliği ve sırası cihazlar arasında eşitlenir. Üyelik ve sıra ayrı birleştirilir, böylece bir cihazdan çıkarılan kayıt başka cihazdaki sıralama değişikliğiyle geri gelmez.
 
 - **Yığında Göster** seçeneği yeni kayıt formunda ve kayıt detayında yer alır. Yeni seçimler listenin sonuna eklenir.
 - Yığın’a uygun bir kaydın bağlam menüsünde **Yığına Ekle** eylemi **Kopyala**’nın hemen altında yer alır.
@@ -64,7 +64,7 @@ Büyük boy widget iPhone ve iPad’de dört satırlık mozaikte en fazla on iki
 
 Tüm boylar dokunulduğunda Mindrop’ta Yığın’ı açar. Yığın boşsa widget, kayıt seçme eylemini gösterir. Yeni kayıt eklemek her an bir dokunuş uzaklıkta olmalı: Yığın’da kayıt varken her boyun sağ üst köşesinde kobalt bir artı düğmesi durur ve Mindrop’u doğrudan Yeni Kayıt ekranıyla açar. Düğme ilk satırın köşesinin üstündedir. Altındaki hücrenin anahtar kelimesi düğmeden önce biter, değerler ve diğer hücreler yerinde kalır. Ana Ekran’da widget’a uzun basınca açılan menü sisteme aittir, uygulama bu menüye eylem ekleyemez.
 
-Mindrop ana ekranında **Yığın** başlığı ve şevron, Genel’in hemen üstündeki önizlemenin üzerinde yer alır. Önizleme Yığın ekranını açar. Yığın boşken **Kayıt Seç** düğmesi doğrudan kayıt seçiciyi açar. Önizleme, widget’larla aynı mozaik bileşenini kullanır ve boyunu Yığın’a göre seçer: tek kayıtta küçük, iki satır tüm kayıtları gösterebildiği sürece orta, daha fazlasında büyük boy. Ana Ekran’daki widget’ın boyunu ise kullanıcı seçer, widget kendi boyunu değiştiremez. Uygulamadaki Yığın önizlemesi zeminsizdir, sadece çizgiler, yazılar ve ince bir çerçeve; Yığın kayıt satırları düz kobalt yüzeye sahiptir. Widget kendi gradyanını kullanır.
+Mindrop ana ekranında **Yığın** başlığı, sağında kayıt sayısı ve şevronla, widget mozaiğinin ilk satırını gösteren şeridin üzerinde yer alır. Başlık Yığın ekranını, şeritteki bir hücre o kaydı açar. Yığın boşken **Kayıt Seç** düğmesi doğrudan kayıt seçiciyi açar. Şerit widget’larla aynı mozaik kuralını (`StackWidgetMosaic`) kullanır ama yüksekliği metne göredir; widget’ın gerçek boyundaki önizlemesi Yığın ekranındadır ve boyunu orada seçilen boydan, Ana Ekran’daki widget’tan ya da önerilen boydan alır. Ana Ekran’daki widget’ın boyunu ise kullanıcı seçer, widget kendi boyunu değiştiremez. Uygulamadaki Yığın önizlemesi zeminsizdir, sadece çizgiler, yazılar ve ince bir çerçeve; Yığın kayıt satırları düz kobalt yüzeye sahiptir. Widget kendi gradyanını kullanır.
 
 ### Kilit ekranı düzenleri
 

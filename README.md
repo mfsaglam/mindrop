@@ -366,6 +366,22 @@ and row surfaces. The colours are defined in
 [`MemoryScreenDarkBackground`](Mindrop/Resources/Assets.xcassets/MemoryScreenDarkBackground.colorset/Contents.json)
 and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemorySheetDarkRowBackground.colorset/Contents.json).
 
+- **The iPhone's first screen has three parts**, under an inline title so that all three
+  fit on screen: the Stack, Recently Saved and Folders (`MemoryListView`, `HomeStackStrip`,
+  `CompactFolderRow`). The Stack is the widget's first row (`StackWidgetMosaic` with one
+  row), drawn in lines with no background like the widget, but only as tall as its text;
+  at accessibility sizes each memory takes a whole row, two at most. A tap opens that
+  memory and a long press offers Copy and Remove from Stack; the heading opens the Stack
+  screen, where the widget is previewed at its real size. An empty Stack shows Choose
+  Memories instead. Recently Saved is two mosaic rows of the newest live memories, ordered
+  by when they were saved, not edited (`MemoryListModel.recentMemories`, with tests), with
+  their copy buttons. Its All opens the whole library: the `.search` route, which iPhone
+  had no other use for, titled All Memories and not starting in the search field. A memory
+  just saved is outlined there for a moment, as it is in a folder. Folders are one group of
+  52 pt rows (icon, name, the newest pictures, count); Recently Deleted is the group's last
+  row and New Folder sits in the heading. This replaced a widget preview at its real size,
+  which took 40% of the screen, pushed the folders below it and ran its text across the
+  grid's lines at large sizes, and 68 pt folder rows with the icon above the name.
 - **The list is a mosaic of cards** (`MemoryMosaic`, `MemoryMosaicGrid`), the Home Screen
   widget's language: each card is as wide as its value needs. Up to five characters
   (`C24`, `EU 42`) take a third of an iPhone row in large type, up to sixteen
@@ -427,7 +443,7 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   coloured block looked pasted on), and the frame keeps the size readable. It shares
   `StackWidgetGrid` with the widget; only the widget's `containerBackground` differs.
 - **Which size is previewed**: the one picked on the Stack screen (kept in
-  `UserDefaults`, shared with the library screen's preview), otherwise the largest Stack
+  `UserDefaults`), otherwise the largest Stack
   widget on the Home Screen (`InstalledStackWidgets`, from WidgetKit's
   `currentConfigurations`, read again when Mindrop comes back), otherwise the suggested
   size: the smallest iPhone size that shows the whole Stack without cutting a value, which
@@ -444,7 +460,8 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   lands on top of it. The switch shows it and can turn it off; making the memory sensitive
   turns it off. Control Center, the Action button and Siri keep `NewMemoryIntent`, which
   starts with it off.
-- **With nothing saved, the list is the onboarding** (`SpotlightGuide`): sample Spotlight
+- **With nothing saved, the first screen is the onboarding** (`SpotlightGuide`), above the
+  Folders group, and so is General: sample Spotlight
   searches typed out in glass, each showing its result the way Spotlight draws a memory,
   then three steps (save under a keyword, swipe down on the Home Screen, type the keyword)
   and Save Your First Memory. There is no separate onboarding screen. It also shows when

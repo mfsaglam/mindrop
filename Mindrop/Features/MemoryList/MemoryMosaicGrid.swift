@@ -14,6 +14,8 @@ struct MemoryMosaicGrid<Card: View>: View {
     let memories: [Memory]
     let width: (Memory) -> MemoryMosaic.Width
     var spansFold = true
+    /// Rows beyond this are left out; nil shows every memory.
+    var maximumRowCount: Int? = nil
     @ViewBuilder var card: (Memory, MemoryMosaic.Width) -> Card
 
     private let spacing = CardGridMetrics.spacing
@@ -81,7 +83,7 @@ struct MemoryMosaicGrid<Card: View>: View {
         let mosaic = MemoryMosaic(
             widths: sizes, rowWidths: rowWidths, spacing: spacing, minimumShortWidth: minimumShortWidth
         )
-        return mosaic.rows.map { row in
+        return mosaic.rows.prefix(maximumRowCount ?? .max).map { row in
             MosaicRow(cards: zip(row.items, row.widths).map {
                 MosaicCard(memory: memories[$0], size: sizes[$0], width: $1)
             })

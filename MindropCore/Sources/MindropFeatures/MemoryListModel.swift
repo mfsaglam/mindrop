@@ -89,6 +89,22 @@ public final class MemoryListModel {
         Dictionary(grouping: repository.results(for: ""), by: { repository.folders.folderID(for: $0.id) })
     }
 
+    /// The library's newest live memories, most recently saved first: what the iPhone's
+    /// first screen shows under Recently Saved. Saving orders them, not editing, so fixing a
+    /// typo in an old memory doesn't bring it back to the top.
+    public func recentMemories(limit: Int) -> [Memory] {
+        Array(
+            repository.results(for: "")
+                .sorted { ($0.createdAt, $0.id.uuidString) > ($1.createdAt, $1.id.uuidString) }
+                .prefix(max(limit, 0))
+        )
+    }
+
+    /// Live memories in the whole library, which Recently Saved shows a few of.
+    public var liveMemoryCount: Int {
+        repository.results(for: "").count
+    }
+
     public var deletedCount: Int {
         repository.deletedMemories.count
     }
