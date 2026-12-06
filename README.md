@@ -1159,6 +1159,33 @@ system's appearance, so each theme also has a light widget background.
   every one has its package and is listed in the project. The theme and the icon are chosen
   apart: iOS shows an alert whenever the icon changes, so a theme must not change it.
 
+## Mindrop Supporter purchase
+
+The purchase behind the themes and icons: one non-consumable,
+`mfsaglam.Mindrop.plus`, shared with Family Sharing. Nothing free becomes paid. The
+screen that sells it is not built yet; the plumbing is.
+
+- **`SupportPurchasing`** (port, `MindropCore`): the product and its local price, buy,
+  restore, whether this person is a supporter, and a stream of changes made outside a
+  purchase (an approved Ask to Buy, a refund, a family member leaving).
+- **`StoreKitSupportPurchasing`** (`MindropStore`) implements it with StoreKit 2. A
+  purchase counts only once verified, and is then finished; restore is `AppStore.sync()`;
+  the status comes from `Transaction.currentEntitlements`, skipping revoked transactions;
+  `Transaction.updates` is followed for everything else.
+- **`SupportModel`** (`MindropFeatures`) is what the support screen will draw: the
+  product, purchase and restore progress, Ask to Buy waiting, a failure flag, the status,
+  and choosing a theme or icon, which only a supporter can do while
+  `SupporterPerks.isEnabled` is on. `SupportModelTests` cover it against a fake store.
+- **Refunds.** The model keeps the last status it saw in standard defaults. When it falls
+  from supporter to not, at launch or while running, the chosen theme goes back to Cobalt
+  and the widget reloads; the icon stays, since changing it would show a system alert the
+  user did not ask for. Someone who never bought is left alone.
+- **Wiring.** `MindropApp` owns the model on iOS and starts it with the first screen. The
+  Mac app does not link StoreKit yet: whether it sells the purchase is still open.
+- **Testing locally.** The Mindrop scheme runs with `AppStore/Mindrop.storekit` ($4.99,
+  English and Turkish names). In Xcode, Debug › StoreKit › Manage Transactions refunds,
+  approves Ask to Buy and clears purchases.
+
 ## Icon
 
 The iPhone, iPad, Mac, and Apple Watch apps share

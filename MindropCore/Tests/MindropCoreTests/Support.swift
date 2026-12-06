@@ -184,3 +184,79 @@ extension MemoryRepository {
         }
     }
 }
+
+/// A store the test controls: what it sells, how a purchase ends, and changes it reports.
+final class SupportStoreFake: SupportPurchasing, @unchecked Sendable {
+    private let lock = NSLock()
+    private var _product: SupportProduct?
+    private var _productFails = false
+    private var _outcome: SupportPurchaseOutcome = .purchased
+    private var _purchaseFails = false
+    private var _restoreFails = false
+    private var _restoredStatus: Bool?
+    private var _status: Bool
+    private var _purchases = 0
+    private let changes: AsyncStream<Bool>
+    private let changesContinuation: AsyncStream<Bool>.Continuation
+
+    static let supporter = SupportProduct(id: "mfsaglam.Mindrop.plus", displayName: "Mindrop Supporter", displayPrice: "$4.99")
+
+    init(product: SupportProduct? = SupportStoreFake.supporter, isSupporter: Bool = false) {
+        _product = product
+        _status = isSupporter
+        (changes, changesContinuation) = AsyncStream.makeStream(of: Bool.self)
+    }
+
+    var purchases: Int { lock.withLock { _purchases } }
+
+    func offer(_ product: SupportProduct?, fails: Bool = false) {
+        lock.withLock { _product = product; _productFails = fails }
+    }
+
+    func endPurchases(with outcome: SupportPurchaseOutcome, fails: Bool = false) {
+        lock.withLock { _outcome = outcome; _purchaseFails = fails }
+    }
+
+    /// What a restore finds: the status it leaves, or a failure.
+    func restoreFinds(_ status: Bool, fails: Bool = false) {
+        lock.withLock { _restoredStatus = status; _restoreFails = fails }
+    }
+
+    /// A change reported by the store, as `Transaction.updates` would.
+    func report(_ status: Bool) {
+        lock.withLock { _status = status }
+        changesContinuation.yield(status)
+    }
+
+    /// Ends the change stream, so a test can await everything reported so far.
+    func finishChanges() {
+        changesContinuation.finish()
+    }
+
+    func product() async throws -> SupportProduct? {
+        try lock.withLock {
+            if _productFails { throw CocoaError(.featureUnsupported) }
+            return _product
+        }
+    }
+
+    func purchase() async throws -> SupportPurchaseOutcome {
+        try lock.withLock {
+            _purchases += 1
+            if _purchaseFails { throw CocoaError(.featureUnsupported) }
+            if _outcome == .purchased { _status = true }
+            return _outcome
+        }
+    }
+
+    func restore() async throws {
+        try lock.withLock {
+            if _restoreFails { throw CocoaError(.featureUnsupported) }
+            if let restored = _restoredStatus { _status = restored }
+        }
+    }
+
+    func isSupporter() async -> Bool { lock.withLock { _status } }
+
+    func supporterChanges() -> AsyncStream<Bool> { changes }
+}

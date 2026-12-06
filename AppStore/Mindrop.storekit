@@ -1,0 +1,53 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
+  "identifier" : "6B1C7A52",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : true,
+      "internalID" : "6B1C7A53",
+      "localizations" : [
+        {
+          "description" : "Support Mindrop once, with themes and icons as thanks.",
+          "displayName" : "Mindrop Supporter",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Bir kez destekle, teşekkür olarak tema ve ikonlar.",
+          "displayName" : "Mindrop Destekçisi",
+          "locale" : "tr"
+        }
+      ],
+      "productID" : "mfsaglam.Mindrop.plus",
+      "referenceName" : "Mindrop Supporter",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

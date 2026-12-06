@@ -21,6 +21,15 @@ public enum ThemeSetting {
         defaults?.string(forKey: defaultsKey).flatMap(Theme.init(rawValue:))
     }
 
+    /// Saves the choice; Cobalt, the default, is saved by removing it.
+    public static func choose(_ theme: Theme, in defaults: UserDefaults?) {
+        if theme == .cobalt {
+            defaults?.removeObject(forKey: defaultsKey)
+        } else {
+            defaults?.set(theme.rawValue, forKey: defaultsKey)
+        }
+    }
+
     /// The theme to draw now, as the widget reads it.
     public static var current: Theme {
         effective(chosen(in: defaults))

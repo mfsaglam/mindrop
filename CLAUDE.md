@@ -44,11 +44,13 @@ depends only on targets above it, and the compiler enforces it:
 | `MindropSpotlight` | `CoreSpotlightIndexer`, `SpotlightRouter`, `MemoryRepository.live` | + CoreSpotlight |
 | `MindropCloud` | `CloudSync`, CloudKit records, CloudKit backups | + CloudKit |
 | `MindropBackup` | `DriveMemoryBackup` (iCloud Drive, Keychain key), `MetadataQueryDriveDiscovery` | + Security |
-| `MindropFeatures` | Screen models: `MemoryDetailModel`, `MemoryListModel`, `MenuBarModel` (the Mac panel) | + Observation (no SwiftUI) |
+| `MindropFeatures` | Screen models: `MemoryDetailModel`, `MemoryListModel`, `MenuBarModel` (the Mac panel), `SupportModel` (Mindrop Supporter) | + Observation, `MindropTheme` (no SwiftUI) |
 
 Beside them, small targets that extensions link on their own: `MindropSaveUI`,
 `MindropIntents`, `MindropWidgetData` and `MindropTheme` (the theme palettes and the rule
 for which one is drawn, shared by the app and the Home Screen widget; Foundation only).
+`MindropStore` is an adapter like `MindropCloud` but its own product, linked only by the
+iPhone and iPad app: `StoreKitSupportPurchasing`, buying Mindrop Supporter with StoreKit.
 
 The `MindropCore` *product* bundles all six, so Xcode targets link one product and import
 the modules they use. The app target has `MemberImportVisibility` on: a file must import
@@ -67,7 +69,7 @@ rules, never away from them.
 2. **Ports for every outside service.** Existing ports: `MemoryStore`, `SpotlightIndexing`,
    `SpotlightSyncStateStore`, `CloudSyncStateStore`, `MemoryCategorizing`,
    `CloudSyncLibrary`, `DriveBackupStoring`, `DriveBackupDiscovering`, `MediaCatalog`,
-   `MediaTitleRefining`. Outside services still without one (link metadata, the Watch
+   `MediaTitleRefining`, `SupportPurchasing`. Outside services still without one (link metadata, the Watch
    link) get a port the same way, with an in-memory fake in `MindropCore/Tests/MindropCoreTests/Support.swift`.
 3. **Business rules live in the package, not in the app target.** The app target has no
    test target; logic left there is untested. Views render state and forward intent; a

@@ -16,7 +16,8 @@ import PackageDescription
 //
 // Beside them, small targets that extensions link on their own: `MindropSaveUI`,
 // `MindropIntents`, `MindropWidgetData` and `MindropTheme` (the palettes, shared by the app
-// and the Home Screen widget; Foundation only).
+// and the Home Screen widget; Foundation only). And `MindropStore`, the StoreKit adapter for
+// Mindrop Supporter, an outer layer like `MindropCloud` that only the iPhone and iPad app links.
 let package = Package(
     name: "MindropCore",
     defaultLocalization: "en",
@@ -32,6 +33,7 @@ let package = Package(
         .library(name: "MindropIntents", targets: ["MindropIntents"]),
         .library(name: "MindropWidgetData", targets: ["MindropWidgetData"]),
         .library(name: "MindropTheme", targets: ["MindropTheme"]),
+        .library(name: "MindropStore", targets: ["MindropStore"]),
     ],
     targets: [
         .target(name: "MindropDomain"),
@@ -39,7 +41,8 @@ let package = Package(
         .target(name: "MindropSpotlight", dependencies: ["MindropDomain", "MindropCore"]),
         .target(name: "MindropCloud", dependencies: ["MindropDomain", "MindropCore"]),
         .target(name: "MindropBackup", dependencies: ["MindropDomain", "MindropCore"]),
-        .target(name: "MindropFeatures", dependencies: ["MindropDomain", "MindropCore"]),
+        .target(name: "MindropStore", dependencies: ["MindropCore"]),
+        .target(name: "MindropFeatures", dependencies: ["MindropDomain", "MindropCore", "MindropTheme"]),
         .target(
             name: "MindropSaveUI",
             dependencies: ["MindropDomain", "MindropCore", "MindropSpotlight"],

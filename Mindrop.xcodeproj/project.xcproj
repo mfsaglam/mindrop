@@ -227,6 +227,9 @@
           "product-name": "MindropSaveUI",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "product-name": "MindropStore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "MindropTheme",
           "build-phase": { "build-phase": "frameworks" },
         }, {

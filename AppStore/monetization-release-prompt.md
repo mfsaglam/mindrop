@@ -59,10 +59,12 @@ kullanıcının işini gören hiçbir şey olmasın. Liste:
   - Kapsam (karar verildi): iPhone ve iPad uygulamasının ekranları ve Ana Ekran widget'ı.
     Kilit Ekranı widget'ı sistemin renklerini kullandığı için, Mac paneli, uzantılar ve
     saat bu sürümde tema almaz.
-  - Destekçi ile yapılacak: seçiciyi destek ekranına taşı, `ThemeSetting.effective`
-    kuralına destekçi durumunu ekle (destekçi değilse Kobalt) ve iade sonrası davranışı
-    bu kurala bağla. Tema adları için 15 dilde metin gerekir; bugün yalnızca Debug'da,
-    çevrilmeden görünüyorlar.
+  - Kilit ve iade kuralı uygulandı (`SupportModel`): yalnızca destekçi seçebilir; iade
+    olunca kayıtlı seçim Kobalt'a döner. `ThemeSetting.effective` kuralına destekçi durumu
+    eklenmedi, gerek kalmadı: destekçi olmayanın kayıtlı seçimi zaten Kobalt.
+  - Destekçi ile yapılacak: seçiciyi destek ekranına taşı (`SupportModel.chooseTheme`).
+    Tema adları için 15 dilde metin gerekir; bugün yalnızca Debug'da, çevrilmeden
+    görünüyorlar.
 - **Ayarlar'da bir teşekkür kartı.** "Mindrop'u destekliyorsun, teşekkürler" gibi sade bir
   durum ve destekçi işareti.
 - **TestFlight beta erişimi.** Destekçilere Ayarlar'da TestFlight genel bağlantısı gösterilir.
@@ -152,6 +154,12 @@ kullanım şartları) ve bana özetle; ticari lisans gerekiyorsa karar benim. TM
 ## Uygulama: sade ve mimari kurallara uygun
 
 Bu küçük bir özellik. `CLAUDE.md` kural 6'ya uy: tören yok, gereğinden fazla tür yok.
+
+**Uygulandı (satın alma altyapısı):** `SupportPurchasing` portu ve sahtesi,
+`StoreKitSupportPurchasing` (`MindropStore`, yalnızca iOS uygulaması bağlar),
+`SupportModel` ve testleri, `AppStore/Mindrop.storekit` ve şemadaki referansı, açılışta
+başlatma ve iade sonrası Kobalt'a dönüş. README "Mindrop Supporter purchase" anlatır.
+Kalan: destek ekranı, Ayarlar satırları, metinler ve çevirileri, Mac kararı.
 
 - **Yeni adaptör hedefi `MindropStore` (+ StoreKit):**
   - StoreKit 2 ile ürünü yükler, satın alır, geri yükler.

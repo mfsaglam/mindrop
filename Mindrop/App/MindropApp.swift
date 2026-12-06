@@ -9,8 +9,12 @@ import SwiftUI
 #if os(macOS)
 import AppKit
 #else
+import MindropFeatures
+import MindropStore
+import MindropTheme
 import MindropWidgetData
 import UIKit
+import WidgetKit
 #endif
 
 #if os(macOS) && DEBUG
@@ -55,6 +59,14 @@ struct MindropApp: App {
     #if os(iOS)
     @UIApplicationDelegateAdaptor(HomeScreenActionAppDelegate.self) private var appDelegate
     @State private var session = MindropSession()
+    /// Mindrop Supporter. Kept here, not in the session: started with the first screen so
+    /// a refund or an approved Ask to Buy is heard while the app runs.
+    @State private var support = SupportModel(
+        store: StoreKitSupportPurchasing(),
+        icon: AppIcon(alternateIconName: UIApplication.shared.alternateIconName),
+        setIcon: { try await UIApplication.shared.setAlternateIconName($0.alternateIconName) },
+        themeChanged: { WidgetCenter.shared.reloadTimelines(ofKind: StackWidgetSnapshot.homeScreenKind) }
+    )
     #else
     @NSApplicationDelegateAdaptor(MacServices.self) private var appDelegate
     @State private var session = MindropSession.shared
@@ -86,6 +98,7 @@ struct MindropApp: App {
         #else
         WindowGroup {
             RootView(session: session)
+                .task { await support.start() }
         }
         #endif
     }

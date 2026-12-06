@@ -92,6 +92,18 @@ struct ThemeTests {
         defaults.set("sunset", forKey: ThemeSetting.defaultsKey)
         #expect(ThemeSetting.chosen(in: defaults) == nil)
     }
+
+    @Test("Choosing saves the theme, and choosing Cobalt clears it")
+    func savesTheChoice() throws {
+        let suite = "ThemeTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        ThemeSetting.choose(.plum, in: defaults)
+        #expect(ThemeSetting.chosen(in: defaults) == .plum)
+        ThemeSetting.choose(.cobalt, in: defaults)
+        #expect(defaults.object(forKey: ThemeSetting.defaultsKey) == nil)
+    }
 }
 
 private extension ThemeColor {
