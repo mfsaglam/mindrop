@@ -414,6 +414,11 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   shows; the widget extension lays out through it too, so the preview and the widget
   can't disagree. The preview is drawn in the widget's own proportions
   (`WidgetProportions`), so it cuts a value where the widget would.
+- **The preview has no background**: only the grid's lines, the text and a thin
+  light-cobalt frame, as the widget looks on a clear or tinted Home Screen. A line-drawn
+  grid among filled folders and cards stands apart without a colour of its own (a
+  coloured block looked pasted on), and the frame keeps the size readable. It shares
+  `StackWidgetGrid` with the widget; only the widget's `containerBackground` differs.
 - **Which size is previewed**: the one picked on the Stack screen (kept in
   `UserDefaults`, shared with the library screen's preview), otherwise the largest Stack
   widget on the Home Screen (`InstalledStackWidgets`, from WidgetKit's

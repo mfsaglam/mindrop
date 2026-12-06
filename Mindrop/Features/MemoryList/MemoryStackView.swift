@@ -414,11 +414,15 @@ struct StackWidgetPreview: View {
                     )
                 }
             }
-            .memoryCellSurface()
+            // Clear, drawn in lines: the widget as a clear or tinted Home Screen shows it.
+            // Filled folders and cards around it, a line-drawn grid tells it apart without a
+            // colour of its own. The frame keeps the size readable, which is what it previews.
+            .contentShape(.rect(cornerRadius: CornerRadius.card, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                    .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
+                    .strokeBorder(Color(.stackWidgetAccent).opacity(0.24), lineWidth: 1)
                     .allowsHitTesting(false)
+                    .accessibilityHidden(true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
