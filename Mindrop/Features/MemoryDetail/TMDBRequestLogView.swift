@@ -29,7 +29,9 @@ struct TMDBRequestLogView: View {
                 ContentUnavailableView {
                     Label { Text(verbatim: "No requests yet") } icon: { Image(systemName: "network") }
                 } description: {
-                    Text(verbatim: TMDBClient.configured == nil
+                    Text(verbatim: !TMDBClient.isEnabled
+                         ? "Film and TV lookup is off: TMDBClient.isEnabled is false."
+                         : TMDBClient.configured == nil
                          ? "Set MINDROP_TMDB_READ_TOKEN in your local Xcode Run scheme and relaunch."
                          : "Save a movie or TV title to see requests made during this launch.")
                 }

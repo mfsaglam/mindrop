@@ -119,6 +119,8 @@ enum LinkPreviewArtwork {
             switch source {
             case .thumbnail(let url):
                 if let saved = await detailDisk.load(for: url) { return saved }
+                // Film and TV lookup is on hold: no request to TMDB's image servers either.
+                guard TMDBClient.isEnabled || !TMDBClient.isArtwork(url) else { return nil }
                 guard let downloaded = await LinkPreviewHTTP.image(at: url) else { return nil }
                 await detailDisk.save(downloaded, for: url)
                 return downloaded

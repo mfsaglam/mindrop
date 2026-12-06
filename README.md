@@ -107,6 +107,12 @@ swift Tools/RenderAppIcon.swift --check
 
 ### Film and TV lookup
 
+**On hold.** `TMDBClient.isEnabled` is `false`, so no build sends a request to TMDB, its
+image servers or the proxy, whatever token or proxy URL is set; the rest of this section
+describes the feature for when it is turned back on. The code, the `MediaLookup` tests and
+the proxy stay in place. Memories already matched keep their stored media details, and show
+only artwork already in the disk cache.
+
 For direct TMDB lookup in a Debug build, add `MINDROP_TMDB_READ_TOKEN` with your TMDB API Read Access Token under **Edit Scheme → Run → Arguments → Environment Variables** in a local Xcode scheme. Use a user scheme in the Git-ignored `xcuserdata` directory to keep the token local.
 
 For production, store the licensed TMDB token as a server-side secret. The proxy attaches it as an `Authorization: Bearer` header to requests it sends to TMDB. The proxy is a Cloudflare Worker in [Server/tmdb-proxy](Server/tmdb-proxy/README.md), with its setup, tests and checks. Set `MINDROP_TMDB_PROXY_URL` on the Release build to the proxy’s public HTTPS base URL that serves the TMDB v3 `search/movie`, `search/tv`, `find/{id}`, `movie/{id}`, and `tv/{id}` routes. Forward `append_to_response` and `include_image_language` on detail requests. Movie details append images, credits, and videos. TV details append images and videos, and include creator credits in the detail response. The app retains the overview, genres, credits, and best supported trailer alongside the existing title metadata. A build without a configured provider can still save and display records.
@@ -1084,7 +1090,8 @@ it always did.
 Values are treated as arbitrary text. With iCloud Sync on (the default), memories go to the
 user's private iCloud database, keyword, value and category end-to-end encrypted (see *iCloud
 sync and Recently Deleted*). Two features reach the network, and never for a sensitive,
-deleted or expired memory: film and TV lookup sends a title or IMDb ID, an optional year
+deleted or expired memory: film and TV lookup, when it is turned on (it is on hold; see
+*Film and TV lookup*), sends a title or IMDb ID, an optional year
 and the device language through the developer's Cloudflare proxy to TMDB
 (`Server/tmdb-proxy`, which logs no titles), and link previews fetch a single-URL value's
 page directly, without cookies. The keyword never leaves the device for either. A memory the user marks

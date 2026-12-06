@@ -9,7 +9,7 @@ App Store record (universal purchase), not a separate app. Some fields belong to
 and are shared with iOS; the rest are per platform. Character counts in brackets are what
 the text uses; `python3` can recount them.
 
-Film and TV lookup (TMDB) is on hold for the Mac: nothing here mentions it.
+Film and TV lookup (TMDB) is on hold on every platform: nothing here mentions it.
 
 ---
 
