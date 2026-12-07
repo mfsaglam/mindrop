@@ -141,7 +141,7 @@ private struct SupportStory: View {
     @Environment(\.mindropTheme) private var theme
 
     /// Both first names, as written under the story. Names are not translated.
-    static let signature = "Fatih & Gamze"
+    static let signature = "Gamze & Fatih"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {

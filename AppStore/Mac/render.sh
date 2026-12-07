@@ -6,6 +6,6 @@ here=$(cd "$(dirname "$0")" && pwd)
 bin="${TMPDIR:-/tmp}/mindrop-screenshots"
 mkdir -p "$here/en-US" "$bin"
 swiftc -O -o "$bin/render-page" "$here/source/RenderPage.swift" 2>/dev/null
-for n in 1 2 3 4 5 6; do
+for n in 1 2 3 4 5 6 7; do
   "$bin/render-page" "$here/source/screens.html" "$here/en-US/0$n.png" 2880 1800 "$n"
 done

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mindrop website — Ideas</title>
+<!--
+  The website's picture of the Ideas category (docs/assets/art/ideas-cards.png): the same
+  General sheet as the iPad screenshots' third frame, tilted 2°, on a transparent ground,
+  drawn at 2×. Styles and symbols come from the iPhone screenshots' folder. `../render.sh`.
+-->
+<link rel="stylesheet" href="../../iPhone/source/symbols.css">
+<link rel="stylesheet" href="../../iPhone/source/components.css">
+<style>
+html, body { margin: 0; background: transparent !important; }
+body { zoom: 2; width: 560px; height: 430px; display: flex; align-items: center; justify-content: center; }
+.large-title { font-size: 30px; font-weight: 700; margin: 2px 2px 14px; }
+.chips { display: flex; gap: 7px; margin-bottom: 14px; }
+.chip { display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 13px; border-radius: 17px; background: var(--surface); font-size: 14px; font-weight: 500; }
+.chip .symbol { height: 12px; }
+.chip.on { background: #fff; color: var(--night); }
+.grid { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.grid .card { min-height: 112px; }
+.sheet { box-shadow: 0 22px 44px rgba(0, 0, 0, 0.32), 0 3px 10px rgba(0, 0, 0, 0.18); }
+</style>
+</head>
+<body>
+<div class="ui sheet" style="width: 500px; padding: 20px 18px 22px; transform: rotate(-2deg)">
+  <div class="large-title">General</div>
+  <div class="chips">
+    <span class="chip">All</span>
+    <span class="chip on"><span class="symbol s-bulb" style="color: var(--night)"></span>Ideas</span>
+    <span class="chip"><span class="symbol s-house" style="color: var(--brown)"></span>Home &amp; Devices</span>
+    <span class="chip"><span class="symbol s-pin" style="color: var(--orange)"></span>Places</span>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="card-head"><span class="symbol s-bulb"></span></div><div class="card-value medium">Story: the lighthouse keeper’s last log entry</div></div>
+    <div class="card"><div class="card-head"><span class="symbol s-bulb"></span>gift idea</div><div class="card-value medium">Linen scarf from the Lisbon market</div></div>
+    <div class="card"><div class="card-head"><span class="symbol s-bulb"></span>talk idea</div><div class="card-value medium">Why small notes beat big systems</div></div>
+    <div class="card"><div class="card-head"><span class="symbol s-bulb"></span>name ideas</div><div class="card-value medium">Tidewell, Lumen Lane, Northbook</div></div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,115 @@
+/* The menu bar panel's pieces, point for point from Mindrop/App/MenuBar/MenuBarPanelView.swift.
+   Shared by the Mac App Store screenshots (screens.html) and the website's panel picture
+   (AppStore/Web/source/art.html). */
+:root {
+  --cobalt: #3456D1;
+  --night: #101522;
+  --night-start: #263554;
+  --row: #25324A;
+  --light-cobalt: #B9CAFF;
+  --folder-accent: #E0E8FF;   /* FolderAccent, dark appearance */
+  --paper: #F7F4EC;
+  --ivory: #FCFAF5;
+  --label: rgba(255, 255, 255, 0.85);
+  --secondary: rgba(255, 255, 255, 0.55);
+  --tertiary: rgba(255, 255, 255, 0.25);
+  --orange: #FF9F0A;
+  --sans: -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* ---- App components, in points ---- */
+
+.ui { text-align: left; font-family: var(--sans); color: var(--label); -webkit-font-smoothing: antialiased; }
+/* The panel's own surface: #101522, 14 pt corners, a 1 pt light edge. */
+.surface {
+  width: 360px;
+  padding: 12px;
+  background: var(--night);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 14px;
+}
+.light .surface { box-shadow: 0 18px 40px rgba(16, 21, 34, 0.22), 0 2px 6px rgba(16, 21, 34, 0.12); }
+.dark .surface { box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45); }
+
+.symbol {
+  display: inline-block;
+  background: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  flex: none;
+}
+
+/* Capture card */
+.card {
+  padding: 12px;
+  background: rgba(37, 50, 74, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.card.focused { border-color: var(--cobalt); }
+.card-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--secondary); }
+.field { display: flex; flex-direction: column; gap: 2px; }
+.keyword { font-size: 14px; color: #fff; line-height: 17px; }
+.value { font-size: 16px; font-weight: 600; color: #fff; line-height: 20px; }
+.caret { display: inline-block; width: 1.5px; height: 18px; margin-left: 1px; vertical-align: -3px; background: #fff; }
+.divider { height: 1px; background: rgba(224, 232, 255, 0.22); }
+.card-foot { display: flex; justify-content: flex-end; align-items: center; }
+.primary {
+  display: inline-flex; gap: 6px; align-items: center;
+  padding: 5px 12px; border-radius: 999px;
+  background: var(--cobalt); color: #fff;
+  font-size: 12px; font-weight: 600; line-height: 15px;
+}
+.primary .key { opacity: 0.8; }
+
+/* Spotlight line */
+.spotlight { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.25); }
+.mark { flex: none; width: 28px; height: 28px; border-radius: 7px; background: var(--cobalt); display: flex; align-items: center; justify-content: center; }
+.mark svg { width: 70%; height: 70%; }
+.spot-line { font-size: 13px; font-weight: 600; line-height: 16px; color: var(--label); white-space: nowrap; }
+.spot-hint { font-size: 11px; line-height: 14px; color: var(--secondary); white-space: nowrap; margin-top: 1px; }
+
+/* Stack */
+.stack-head { display: flex; justify-content: space-between; align-items: baseline; padding: 0 10px 4px; }
+.stack-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--folder-accent); }
+.stack-keys { font-size: 11px; color: var(--secondary); }
+.rows { display: flex; flex-direction: column; gap: 2px; }
+.row { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 10px; }
+.row.selected { background: var(--row); }
+.index { flex: none; width: 22px; height: 22px; border-radius: 6px; background: var(--row); color: var(--secondary); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.row-keyword { font-size: 12px; line-height: 15px; color: var(--secondary); white-space: nowrap; }
+.row-value { font-size: 15px; line-height: 19px; font-weight: 600; color: var(--label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mono { font-family: var(--mono); }
+.copied { flex: none; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--folder-accent); }
+.copied .symbol { width: 12px; height: 11px; }
+.badge { flex: none; display: flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 159, 10, 0.16); color: var(--orange); font-size: 11px; font-weight: 600; }
+.badge .symbol { width: 11px; height: 11px; }
+
+/* Options */
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
+.chip { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 8px; background: var(--row); color: var(--label); line-height: 15px; }
+.chip .spacer { flex: 1; min-width: 4px; }
+.chip .chosen { color: var(--folder-accent); }
+.chip .s-chevrons { width: 6px; height: 9px; color: var(--secondary); margin-left: 2px; }
+.switch { flex: none; width: 26px; height: 15px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); position: relative; margin-left: 4px; }
+.switch::after { content: ""; position: absolute; top: 1.5px; left: 1.5px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0.5px 1.5px rgba(0, 0, 0, 0.4); }
+.switch.on { background: var(--cobalt); }
+.switch.on::after { left: 12.5px; }
+
+/* A memory opened from Spotlight */
+.opened { padding: 12px; border-radius: 12px; background: var(--row); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.opened-head { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--secondary); }
+.opened-head .s-xmark { width: 10px; height: 10px; color: var(--secondary); }
+.bordered { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 6px; background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.12); font-size: 11px; color: var(--label); line-height: 14px; }
+.bordered .s-lock-open { width: 12px; height: 11px; }
+
+/* The shortcut, as the introduction shows it */
+.shortcut-box { padding: 12px; border-radius: 12px; background: rgba(37, 50, 74, 0.55); display: flex; flex-direction: column; gap: 8px; }
+.shortcut-box .lead { font-size: 12px; color: var(--label); }
+.keys { display: flex; gap: 6px; align-items: center; }
+.keycap { min-width: 28px; height: 28px; padding: 0 4px; border-radius: 7px; background: var(--row); border: 1px solid rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: var(--label); }
+.keys .link { margin-left: auto; font-size: 13px; color: #419CFF; }

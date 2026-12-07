@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<!-- Frame 7 canvas: drag a layer in the frame to move it, use the sliders (or the mouse
+     wheel over the frame) to size it. It talks to screens.html?canvas with postMessage, so it
+     works when opened straight from the file. -->
+<meta charset="utf-8">
+<title>Mindrop · 7. kare tuvali</title>
+<style>
+  body { margin: 0; display: flex; gap: 24px; padding: 20px; font: 14px -apple-system, sans-serif; background: #e9e9ec; color: #222; }
+  .panel { width: 260px; display: flex; flex-direction: column; gap: 14px; flex: none; }
+  h2 { margin: 0; font-size: 18px; }
+  .layers { display: flex; gap: 6px; }
+  .layers button { flex: 1; padding: 8px 0; border: 1px solid #bbb; border-radius: 8px; background: #fff; font: inherit; cursor: pointer; }
+  .layers button.on { background: #3456D1; border-color: #3456D1; color: #fff; }
+  label { display: flex; flex-direction: column; gap: 4px; }
+  label span { display: flex; justify-content: space-between; font-weight: 600; }
+  code { display: block; padding: 10px; background: #fff; border-radius: 8px; user-select: all; font-size: 12px; line-height: 1.5; white-space: pre-wrap; }
+  .hint { color: #666; font-size: 12px; line-height: 1.45; }
+  .frame { width: 440px; height: 956px; flex: none; transform-origin: 0 0; border-radius: 22px; overflow: hidden; box-shadow: 0 6px 30px rgba(0,0,0,.18); }
+  iframe { width: 440px; height: 956px; border: 0; display: block; }
+  .row { display: flex; gap: 6px; } .row button { flex: 1; padding: 6px 0; font: inherit; }
+</style>
+<div class="panel">
+  <h2>7. kare</h2>
+  <div class="layers">
+    <button data-layer="wrist">Bilek</button><button data-layer="watch" class="on">Saat</button><button data-layer="card">Kart</button>
+  </div>
+  <label><span>Boyut <output id="size-out"></output></span><input id="size" type="range" min="0.4" max="2.4" step="0.01"></label>
+  <label><span>Yatay <output id="x-out"></output></span><input id="x" type="range" min="-220" max="220" step="1"></label>
+  <label><span>Dikey <output id="y-out"></output></span><input id="y" type="range" min="-300" max="700" step="1"></label>
+  <div class="row"><button id="reset">Katmanı sıfırla</button></div>
+  <div>Değerler (Claude bunları okuyabilir):<code id="line"></code></div>
+  <div class="hint">Karede bir katmana tıklayınca seçilir; sürükleyince taşınır, tekerlek boyutunu değiştirir. Saat en üst katmandır: Apple'ın çerçevesi kırpılmaz, döndürülmez, üstüne bir şey binmez.</div>
+</div>
+<div class="frame" id="frame"><iframe id="view" src="screens.html?canvas=1#7"></iframe></div>
+<script>
+  const $ = id => document.getElementById(id);
+  const view = $("view");
+  let layer = "watch", state = null;
+  const send = m => view.contentWindow.postMessage({ mindropCanvas: true, ...m }, "*");
+
+  addEventListener("message", e => {
+    const m = e.data; if (!m || !m.mindropCanvas || e.source !== view.contentWindow) return;
+    if (!state) window.canvasStart = { ...m.state };
+    layer = m.layer; state = m.state; show();
+  });
+  function show() {
+    const S = state[layer + "S"], X = state[layer + "X"], Y = state[layer + "Y"];
+    $("size").value = S; $("x").value = X; $("y").value = Y;
+    $("size-out").textContent = S.toFixed(2); $("x-out").textContent = X; $("y-out").textContent = Y;
+    for (const b of document.querySelectorAll(".layers button")) b.classList.toggle("on", b.dataset.layer === layer);
+    const q = Object.entries(state).map(([k, v]) => `${k}=${v}`);
+    $("line").textContent = q.join("  ");
+    window.canvasState = q.join("&");
+  }
+  for (const b of document.querySelectorAll(".layers button")) b.onclick = () => send({ layer: b.dataset.layer });
+  for (const [id, axis] of [["size", "S"], ["x", "X"], ["y", "Y"]])
+    $(id).addEventListener("input", e => send({ layer, set: { [layer + axis]: +e.target.value } }));
+  $("reset").onclick = () => send({ layer, set: Object.fromEntries(["S", "X", "Y"].map(a => [layer + a, canvasStart[layer + a]])) });
+  function fit() { const k = Math.min(1, (innerHeight - 40) / 956, (innerWidth - 324) / 440); $("frame").style.transform = `scale(${k})`; $("frame").style.marginBottom = `${-956 * (1 - k)}px`; $("frame").style.marginRight = `${-440 * (1 - k)}px`; }
+  addEventListener("resize", fit); fit();
+  // Claude sets values the same way: canvasSet("watchS=1.5&watchY=-30")
+  window.canvasSet = str => send({ set: Object.fromEntries(new URLSearchParams(str)) });
+</script>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mindrop website — the Mac menu bar panel</title>
+<!--
+  The website's picture of the Mac menu bar panel (docs/assets/art/mac-panel-hotel-address.png),
+  drawn with the Mac screenshots' panel styles, 360 pt wide at 3×, on a transparent ground.
+  The panel as it looks after opening the Paris hotel address from Spotlight: the empty
+  capture card, the opened memory, the Stack and the iCloud Sync footer. `../render.sh`.
+-->
+<link rel="stylesheet" href="../../Mac/source/symbols.css">
+<link rel="stylesheet" href="../../Mac/source/panel.css">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; }
+body { zoom: 3; width: 360px; }
+.panel { display: flex; flex-direction: column; gap: 12px; }
+.empty { height: 20px; }
+.placeholder { font-size: 14px; line-height: 17px; color: var(--tertiary); }
+.primary.off { opacity: 0.45; }
+.opened-value { font-size: 18px; line-height: 22px; font-weight: 600; color: #fff; }
+.primary .s-copy { width: 11px; height: 12px; }
+.footer { display: flex; align-items: center; gap: 4px; padding: 0 2px; font-size: 12px; color: var(--secondary); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #30D158; margin-right: 2px; }
+.footer .grow { flex: 1; }
+.footer .tool { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
+.footer .symbol { width: 14px; height: 14px; color: var(--secondary); }
+</style>
+</head>
+<body>
+<div class="ui surface panel">
+  <div class="card">
+    <div class="field"><span class="card-label">Value</span><span class="empty"></span></div>
+    <div class="divider"></div>
+    <div class="field"><span class="card-label">Keyword (Optional)</span><span class="placeholder">What you’ll type in Spotlight to find it.</span></div>
+    <div class="card-foot"><span class="primary off">Save <span class="key">⌘↩</span></span></div>
+  </div>
+  <div class="opened">
+    <div class="opened-head"><span>hotel address</span><span class="symbol s-xmark"></span></div>
+    <span class="opened-value">9 rue des Gobelins, 75013 Paris</span>
+    <span class="primary"><span class="symbol s-copy"></span>Copy</span>
+  </div>
+  <div>
+    <div class="stack-head"><span class="stack-title">Stack · 3</span><span class="stack-keys">⌘1–3</span></div>
+    <div class="rows">
+      <div class="row"><span class="index">1</span><div class="row-text"><span class="row-keyword">gate</span><span class="row-value mono">C24</span></div></div>
+      <div class="row"><span class="index">2</span><div class="row-text"><span class="row-keyword">seat</span><span class="row-value mono">18A</span></div></div>
+      <div class="row"><span class="index">3</span><div class="row-text"><span class="row-keyword">hotel room</span><span class="row-value mono">412</span></div></div>
+    </div>
+  </div>
+  <div class="footer"><span class="dot"></span>iCloud Sync<span class="grow"></span><span class="tool"><span class="symbol s-gear"></span></span><span class="tool"><span class="symbol s-power"></span></span></div>
+</div>
+</body>
+</html>

@@ -3,7 +3,7 @@
 import AppKit
 
 let out = URL(fileURLWithPath: CommandLine.arguments[1])
-let names = ["checkmark", "timer", "chevron.up.chevron.down", "lock.open", "lock.fill", "xmark", "gearshape", "power"]
+let names = ["checkmark", "timer", "chevron.up.chevron.down", "lock.open", "lock.fill", "xmark", "gearshape", "power", "doc.on.doc"]
 for name in names {
     let config = NSImage.SymbolConfiguration(pointSize: 96, weight: .semibold)
     guard let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(config) else {

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mindrop for iPad — App Store screenshots (draft)</title>
+<!--
+  iPad 13" App Store screenshots, 2064 × 2752. Each <section> is one screenshot, laid out at
+  1032 × 1376 points and drawn at 2×. `render.sh` renders them one by one (#1 … #7).
+
+  Same story and design language as the iPhone series: centred headlines in Bricolage
+  Grotesque, the round red brush behind the emphasised words, app pieces drawn on their own
+  (the app is always dark) and tilted a little; text never tilts. Styles and the brush come
+  from the iPhone page's folder. Sources: MemoryEditorView, Spotlight (SpotlightIcons),
+  SplitLibraryView (sidebar 280 pt, folders, Stack), CardGrid (iPad cards at least 210 pt),
+  CategoryChipBar, MemoryDetailView, SettingsView + DriveBackupsView (Back Up Now, Restore
+  from File), SupportView.
+-->
+<link rel="stylesheet" href="../../iPhone/source/symbols.css">
+<link rel="stylesheet" href="../../iPhone/source/components.css">
+<script src="../../iPhone/source/brush.js" defer></script>
+<style>
+body { width: 2064px; }
+.shot { zoom: 2; width: 1032px; height: 1376px; }
+.copy.mega { top: 96px; }
+.copy.mega.bottom { bottom: 96px; }
+.copy.mega p { font-size: 30px; max-width: 780px; margin-top: 26px; }
+
+/* The library window: sidebar, title, category chips and the card grid. */
+.window { background: var(--night); border-radius: 38px; border: 1px solid rgba(255, 255, 255, 0.09); overflow: hidden; display: flex; }
+.sidebar { width: 280px; flex: none; background: rgba(255, 255, 255, 0.045); padding: 18px 12px; border-right: 0.5px solid rgba(255, 255, 255, 0.08); }
+.side-tools { display: flex; justify-content: space-between; margin: 0 2px 18px; }
+.side-tools .glass-btn { width: 40px; height: 40px; }
+.side-row { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 14px; border-radius: 14px; font-size: 17px; }
+.side-row .symbol { height: 18px; color: var(--light-cobalt); }
+.side-row .count { margin-left: auto; color: var(--secondary); font-size: 15px; }
+.side-row.on { background: var(--cobalt); }
+.side-row.on .symbol, .side-row.on .count { color: #fff; }
+.main { flex: 1; padding: 22px 24px 26px; }
+.large-title { font-size: 34px; font-weight: 700; margin: 4px 2px 16px; }
+.chips { display: flex; gap: 8px; margin-bottom: 16px; }
+.chip { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 15px; border-radius: 19px; background: var(--surface); font-size: 15px; font-weight: 500; }
+.chip .symbol { height: 13px; }
+.chip.on { background: #fff; color: var(--night); }
+.grid { display: grid; gap: 12px; }
+.grid .card { min-height: 128px; }
+#s3 .grid .card { min-height: 168px; }
+#s4 .grid .card { min-height: 150px; }
+.card-value.big { font-size: 34px; line-height: 40px; font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Note it now: the New Memory form, as the iPad shows it in a sheet. -->
+<section class="shot light" id="s1">
+  <div class="copy mega center">
+    <h1>
+      <span class="ln" style="font-size: 150px"><span class="brush">Note</span></span>
+      <span class="ln" style="font-size: 60px; margin-top: 6px">it now to</span>
+      <span class="ln accent" style="font-size: 120px; margin-top: 14px">Find it later.</span>
+    </h1>
+    <p>Ideas are too valuable to lose.</p>
+  </div>
+  <div class="stage" style="top: 560px; transform: rotate(-2deg)">
+    <div class="ui sheet lift-light" style="width: 600px; height: 640px; margin: 0 auto; zoom: 1.34">
+      <div class="navbar">
+        <span class="glass-btn"><span class="symbol s-xmark"></span></span>
+        <span class="title">New Memory</span>
+        <span class="glass-btn prominent"><span class="symbol s-check"></span></span>
+      </div>
+      <div class="section"><div class="row" style="align-items: flex-start; min-height: 74px"><span style="flex: 1">Linen scarf from the Lisbon market</span><span class="symbol s-plus" style="height: 18px; color: var(--secondary); margin-top: 2px"></span></div></div>
+      <div style="display: flex; justify-content: flex-end; padding: 8px 0 16px"><span class="pill"><span class="symbol s-paste"></span>Paste</span></div>
+      <div class="section"><div class="row"><span>gift idea<span class="caret"></span></span></div></div>
+      <div class="footer">Optional. What you’ll type in Spotlight to find it; without one, words in the details find it.</div>
+      <div class="section">
+        <div class="row"><span class="symbol s-eye-slash" style="height: 15px; color: var(--light-cobalt)"></span>Sensitive<span class="spacer"></span><span class="toggle"></span></div>
+        <div class="row">Keep<span class="spacer"></span><span class="muted">Forever</span><span class="symbol s-chevrons" style="height: 13px; color: var(--secondary)"></span></div>
+      </div>
+      <div class="footer" style="color: rgba(235, 235, 245, 0.78)">Shows in Spotlight as “Linen scarf from the Lisbon market · gift idea”, where anyone using this device may see it.</div>
+      <div class="section"><div class="row">Show in Stack<span class="spacer"></span><span class="toggle"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Remember it: months later, "gift" in Spotlight finds the idea. -->
+<section class="shot dark" id="s2">
+  <div class="copy mega center bottom">
+    <h1>
+      <span class="ln" style="font-size: 80px">Remember it</span>
+      <span class="ln" style="font-size: 96px; margin: 16px 0 12px"><span class="brush">instantly</span></span>
+      <span class="ln accent" style="font-size: 112px">when it matters.</span>
+    </h1>
+    <p>Months later, the birthday comes around. Type “gift” in Spotlight.</p>
+  </div>
+  <div class="stage" style="top: 130px; transform: rotate(2deg)">
+    <div class="ui" style="width: 520px; margin: 0 auto; zoom: 1.9">
+      <div class="spot-field glass-dark lift-dark" style="margin-right: 30px"><span class="symbol s-search" style="color: rgba(235,235,245,.6)"></span>gift<span class="caret" style="background: #fff"></span></div>
+      <div class="spot-card glass-dark lift-dark" style="margin: 18px 0 0 30px">
+        <div class="spot-head">Mindrop</div>
+        <div class="spot-row">
+          <span class="spot-icon" style="background: var(--idea)"><span class="symbol s-bulb"></span><img src="../../../docs/assets/app-icon.png" alt=""></span>
+          <span class="spot-line">Linen scarf from the Lisbon market · <b style="font-weight: 600">gift</b> idea</span>
+        </div>
+      </div>
+      <div class="card lift-dark" style="margin: 18px 90px 0 10px; min-height: 120px">
+        <div class="card-head"><span class="symbol s-bulb"></span>gift idea</div>
+        <div class="card-value medium">Linen scarf from the Lisbon market</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Ideas in one place: the General folder filtered to Ideas, cards in the iPad grid. -->
+<section class="shot light" id="s3">
+  <div class="copy mega center">
+    <h1>
+      <span class="ln" style="font-size: 150px"><span class="brush">Ideas,</span></span>
+      <span class="ln accent" style="font-size: 120px; margin-top: 10px">in one place.</span>
+    </h1>
+    <p>Mindrop files your own thoughts under Ideas.</p>
+  </div>
+  <div class="stage" style="top: 560px; transform: rotate(-2deg)">
+    <div class="ui sheet lift-light" style="width: 680px; margin: 0 auto; zoom: 1.32; padding: 22px 22px 26px">
+      <div class="large-title">General</div>
+      <div class="chips">
+        <span class="chip">All</span>
+        <span class="chip on"><span class="symbol s-bulb" style="color: var(--night)"></span>Ideas</span>
+        <span class="chip"><span class="symbol s-house" style="color: var(--brown)"></span>Home &amp; Devices</span>
+        <span class="chip"><span class="symbol s-pin" style="color: var(--orange)"></span>Places</span>
+      </div>
+      <div class="grid" style="grid-template-columns: 1fr 1fr">
+        <div class="card"><div class="card-head"><span class="symbol s-bulb"></span></div><div class="card-value medium">Story: the lighthouse keeper’s last log entry</div></div>
+        <div class="card"><div class="card-head"><span class="symbol s-bulb"></span>gift idea</div><div class="card-value medium">Linen scarf from the Lisbon market</div></div>
+        <div class="card"><div class="card-head"><span class="symbol s-bulb"></span>talk idea</div><div class="card-value medium">Why small notes beat big systems</div></div>
+        <div class="card"><div class="card-head"><span class="symbol s-bulb"></span>name ideas</div><div class="card-value medium">Tidewell, Lumen Lane, Northbook</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · One trip, one folder: the sidebar with "Paris trip" chosen, and its cards. -->
+<section class="shot dark" id="s4">
+  <div class="copy mega center bottom">
+    <h1>
+      <span class="ln" style="font-size: 110px">One trip.</span>
+      <span class="ln accent" style="font-size: 120px; margin-top: 6px"><span class="brush">One folder.</span></span>
+    </h1>
+    <p>Gate, seat and hotel, together.</p>
+  </div>
+  <div class="stage" style="top: 100px; transform: rotate(2deg)">
+    <div class="ui window lift-dark" style="width: 900px; height: 660px; margin: 0 auto; zoom: 1.12">
+      <div class="sidebar">
+        <div class="side-tools"><span class="glass-btn"><span class="symbol s-gear" style="height: 19px"></span></span><span class="glass-btn"><span class="symbol s-folder-plus" style="height: 18px"></span></span></div>
+        <div class="side-row"><span class="symbol s-folder"></span>General<span class="count">24</span></div>
+        <div class="side-row on"><span class="symbol s-folder"></span>Paris trip<span class="count">6</span></div>
+        <div class="side-row"><span class="symbol s-folder"></span>Recipes<span class="count">9</span></div>
+        <div class="side-row"><span class="symbol s-folder"></span>Home<span class="count">14</span></div>
+        <div class="side-row"><span class="symbol s-stack"></span>Stack<span class="count">6</span></div>
+      </div>
+      <div class="main">
+        <div class="large-title">Paris trip</div>
+        <div class="grid" style="grid-template-columns: 1fr 1fr 1fr">
+          <div class="card"><div class="card-head">gate</div><div class="card-value big">C24</div></div>
+          <div class="card"><div class="card-head">seat</div><div class="card-value big">18A</div></div>
+          <div class="card"><div class="card-head">room</div><div class="card-value big">412</div></div>
+          <div class="card"><div class="card-head">hotel</div><div class="card-value medium">Le Petit Jardin</div></div>
+          <div class="card"><div class="card-head"><span class="symbol s-pin" style="color: var(--orange)"></span>hotel address</div><div class="card-value medium">9 rue des Gobelins</div></div>
+          <div class="card"><div class="card-head">check-in</div><div class="card-value medium">From 3 pm</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · The recipe: the detail column, the value panel and Copy/Share. -->
+<section class="shot light" id="s5">
+  <div class="copy mega center">
+    <h1>
+      <span class="ln" style="font-size: 110px">Save the</span>
+      <span class="ln" style="font-size: 150px; margin-top: 8px"><span class="brush">recipe</span></span>
+      <span class="ln accent" style="font-size: 52px; margin-top: 22px">to make it again.</span>
+    </h1>
+    <p>Recipes, steps and advice, a search away.</p>
+  </div>
+  <div class="stage" style="top: 600px; transform: rotate(2deg)">
+    <div class="ui sheet lift-light" style="width: 540px; margin: 0 auto; padding: 26px 20px 26px; zoom: 1.8">
+      <div class="detail-head"><span class="tile" style="background: var(--brown)"><span class="symbol s-house"></span></span>tiramisu<span class="spacer"></span><span class="cat-menu">Home</span></div>
+      <div class="panel"><div class="passage">Giulia’s way: 3 eggs, 250 g mascarpone, 3 tbsp sugar. Dip the ladyfingers in cold espresso, just a second each. Dust with cocoa and chill overnight.</div></div>
+      <div class="actions">
+        <span class="copy-btn"><span class="symbol s-copy"></span>Copy</span>
+        <span class="round-btn"><span class="symbol s-share"></span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · Backed up and synced: iCloud Sync and iCloud Drive backups in Settings (no watch on iPad). -->
+<section class="shot dark" id="s6">
+  <div class="copy mega center bottom">
+    <h1>
+      <span class="ln" style="font-size: 110px"><span class="brush">Backed</span> up</span>
+      <span class="ln accent" style="font-size: 120px; margin-top: 12px">&amp; synced.</span>
+    </h1>
+    <p>End-to-end encrypted iCloud Sync and encrypted backups in iCloud Drive.</p>
+  </div>
+  <div class="stage" style="top: 96px; transform: rotate(-2deg)">
+    <div class="ui sheet lift-dark" style="width: 520px; margin: 0 auto; zoom: 1.66; padding: 22px 14px 18px">
+      <div class="section">
+        <div class="row">iCloud Sync<span class="spacer"></span><span class="toggle on"></span></div>
+        <div class="row">iCloud Drive Backups<span class="spacer"></span><span class="symbol s-forward" style="height: 13px; color: var(--tertiary)"></span></div>
+      </div>
+      <div class="footer">Keeps your memories the same on every device signed in to your iCloud account. Keywords and values are end-to-end encrypted.</div>
+      <div class="section">
+        <div class="row">Automatic Backups<span class="spacer"></span><span class="toggle on"></span></div>
+        <div class="row">Last Successful Backup<span class="spacer"></span><span class="muted">Today, 9:41</span></div>
+      </div>
+      <div class="footer">Mindrop keeps the three latest uploaded backups in this folder.</div>
+      <div class="section">
+        <div class="row"><span class="accent">Back Up Now</span></div>
+        <div class="row"><span class="accent">Restore from File</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · A quiet page: our photo above, our own words and names below. -->
+<section class="shot dark" id="s7">
+  <div class="stage" style="top: 330px; display: flex; flex-direction: column; align-items: center; text-align: center">
+    <div class="photo-wrap" style="zoom: 1.6"><div class="blob one"></div><div class="blob two"></div><div class="photo"><img src="../../../Mindrop/Resources/Assets.xcassets/SupporterPhoto.imageset/SupporterPhoto.jpg" alt=""></div></div>
+    <h1 style="margin: 110px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 64px; line-height: 1.06; letter-spacing: 0">“An app for recalling<br>ideas and info<span style="display: block; font-size: 112px; line-height: 1.02; margin-top: 6px; color: var(--light-cobalt)">instantly.”</span></h1>
+    <div style="margin-top: 44px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 36px; font-weight: 600">— Gamze &amp; Fatih</div>
+    <div style="margin-top: 18px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 30px; color: rgba(252,250,245,.76); line-height: 1.3">Made with love by a <span class="brush" style="font-weight: 600">couple</span>,<br>not a company.</div>
+  </div>
+</section>
+
+<script>
+  const n = location.hash.slice(1);
+  if (n) {
+    document.body.classList.add("single");
+    document.getElementById("s" + n).classList.add("active");
+  }
+</script>
+</body>
+</html>

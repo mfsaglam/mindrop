@@ -225,3 +225,42 @@ Her onay noktasında dur, önerini bana göster ve onayımı bekle. Onaydan önc
   açık ve koyu görünümde kontrol edildi.
 - Kalan açık işler listelendi: fiziksel cihazda çekilecek ekranlar, ad yayına girince
   güncellenecek bağlantılar ve onay bekleyen her şey.
+
+---
+
+## Uygulandı (7 Aralık 2026)
+
+Sahip Onay 1'i (ana cümle, ad, örnekler) ve Onay 2'yi ilk taslak olarak onayladı; revizyonlar
+beklenir. Hiçbir şey App Store Connect'e girilmedi, commit yok.
+
+- **Ana cümle ve ad:** `DESIGN.md` → App Store görselleri. “Capture ideas and info, then find
+  them when you need them. Some things are too valuable to lose.” Ad `Mindrop: Quick Notes &
+  Ideas` / `Found in Spotlight when needed` (TR `Mindrop: Hızlı Not ve Fikir` / `Gerektiğinde
+  Spotlight'ta bul`); yeni sürümle yayına girer.
+- **Mağaza metinleri:** `AppStore/copy.md` (iPhone) ve `AppStore/Mac/copy.md`, İngilizce ve
+  Türkçe, karakter sayılarıyla. Destekçi olguları kelimesi kelimesine korundu; “What it is not”
+  bölümüne “or a vault” eklendi. “iCloud'da tarihli yedekler” pazarlamadan çıktı: yeni yedekler
+  yalnızca şifreli iCloud Drive yedekleri.
+- **Görseller:** iPhone (8), iPad (7), Duo (7), Mac (7), Watch (3); kaynak ve `render.sh`
+  her serinin klasöründe. Görsel dil (ortalı başlık, kırmızı fırça, koyu ve açılı bileşenler,
+  sessiz sayfa) `DESIGN.md`'de.
+- **Web sitesi:** `docs/index.html` yeni hikâyeyle; vektör görseller `docs/assets/art/`
+  (kaynak `AppStore/Web/`), fırça, “Biz” bölümü ve “Free to use. No subscription.”.
+  `support.html`'in yalnızca ilk SSS cevabı değişti. Masaüstünde (1440, 1024) ve telefonda
+  (390) kontrol edildi. Eski beş çerçeveli çekim sahibin onayıyla silindi.
+- **Uygulama:** Destekçi ekranındaki imza “Gamze & Fatih” oldu (sahibin isteği).
+
+### Açık işler
+
+- Ad yayına girince: `docs/index.html`'deki iki rozet bağlantısı ve `AppStore/website.md`.
+- Sahibin onayı bekleyen fırça kelimeleri: iPad 3 “Ideas,”, iPad 4 ve Duo 4 “One folder.”,
+  Mac 2 “keystroke.”.
+- Watch serisinde üç ekranın saati farklı (18:13, 18:14, kadranda 14:39); watchOS simülatörü
+  durum çubuğu saatini sabitlemiyor. Aynı saatte yeniden çekilebilir.
+- Mac'te otomatik iCloud Drive yedeği imzalı sürümde bir kez doğrulanmalı.
+- Sessiz sayfa (arayüzsüz son kare) App Review 2.3.3'e takılırsa çıkarılır.
+- Web: koyu görünüm ayrı bir tema değil (site her zaman kendi koyu/kâğıt bölümleriyle çizilir);
+  `privacy.html` §2'deki yedek metni bu işin dışında güncelleniyor (Back Up Now artık iCloud
+  Drive yedeği); bu yenileme hukuki içeriğe dokunmadı.
+- Gerçek Spotlight ekranı gerekirse yalnızca fiziksel iPhone'dan alınır; bu yenilemede
+  gerekmedi (Spotlight satırları vektör).

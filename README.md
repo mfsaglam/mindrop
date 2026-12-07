@@ -1168,7 +1168,7 @@ Mindrop never opens the screen by itself.
 - **The screen.** Settings › Become a Supporter (Mindrop Supporter once bought) opens
   `SupportView` (`Mindrop/Features/Support`), on iPhone and iPad, while
   `SupporterPerks.isEnabled` is on. A photo of the two of us and how Mindrop began, signed
-  "Fatih & Gamze", then the theme and icon choices, then the price on the purchase button
+  "Gamze & Fatih", then the theme and icon choices, then the price on the purchase button
   with "one-time, shared with your family" under it, and Restore Purchase. Before buying,
   the choices are a preview: each says what it gives, and a tap does nothing (taps are
   blocked rather than `disabled`, whose dimming would hide the colours). A supporter sees

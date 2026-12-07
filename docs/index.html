@@ -4,22 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101522">
-  <title>Mindrop — What you want to remember, within reach.</title>
-  <meta name="description" content="Save the details you’ll need again. Find them in Spotlight, organize them in folders, and keep the ones you need today in Stack.">
-  <meta property="og:title" content="Mindrop — What you want to remember, within reach.">
-  <meta property="og:description" content="The little details you’ll need again, a Spotlight search or a glance away.">
+  <title>Mindrop — Capture ideas and info. Find them when you need them.</title>
+  <meta name="description" content="Capture ideas and info in seconds, then find them in Spotlight when you need them. Some things are too valuable to lose.">
+  <meta property="og:title" content="Mindrop — Some things are too valuable to lose.">
+  <meta property="og:description" content="Capture ideas and info, then find them in Spotlight when you need them.">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/svg+xml" href="assets/brand-icon.svg">
-  <link rel="stylesheet" href="assets/site.css?v=10">
-  <script src="assets/demo.js?v=2" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=12">
+  <script src="assets/demo.js?v=3" defer></script>
+  <script src="assets/brush.js?v=1" defer></script>
 </head>
 <body class="home-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header shell">
   <a class="brand" href="./"><img src="assets/brand-icon.svg" width="38" height="38" alt="">Mindrop</a>
   <nav aria-label="Main navigation">
+    <a class="wide-only" href="#how-it-works">How it works</a>
+    <a href="#ideas">Ideas</a>
     <a href="#stack">Stack</a>
-    <a href="#how-it-works">How it works</a>
     <a href="support.html">Support</a>
   </nav>
 </header>
@@ -27,13 +29,14 @@
 <main id="main">
   <section class="hero shell" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <h1 id="hero-title">What you want to remember,<br><span>within reach.</span></h1>
-      <p class="intro">Your departure gate. A film someone recommended. The little details you’ll need again.</p>
-      <p class="hero-detail">Save a detail in Mindrop with a keyword you’ll remember. Find it right in Spotlight when you need it.</p>
+      <h1 id="hero-title"><span class="brush lead">Capture</span> it now.<br><span>Find it when you need it.</span></h1>
+      <p class="intro">Some things are too valuable to lose: an idea on a walk, the gate on the board, the film a friend swears by.</p>
+      <p class="hero-detail">Save it in seconds, with a keyword if you like. Type that word in Spotlight, and it’s right there.</p>
       <div class="hero-actions">
         <a class="app-store-badge" href="https://apps.apple.com/tr/app/mindrop-spotlight-lookup/id6830335852"><img src="assets/app-store-badge.svg" width="156" height="52" alt="Download Mindrop on the App Store"></a>
         <a class="text-link" href="#how-it-works">See how it works</a>
       </div>
+      <p class="free-note">Free to use. No subscription.</p>
     </div>
     <div class="demo-wrap">
       <div class="demo-stage" role="img" aria-label="Illustrative Spotlight search: searching gate shows C24, saved in Mindrop.">
@@ -47,12 +50,58 @@
     </div>
   </section>
 
-  <section class="stack paper" id="stack" aria-labelledby="stack-title">
+  <section class="capture paper" id="how-it-works" aria-labelledby="capture-title">
+    <div class="shell chapter">
+      <div class="chapter-copy">
+        <p class="eyebrow">Capture</p>
+        <h2 id="capture-title">Save it while<br>it’s on your mind.</h2>
+        <p>Halfway through a video, someone recommends <em>Arrival</em>. Pull down in Mindrop and save it under <strong>film recommendation</strong>. When you want something to watch, type that word in Spotlight.</p>
+        <p class="secondary">From another app, use the share sheet to save text, a link, or text from a screenshot. You can also scan a QR code or capture with Siri, Shortcuts, the Action button, Control Center, or Apple Watch.</p>
+      </div>
+      <div class="device-stage art-stage capture-art">
+        <img src="assets/art/capture-new-memory.png" width="1200" height="1440" alt="Mindrop’s New Memory form with Arrival (2016) above the keyword film recommendation, and the Spotlight result it becomes when you type film: Arrival (2016) · film recommendation." loading="lazy" decoding="async">
+      </div>
+    </div>
+  </section>
+
+  <section class="ideas" id="ideas" aria-labelledby="ideas-title">
+    <div class="shell chapter">
+      <div class="device-stage art-stage ideas-art">
+        <img src="assets/art/ideas-cards.png" width="1120" height="860" alt="Mindrop’s Ideas category with four cards: Story: the lighthouse keeper’s last log entry; gift idea, Linen scarf from the Lisbon market; talk idea, Why small notes beat big systems; name ideas, Tidewell, Lumen Lane, Northbook." loading="lazy" decoding="async">
+      </div>
+      <div class="chapter-copy">
+        <p class="eyebrow">Ideas</p>
+        <h2 id="ideas-title"><span class="brush lead">Ideas</span> don’t wait<br>for a keyword.</h2>
+        <p>A story opening comes to you at the bus stop. Save the line alone; later, <em>lighthouse</em> in Spotlight brings it back. Mindrop files your own thoughts and plans under Ideas.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="use paper" aria-labelledby="use-title">
+    <div class="shell chapter">
+      <div class="chapter-copy">
+        <p class="eyebrow">Memory details</p>
+        <h2 id="use-title">Find it.<br>Put it to use.</h2>
+        <p>The descale light is on. Search for <strong>descale sage</strong> and open the steps you saved from your Barista Express Impress manual, or the tiramisu recipe a friend once gave you.</p>
+        <p class="secondary">When a guest asks for Wi-Fi, open the saved network and show its QR code. You can also tap a value to copy it or open a saved link in your browser.</p>
+      </div>
+      <div class="device-stage device-pair detail-art">
+        <figure>
+          <img src="assets/devices/iphone-descale-sage-detail.webp" width="620" height="1278" alt="Saved descaling instructions for the Sage Barista Express Impress." loading="lazy" decoding="async">
+        </figure>
+        <figure>
+          <img src="assets/devices/iphone-guest-wifi-qr.webp" width="620" height="1278" alt="Unlocked guest Wi-Fi memory with a QR code for joining the example network." loading="lazy" decoding="async">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="stack" id="stack" aria-labelledby="stack-title">
     <div class="shell">
       <div class="section-heading">
         <div>
           <p class="eyebrow">Stack</p>
-          <h2 id="stack-title">Today’s details,<br>at a glance.</h2>
+          <h2 id="stack-title">Today’s details,<br>at a <span class="brush">glance.</span></h2>
         </div>
         <p>You’re walking through the terminal. Keep your gate and seat in Stack, then glance at your Home Screen or Lock Screen. On Apple Watch, put your first Stack detail right on your watch face.</p>
       </div>
@@ -71,80 +120,32 @@
     </div>
   </section>
 
-  <section class="capture shell" id="how-it-works" aria-labelledby="capture-title">
-    <div class="chapter-copy">
-      <p class="eyebrow">Capture</p>
-      <h2 id="capture-title">Save it while<br>it’s on your mind.</h2>
-      <p>Halfway through a video, someone recommends <em>Arrival</em>. Pull down in Mindrop to open a new memory and save it under <strong>film recommendation</strong>. When you want something to watch, type that keyword in Spotlight. The same trick works at the airport. Search for <strong>gate</strong> to see <strong>C24</strong>.</p>
-      <p class="secondary">From another app, use the share sheet to save text, a link, or text from a screenshot. You can also scan a QR code or capture with Siri, Shortcuts, Control Center, or Apple Watch.</p>
-    </div>
-    <div class="device-stage device-pair capture-art">
-      <figure>
-        <img src="assets/devices/iphone-new-memory-arrival.webp" width="620" height="1278" alt="Mindrop’s New Memory form with film recommendation and Arrival (2016) entered." loading="lazy" decoding="async">
-      </figure>
-      <figure>
-        <img src="assets/devices/iphone-spotlight-gate-result.webp" width="620" height="1278" alt="iPhone Spotlight results for gate, showing C24 in the Mindrop result." loading="lazy" decoding="async">
-      </figure>
-    </div>
-  </section>
-
   <section class="library paper" id="library" aria-labelledby="library-title">
     <div class="shell chapter">
-      <div class="device-stage device-pair library-art">
-        <figure>
-          <img src="assets/devices/iphone-library-stack-preview.webp" width="620" height="1278" alt="Mindrop’s library with a Stack preview and four folders, including Paris trip." loading="lazy" decoding="async">
-        </figure>
-        <figure>
-          <img src="assets/devices/iphone-paris-trip-folder.webp" width="620" height="1278" alt="Paris trip folder with flight details, the hotel address, and a museum ticket link grouped by category." loading="lazy" decoding="async">
-        </figure>
+      <div class="device-stage art-stage library-art">
+        <img src="assets/art/folders-paris-trip.png" width="1200" height="660" alt="Mindrop’s library with the Paris trip folder open beside the folder list: gate C24, seat 18A, room 412, hotel Le Petit Jardin, hotel address 9 rue des Gobelins, check-in from 3 pm." loading="lazy" decoding="async">
       </div>
       <div class="chapter-copy">
         <p class="eyebrow">Folders</p>
-        <h2 id="library-title">Keep related<br>details together.</h2>
+        <h2 id="library-title">Keep related<br>details<br><span class="brush lead">together.</span></h2>
         <p>Put your flight details, hotel address, and ticket links in a folder like <strong>Paris trip</strong>. Browse by category, search within the folder, or select several memories to move them together.</p>
         <p class="secondary">You can pull down inside a folder to save directly into it. When plans change, set a memory to expire or recover something you deleted from Recently Deleted.</p>
       </div>
     </div>
   </section>
 
-  <section class="use shell chapter" aria-labelledby="use-title">
-    <div class="chapter-copy">
-      <p class="eyebrow">Memory details</p>
-      <h2 id="use-title">Find it.<br>Put it to use.</h2>
-      <p>The descale light is on. Search for <strong>descale sage</strong> and open the steps you saved from your Barista Express Impress manual.</p>
-      <p class="secondary">When a guest asks for Wi-Fi, open the saved network and show its QR code. You can also tap a value to copy it or open a saved link in your browser.</p>
-    </div>
-    <div class="device-stage device-pair detail-art">
-      <figure>
-        <img src="assets/devices/iphone-descale-sage-detail.webp" width="620" height="1278" alt="Saved descaling instructions for the Sage Barista Express Impress." loading="lazy" decoding="async">
-      </figure>
-      <figure>
-        <img src="assets/devices/iphone-guest-wifi-qr.webp" width="620" height="1278" alt="Unlocked guest Wi-Fi memory with a QR code for joining the example network." loading="lazy" decoding="async">
-      </figure>
-    </div>
-  </section>
-
-  <section class="closing paper" aria-labelledby="closing-title">
-    <div class="shell closing-inner">
-      <div>
-        <h2 id="closing-title">A little less<br>to keep in your head.</h2>
-        <a class="app-store-badge" href="https://apps.apple.com/tr/app/mindrop-spotlight-lookup/id6830335852"><img src="assets/app-store-badge.svg" width="156" height="52" alt="Download Mindrop on the App Store"></a>
+  <section class="sync" id="icloud" aria-labelledby="sync-title">
+    <div class="shell">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">iCloud Sync</p>
+          <h2 id="sync-title">Save it here.<br>Find it there.</h2>
+        </div>
+        <div class="section-lead">
+          <p>Save your hotel address on iPhone and pull it up later on iPad or Mac. With iCloud Sync on, memories, folders and Stack stay up to date, end-to-end encrypted.</p>
+          <p class="secondary">Encrypted backups go to your iCloud Drive automatically, and Recently Deleted keeps what you delete for 30 days.</p>
+        </div>
       </div>
-      <div class="privacy-copy">
-        <h3>Your details stay in your hands.</h3>
-        <p>Mindrop works offline without a Mindrop account. Mark a memory Sensitive to hide its value in Spotlight and unlock it in Mindrop with device authentication.</p>
-        <a class="text-link" href="privacy.html">Read the Privacy Policy</a>
-      </div>
-    </div>
-  </section>
-  <section class="sync shell" id="icloud" aria-labelledby="sync-title">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">iCloud Sync</p>
-        <h2 id="sync-title">Save it here.<br>Find it there.</h2>
-      </div>
-      <p>Save your hotel address on iPhone and pull it up later on iPad or Mac. With iCloud Sync enabled, memories, folders, and Stack stay up to date on supported devices signed in to the same Apple Account.</p>
-    </div>
     <div class="device-stage sync-stage">
       <figure class="sync-ipad">
         <a href="assets/devices/ipad-paris-trip-folder-02.webp" aria-label="View the full-size iPad screenshot">
@@ -152,10 +153,37 @@
         </a>
       </figure>
       <figure class="sync-mac">
-        <a href="assets/devices/mac-paris-trip-address.webp" aria-label="View the full-size Mac screenshot">
-          <img src="assets/devices/mac-paris-trip-address.webp" width="1500" height="877" alt="Mindrop on Mac with Paris trip selected and the saved Paris hotel address open." decoding="async">
-        </a>
+        <img src="assets/art/mac-panel-hotel-address.png" width="1080" height="1487" alt="Mindrop’s menu bar panel on Mac with the hotel address, 9 rue des Gobelins, 75013 Paris, open and ready to copy, and iCloud Sync on." loading="lazy" decoding="async">
       </figure>
+    </div>
+    </div>
+  </section>
+
+  <section class="closing paper" aria-labelledby="closing-title">
+    <div class="shell closing-inner">
+      <div>
+        <h2 id="closing-title">Some things are<br><span>too <span class="brush">valuable</span> to lose.</span></h2>
+        <p class="free-note">Free to use. No subscription.</p>
+        <a class="app-store-badge" href="https://apps.apple.com/tr/app/mindrop-spotlight-lookup/id6830335852"><img src="assets/app-store-badge.svg" width="156" height="52" alt="Download Mindrop on the App Store"></a>
+      </div>
+      <div class="privacy-copy">
+        <h3>Your details stay in your hands.</h3>
+        <p>Mindrop needs no account and works offline. Mark a memory Sensitive to keep its value out of Spotlight and unlock it with Face ID. Mindrop is not a password manager: an ordinary value shows in Spotlight.</p>
+        <a class="text-link" href="privacy.html">Read the Privacy Policy</a>
+      </div>
+    </div>
+  </section>
+  <section class="makers" aria-labelledby="makers-title">
+    <div class="shell makers-inner">
+      <div class="photo-wrap">
+        <div class="blob one" aria-hidden="true"></div><div class="blob two" aria-hidden="true"></div>
+        <img src="assets/gamze-fatih.jpg" width="396" height="396" alt="Gamze and Fatih, who make Mindrop, standing together by a lake." loading="lazy" decoding="async">
+      </div>
+      <div class="makers-copy">
+        <h2 id="makers-title">“An app for recalling ideas and info <span>instantly.</span>”</h2>
+        <p class="makers-sign">— Gamze &amp; Fatih</p>
+        <p class="makers-note">Made with love by a <span class="brush">couple</span>, not a company.</p>
+      </div>
     </div>
   </section>
 </main>

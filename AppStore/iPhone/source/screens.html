@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mindrop for iPhone — App Store screenshots (draft)</title>
+<!--
+  iPhone 6.9" App Store screenshots, 1320 × 2868. Each <section> is one screenshot, laid out
+  at 440 × 956 points and drawn at 3×. `render.sh` renders them one by one (#1 … #8); with no
+  fragment the page shows them all, for review.
+
+  No device frame and no whole screens: the app's pieces are drawn on their own, from the
+  SwiftUI code, in points. The app is always dark (RootView sets .preferredColorScheme(.dark)),
+  so its pieces are dark on light frames too; the share sheet and the widgets follow the system.
+  Sources: MemoryEditorView + MemoryOptionsSection (form), MemoryCard, MemoryDetailView
+  (header, value panel, Copy/Share), StackWidgetGrid + HomeScreenStackWidget, LockScreenStackContent,
+  the small Stack widget, Apple's Watch bezel with a real watch-face screenshot, SupportView (photo, signature), SpotlightIcons.
+-->
+<link rel="stylesheet" href="symbols.css">
+<script src="brush.js" defer></script>
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="qi" viewBox="150 173 720 648">
+      <circle cx="395.52" cy="477.96" r="182.56" fill="none" stroke="#fff" stroke-width="67.2"/>
+      <path d="M529.92 612.36L615.04 697.48" fill="none" stroke="#fff" stroke-width="67.2" stroke-linecap="round"/>
+      <rect x="776.32" y="260.68" width="64.96" height="472.64" rx="24.64" fill="#fff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 1 · Note it now, find it later: the New Memory sheet, details first, keyword optional,
+     and the line it will show in Spotlight (MemoryOptionsSection's footer). -->
+<section class="shot light" id="s1">
+  <div class="copy mega center">
+    <h1>
+      <span class="ln" style="font-size: 108px"><span class="brush">Note</span></span>
+      <span class="ln" style="font-size: 44px; margin-top: 4px">it now to</span>
+      <span class="ln accent" style="font-size: 86px; margin-top: 10px">Find it</span>
+      <span class="ln accent" style="font-size: 86px">later.</span>
+    </h1>
+    <p>Ideas are too valuable to lose.</p>
+  </div>
+  <div class="stage" style="top: 462px; transform: rotate(-2.5deg); left: 10px; right: 10px">
+    <div class="ui sheet lift-light" style="height: 640px; zoom: 1.1">
+      <div class="navbar">
+        <span class="glass-btn"><span class="symbol s-xmark"></span></span>
+        <span class="title">New Memory</span>
+        <span class="glass-btn prominent"><span class="symbol s-check"></span></span>
+      </div>
+      <div class="section"><div class="row" style="align-items: flex-start; min-height: 74px"><span style="flex: 1">Linen scarf from the Lisbon market</span><span class="symbol s-plus" style="height: 18px; color: var(--secondary); margin-top: 2px"></span></div></div>
+      <div style="display: flex; justify-content: flex-end; padding: 8px 0 16px"><span class="pill"><span class="symbol s-paste"></span>Paste</span></div>
+      <div class="section"><div class="row"><span>gift idea<span class="caret"></span></span></div></div>
+      <div class="footer">Optional. What you’ll type in Spotlight to find it; without one, words in the details find it.</div>
+      <div class="section">
+        <div class="row"><span class="symbol s-eye-slash" style="height: 15px; color: var(--light-cobalt)"></span>Sensitive<span class="spacer"></span><span class="toggle"></span></div>
+        <div class="row">Keep<span class="spacer"></span><span class="muted">Forever</span><span class="symbol s-chevrons" style="height: 13px; color: var(--secondary)"></span></div>
+      </div>
+      <div class="footer" style="color: rgba(235, 235, 245, 0.78)">Shows in Spotlight as “Linen scarf from the Lisbon market · gift idea”, where anyone using this device may see it.</div>
+      <div class="section"><div class="row">Show in Stack<span class="spacer"></span><span class="toggle"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · Remember it: months later, "gift" in Spotlight finds the idea (value · keyword). -->
+<section class="shot dark" id="s2">
+  <div class="copy mega center bottom">
+    <h1>
+      <span class="ln" style="font-size: 52px">Remember it</span>
+      <span class="ln" style="font-size: 62px; margin: 12px 0 8px"><span class="brush">instantly</span></span>
+      <span class="ln accent" style="font-size: 84px">when it</span>
+      <span class="ln accent" style="font-size: 96px">matters.</span>
+    </h1>
+    <p>Months later, the birthday comes around. Type “gift” in Spotlight.</p>
+  </div>
+  <div class="stage" style="top: 76px; transform: rotate(2deg); left: 16px; right: 16px">
+    <div class="ui" style="zoom: 1.24">
+      <div class="spot-field glass-dark lift-dark" style="margin-right: 24px"><span class="symbol s-search" style="color: rgba(235,235,245,.6)"></span>gift<span class="caret" style="background: #fff"></span></div>
+      <div class="spot-card glass-dark lift-dark" style="margin: 18px 0 0 24px">
+        <div class="spot-head">Mindrop</div>
+        <div class="spot-row">
+          <span class="spot-icon" style="background: var(--idea)"><span class="symbol s-bulb"></span><img src="../../../docs/assets/app-icon.png" alt=""></span>
+          <span class="spot-line">Linen scarf from the Lisbon market · <b style="font-weight: 600">gift</b> idea</span>
+        </div>
+      </div>
+      <div class="card lift-dark" style="margin: 18px 40px 0 6px; min-height: 120px">
+        <div class="card-head"><span class="symbol s-bulb"></span>gift idea</div>
+        <div class="card-value medium">Linen scarf from the Lisbon market</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Ideas without a keyword: two Ideas cards, and Spotlight finding one by its own words. -->
+<section class="shot light" id="s3">
+  <div class="copy mega center">
+    <h1>
+      <span class="ln" style="font-size: 56px">Note your</span>
+      <span class="ln" style="font-size: 112px">ideas.</span>
+      <span class="ln accent" style="font-size: 44px; margin-top: 8px">before they’re</span>
+      <span class="ln accent" style="font-size: 112px">gone.</span>
+    </h1>
+    <p>No keyword needed.<br>Its own words find it.</p>
+  </div>
+  <div class="stage" style="top: 484px; transform: rotate(-2deg); left: 16px; right: 16px">
+    <div class="ui" style="zoom: 1.3; display: flex; flex-direction: column; gap: 12px">
+      <div class="card lift-light" style="margin-right: 34px; min-height: 120px">
+        <div class="card-head"><span class="symbol s-bulb"></span></div>
+        <div class="card-value medium">Story: the lighthouse keeper’s last log entry</div>
+      </div>
+      <div class="card lift-light" style="margin-left: 34px">
+        <div class="card-head"><span class="symbol s-bulb"></span>talk idea</div>
+        <div class="card-value">Why small notes beat big systems</div>
+      </div>
+      <div class="spot-card glass-light lift-light" style="margin: 14px 10px 0">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 17px; margin-bottom: 12px; color: #000"><span class="symbol s-search" style="height: 16px; color: rgba(60,60,67,.6)"></span>lighthouse</div>
+        <div class="spot-row">
+          <span class="spot-icon" style="background: var(--idea)"><span class="symbol s-bulb"></span><img src="../../../docs/assets/app-icon.png" alt=""></span>
+          <span class="spot-line">Story: the <b style="font-weight: 600">lighthouse</b> keeper’s last log entry</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · From anywhere: the share extension's form and the Control Center controls. -->
+<section class="shot dark" id="s4">
+  <div class="copy mega center bottom">
+    <h1>
+      <span class="ln" style="font-size: 64px">Save it</span>
+      <span class="ln accent" style="font-size: 88px">from</span>
+      <span class="ln accent" style="font-size: 88px">anywhere.</span>
+    </h1>
+    <p style="max-width: none; margin-left: -14px; margin-right: -14px; font-size: 19.5px">Share sheet, Siri, Control Center, Action button<br>or even from <span class="brush" style="font-weight: 600">Apple Watch</span></p>
+  </div>
+  <div class="stage" style="top: 70px; transform: rotate(-2deg); left: 14px; right: 14px">
+    <div class="ui sys-sheet lift-dark" style="zoom: 1.0">
+      <div class="navbar">
+        <span class="glass-btn"><span class="symbol s-xmark"></span></span>
+        <span class="title">Save to Mindrop</span>
+        <span class="glass-btn prominent"><span class="symbol s-check"></span></span>
+      </div>
+      <div class="section"><div class="row" style="min-height: 64px; align-items: flex-start">Arrival (2016)</div></div>
+      <div style="height: 22px"></div>
+      <div class="section"><div class="row"><span>film recommendation<span class="caret"></span></span></div></div>
+      <div class="footer">Optional. What you’ll type in Spotlight to find it; without one, words in the details find it.</div>
+      <div class="section"><div class="row">Keep<span class="spacer"></span><span class="muted">Forever</span><span class="symbol s-chevrons" style="height: 13px; color: var(--secondary)"></span></div></div>
+    </div>
+    <div class="ui cc" style="justify-content: center; margin-top: 30px; zoom: 1.2">
+      <div class="cc-item"><span class="cc-btn"><svg><use href="#qi"/></svg></span>New Memory</div>
+      <div class="cc-item"><span class="cc-btn"><span class="symbol s-scan"></span></span>Scan with Mindrop</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · The recipe: the detail screen's header, the value panel (a passage, title3) and Copy/Share. -->
+<section class="shot light" id="s5">
+  <div class="copy mega center">
+    <h1>
+      <span class="ln" style="font-size: 76px">Save the</span>
+      <span class="ln" style="font-size: 104px; margin-top: 6px"><span class="brush">recipe</span></span>
+      <span class="ln accent" style="font-size: 34px; margin-top: 16px">to make it again.</span>
+    </h1>
+    <p>Recipes, steps and advice,<br>a search away.</p>
+  </div>
+  <div class="stage" style="top: 392px; transform: rotate(2.5deg); left: 12px; right: 12px">
+    <div class="ui sheet lift-light" style="padding: 26px 20px 26px; zoom: 1.2">
+      <div class="detail-head"><span class="tile" style="background: var(--brown)"><span class="symbol s-house"></span></span>tiramisu<span class="spacer"></span><span class="cat-menu">Home</span></div>
+      <div class="panel"><div class="passage">Giulia’s way: 3 eggs, 250 g mascarpone, 3 tbsp sugar. Dip the ladyfingers in cold espresso, just a second each. Dust with cocoa and chill overnight.</div></div>
+      <div class="actions">
+        <span class="copy-btn"><span class="symbol s-copy"></span>Copy</span>
+        <span class="round-btn"><span class="symbol s-share"></span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · The trip at a glance: the large Stack widget and the Lock Screen widget. -->
+<section class="shot dark" id="s6">
+  <div class="copy mega center bottom">
+    <h1>
+      <span class="ln" style="font-size: 72px">Your trip,</span>
+      <span class="ln accent" style="font-size: 56px; margin-top: 4px">at a</span>
+      <span class="ln accent" style="font-size: 112px">glance.</span>
+    </h1>
+    <p>Gate, seat and hotel on your Home Screen and Lock Screen.</p>
+  </div>
+  <div class="stage" style="top: 74px; transform: rotate(2deg); left: 38px; right: 38px">
+    <div class="ui widget dark lift-dark" style="zoom: 1.0">
+      <span class="plus"><span class="symbol s-plus"></span></span>
+      <div class="widget-row">
+        <div class="wtile" style="flex: 1"><span class="wkey">gate</span><span class="wval third">C24</span></div>
+        <div class="wtile" style="flex: 1"><span class="wkey">seat</span><span class="wval third">18A</span></div>
+        <div class="wtile" style="flex: 1"><span class="wkey" style="margin-right: 30px">room</span><span class="wval third">412</span></div>
+      </div>
+      <div class="widget-row"><div class="wtile" style="flex: 1"><span class="wkey">hotel</span><span class="wval full">Le Petit Jardin</span></div></div>
+      <div class="widget-row"><div class="wtile" style="flex: 1"><span class="wkey">hotel address</span><span class="wval full">9 rue des Gobelins</span></div></div>
+      <div class="widget-row"><div class="wtile" style="flex: 1"><span class="wkey">check-in</span><span class="wval half">From 3 pm</span></div></div>
+    </div>
+    <div class="ui" style="display: flex; justify-content: flex-end; margin: 26px -20px 0 0">
+      <div class="lock lift-dark" style="zoom: 1.35">
+        <div class="lrow"><span>C24</span><span>18A</span><span>412</span></div>
+        <div class="sep"></div>
+        <div class="lrow"><span>Le Petit Jardin</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Backed up and synced: the small Home Screen widget and the watch face, both showing the Stack's first record. -->
+<section class="shot light" id="s7" style="--wrist-s: 1.06; --wrist-x: -13px; --wrist-y: -20px; --watch-s: 1.22; --watch-x: 23px; --watch-y: -20px; --card-s: 1; --card-x: 0px; --card-y: 336px">
+  <div class="copy mega center">
+    <h1>
+      <span class="ln" style="font-size: 72px"><span class="brush">Backed</span> up</span>
+      <span class="ln accent" style="font-size: 80px; margin-top: 10px">&amp; synced.</span>
+    </h1>
+    <p>On your iPhone and on your wrist.*<br>End-to-end encrypted iCloud Sync,<br>encrypted backups in iCloud Drive.</p>
+  </div>
+  <!-- A forearm drawn flat (our own illustration, not an Apple product): a cobalt sleeve
+       from the left, the hand leaving the frame on the right. It lies across the frame so
+       that the watch on it stays upright, as Apple's bezel must. -->
+  <svg class="wrist" viewBox="0 540 440 380" style="position: absolute; left: 0; top: 540px; width: 440px; height: 380px; transform-origin: 220px 200px; transform: translate(var(--wrist-x), var(--wrist-y)) scale(var(--wrist-s))" aria-hidden="true">
+    <defs>
+      <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#D49B74"/><stop offset=".22" stop-color="#EBBE9A"/>
+        <stop offset=".68" stop-color="#E0A882"/><stop offset="1" stop-color="#B57653"/>
+      </linearGradient>
+      <linearGradient id="sleeve" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3E63E2"/><stop offset=".55" stop-color="#3456D1"/><stop offset="1" stop-color="#233FA6"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#skin)" d="M -10 582 C 80 584 140 590 180 590 L 262 590 C 300 590 330 586 360 582 C 392 578 420 574 450 572 L 450 898 C 380 896 320 890 262 890 L 180 890 C 120 890 50 896 -10 900 Z"/>
+    <path fill="none" stroke="#A86A48" stroke-opacity=".35" stroke-width="2" stroke-linecap="round" d="M 368 590 C 396 586 420 586 446 590"/>
+    <path fill="url(#sleeve)" d="M -10 568 L 100 570 C 116 640 118 830 104 906 L -10 910 Z"/>
+    <path fill="#4A6EEA" d="M 88 571 L 100 570 C 116 640 118 830 104 906 L 92 907 C 106 830 104 640 88 571 Z"/>
+    <g stroke="#223C9C" stroke-opacity=".35" stroke-width="1.5">
+      <path d="M 76 578 L 76 902"/><path d="M 64 578 L 64 904"/><path d="M 52 576 L 52 906"/><path d="M 40 576 L 40 908"/>
+    </g>
+  </svg>
+  <div class="stage card7" style="top: var(--card-y); left: 40px; right: 40px; transform: translateX(var(--card-x))">
+    <!-- The small Home Screen widget (HomeScreenStackWidget, .systemSmall: StackWidgetSingleRecord),
+         in its dark colours (the owner's choice): the Stack's first record, the same one the
+         watch shows. 170 × 170 pt, keyword subheadline in the keyword colour, a short value at 60 pt. -->
+    <div class="ui lift-light" style="zoom: var(--card-s); width: 170px; height: 170px; margin: 0 auto; position: relative; transform: rotate(3deg); border-radius: 22px; background: linear-gradient(135deg, #2A3956, #192438); color: #fff; padding: 16px; display: flex; flex-direction: column">
+      <span class="plus"><span class="symbol s-plus"></span></span>
+      <span style="font-size: 15px; font-weight: 500; color: var(--light-cobalt); padding-right: 34px">gate</span>
+      <span style="margin-top: auto; font-size: 60px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.5px">C24</span>
+    </div>
+  </div>
+  <!-- The watch is the top layer: nothing may cover Apple's bezel. -->
+  <!-- Apple Watch Series 11 (46 mm, Aluminum Space Gray, Sport Band Anchor Blue): Apple's
+       own product bezel from Apple Design Resources, used as is, upright, unscaled in its
+       proportions, with no shadow and nothing over it (Apple's marketing guidelines). The
+       bezel is not in the repository: see apple-bezels/.gitignore. Its screen opening is
+       416 × 496 px at (72, 192) of 560 × 880; watch-face.png is a real screenshot from the
+       Apple Watch Series 12 (46 mm) simulator, the Modular face with Mindrop's widget. -->
+  <div class="watch-bezel" style="position: absolute; left: 120.46px; top: 583.6px; width: 199.08px; height: 312.84px; transform: translate(var(--watch-x), var(--watch-y)) scale(var(--watch-s))">
+    <img src="watch-face.png" alt="" style="position: absolute; left: 25.6px; top: 68.26px; width: 147.89px; height: 176.33px">
+    <img src="apple-bezels/watch-s11-46mm.png" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%">
+  </div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 12px; color: rgba(16,21,34,.6)">*Requires Apple Watch with watchOS 9 or later.</div>
+</section>
+
+<!-- 8 · A quiet page: our photo above, our own words and names below. No app piece on purpose. -->
+<section class="shot dark" id="s8">
+  <div class="stage" style="top: 250px; display: flex; flex-direction: column; align-items: center; text-align: center">
+    <div class="photo-wrap"><div class="blob one"></div><div class="blob two"></div><div class="photo"><img src="../../../Mindrop/Resources/Assets.xcassets/SupporterPhoto.imageset/SupporterPhoto.jpg" alt=""></div></div>
+    <h1 style="margin: 64px 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 40px; line-height: 1.06; letter-spacing: 0">“An app for recalling<br>ideas and info<span style="display: block; font-size: 72px; line-height: 1.02; margin-top: 4px; color: var(--light-cobalt)">instantly.”</span></h1>
+    <div style="margin-top: 30px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; font-weight: 600">— Gamze &amp; Fatih</div>
+    <div style="margin-top: 14px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 21px; color: rgba(252,250,245,.76); line-height: 1.3">Made with love by a <span class="brush" style="font-weight: 600">couple</span>,<br>not a company.</div>
+  </div>
+</section>
+
+<script>
+  // Frame 7's layers can be set from the address, e.g. ?watchS=1.5&wristY=-20 (canvas.html
+  // writes these). Sizes are scales; x and y are points. ?canvas draws the frames at 1×.
+  const q = new URLSearchParams(location.search), s7 = document.getElementById("s7");
+  for (const layer of ["wrist", "watch", "card"])
+    for (const [axis, unit] of [["S", ""], ["X", "px"], ["Y", "px"]])
+      if (q.has(layer + axis)) s7.style.setProperty(`--${layer}-${axis.toLowerCase()}`, q.get(layer + axis) + unit);
+  if (q.has("canvas")) {
+    // Canvas mode (canvas.html): drag a layer to move it, wheel to size it. Talks to the
+    // canvas with postMessage, so it works from a file:// URL too.
+    document.documentElement.classList.add("canvas");
+    const layers = ["wrist", "watch", "card"], axes = ["s", "x", "y"];
+    let layer = "watch", drag = null;
+    const read = p => parseFloat(getComputedStyle(s7).getPropertyValue(p));
+    const write = (p, v) => s7.style.setProperty(p, p.endsWith("-s") ? String(v) : v + "px");
+    const post = () => {
+      const state = {};
+      for (const l of layers) for (const a of axes) state[l + a.toUpperCase()] = +read(`--${l}-${a}`).toFixed(a == "s" ? 3 : 0);
+      parent.postMessage({ mindropCanvas: true, layer, state }, "*");
+    };
+    const pick = t => t.closest(".watch-bezel") ? "watch" : t.closest(".card7") ? "card" : t.closest("svg.wrist") ? "wrist" : null;
+    addEventListener("pointerdown", e => {
+      const l = pick(e.target); if (!l) return;
+      layer = l; e.preventDefault();
+      drag = { x: e.clientX, y: e.clientY, ox: read(`--${l}-x`), oy: read(`--${l}-y`) }; post();
+    });
+    addEventListener("pointermove", e => {
+      if (!drag) return;
+      write(`--${layer}-x`, Math.round(drag.ox + e.clientX - drag.x)); write(`--${layer}-y`, Math.round(drag.oy + e.clientY - drag.y)); post();
+    });
+    addEventListener("pointerup", () => drag = null);
+    addEventListener("wheel", e => {
+      layer = pick(e.target) || layer; e.preventDefault();
+      write(`--${layer}-s`, Math.max(0.4, Math.min(2.4, +(read(`--${layer}-s`) * Math.exp(-e.deltaY / 600)).toFixed(3)))); post();
+    }, { passive: false });
+    addEventListener("message", e => {
+      const m = e.data; if (!m || !m.mindropCanvas) return;
+      if (m.layer) layer = m.layer;
+      for (const [k, v] of Object.entries(m.set || {})) {
+        const l = k.slice(0, -1), a = k.slice(-1).toLowerCase();
+        if (layers.includes(l) && axes.includes(a)) write(`--${l}-${a}`, +v);
+      }
+      post();
+    });
+    addEventListener("load", post);
+  }
+  const n = location.hash.slice(1);
+  if (n) {
+    document.body.classList.add("single");
+    document.getElementById("s" + n).classList.add("active");
+  }
+</script>
+</body>
+</html>

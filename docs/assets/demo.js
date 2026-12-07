@@ -9,9 +9,9 @@
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const examples = [
     { keyword: 'gate', value: 'C24' },
+    { keyword: 'gift idea', value: 'Linen scarf from the Lisbon market' },
     { keyword: 'film recommendation', value: 'Arrival (2016)' },
-    { keyword: 'parking', value: 'Level B2 · Blue zone · Bay 147' },
-    { keyword: 'printer ink', value: 'HP 305XL Black' }
+    { keyword: 'water shutoff', value: 'Under the kitchen sink, turn right' }
   ];
   let index = 0, character = 0, phase = 'typing', timer, paused = false;
   function showExample() {

@@ -5,6 +5,10 @@ This file is the iPhone listing; the Mac listing and its screenshots are in [Mac
 Character limits are Apple's; the counts in brackets are what the text below actually uses
 (`python3` can recount them).
 
+**Status (7 December 2026):** the marketing refresh draft ([brief](marketing-refresh-prompt.md)).
+The owner approved it as a first draft; revisions are expected. Nothing has been entered in
+App Store Connect.
+
 Listing locales: **English (U.S.)** as primary, **Turkish**. Every other language falls back
 to the primary listing, while the app itself still runs in all 15 languages.
 
@@ -17,195 +21,213 @@ lookup is on hold: nothing here mentions it.
 
 ## English (U.S.)
 
-**App Name** — limit 30 [24]. Keep the live name if it differs; the listing's address
-(`mindrop-spotlight-lookup`) suggests it does.
+**App Name** — limit 30 [28]. Shared with the Mac listing. It goes live with the next
+version; the address changes from `mindrop-spotlight-lookup` to the new name, the id stays.
 
 ```
-Mindrop — Keyword Lookup
+Mindrop: Quick Notes & Ideas
 ```
 
-**Subtitle** — limit 30 [29]
+**Subtitle** — limit 30 [30]
 
 ```
-Find your info from Spotlight
+Found in Spotlight when needed
 ```
 
-**Keywords** — limit 100 [97], comma separated, no spaces. Words already in the name and
-subtitle are indexed anyway, so they are not repeated here.
+**Keywords** — limit 100 [98], comma separated, no spaces. Words already in the name and
+subtitle are indexed anyway, so they are not repeated here. Nothing that suggests a password
+manager (password, pin, iban, door, locker are gone).
 
 ```
-wifi,password,pin,code,door,locker,iban,plate,note,memo,clipboard,copy,search,shortcut,quick,save
+capture,remember,save,find,keyword,lookup,memo,thought,jot,info,search,stack,widget,copy,clipboard
 ```
 
-**Promotional Text** — limit 170 [167]. Can be changed any time without a review.
+**Promotional Text** — limit 170 [109]. Can be changed any time without a review.
 
 ```
-Save a detail under a keyword you'll remember, then type it in Spotlight: the value is right there. Free, with no ads. New: support Mindrop and pick a theme as thanks.
+Capture ideas and info, then find them in Spotlight when you need them. Some things are too valuable to lose.
 ```
 
-**Description** — limit 4000 [2,132]
+**Description** — limit 4000 [2,488]. "Free, with no ads" keeps the approved Supporter
+facts word for word (6 December 2026).
 
 ```
-Mindrop puts the little details you need again where you already look: Spotlight.
+Capture ideas and info, then find them when you need them. Some things are too valuable to lose.
 
-Save a value under a keyword you'll remember. Later, swipe down on your Home Screen, type the keyword, and the value is right there in the results. You don't even have to open Mindrop.
+An idea on a walk. The gate on the departure board. The film a friend swears by. Save it in seconds, add a keyword if you like, and later type that word in Spotlight: what you saved is right there in the results. You don't even have to open Mindrop.
 
 gate → C24
-wifi → SuperFast2026!
+gift idea → Linen scarf from the Lisbon market
+water shutoff → Under the kitchen sink, turn right
 film recommendation → Arrival (2016)
-car plate → 34 ABC 123
 
-No keyword in mind? Save the value alone as a quick memory and find it by its own words.
+No keyword in mind? Save the thought alone as a quick note. Its own words will find it.
 
-CAPTURE
+CAPTURE IN SECONDS
 • Pull down in Mindrop to start a new memory.
 • Save text, a link or the text in a screenshot from any app through the share sheet.
 • Scan text or a QR code with the camera.
-• Or use Siri, Shortcuts, Control Center or your Apple Watch.
+• Or use Siri, Shortcuts, the Action button, Control Center or your Apple Watch.
 • Keep it for a day, a week, a month or for good. A temporary memory leaves Spotlight on its own when it expires.
 
-FIND AND USE
-• Spotlight is the search. Type the keyword and see the value.
+FIND IT WHEN YOU NEED IT
+• Spotlight is the search. Type the keyword, or a word from what you saved.
 • Tap a value to copy it, open a saved link, or show a saved Wi-Fi network as a QR code.
-• Mindrop suggests a category on your device. Folders keep a trip or a project together.
+• Mindrop suggests a category on your device, Ideas among them for your own thoughts and plans. Folders keep a trip or a project together.
 
-KEEP AT HAND
+KEEP IT AT HAND
 • Your Stack keeps today's details at the top of Mindrop, on your Home Screen and Lock Screen, and on your watch face.
+
+DON'T LOSE IT
+• With iCloud Sync, your memories, folders and Stack stay up to date on your iPhone, iPad and Mac. Synced memories are end-to-end encrypted.
+• Encrypted backups go to your iCloud Drive automatically, and the three latest are kept.
+• Deleted something by mistake? Recently Deleted keeps it for 30 days.
 
 PRIVATE WHEN IT MATTERS
 • Mark a memory Sensitive. Spotlight shows only its keyword, and the value opens with Face ID, Touch ID or your passcode. Sensitive values stay off widgets.
-• With iCloud Sync, your memories, folders and Stack stay up to date on your iPhone, iPad and Mac. Synced memories are end-to-end encrypted.
-• Deleted something by mistake? Recently Deleted keeps it for 30 days.
 
 FREE, WITH NO ADS
 • Every feature is free. No account, no sign-in, no ads, no tracking.
 • If you'd like to support the developer, you can become a Mindrop Supporter with a one-time purchase. As thanks, you can choose from four more colors and five more app icons. Nothing else changes.
 
 WHAT IT IS NOT
-Mindrop is not a password manager. An ordinary memory's value shows in Spotlight results, so anyone using your unlocked iPhone can read it. Mark a memory Sensitive, or leave it out of Mindrop, if it shouldn't be read over your shoulder.
+Mindrop is not a password manager or a vault. An ordinary memory's value shows in Spotlight results, so anyone using your unlocked iPhone can read it. Mark a memory Sensitive, or leave it out of Mindrop, if it shouldn't be read over your shoulder.
 ```
 
-**What's New in This Version** — 1.3 [634]. The list below assumes 1.2 shipped from the
-commit that set its version (2 December 2026); drop any line the 1.2 build already had.
+**What's New in This Version** — 1.3 [670]. The list assumes 1.2 shipped from the commit
+that set its version (2 December 2026); drop any line the 1.2 build already had. The Supporter
+line comes last, in the approved words.
 
 ```
-Mindrop Supporter: Mindrop stays free, with every feature. If you'd like to support it, you can now become a Mindrop Supporter in Settings with a one-time purchase, and choose a theme and an app icon as thanks.
-
 • A new home: your Stack, Recently Saved and Folders on one screen.
-• Quick memories: save a value without a keyword and find it by its own words.
+• Quick notes: save a thought without a keyword and find it by its own words.
+• A new Ideas category for your own thoughts and plans.
 • Drag folders and Stack memories into the order you like.
 • Copy just the password of a saved Wi-Fi network.
 • The Home Screen widget fills its space with your values and has a New Memory button.
 • iPad layout improvements.
 • The Support link in Settings is now called Help.
+
+Mindrop stays free, with every feature. If you'd like to support it, you can now become a Mindrop Supporter in Settings with a one-time purchase, and choose a theme and an app icon as thanks.
 ```
 
 ---
 
 ## Turkish
 
-**App Name** — limit 30 [23]. Keep the live name if it differs.
+**App Name** — limit 30 [27]
 
 ```
-Mindrop — Anahtarla Bul
+Mindrop: Hızlı Not ve Fikir
 ```
 
-**Subtitle** — limit 30 [25]
+**Subtitle** — limit 30 [29]
 
 ```
-Bilgini Spotlight'tan bul
+Gerektiğinde Spotlight'ta bul
 ```
 
-**Keywords** — limit 100 [90]
+**Keywords** — limit 100 [98]
 
 ```
-şifre,wifi,pin,kod,kapı,dolap,iban,plaka,not,pano,kopyala,ara,kısayol,hızlı,kaydet,anahtar
+yakala,kaydet,hatırla,ara,anahtar,kelime,notlar,fikirler,bilgi,yığın,widget,kopyala,pano,spotlight
 ```
 
-**Promotional Text** — limit 170 [166]
+**Promotional Text** — limit 170 [104]
 
 ```
-Bir bilgiyi hatırlayacağın bir kelimeyle kaydet, Spotlight'ta o kelimeyi yaz: değer karşında. Ücretsiz, reklamsız. Yeni: Mindrop'u destekle, teşekkür olarak tema seç.
+Fikirleri ve bilgileri yakala, gerektiğinde Spotlight'ta bul. Bazı şeyler kaybedilmeyecek kadar değerli.
 ```
 
-**Description** — limit 4000 [2,178]
+**Description** — limit 4000 [2,557]
 
 ```
-Mindrop, yeniden ihtiyaç duyacağın küçük bilgileri zaten baktığın yere koyar: Spotlight'a.
+Fikirleri ve bilgileri yakala, gerektiğinde bul. Bazı şeyler kaybedilmeyecek kadar değerli.
 
-Bir değeri hatırlayacağın bir anahtar kelimeyle kaydet. Sonra Ana Ekran'da aşağı kaydır, kelimeyi yaz; değer sonuçlarda karşında. Mindrop'u açmana bile gerek yok.
+Yürürken aklına gelen bir fikir. Kalkış ekranındaki kapı numarası. Bir arkadaşının ısrarla önerdiği film. Saniyeler içinde kaydet, istersen bir anahtar kelime ekle; sonra Spotlight'ta o kelimeyi yaz: kaydettiğin şey sonuçlarda karşında. Mindrop'u açmana bile gerek yok.
 
 kapı → C24
-wifi → SuperFast2026!
+hediye fikri → Lizbon pazarındaki keten şal
+ana vana → Mutfak lavabosunun altında, sağa çevir
 film önerisi → Arrival (2016)
-araba plakası → 34 ABC 123
 
-Aklında bir anahtar kelime yok mu? Değeri tek başına hızlı kayıt olarak kaydet, kendi kelimeleriyle bul.
+Aklında bir anahtar kelime yok mu? Düşünceyi tek başına hızlı not olarak kaydet; kendi kelimeleri onu bulur.
 
-YAKALA
+SANİYELER İÇİNDE YAKALA
 • Yeni bir kayıt için Mindrop'ta aşağı çek.
 • Herhangi bir uygulamadan Paylaş sayfasıyla metin, bağlantı ya da bir ekran görüntüsündeki metni kaydet.
 • Kamerayla metin ya da QR kod tara.
-• Ya da Siri, Kestirmeler, Denetim Merkezi veya Apple Watch'unu kullan.
+• Ya da Siri, Kestirmeler, Eylem düğmesi, Denetim Merkezi veya Apple Watch'unu kullan.
 • Bir gün, bir hafta, bir ay ya da süresiz sakla. Süreli kayıt, süresi dolunca Spotlight'tan kendiliğinden çıkar.
 
-BUL VE KULLAN
-• Arama Spotlight'ta. Anahtar kelimeyi yaz, değeri gör.
+GEREKTİĞİNDE BUL
+• Arama Spotlight'ta. Anahtar kelimeyi ya da kaydettiğin şeyden bir kelimeyi yaz.
 • Değere dokunup kopyala, kayıtlı bağlantıyı aç ya da kayıtlı bir Wi-Fi ağını QR kod olarak göster.
-• Mindrop cihazında bir kategori önerir. Klasörler bir seyahati ya da bir projeyi bir arada tutar.
+• Mindrop cihazında bir kategori önerir; kendi düşüncelerin ve planların için Fikirler de aralarında. Klasörler bir seyahati ya da bir projeyi bir arada tutar.
 
 EL ALTINDA TUT
 • Yığın, günün bilgilerini Mindrop'un en üstünde, Ana Ekran'da, Kilit Ekranı'nda ve saat kadranında tutar.
 
+KAYBETME
+• iCloud ile eşzamanlama açıkken kayıtların, klasörlerin ve Yığın iPhone, iPad ve Mac'inde güncel kalır. Eşzamanlanan kayıtlar uçtan uca şifrelenir.
+• Şifreli yedekler kendiliğinden iCloud Drive'ına gider; en yeni üçü saklanır.
+• Yanlışlıkla mı sildin? Son Silinenler onu 30 gün saklar.
+
 GEREKTİĞİNDE GİZLİ
 • Bir kaydı Hassas olarak işaretle. Spotlight yalnızca anahtar kelimesini gösterir; değer Face ID, Touch ID ya da parolanla açılır. Hassas değerler widget'larda görünmez.
-• iCloud ile eşzamanlama açıkken kayıtların, klasörlerin ve Yığın iPhone, iPad ve Mac'inde güncel kalır. Eşzamanlanan kayıtlar uçtan uca şifrelenir.
-• Yanlışlıkla mı sildin? Son Silinenler onu 30 gün saklar.
 
 ÜCRETSİZ, REKLAMSIZ
 • Tüm özellikler ücretsiz. Hesap yok, giriş yok, reklam yok, takip yok.
 • Geliştiriciyi desteklemek istersen tek seferlik bir satın almayla Mindrop Destekçisi olabilirsin. Teşekkür olarak dört renk ve beş uygulama ikonu daha arasından seçersin. Başka hiçbir şey değişmez.
 
 NE DEĞİLDİR
-Mindrop bir parola yöneticisi değildir. Sıradan bir kaydın değeri Spotlight sonuçlarında görünür; kilidi açık iPhone'unu kullanan herkes onu okuyabilir. Omzunun üstünden okunmasını istemediğin bir şeyi Hassas olarak işaretle ya da Mindrop'a koyma.
+Mindrop bir parola yöneticisi ya da kasa değildir. Sıradan bir kaydın değeri Spotlight sonuçlarında görünür; kilidi açık iPhone'unu kullanan herkes onu okuyabilir. Omzunun üstünden okunmasını istemediğin bir şeyi Hassas olarak işaretle ya da Mindrop'a koyma.
 ```
 
-**What's New in This Version** — 1.3 [669]. The same assumption as the English text.
+**What's New in This Version** — 1.3 [715]. The same assumption as the English text.
 
 ```
-Mindrop Destekçisi: Mindrop tüm özellikleriyle ücretsiz kalıyor. Desteklemek istersen artık Ayarlar'dan tek seferlik bir satın almayla Mindrop Destekçisi olabilir, teşekkür olarak bir tema ve bir uygulama ikonu seçebilirsin.
-
 • Yeni ana ekran: Yığın, Son Kaydedilenler ve Klasörler tek ekranda.
-• Hızlı kayıtlar: bir değeri anahtar kelimesiz kaydet, kendi kelimeleriyle bul.
+• Hızlı notlar: bir düşünceyi anahtar kelimesiz kaydet, kendi kelimeleriyle bul.
+• Kendi düşüncelerin ve planların için yeni Fikirler kategorisi.
 • Klasörleri ve Yığındaki kayıtları sürükleyerek istediğin sıraya koy.
 • Kayıtlı bir Wi-Fi ağının yalnızca şifresini kopyala.
 • Ana Ekran widget'ı alanını değerlerinle doldurur ve bir Yeni kayıt düğmesi var.
 • iPad düzeninde iyileştirmeler.
 • Ayarlar'daki Destek bağlantısının adı artık Yardım.
+
+Mindrop tüm özellikleriyle ücretsiz kalıyor. Desteklemek istersen artık Ayarlar'dan tek seferlik bir satın almayla Mindrop Destekçisi olabilir, teşekkür olarak bir tema ve bir uygulama ikonu seçebilirsin.
 ```
+
+The app's own term is "quick memory / hızlı kayıt". The store says "quick note / hızlı not"
+to match the name; the app's strings are unchanged.
 
 ---
 
 ## Screenshots
 
-Order matters: the first three are what shows in search results without scrolling.
+English only; the Turkish listing falls back to them. Eight frames, 1320×2868 (6.9"), PNG with
+no alpha, in [iPhone/en-US](iPhone/en-US/). Each frame is drawn from the app's SwiftUI code
+as standalone vector components, not captured; how each one is built, and the rules behind
+them, are in DESIGN.md → App Store görselleri. Render with `sh AppStore/iPhone/render.sh`
+(frame 7 needs the Apple Watch bezel from Apple Design Resources, which is not in git).
 
-| # | Screen | Caption (EN) | Caption (TR) | Captured by |
-|---|---|---|---|---|
-| 1 | Spotlight result for a keyword | Search the keyword. See the value. | Anahtarı ara. Değeri gör. | **Physical iPhone** |
-| 2 | Detail screen with "Copied" showing | One tap copies it. | Tek dokunuş, kopyalandı. | Simulator |
-| 3 | The memory list | One list. No folders, no tags. | Tek liste. Klasör yok, etiket yok. | Simulator |
-| 4 | New Memory form, filled in | Two fields. That's the whole app. | İki alan. Uygulamanın tamamı bu. | Simulator |
-| 5 | Saving from the share sheet | Save from any app. | Her uygulamadan kaydet. | **Physical iPhone** |
+| # | Headline (brushed word in bold) | Subline |
+|---|---|---|
+| 1 | **Note** it now to / Find it later. | Ideas are too valuable to lose. |
+| 2 | Remember it **instantly** when it matters. | Months later, the birthday comes around. Type “gift” in Spotlight. |
+| 3 | Note your ideas. before they’re gone. | No keyword needed. Its own words find it. |
+| 4 | Save it from anywhere. | Share sheet, Siri, Control Center, Action button or even from **Apple Watch** |
+| 5 | Save the **recipe** to make it again. | Recipes, steps and advice, a search away. |
+| 6 | Your trip, at a glance. | Gate, seat and hotel on your Home Screen and Lock Screen. |
+| 7 | **Backed** up & synced. | On your iPhone and on your wrist. |
+| 8 | “An app for recalling ideas and info instantly.” — Gamze & Fatih | Made with love by a **couple**, not a company. |
 
-Shots 1 and 5 cannot come from the simulator: third-party Core Spotlight content is dropped
-there, and synthetic taps cannot drive the share sheet. See the README for the detail.
+The first three show in search results without scrolling. Frame 8 has no app interface; if
+App Review objects under 2.3.3, drop it and ship seven.
 
-> Shot 3's caption no longer fits the app: the home now shows the Stack, Recently Saved and
-> Folders. Retake it, and caption it from the screen it shows, before relying on this set.
-
-Size: 1320×2868 (6.9", iPhone 17/18 Pro Max). One set covers every iPhone. Screenshots also
-fall back to the primary locale, so an English set is enough to ship.
+Other sets: [iPad/en-US](iPad/en-US/) (7, 2064×2752), [Duo/en-US](Duo/en-US/) (7, 2853×2007),
+[Watch/en-US](Watch/en-US/) (3, 416×496). The Mac set is in [Mac/copy.md](Mac/copy.md).
 
 ---
 
@@ -226,7 +248,7 @@ fall back to the primary locale, so an English set is enough to ship.
 ```
 No account or sign-in is needed.
 
-To test: open the app, add a keyword and a value, then search that keyword in Spotlight from the Home Screen. The memory appears with its value.
+To test: open the app, pull down to add a memory, type the details and, optionally, a keyword, then save. Search that keyword, or a word from the details, in Spotlight from the Home Screen. The memory appears with its value.
 
 In-app purchase: Mindrop Supporter (mfsaglam.Mindrop.plus) is a one-time, non-consumable purchase in Settings > Become a Supporter. It only unlocks extra themes and alternate app icons; every other feature is free without it. Restore Purchase is on the same screen.
 

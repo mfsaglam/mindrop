@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mindrop website — Capture</title>
+<!--
+  The website's picture for Capture (docs/assets/art/capture-new-memory.png): the iPhone
+  New Memory sheet from the first iPhone screenshot, with the film the section talks about,
+  and the Spotlight result it becomes (value · keyword, the Media category's icon), on a
+  transparent ground at 2×. Styles and symbols come from the iPhone screenshots' folder.
+-->
+<link rel="stylesheet" href="../../iPhone/source/symbols.css">
+<link rel="stylesheet" href="../../iPhone/source/components.css">
+<style>
+html, body { margin: 0; background: transparent !important; }
+body { zoom: 2; width: 600px; height: 720px; position: relative; overflow: hidden; }
+.sheet { box-shadow: 0 24px 48px rgba(0, 0, 0, 0.34), 0 3px 10px rgba(0, 0, 0, 0.18); }
+.spot { position: absolute; right: 18px; bottom: 34px; width: 360px; transform: rotate(2deg); }
+.spot .lift { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.30), 0 2px 8px rgba(0, 0, 0, 0.14); }
+</style>
+</head>
+<body>
+<div class="ui sheet" style="position: absolute; left: 24px; top: 26px; width: 400px; zoom: 0.94; transform: rotate(-2deg)">
+  <div class="navbar">
+    <span class="glass-btn"><span class="symbol s-xmark"></span></span>
+    <span class="title">New Memory</span>
+    <span class="glass-btn prominent"><span class="symbol s-check"></span></span>
+  </div>
+  <div class="section"><div class="row" style="align-items: flex-start; min-height: 74px"><span style="flex: 1">Arrival (2016)</span><span class="symbol s-plus" style="height: 18px; color: var(--secondary); margin-top: 2px"></span></div></div>
+  <div style="display: flex; justify-content: flex-end; padding: 8px 0 16px"><span class="pill"><span class="symbol s-paste"></span>Paste</span></div>
+  <div class="section"><div class="row"><span>film recommendation<span class="caret"></span></span></div></div>
+  <div class="footer">Optional. What you’ll type in Spotlight to find it; without one, words in the details find it.</div>
+  <div class="section">
+    <div class="row"><span class="symbol s-eye-slash" style="height: 15px; color: var(--light-cobalt)"></span>Sensitive<span class="spacer"></span><span class="toggle"></span></div>
+    <div class="row">Keep<span class="spacer"></span><span class="muted">Forever</span><span class="symbol s-chevrons" style="height: 13px; color: var(--secondary)"></span></div>
+  </div>
+  <div class="footer" style="color: rgba(235, 235, 245, 0.78)">Shows in Spotlight as “Arrival (2016) · film recommendation”, where anyone using this device may see it.</div>
+  <div class="section"><div class="row">Show in Stack<span class="spacer"></span><span class="toggle"></span></div></div>
+</div>
+<div class="ui spot">
+  <div class="spot-field glass-light lift" style="margin-right: 30px"><span class="symbol s-search" style="color: rgba(60,60,67,.6)"></span>film<span class="caret" style="background: var(--cobalt)"></span></div>
+  <div class="spot-card glass-light lift" style="margin-top: 12px">
+    <div class="spot-head">Mindrop</div>
+    <div class="spot-row">
+      <span class="spot-icon" style="background: #D74687"><span class="symbol s-film"></span><img src="../../../docs/assets/app-icon.png" alt=""></span>
+      <span class="spot-line">Arrival (2016) · <b style="font-weight: 600">film</b> recommendation</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

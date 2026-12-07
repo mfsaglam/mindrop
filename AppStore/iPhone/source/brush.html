@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mindrop — fırça darbesi denemeleri</title>
+<!-- Brush-stroke samples for the emphasised words. Laid out at 440 pt wide, drawn at 3×
+     like screens.html. Render: render-page brush.html out.png 1320 4320 "" -->
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../../../docs/assets/bricolage-grotesque.ttf") format("truetype"); font-weight: 200 800; }
+html, body { margin: 0; background: #ddd; }
+body { width: 1320px; }
+.page { zoom: 3; width: 440px; }
+.label { font: 600 13px -apple-system, sans-serif; color: #333; padding: 18px 24px 8px; background: #e9e7e1; letter-spacing: .02em; }
+.label small { font-weight: 400; color: #666; }
+.panel { padding: 26px 24px 30px; font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; text-align: center; letter-spacing: 0; }
+.light { background: #F7F4EC; color: #101522; }
+.dark { background: linear-gradient(160deg, #263554 0%, #101522 70%); color: #FCFAF5; }
+.h { font-size: 44px; line-height: 1.12; }
+.big { font-size: 64px; line-height: 1.05; }
+.mid { font-size: 52px; line-height: 1.1; }
+.panel > div + div { margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="label">A · Kuru fırça <small>— kalın gövde, sonunda açılan kıllar ve kuru izler</small></div>
+  <div class="panel light">
+    <div class="h"><span class="brush big" data-brush="dry">Note</span> it now<br>to find it later.</div>
+    <div class="h"><span class="brush big" data-brush="dry">Backed</span> up<br><span class="big">&amp; synced.</span></div>
+  </div>
+  <div class="panel dark">
+    <div class="h">Remember it<br><span class="brush" data-brush="dry">instantly</span><br>when it matters.</div>
+    <div class="h">or even from<br><span class="brush" data-brush="dry">Apple Watch</span></div>
+  </div>
+
+  <div class="label">B · Keçeli kalem <small>— düz eğik kesik uçlar, eşit kalınlık, ince dokulu</small></div>
+  <div class="panel light">
+    <div class="h"><span class="brush big" data-brush="marker">Note</span> it now<br>to find it later.</div>
+    <div class="h">Save the<br><span class="brush big" data-brush="marker">recipe.</span></div>
+  </div>
+  <div class="panel dark">
+    <div class="h">Remember it<br><span class="brush" data-brush="marker">instantly</span><br>when it matters.</div>
+    <div class="h">or even from<br><span class="brush" data-brush="marker">Apple Watch</span></div>
+  </div>
+
+  <div class="label">C · Yuvarlak fırça <small>— dolgun başlangıç, incelen gövde, dışarı taşan kıllar</small></div>
+  <div class="panel light">
+    <div class="h"><span class="brush big" data-brush="round">Backed</span> up<br><span class="big">&amp; synced.</span></div>
+    <div class="h">Save the<br><span class="brush big" data-brush="round">recipe.</span></div>
+  </div>
+  <div class="panel dark">
+    <div class="h">Remember it<br><span class="brush" data-brush="round">instantly</span><br>when it matters.</div>
+    <div class="h">or even from<br><span class="brush" data-brush="round">Apple Watch</span></div>
+  </div>
+</div>
+<script src="brush.js"></script>
+</body>
+</html>

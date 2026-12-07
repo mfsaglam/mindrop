@@ -21,3 +21,6 @@ Package.resolved
 /Design/*
 !/Design/lucide-brain.svg
 !/Design/LUCIDE-LICENSE.txt
+
+# Local preview sheets of the App Store and website art; regenerate them as needed.
+AppStore/*/review/

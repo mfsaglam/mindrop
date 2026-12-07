@@ -2,9 +2,9 @@
 
 ## Ürün vaadi
 
-**Mindrop, günlük hayatta karşına çıkan küçük bir bilgiyi aklındayken kaydetmek ve gerektiğinde geri bulmak için var.** Bu bilgi duyduğun bir isim, gördüğün bir kod, bir film adı veya o anda verdiğin bir karar olabilir. İhtiyaç beş dakika sonra da, bir yıl sonra da ortaya çıkabilir.
+**Mindrop, fikirleri ve bilgileri aklındayken yakalamak ve gerektiğinde geri bulmak için var. Bazı şeyler kaybedilmeyecek kadar değerli.** Bu bir yürüyüşte gelen fikir, duyduğun bir isim, gördüğün bir kod, bir arkadaşın verdiği tarif ya da o anda verdiğin bir karar olabilir. İhtiyaç beş dakika sonra da, bir yıl sonra da ortaya çıkabilir.
 
-- **Kaydet.** Kullanıcı, bilgi hâlâ aklındayken birkaç saniye içinde onu kendi seçeceği, sonradan hatırlayabileceği bir anahtar kelimeyle kaydedebilmeli.
+- **Kaydet.** Kullanıcı, bilgi hâlâ aklındayken birkaç saniye içinde kaydedebilmeli. Önce ayrıntıyı yazar; isterse sonradan hatırlayacağı bir anahtar kelime ekler. Anahtar kelimesi olmayan hızlı kayıt kendi kelimeleriyle bulunur; bir fikri anında yakalamak için uygundur.
 - **Geri bul.** Spotlight ana erişim yüzeyi. Kullanıcı gerektiğinde o kelimeyi arar ve gösterilebilen değeri doğrudan sonuçtan okur. Hassas kayıt Spotlight’ta kilitli anahtar kelime olarak bulunur. Değeri görmek için uygulamadaki mevcut kilit açma akışı kullanılır.
 - **Kullan.** Uygulamada kayıt oluşturmak, kategorilere göz atmak, detayları okumak ve kaydın türüne uygun eylemi yapmak kolay olmalı.
 
@@ -17,6 +17,20 @@ Bu senaryolar geliştiricinin kendi kullanımından geliyor. Bunları uygulama e
 - **Havaalanındaki kapı numarası.** Kalkış kapısını gördüğünde `gate` anahtar kelimesiyle `C24` gibi bir değer kaydet. Terminalde yürürken kapıyı hatırlamak istediğinde Spotlight’a `gate` yaz ve kaydettiğin numarayı gör. Bu örnek, birkaç dakika sonra işe yarayan kısa bir bilgiyi anlatır. Görselde anahtar kelimeyi ve kapı numarasını gerçek Spotlight sonucunda göster.
 - **YouTube’da duyulan film veya dizi önerisi.** Video oynarken duyduğun adı `film önerisi` ya da `dizi önerisi` gibi aklına gelecek bir kelimeyle kaydet. İzleyecek bir şey aradığında, videoyu hangi gün izlediğini hatırlaman gerekmeden kaydettiğin adı bul. Hızlı kayıt ekranı ile günler sonra çıkan Spotlight sonucunu aynı film veya dizi adıyla bağla.
 - **Eşyaların periyodik bakım talimatları.** Kahve makinesi ya da robot süpürge gibi bir eşyanın bakım adımlarını, kılavuz elinin altındayken `kahve makinesi bakımı` gibi bir anahtar kelimeyle kaydet. Haftalar veya aylar sonra bakım yaparken kelimeyi ara ve kaydı açıp adımları oku. Bu örnekte detay ekranı, birden fazla satırı olan bir bilginin nasıl okunup kullanıldığını gösterir.
+
+Pazarlama yenilemesinde (6–7 Aralık 2026, sahibin onayıyla) bu örneklere fikirler ve kaybedilmek istenmeyen bilgiler eklendi. Bütün App Store serilerinde ve web’de aynı veri kullanılır:
+
+| Tür | Anahtar kelime → değer |
+| --- | --- |
+| Fikir, anahtar kelimesiz | *Story: the lighthouse keeper’s last log entry* (Spotlight’ta “lighthouse” bulur) |
+| Fikir | `gift idea` → Linen scarf from the Lisbon market · `talk idea` → Why small notes beat big systems · `name ideas` → Tidewell, Lumen Lane, Northbook |
+| Biri verdi | `tiramisu` → Giulia’s way: 3 eggs, 250 g mascarpone, 3 tbsp sugar. Dip the ladyfingers in cold espresso, just a second each. Dust with cocoa and chill overnight. |
+| Biri önerdi | `film recommendation` → Arrival (2016) (düz metin kayıt; film araması anılmaz) |
+| Karar | `meeting decision` → Launch moved to May 12 |
+| Talimat | `water shutoff` → Under the kitchen sink, turn right · `descale sage` → bakım adımları |
+| Seyahat (Paris trip klasörü) | `gate` → C24 · `seat` → 18A · `hotel` → Le Petit Jardin · `hotel address` → 9 rue des Gobelins, 75013 Paris · `room` → 412 · `check-in` → From 3 pm |
+
+Türkçe metinlerde aynı örnekler doğal karşılıklarıyla kullanılır (`hediye fikri`, `ana vana`, `film önerisi`, `toplantı kararı`). Parola ya da kapı kodu gibi örnekler pazarlamada öne çıkarılmaz: Mindrop bir parola yöneticisi ya da kasa değildir.
 
 ## Ortak marka dili
 
@@ -31,6 +45,7 @@ Yüzeyleri aynı marka işareti, palet, anlaşılır örnekler ve sakin bir gör
 | Açık kobalt `#B9CAFF` | Gece laciverti zemin üzerindeki koyu mod QI işareti. |
 | Mavi-gri `#25324A` | Koyu modda sheet ve form satırlarının zemini. How Mindrop Works ekranındaki Spotlight önizleme paneli de bu tonu kullanır. |
 | Sıcak kırık beyaz `#F7F4EC` | Kâğıt hissi veren ikincil web zemini. |
+| Fırça kırmızısı `#E5412D` | Pazarlama başlıklarında vurgulanan tek kelimenin arkasındaki fırça darbesi. Üstündeki yazı fildişi `#FCFAF5`. Yalnızca App Store görsellerinde ve web’de; uygulamada kullanılmaz. |
 
 Uygulama ikonunda **büyüteç ve imleç** birlikte QI işaretini oluşturur. Varsayılan görünümde kobalt mavisi `#3456D1` zemin üzerinde fildişi `#FCFAF5`, koyu görünümde gece laciverti `#101522` zemin üzerinde açık kobalt `#B9CAFF` kullan. Büyüteç kalın bir halka ve halkaya bağlı kısa, yuvarlak sapla Q gibi okunur. İmleç benzer kalınlıkta tek bir dikey çizgidir. İki şekli kapsülsüz, birlikte ortalanmış ve ikon genişliğinin yaklaşık %65’ini kaplayacak biçimde yerleştir. Ana ekran boyutunda ikisinin de okunabilirliğini kontrol et. Mevcut sürümü temsil eden görsellerde o sürümün gerçek ikonunu kullan.
 
@@ -213,7 +228,7 @@ Panel uygulandı. Yukarıdaki Mac pencere kuralları (kenar çubuğu, Mac’te s
 
 ## Cihazlar arasında erişim
 
-iCloud senkronizasyonu açık ve kullanılabilir olduğunda, aynı iCloud hesabındaki desteklenen iPhone, iPad ve Mac’ler arasında güncel kayıtlara erişilebilir. Bir cihazda kaydedip diğerinde bulmayı gösterirken tamamlanmış senkronizasyon durumunu ve o cihazdaki gerçek sonuç görünümünü kullan. iCloud yedeklemesini geri yüklenebilen tarihli bir kopya olarak anlat.
+iCloud senkronizasyonu açık ve kullanılabilir olduğunda, aynı iCloud hesabındaki desteklenen iPhone, iPad ve Mac’ler arasında güncel kayıtlara erişilebilir. Bir cihazda kaydedip diğerinde bulmayı gösterirken tamamlanmış senkronizasyon durumunu ve o cihazdaki gerçek sonuç görünümünü kullan. Yedekleri iCloud Drive’a kendiliğinden giden şifreli yedekler olarak anlat; 30 gün Son Silinenler yanlışlıkla silineni geri getirir.
 
 ## Web sitesi
 
@@ -224,6 +239,27 @@ Uygulamadaki ince ayrıntılara web’de görünür yer ver. Her ayrıntıyı bi
 Yukarıdaki üç gerçek kullanım örneğini web’de ayrıntılandır. Okuyucu bilginin nerede karşısına çıktığını, hangi kelimeyle kaydettiğini, ne zaman tekrar ihtiyaç duyduğunu ve o anda ne gördüğünü anlayabilmeli. Ekran görüntüleriyle pazarlama metninde aynı örnek kelimeyi ve değeri kullan.
 
 İndeks kartı hissini açılışın altındaki statik bölümlerde kullan. Onaylanan taslakta açık zemindeki üç adımı başlık, açıklama ve aralık ayırır. Altındaki lacivert bölümde küçük bir örnek kart, ince bir kobalt çizgi veya ufak bir ayraçla kâğıdı çağrıştırır. Bu taslağı yeni uygulama ekranlarıyla birlikte yeniden değerlendir.
+
+### Sitenin kurgusu (Aralık 2026)
+
+[docs/index.html](docs/index.html) ana cümleyi anlatır. Bölümler koyu ve kâğıt zeminle sırayla gelir:
+
+| Bölüm | Başlık (fırçalı kelime kalın) | Görsel |
+| --- | --- | --- |
+| Açılış (koyu) | **Capture** it now. / Find it when you need it. Altında “Free to use. No subscription.” | Spotlight animasyonu: `gate` → C24, `gift idea`, `film recommendation`, `water shutoff` ([demo.js](docs/assets/demo.js)) |
+| Capture (kâğıt) | Save it while it’s on your mind. | Yeni Kayıt formu ve Spotlight “film” sonucu, vektör bileşen |
+| Ideas (koyu) | **Ideas** don’t wait for a keyword. | Fikirler kartları (iPad 3. karedeki kartlar), vektör bileşen |
+| Find & use (kâğıt) | Find it. Put it to use. | Bakım adımları ve misafir Wi‑Fi QR çekimleri |
+| Stack (koyu) | Today’s details, at a **glance.** | Aşağıdaki üç cihaz çekimi |
+| Folders (kâğıt) | Keep related details **together.** (“together.” her genişlikte kendi satırında) | iPad Paris trip penceresi, vektör bileşen |
+| Sync (koyu) | Save it here. Find it there. | iPad çekimi ve Mac menü çubuğu paneli |
+| Kapanış (kâğıt) | Some things are too **valuable** to lose. Rozet, “Free to use. No subscription.” ve gizlilik metni | — |
+| Biz (koyu) | “An app for recalling ideas and info instantly.” — Gamze & Fatih. “Made with love by a **couple**, not a company.” | Çember fotoğraf ve arkasında iki blob, uygulamadaki Destekçi ekranı gibi |
+
+- **Vektör bileşenler.** Yeni görseller cihaz çerçevesiz, şeffaf PNG’dir: uygulamanın parçaları SwiftUI kodundan ölçülerek HTML ile çizilir, App Store görsellerindeki dille aynı. Kaynaklar [AppStore/Web/source](AppStore/Web/source/), üretim `sh AppStore/Web/render.sh`, çıktı `docs/assets/art/`. Eski çerçeveli çekimler (Stack, Find & use, iPad) güncel ekranla eşleştikleri sürece kalır.
+- **Fırça.** Her bölümde en fazla bir kelime. [docs/assets/brush.js](docs/assets/brush.js), App Store görsellerindeki yuvarlak fırçanın (C) kopyasıdır; `<span class="brush">` her yüklemede aynı şekli çizer. Satır başındaki kelime `brush lead` sınıfıyla satırın sol kenarını korur.
+- **Biz bölümü.** Fotoğraf sahiplerin kendi fotoğrafıdır ([gamze-fatih.jpg](docs/assets/gamze-fatih.jpg), uygulamadaki `SupporterPhoto` ile aynı, 396 px’ten büyütülmez). İsimler her yerde “Gamze & Fatih” sırasıyla yazılır.
+- **Ücretsiz.** “Free to use. No subscription.” açılışta ve kapanışta. Mindrop Destekçisi web’de öne çıkarılmaz.
 
 ### Stack bölümündeki cihaz görselleri
 
@@ -237,12 +273,12 @@ Cihazları kenarlarından hafifçe üst üste bindir. Apple Watch’u ortadaki i
 
 ### Web’de iCloud senkronizasyonu
 
-Ana sayfanın altbilgiden önceki son bölümünde **Save it here. Find it there.** başlığıyla iCloud senkronizasyonunu anlat. iPhone’da `Lisbon trip` klasörüne kaydedilen `hotel address` kaydını iPad ve Mac’te `12 Rua Exemplo, Lisbon` değeriyle göster.
+Kapanıştan önceki **Save it here. Find it there.** bölümü iCloud senkronizasyonunu ve yedekleri anlatır. iPhone’da `Paris trip` klasörüne kaydedilen `hotel address` kaydı iPad’de ve Mac’te `9 rue des Gobelins, 75013 Paris` değeriyle görünür. Metindeki adres ve görseldeki adres aynıdır.
 
-- **iPad.** `Lisbon trip` klasörü açık ve adres kartı görünür. iPad’i dikey, düz karşıdan çekilmiş bir kadrajla Mac’in sol önüne yerleştir.
-- **macOS.** Mindrop kenar çubuğunda `Lisbon trip` seçili, adresin detay ekranı açık. Mac’i yatay, düz karşıdan çekilmiş bir kadrajla arkaya yerleştir. İki cihazın çerçevesi kenarlarından hafifçe örtüşür.
+- **iPad.** `Paris trip` klasörü açık, adres kartı görünür ([çekim](docs/assets/devices/ipad-paris-trip-folder-02.webp)).
+- **Mac.** Mac’te Mindrop yalnızca menü çubuğunda yaşar; pencere çekimi kullanılmaz. Yanında menü çubuğu paneli vektör bileşen olarak durur: boş kayıt kartı, açılmış `hotel address` kaydı ve Kopyala, üç kayıtlı Yığın, yeşil noktalı iCloud Sync satırı ([kaynak](AppStore/Web/source/mac-panel.html)).
 
-Gerçek çekimleri aynı iCloud hesabındaki desteklenen cihazlar senkronizasyonu tamamladıktan sonra al. Kısa metin, isteğe bağlı iCloud Sync açıkken kayıtların, klasörlerin ve Stack’in cihazlar arasında güncel kaldığını söyler. Adres iki görselde de mobil genişlikte okunabilmeli.
+Metin, iCloud Sync açıkken kayıtların, klasörlerin ve Yığın’ın güncel kaldığını ve uçtan uca şifrelendiğini; ikinci paragraf şifreli yedeklerin iCloud Drive’a kendiliğinden gittiğini ve Son Silinenler’in 30 gün sakladığını söyler. Adres mobil genişlikte de okunur.
 
 ### Günlük hayattan sahneler
 
@@ -296,90 +332,143 @@ Mindrop için bu ayrımı aşağıdaki rollerle uygula. İkincil web fontu için
 
 | Web metni | Font ve kullanım |
 | --- | --- |
-| Ana manşet, bölümün ana vaadi ve anlatıyı taşıyan adım başlıkları | **Bricolage Grotesque 700**. “Find it faster.” ve “Give it a keyword.” gibi cümleler marka sesini taşır. |
+| Ana manşet, bölümün ana vaadi ve anlatıyı taşıyan adım başlıkları | **Bricolage Grotesque 700**. “Capture it now.” ve “Save it while it’s on your mind.” gibi cümleler marka sesini taşır. |
 | Kısa marka açıklaması | **Bricolage Grotesque 400**. Açılıştaki veya bölüm başlığındaki kısa destek metninde kullan. |
 | Ayrıntılı kullanım hikâyesi ve açıklamalar | **Sistem fontu 400**. Havaalanı, YouTube önerisi ve bakım gibi örneklerin birkaç cümlelik anlatımlarında 16–18 px rahat bir başlangıç ölçüsüdür. |
 | Bölüm etiketi, menü ve eylem metni | **Sistem fontu 500–600**. Menü, metin düğmeleri ve yönlendirme bağlantıları için 14–16 px aralığından başla. |
 | Altbilgi, yardımcı ve yasal metin | **Sistem fontu 400**. Metni okunaklı tut ve ikincil önemini ağırlık ve aralıkla göster. |
 
-Bir bölümde kısa ve güçlü bir ana başlık, onu açan bir açıklama ve varsa bu faydayı gösteren gerçek ekran yeterli. Küçük bir bölüm etiketi ancak bağlam ekliyorsa kullan. Başlık etiketlerini sayfanın anlam sırasına göre seç ve fontu metnin görsel rolüne göre uygula. Masaüstü ve mobilde satır kırılımlarını kendi metinlerimizle kontrol et.
+Harf aralığı her yerde fontun kendi aralığıdır (`letter-spacing: 0`); başlıkları sıkıştırma (sahibin kararı, 7 Aralık 2026). Bir bölümde kısa ve güçlü bir ana başlık, onu açan bir açıklama ve varsa bu faydayı gösteren gerçek ekran yeterli. Küçük bir bölüm etiketi ancak bağlam ekliyorsa kullan. Başlık etiketlerini sayfanın anlam sırasına göre seç ve fontu metnin görsel rolüne göre uygula. Masaüstü ve mobilde satır kırılımlarını kendi metinlerimizle kontrol et.
 
 ## App Store görselleri
 
-Yeni uygulamadan gerçek ekran görüntüleri al. İlk görsel için kullanıcının kendi bilgisini Spotlight’ta bulduğu an mevcut serinin temelidir. Devamında hızlı kayıt, kategorili kütüphane ve QR kodu veya tarayıcıda açma gibi türüne özel eylemlerle hikâyeyi tamamla. Cihazlar arası erişim önemliyse aynı kaydı iki cihazda gerçek ekranlarla göster. Her görselin pazarlama başlığını ekranın dışında Bricolage Grotesque ile diz.
+Görseller ana cümlenin hikâyesini anlatır: bir fikir not edilir ve aylar sonra Spotlight’tan geri gelir; biri bir tarif verir, saklanır ve yeniden yapılır; bir seyahatin küçük bilgileri telefonda ve bilekte el altındadır; hepsi eşzamanlanır ve yedeklenir; uygulamayı iki kişi yaptı. Hediye fikri, Paris seyahati ve tiramisu bütün serilerde aynı veridir (yukarıdaki örnekler). Her görselin pazarlama başlığını bileşenin dışında Bricolage Grotesque ile diz.
 
 App Store görsellerinin üstüne uygulama adı veya logo içeren ayrı bir marka satırı ekleme. Görseli, faydayı anlatan başlıkla aç.
 
-**Ana cümle.** Mağaza anlatısı tek bir cümlenin etrafında kurulur: *fikirleri ve bilgileri yakala, gerektiğinde bul* (İngilizcesi “capture ideas and info, then find them when you need them”). İlk kare bu iki yarıyı birlikte söyler; sonraki kareler önce yakalamayı, sonra bulmayı, ardından ikisini kolaylaştıran ayrıntıları anlatır. Promosyon metni ve açıklama da aynı cümleyle açılır.
+**Ana cümle.** Mağaza, web ve görsellerin anlatısı tek bir cümlenin etrafında kurulur (onaylandı, 6 Aralık 2026):
 
-**Cihaz çerçevesi ve kırpılmış ekran yok.** Arkada telefon, Mac veya pencere görüntüsü kullanma; bir uygulama ekranından bir bölümü kırpıp büyütme. Öne çıkarılacak bir parça varsa onu uygulamadan bağımsız, tek başına duran bir bileşen olarak çiz: kendi yüzeyiyle (örneğin Mac panelinin `#101522` zemini, 14 pt köşesi ve ince açık kenarı), gerçek renkleri, ölçüleri ve yazı tipiyle. Bileşenleri uygulamadaki SwiftUI kodundan nokta nokta aktar, büyütmeyi bitmap ölçekleyerek değil vektör olarak yap ve kod değiştiğinde görselleri de güncelle. Aynı karede iki bileşen hikâyedeki sırayı gösterecek biçimde hafifçe kaydırılarak alt alta durabilir. Bu kural yeni serilerin hepsi için geçerlidir; aşağıdaki iPhone, iPad, Duo ve Watch serilerindeki “büyüt” ve cihaz çerçevesi tarifleri o setler yenilenirken bu kurala göre yeniden yazılmalı.
+> **Capture ideas and info, then find them when you need them. Some things are too valuable to lose.**
+> **Fikirleri ve bilgileri yakala, gerektiğinde bul. Bazı şeyler kaybedilmeyecek kadar değerli.**
+
+İlk yarı ne yaptığını (yakala, bul), ikinci yarı nedenini söyler. Her yüzey önce bu ikisini söyler. İlk kare iki yarıyı birlikte söyler; sonraki kareler önce yakalamayı, sonra bulmayı, ardından ikisini kolaylaştıran ayrıntıları ve kaybetmemeyi anlatır. Promosyon metni ve açıklama da aynı cümleyle açılır. “Kaybetmemek” yalnızca gerçek özelliklerle karşılanır: her yerden hızlı kayıt, Spotlight’ta bulma, Yığın ve widget’lar; uçtan uca şifreli iCloud eşzamanlama, şifreli iCloud Drive yedekleri ve 30 gün Son Silinenler. “Güvende”, “asla kaybolmaz”, “kasa” gibi vaatler yok; Mindrop parola yöneticisi değildir ve gerektiğinde bu sınır açıkça söylenir.
+
+**Ad.** App Store adı ve alt başlığı (onaylandı, 6 Aralık 2026; yeni sürümle birlikte yayına girer):
+
+| Liste | Ad | Alt başlık |
+| --- | --- | --- |
+| İngilizce (ana) | Mindrop: Quick Notes & Ideas | Found in Spotlight when needed |
+| Türkçe | Mindrop: Hızlı Not ve Fikir | Gerektiğinde Spotlight’ta bul |
+
+Ana ekrandaki ad (`CFBundleDisplayName`) Mindrop kalır. Uygulama kimliği `id6830335852` değişmez; ad yayına girince App Store adresindeki ad kısmı değişir, `docs/index.html`’deki rozet bağlantıları ve `AppStore/website.md` güncellenir.
+
+**Cihaz çerçevesi ve kırpılmış ekran yok.** Arkada telefon, Mac veya pencere görüntüsü kullanma; bir uygulama ekranından bir bölümü kırpıp büyütme. Öne çıkarılacak bir parça varsa onu uygulamadan bağımsız, tek başına duran bir bileşen olarak çiz: kendi yüzeyiyle (örneğin Mac panelinin `#101522` zemini, 14 pt köşesi ve ince açık kenarı), gerçek renkleri, ölçüleri ve yazı tipiyle. Bileşenleri uygulamadaki SwiftUI kodundan nokta nokta aktar, büyütmeyi bitmap ölçekleyerek değil vektör olarak yap ve kod değiştiğinde görselleri de güncelle. Aynı karede iki bileşen hikâyedeki sırayı gösterecek biçimde hafifçe kaydırılarak alt alta durabilir. Bu kural bütün seriler için geçerlidir; istisnalar aşağıda.
 
 Her kare için önce kullanıcının göreceği faydayı ve onu gösteren gerçek ekranı seç. Başlığı, satır kırılımını, yerleşimi ve vurgulanacak kelimeyi veya kısa ifadeyi birlikte kararlaştır. Vurgu biçimini ve rengini Mindrop paletine göre belirle. Başlığı ve odak bölgesini yaklaşık 160 px genişlikte de kontrol et. [Parth Jadhav’ın başlık rehberi](https://github.com/ParthJadhav/app-store-screenshots/blob/main/skills/app-store-screenshots/copy-ideas.md) · [Görsel tasarım ilkeleri](https://github.com/ParthJadhav/app-store-screenshots/blob/main/skills/app-store-screenshots/SKILL.md#visual-design-principles)
 
-Onaylanan kompozisyonu `$app-store-screenshots` becerisiyle yerelde HTML/CSS olarak hazırla ve hedef cihaz ölçüsünde PNG’ye aktar.
+**Görsel dil (7 Aralık 2026, sahibin kararları).** Bütün seriler için:
+
+- **Başlık.** Bricolage Grotesque 700, harf aralığı 0, satır satır orta büyüklükte; her şey ortalı, hiçbir yazı sola yaslı ya da eğik değil. Bazı karelerde yazı altta, bileşen üstte; ardışık kareler aynı kalıbı tekrar etmez.
+- **Fırça.** Vurgulanan tek kelimenin arkasında kırmızı `#E5412D` yuvarlak fırça darbesi (C), üstünde fildişi yazı. Çizen betik [AppStore/iPhone/source/brush.js](AppStore/iPhone/source/brush.js): her kelimeye sabit bir tohumla aynı şekli verir; üç fırça örneği [brush.html](AppStore/iPhone/source/brush.html) sayfasında. Kobalt çember ve kobalt vurgu kullanılmaz.
+- **Bileşenler.** Uygulamanın parçaları (form, kart, Spotlight satırı, widget) tek başına, büyük ve yaklaşık ±2–3° açılı durur. Açık karelerde bile koyu görünümdedir. Açı yalnızca bileşene verilir, yazıya ve Apple’ın cihaz çerçevesine verilmez.
+- **Zemin.** Açık kare kırık beyaz `#F7F4EC`, gece laciverti yazı; koyu kare `#263554` → `#101522`, fildişi yazı. Sırayla gelir; sessiz sayfa koyudur.
+- **Sessiz sayfa.** Her serinin son karesi: Gamze ile Fatih’in sözü “An app for recalling ideas and info **instantly.**”, çember fotoğraf (`SupporterPhoto`, 396 px’ten büyütülmez) ve arkasında uygulamadaki Destekçi ekranı gibi iki blob, “— Gamze & Fatih” ve “Made with love by a **couple**, not a company.”. Arayüz içermez; App Review 2.3.3 nedeniyle reddedilirse kare çıkarılır.
+- **Üretim.** Her seri `AppStore/<Seri>/source/screens.html` içinde HTML/CSS ile çizilir; `sh AppStore/<Seri>/render.sh` Mac serisinin [RenderPage.swift](AppStore/Mac/source/RenderPage.swift) aracıyla alfa kanalı olmayan PNG’leri `en-US/` klasörüne yazar. Ortak stiller [components.css](AppStore/iPhone/source/components.css) ve [symbols.css](AppStore/iPhone/source/symbols.css); Mac panelinin stilleri [panel.css](AppStore/Mac/source/panel.css). Önizleme görselleri her serinin `review/` klasöründe yerelde kalır, depoya girmez.
+
+**Cihaz çerçevesi istisnaları.** Apple Watch’un gerçek kadranı ve Watch serisi vektör değil, simülatörden alınmış gerçek görüntüdür:
+
+- iPhone 7. karede saat, Apple’ın kendi çerçevesiyle durur: Apple Design Resources, Apple Watch Series 11 46 mm, Space Gray alüminyum, Anchor Blue Sport Band. Apple’ın koşulları gereği çerçeve olduğu gibi kullanılır: dik, kırpılmadan, gölgesiz, üstüne hiçbir şey binmeden. Lisanslı olduğu için depoya girmez ve dağıtılmaz ([.gitignore](AppStore/iPhone/source/apple-bezels/.gitignore)); render öncesi developer.apple.com/design/resources adresinden indirilip `AppStore/iPhone/source/apple-bezels/` klasörüne konur. Altındaki yatay bilek bizim çizimimizdir, bir Apple ürünü değildir. Kadrandaki görüntü simülatörden alınır ([watch-face.png](AppStore/iPhone/source/watch-face.png)); yerleşim [canvas.html](AppStore/iPhone/source/canvas.html) tuvalinde sahibin ayarladığı değerlerdir.
+- Watch serisi çerçevesiz gerçek ekran görüntüleridir; ekranın kendi yuvarlak köşeleriyle durur.
 
 ### İngilizce iPhone serisi
 
-Sekiz karelik taslak, Spotlight’ta bir bilgiyi geri bulma anıyla açılır. Ardından nelerin kaydedilebildiğini, kaydın nasıl eklendiğini, klasörde nasıl düzenlendiğini ve Wi‑Fi örneğinde nasıl kullanıldığını gösterir. Son üç kare, sık gereken bilgileri Yığın’da seçmeyi, widget’ta bir bakışta görmeyi ve iCloud ile başka bir cihazdan açmayı anlatır. `gate → C24` ilk dört kareyi Yığın ve widget karelerine bağlayan örnektir.
+Sekiz kare, 6,9 inç, `1320 × 2868 px`. Kaynak [AppStore/iPhone/source/screens.html](AppStore/iPhone/source/screens.html).
 
-1. **Find it in Spotlight.** Alt metin “Search the keyword. See what you saved.” Başlığı sol üstte iki satırda diz ve ikinci satırdaki **Spotlight** sözcüğünü kırık beyaz zeminde kobalt `#3456D1` metinle ve ince bir çemberle vurgula. Gerçek Spotlight sonucundaki `gate → C24` satırını büyüt. [Spotlight çekimi](docs/assets/devices/iphone-spotlight-gate-result.webp)
-2. **Save the little things.** Alt metin “Give each one a keyword.” Başlığı aynı hizada iki satırda diz ve ikinci satırdaki **little things** ifadesini gece laciverti zeminde açık kobalt `#B9CAFF` metinle vurgula. `gate`, `parking` ve `printer ink` hücrelerini ana ekrandaki Yığın önizlemesinden alıp alt alta diz. [Mindrop ana ekran çekimi](docs/assets/screens/library.jpg)
-3. **Two fields. You’re done.** İlk satırdaki **Two fields** ifadesini kırık beyaz zeminde kobalt `#3456D1` ile vurgula. Yeni Kayıt ekranını `gate` ve `C24` girilmiş halde yeniden çek. İki alanı birlikte öne çıkar ve Kaydet işaretini görünür bırak. [Yeni Kayıt yerleşim referansı](docs/assets/devices/iphone-new-memory-arrival.webp)
-4. **One trip. One folder.** İkinci satırdaki **One folder** ifadesini gece laciverti zeminde açık kobalt `#B9CAFF` ile vurgula. Paris trip klasörünü açık göster. `gate → C24`, otel adresi ve müze bağlantısı farklı türde ayrıntıların bir arada olduğunu kanıtlar. Yeni çekimde `parking` değeri ikinci karedeki `B2 · Blue zone` ile eşleşsin. [Paris trip çekim referansı](docs/assets/devices/iphone-paris-trip-folder.webp)
-5. **Share Wi‑Fi with a scan.** İkinci satırdaki **with a scan** ifadesini kırık beyaz zeminde kobalt `#3456D1` ile vurgula. Kilidi açılmış örnek misafir Wi‑Fi kaydının detay ekranını kullan. Ağa katılma QR kodunu boş kenarlarıyla birlikte büyüt. [Misafir Wi‑Fi çekimi](docs/assets/devices/iphone-guest-wifi-qr.webp)
-6. **Keep it in your Stack.** Alt metin “Pick the details you reach for most.” İkinci satırdaki **Stack** sözcüğünü gece laciverti zeminde açık kobalt `#B9CAFF` ile vurgula. Yığın ekranını açık çek. `gate → C24` ve kullanıcı tarafından seçilmiş diğer kayıtları göster. Ana ekrandaki önizleme, kayıtların görünümü için referans. [Yığın önizlemesi](docs/assets/devices/iphone-library-stack-preview.webp)
-7. **See it at a glance.** Alt metin “On your Home Screen or Lock Screen.” İkinci satırdaki **at a glance** ifadesini kırık beyaz zeminde kobalt `#3456D1` ile vurgula. Orta boy Ana Ekran widget’ını öne al ve Kilit Ekranı widget’ını yanında göster. Yığın karesindeki aynı demo kayıtlarını ve sıralamayı kullan. [Ana Ekran widget’ı](docs/assets/devices/iphone-home-screen-stack-widget.webp) · [Kilit Ekranı widget’ı](docs/assets/devices/iphone-lock-screen-stack-widget.webp)
-8. **In sync with iCloud.** İkinci satırdaki **iCloud** sözcüğünü gece laciverti zeminde açık kobalt `#B9CAFF` ile vurgula. `Lisbon trip` içindeki `hotel address → 12 Rua Exemplo, Lisbon` kaydını iPhone ve Mac’te birlikte göster. iCloud Sync açıkken ve iki cihazda senkronizasyon tamamlandıktan sonra iPhone çekimini al. Her iki ekrandaki adres okunabilmeli. [Mac çekim referansı](docs/assets/devices/mac-paris-trip-address.webp)
+| # | Zemin | Başlık (fırça kalın) | Alt metin | Bileşen |
+| --- | --- | --- | --- | --- |
+| 1 | Açık | **Note** / it now to / Find it later. | Ideas are too valuable to lose. | Yeni Kayıt formu: Ayrıntılar üstte (`Linen scarf from the Lisbon market`), Anahtar kelime (isteğe bağlı) altta (`gift idea`) |
+| 2 | Koyu, yazı altta | Remember it / **instantly** / when it matters. | Months later, the birthday comes around. Type “gift” in Spotlight. | Spotlight alanı “gift” ve Fikirler ampullü sonuç satırı |
+| 3 | Açık | Note your ideas. / before they’re gone. | No keyword needed. Its own words find it. | Fikirler kartları ve “lighthouse” aramasıyla gelen Spotlight satırı |
+| 4 | Koyu, yazı altta | Save it / from / anywhere. | Share sheet, Siri, Control Center, Action button / or even from **Apple Watch** | Paylaş sayfasındaki kayıt formu (`film recommendation` → Arrival (2016)) ve Denetim Merkezi Yeni Kayıt kontrolü |
+| 5 | Açık | Save the / **recipe** / to make it again. | Recipes, steps and advice, a search away. | Detay: çok satırlı `tiramisu` değeri, Kopyala · Paylaş |
+| 6 | Koyu, yazı altta | Your trip, / at a / glance. | Gate, seat and hotel on your Home Screen and Lock Screen. | Orta boy Ana Ekran Yığın widget’ı ve Kilit Ekranı widget’ı, Paris trip verisi |
+| 7 | Açık | **Backed** up / & synced. | On your iPhone and on your wrist. Dipnot: end-to-end encrypted iCloud Sync, encrypted backups in iCloud Drive; *Requires Apple Watch with watchOS 9 or later. | Koyu küçük Yığın widget’ı (`gate` / `C24`) ve bilekteki Apple Watch (yukarıdaki istisna) |
+| 8 | Koyu | Sessiz sayfa | — | — |
 
-Sekiz karelik inceleme seti mevcut çekimlerle üretildi. Üçüncü kare `film recommendation → Arrival (2016)` örneğini kullanır. Dördüncü kare park yerinin daha ayrıntılı değerini gösterir. Altıncı karede Yığın’ın ana ekran önizlemesi öne çıkar. Sekizinci karede aynı Paris otel adresini gösteren iPhone ve iPad çekimleri kullanıldı. [iPad çekimi](docs/assets/devices/ipad-paris-trip-folder-02.webp)
+Saatteki widget’a Yığın’ı iCloud değil iPhone gönderir; bu yüzden 7. karenin alt metni saati iCloud’a bağlamaz.
 
 ### İngilizce iPad serisi
 
-Altı kareyi mevcut iPad çekimleriyle 13 inç dikey, `2064 × 2752 px` hazırla. Kayıt bulma anıyla aç, ardından hızlı kayıt ve kaydedilen bilgiyi kullanma örneklerini göster. Stack ve widget’ları tek karede birleştir. Aynı kaydın iki cihazda görünmesiyle bitir. Başlıklarda açık zeminde kobalt `#3456D1`, koyu zeminde açık kobalt `#B9CAFF` kullan. [Apple ekran görüntüsü ölçüleri](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+Yedi kare, 13 inç dikey, `2064 × 2752 px`. Kaynak [AppStore/iPad/source/screens.html](AppStore/iPad/source/screens.html). Başlıklar iPhone’la aynı dilde.
 
-1. **Find what you saved.** Alt metin “Open a folder and spot the detail you need.” **you saved** ifadesini ince çemberle vurgula. Paris trip klasörü ve kenar çubuğu aynı yatay iPad çekiminde görünsün. `gate → C24` kartını büyüt. [Paris trip iPad çekimi](docs/assets/devices/ipad-paris-trip-folder-02.webp)
-2. **Two fields. You’re done.** **Two fields** ifadesini vurgula. Yeni Kayıt penceresinde `film recommendation → Arrival (2016)` alanlarını ve kaydetme işaretini birlikte öne çıkar.
-3. **Keep the steps handy.** **steps handy** ifadesini vurgula. Kahve makinesi bakım kaydını, adımların tamamı ve Kopyala eylemi görünür halde göster.
-4. **Share Wi‑Fi with a scan.** **with a scan** ifadesini vurgula. Misafir Wi‑Fi kaydından ağa katılma QR kodunu boş kenarlarıyla büyüt.
-5. **Your Stack, at a glance.** Alt metin “On your Home Screen or Lock Screen.” **at a glance** ifadesini vurgula. iPad Ana Ekran widget’ını öne al ve aynı `gate → C24` ile `seat → 18A · Window` kayıtlarını gösteren Kilit Ekranı widget’ına yer ver.
-6. **In sync with iCloud.** **iCloud** sözcüğünü vurgula. Paris trip klasörünün iPad ve iPhone çekimlerini eşleştir ve aynı otel adresini iki cihazda öne çıkar. [Paris trip iPad çekimi](docs/assets/devices/ipad-paris-trip-folder-02.webp) · [Paris trip iPhone çekimi](docs/assets/devices/iphone-paris-trip-folder.webp)
+| # | Zemin | Başlık (fırça kalın) | Bileşen |
+| --- | --- | --- | --- |
+| 1 | Açık | **Note** / it now to / Find it later. | iPad Yeni Kayıt formu, `gift idea` |
+| 2 | Koyu, yazı altta | Remember it / **instantly** / when it matters. | Spotlight alanı ve sonuç satırı |
+| 3 | Açık | **Ideas,** / in one place. | General klasörü, Ideas çipi seçili, dört fikir kartı |
+| 4 | Koyu, yazı altta | One trip. / **One folder.** | Kenar çubuğu (Paris trip seçili) ve kart ızgarası |
+| 5 | Açık | Save the / **recipe** / to make it again. | 680 pt detay sütunu, `tiramisu`, Kopyala |
+| 6 | Koyu | **Backed** up / & synced. | Ayarlar: iCloud ile eşzamanla ve iCloud Drive Yedekleri (Back Up Now, Restore from File); iPad’de saat yok |
+| 7 | Koyu | Sessiz sayfa | — |
 
 ### İngilizce iPhone Duo serisi
 
-Mindrop V2’deki sekiz yatay iç ekran çekimini Night Sky cihaz çerçevesine yerleştir. İngilizce mağaza serisini `2853 × 2007 px` hazırla. Geniş iç ekranın klasör kenar çubuğunu ve dikey araç çubuğunu, akışın parçası oldukları karelerde görünür tut. [Apple ekran görüntüsü ölçüleri](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+Yedi kare, yatay iç ekran, `2853 × 2007 px`. Kaynak [AppStore/Duo/source/screens.html](AppStore/Duo/source/screens.html). Katlanma çizgisi ortadadır (x 475,5 pt); yazı bir sayfada ortalanır, bileşen öbür sayfada durur ve kareden kareye yer değiştirir. Okunan hiçbir şey katlanma çizgisine gelmez.
 
-1. **Find it in Spotlight.** “Search the keyword. See what you saved.” alt metniyle aç ve `gate → C24` sonucunu büyüt.
-2. **Two fields. You’re done.** Yeni Kayıt ekranındaki `film recommendation → Arrival (2016)` alanlarını öne çıkar.
-3. **One trip. One folder.** Paris trip klasörünü kenar çubuğuyla göster ve `gate → C24` kartını büyüt.
-4. **Keep the steps handy.** Kahve makinesi bakım adımlarını geniş detay ekranında göster.
-5. **Share Wi‑Fi with a scan.** Misafir ağının gerçek QR kodunu boş kenarlarıyla büyüt.
-6. **Keep it in your Stack.** Açık Stack ekranında seçilmiş altı kaydı kenar çubuğuyla birlikte göster.
-7. **See it at a glance.** `gate → C24` örneğini Ana Ekran ve Kilit Ekranı widget’larında göster.
-8. **In sync with iCloud.** Aynı Paris otel adresini Duo ve iPad çekimlerinde öne çıkar.
+| # | Zemin | Başlık (fırça kalın) | Bileşen |
+| --- | --- | --- | --- |
+| 1 | Açık | **Note** / it now to / Find it later. | Yeni Kayıt formu |
+| 2 | Koyu | Remember it / **instantly** / when it matters. | Spotlight satırı |
+| 3 | Açık | Note your ideas. / before they’re gone. | Fikirler kartları, iki sayfada eşit |
+| 4 | Koyu, başlık üstte | One trip. **One folder.** | Kütüphane iki sayfaya yayılır: kenar çubuğu, kart ızgarası, sağ kenarda dikey araç çubuğu |
+| 5 | Açık | Save the / **recipe** / to make it again. | Detay ekranı, `tiramisu` |
+| 6 | Koyu | **Backed** up / & synced. | iPad’deki Ayarlar ve yedekleme |
+| 7 | Koyu | Sessiz sayfa: fotoğraf sol sayfada, söz sağ sayfada | — |
 
 ### İngilizce Mac serisi
 
-Altı kare, `2880 × 1800 px` (16:10), alfa kanalı olmayan PNG. Başlık ve alt metin solda, bileşenler sağda. Açık kareler kırık beyaz `#F7F4EC` zeminde gece laciverti metin ve kobalt `#3456D1` vurgu, koyu kareler `#263554` → `#101522` gradyanında fildişi metin ve açık kobalt `#B9CAFF` vurgu kullanır; ikisi sırayla gelir. Bileşenler menü çubuğu panelinin parçalarıdır ve [MenuBarPanelView.swift](Mindrop/App/MenuBar/MenuBarPanelView.swift) ile birebir çizilir. Kaynak, render betiği ve mağaza metinleri [AppStore/Mac](AppStore/Mac/copy.md) klasöründedir.
+Yedi kare, `2880 × 1800 px` (16:10). Kaynak, render betiği ve mağaza metinleri [AppStore/Mac](AppStore/Mac/copy.md) klasöründedir. Kare iki 720 pt’lik yarıdan oluşur: yazı birinde ortalı, bileşen öbüründe; kareden kareye yer değiştirir. Bileşenler menü çubuğu panelinin parçalarıdır ve [MenuBarPanelView.swift](Mindrop/App/MenuBar/MenuBarPanelView.swift) ile birebir çizilir: Value üstte, Keyword (Optional) altta.
 
-1. **Capture it now. Find it later.** İkinci satır kobalt. `film recommendation → Arrival (2016)` yazılmış kayıt kartı ve altında aynı kaydın Spotlight satırı.
-2. **Capture it in a keystroke.** İkinci satır açık kobalt. Tanıtımdaki ⌃ ⌘ M tuş kapakları ve `gate → C24` yazılmış kayıt kartı.
-3. **Find it in Spotlight.** **Spotlight** ince çemberle. `gate`, `film recommendation` ve `printer ink` için üç Spotlight satırı.
-4. **Keep it at hand.** İkinci satır açık kobalt. Beş satırlı Yığın: biri kopyalanmış, biri süreli.
-5. **Keep it a day. Or for good.** İkinci satır kobalt. Kategori, Sakla, Hassas ve Yığın’a ekle seçenekleri.
-6. **Private things stay private.** İkinci satır açık kobalt. `door code · 🔒` Spotlight satırı ve kilitli kayıt.
+| # | Zemin | Başlık (fırça kalın) | Alt metin | Bileşen |
+| --- | --- | --- | --- | --- |
+| 1 | Açık | **Note** / it now to / Find it later. | Ideas are too valuable to lose. | Kayıt kartı `Launch moved to May 12` / `meeting decision` ve Spotlight satırı |
+| 2 | Koyu | Capture it / in a / **keystroke.** | Press ⌃⌘M in any app. Type it, and it’s saved. | ⌃ ⌘ M tuş kapakları ve `C24` / `gate` kartı |
+| 3 | Açık | Find it in / **Spotlight.** | Type the keyword you chose. What you saved is right there. | Üç Spotlight satırı |
+| 4 | Koyu | Keep it / at hand. | Pin details to your Stack. Copy one with a click or ⌘1–9. | Beş satırlı Yığın: biri kopyalanmış, biri süreli |
+| 5 | Açık | Keep it a day. / Or for good. | Let a gate number expire tonight and keep a recipe for years. Mindrop can sort it for you. | Kayıt kartı ve altında Kategori, Sakla, Hassas, Yığın’a ekle |
+| 6 | Koyu | Private things / stay private. | Mark a memory Sensitive. Spotlight shows only its keyword; Touch ID shows the rest. | `door code · 🔒` Spotlight satırı ve kilitli kayıt |
+| 7 | Koyu | Sessiz sayfa: fotoğraf solda, söz sağda | — | — |
 
 ### İngilizce Apple Watch serisi
 
-Mindrop V2’deki üç Apple Watch çekimini `422 × 514 px` mağaza görseli olarak hazırla. Arayüzü yalnızca saat çerçevesinin içindeki özgün tam çekimde göster. Üç karede aynı Watch Ultra çerçevesini ve ölçeği kullan. [Apple ekran görüntüsü ölçüleri](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+Üç kare, `416 × 496 px` (Series 10 ve sonrası 46 mm; App Store Connect diğer saatlere ölçekler). Kaynak [AppStore/Watch/source/screens.html](AppStore/Watch/source/screens.html). Ekranlar vektör değil, Apple Watch Series 12 46 mm simülatöründen (watchOS 27.2) alınmış gerçek görüntülerdir; çerçevesiz, yaklaşık ±2° açılı.
 
-1. **Two fields. You’re done.** `Gate → C24` girilmiş kayıt formunu göster. Açık zeminde **Two fields** ifadesini kobaltla vurgula.
-2. **Save here. Find it in Spotlight.** Kaydet düğmesini ve iPhone’un kaydı Spotlight’a eklediğini açıklayan ekranı göster. Koyu zeminde **Find it in Spotlight** ifadesini açık kobaltla vurgula.
-3. **See it at a glance.** `gate → C24` örneğini saat kadranındaki Mindrop komplikasyonunda göster. Açık zeminde **at a glance** ifadesini kobaltla vurgula.
+| # | Zemin | Başlık (fırça kalın) | Ekran |
+| --- | --- | --- | --- |
+| 1 | Açık | Say it. / **Save it.** | Kayıt ekranı: Details’ta *Story: the lighthouse keeper’s last log entry*, anahtar kelime boş |
+| 2 | Koyu | Find it in / **Spotlight.** | Hassas, Kaydet ve “Your iPhone takes it from here and adds it to Spotlight.” |
+| 3 | Açık | Your trip, / on your **wrist.** | Gerçek kadran ve Mindrop widget’ı, `gate` / `C24` |
+
+Saatteki Yığın ekranı yanıltıcı bulunduğu için kullanılmaz. watchOS simülatörü durum çubuğundaki saati sabitlemeye izin vermez; üç ekrandaki saatler farklıdır (açık iş).
 
 ## Çalışma sırası ve kaynaklar
 
-Önce uygulama tasarımını güncelle ve yeni sürümden gerçek ekran görüntülerini al. App Store görsellerini bu ekranlarla hazırla. Web aşamasında günlük hayat sahnelerinden uygun olanları seç, görselleri Gemini’da yeni ekran görüntüleriyle hazırla ve ardından web sitesini güncelle.
+Uygulamada görünen bir şey değişince önce uygulamayı, sonra o parçayı çizen kaynağı güncelle ve seriyi yeniden üret. Bileşenler SwiftUI kodundan ölçülerek çizildiği için kod değişince görseller de güncellenmelidir.
 
-- Uygulama tasarımı için [kayıt ekleme ekranını](Mindrop/Features/MemoryEditor/MemoryEditorView.swift), [iPhone ana ekranını](Mindrop/Features/MemoryList/MemoryListView.swift), [Mac kütüphanesini](Mindrop/Features/MemoryList/MacLibraryView.swift) ve [detay ekranını](Mindrop/Features/MemoryDetail/MemoryDetailView.swift) incele. İlk görsel referanslar masaüstündeki `Mindrop App Store Screenshots/01-iPhone-Dynamic-Island/en-US` klasöründedir.
-- Web için [sayfa kaynağını](docs/index.html), [stilleri](docs/assets/site.css) ve [Spotlight demosunu](docs/assets/demo.js) kullan. Pazarlama metinlerini [gerçek font dosyasıyla](docs/assets/bricolage-grotesque.ttf) diz ve [lisansını](docs/assets/bricolage-grotesque-OFL.txt) fontla birlikte sakla.
-- Pazarlama iddialarını [proje belgeleri](README.md), [gizlilik açıklaması](docs/privacy.html) ve gösterilecek uygulama sürümünün gerçek cihaz davranışıyla eşleştir. [Eski mağaza taslağını](AppStore/copy.md) önceki örnekleri ve ekran sırasını görmek için kullan. İçindeki gizlilik ve güvenlik metinleri eski ürün davranışını anlatır.
+- Bileşenlerin kaynağı: [kayıt ekleme ekranı](Mindrop/Features/MemoryEditor/MemoryEditorView.swift), [iPhone ana ekranı](Mindrop/Features/MemoryList/MemoryListView.swift), [detay ekranı](Mindrop/Features/MemoryDetail/MemoryDetailView.swift) ve Mac’in [menü çubuğu paneli](Mindrop/App/MenuBar/MenuBarPanelView.swift). Mac kütüphane penceresi artık açılmaz; görsellerde kullanılmaz.
+- Görseller: `AppStore/<Seri>/source/` ve `sh AppStore/<Seri>/render.sh` (iPhone, iPad, Duo, Mac, Watch); web görselleri `AppStore/Web/`.
+- Web için [sayfa kaynağını](docs/index.html), [stilleri](docs/assets/site.css), [Spotlight demosunu](docs/assets/demo.js) ve [fırçayı](docs/assets/brush.js) kullan. Pazarlama metinlerini [gerçek font dosyasıyla](docs/assets/bricolage-grotesque.ttf) diz ve [lisansını](docs/assets/bricolage-grotesque-OFL.txt) fontla birlikte sakla.
+- Mağaza metinleri: [iPhone](AppStore/copy.md), [Mac](AppStore/Mac/copy.md), [web sitesi notları](AppStore/website.md).
+- Pazarlama iddialarını [proje belgeleri](README.md), [gizlilik açıklaması](docs/privacy.html) ve gösterilecek uygulama sürümünün gerçek cihaz davranışıyla eşleştir.
+
+**Görsel kaynakları ve lisanslar.**
+
+| Kaynak | Nerede | Lisans |
+| --- | --- | --- |
+| Gamze ile Fatih’in fotoğrafı | Sessiz sayfalar, web’deki “Biz” bölümü, uygulamadaki Destekçi ekranı | Sahiplerin kendi fotoğrafı |
+| Apple Watch Series 11 çerçevesi | iPhone 7. kare | Apple Design Resources; depoya girmez, dağıtılmaz, değiştirilmeden kullanılır |
+| Saat kadranı ve Watch ekranları | iPhone 7. kare, Watch serisi | Mindrop’un kendi simülatör görüntüleri |
+| Bilek çizimi | iPhone 7. kare | Kendi çizimimiz |
+| Bricolage Grotesque | Bütün başlıklar | SIL Open Font License |
+
+Günlük hayattan sahnelerdeki Unsplash ve Pexels fotoğrafları yalnızca referanstır; bu yenilemede yeni fotoğraf ya da yapay zekâ görseli kullanılmadı.

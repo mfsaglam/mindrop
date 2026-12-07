@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mindrop website — Folders</title>
+<!--
+  The website's picture for Folders (docs/assets/art/folders-paris-trip.png): the library
+  window from the fourth iPad screenshot, Paris trip open beside the folder sidebar, tilted
+  2°, on a transparent ground at 2×. Styles come from the iPhone screenshots' folder, the
+  window's own rules from AppStore/iPad/source/screens.html.
+-->
+<link rel="stylesheet" href="../../iPhone/source/symbols.css">
+<link rel="stylesheet" href="../../iPhone/source/components.css">
+<style>
+html, body { margin: 0; background: transparent !important; }
+body { zoom: 2; width: 600px; height: 330px; display: flex; align-items: center; justify-content: center; }
+.window { background: var(--night); border-radius: 38px; border: 1px solid rgba(255, 255, 255, 0.09); overflow: hidden; display: flex; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.36), 0 4px 12px rgba(0, 0, 0, 0.18); }
+.sidebar { width: 280px; flex: none; background: rgba(255, 255, 255, 0.045); padding: 18px 12px; border-right: 0.5px solid rgba(255, 255, 255, 0.08); }
+.side-tools { display: flex; justify-content: space-between; margin: 0 2px 18px; }
+.side-tools .glass-btn { width: 40px; height: 40px; }
+.side-row { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 14px; border-radius: 14px; font-size: 17px; }
+.side-row .symbol { height: 18px; color: var(--light-cobalt); }
+.side-row .count { margin-left: auto; color: var(--secondary); font-size: 15px; }
+.side-row.on { background: var(--cobalt); }
+.side-row.on .symbol, .side-row.on .count { color: #fff; }
+.main { flex: 1; padding: 22px 24px 26px; }
+.large-title { font-size: 34px; font-weight: 700; margin: 4px 2px 16px; }
+.grid { display: grid; gap: 12px; grid-template-columns: 1fr 1fr 1fr; }
+.grid .card { min-height: 150px; }
+.card-value.big { font-size: 34px; line-height: 40px; font-weight: 700; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div style="zoom: 0.63; transform: rotate(2deg)">
+  <div class="ui window" style="width: 900px; height: 450px">
+    <div class="sidebar">
+      <div class="side-tools"><span class="glass-btn"><span class="symbol s-gear" style="height: 19px"></span></span><span class="glass-btn"><span class="symbol s-folder-plus" style="height: 18px"></span></span></div>
+      <div class="side-row"><span class="symbol s-folder"></span>General<span class="count">24</span></div>
+      <div class="side-row on"><span class="symbol s-folder"></span>Paris trip<span class="count">6</span></div>
+      <div class="side-row"><span class="symbol s-folder"></span>Recipes<span class="count">9</span></div>
+      <div class="side-row"><span class="symbol s-folder"></span>Home<span class="count">14</span></div>
+      <div class="side-row"><span class="symbol s-stack"></span>Stack<span class="count">6</span></div>
+    </div>
+    <div class="main">
+      <div class="large-title">Paris trip</div>
+      <div class="grid">
+        <div class="card"><div class="card-head">gate</div><div class="card-value big">C24</div></div>
+        <div class="card"><div class="card-head">seat</div><div class="card-value big">18A</div></div>
+        <div class="card"><div class="card-head">room</div><div class="card-value big">412</div></div>
+        <div class="card"><div class="card-head">hotel</div><div class="card-value medium">Le Petit Jardin</div></div>
+        <div class="card"><div class="card-head"><span class="symbol s-pin" style="color: var(--orange)"></span>hotel address</div><div class="card-value medium">9 rue des Gobelins</div></div>
+        <div class="card"><div class="card-head">check-in</div><div class="card-value medium">From 3 pm</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
