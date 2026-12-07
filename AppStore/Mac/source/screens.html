@@ -5,11 +5,12 @@
 <title>Mindrop for Mac — App Store screenshots</title>
 <!--
   Mac App Store screenshots, 2880 × 1800 (16:10). Each <section> is one screenshot, laid
-  out at 1440 × 900 and drawn at 2×. `render.sh` renders them one by one (#1 … #7).
+  out at 1440 × 900 and drawn at 2×. `render.sh` renders them one by one (#1 … #8).
 
   The app's pieces are drawn as isolated components, never inside a Mac or a window:
-  the capture card, the Spotlight line, the Stack, the options, a locked memory and the
-  shortcut. Their colours, sizes and type follow `Mindrop/App/MenuBar/MenuBarPanelView.swift`
+  the capture card, the Spotlight line, a Spotlight search, an opened memory, the Stack,
+  Settings' iCloud rows, the panel's footer and the shortcut. The story and examples follow
+  the iPhone series frame for frame. Their colours, sizes and type follow `Mindrop/App/MenuBar/MenuBarPanelView.swift`
   point for point (the `.ui` blocks are in points and zoomed up), so update them together.
 -->
 <link rel="stylesheet" href="symbols.css">
@@ -73,7 +74,7 @@ body.single .shot:not(.active) { display: none; }
   </defs>
 </svg>
 
-<!-- 1 · Note it now, find it later: a capture card, value first, and the Spotlight line it becomes. -->
+<!-- 1 · Note it now, find it later: a capture card, details first, and the Spotlight line it becomes. -->
 <section class="shot light" id="s1">
   <div class="half left">
     <div class="copy">
@@ -89,24 +90,91 @@ body.single .shot:not(.active) { display: none; }
     <div style="zoom: 1.7; display: flex; flex-direction: column; gap: 22px; align-items: center">
       <div class="ui surface" style="margin-right: 34px; transform: rotate(-2deg)">
         <div class="card focused">
-          <div class="field"><span class="card-label">Value</span><span class="value">Launch moved to May 12</span></div>
+          <div class="field"><span class="card-label">Value</span><span class="value">Linen scarf from the Lisbon market</span></div>
           <div class="divider"></div>
-          <div class="field"><span class="card-label">Keyword (Optional)</span><span class="keyword">meeting decision<span class="caret" style="height: 16px"></span></span></div>
+          <div class="field"><span class="card-label">Keyword (Optional)</span><span class="keyword">gift idea<span class="caret" style="height: 16px"></span></span></div>
           <div class="card-foot"><span class="primary">Save <span class="key">⌘↩</span></span></div>
         </div>
       </div>
       <div class="ui surface" style="margin-left: 34px; transform: rotate(2deg)">
         <div class="spotlight">
           <span class="mark"><svg><use href="#qi"/></svg></span>
-          <div><div class="spot-line">Launch moved to May 12 · meeting decision</div><div class="spot-hint">Found when you type “meeting decision”</div></div>
+          <div><div class="spot-line">Linen scarf from the Lisbon market · gift idea</div><div class="spot-hint">Found when you type “gift idea”</div></div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 2 · Capture: one shortcut from any app, then the value and its keyword. -->
+<!-- 2 · Remember it when it matters: "gift" in Spotlight, and the memory it opens in the panel, ready to copy. -->
 <section class="shot dark" id="s2">
+  <div class="half left">
+    <div style="zoom: 1.7; display: flex; flex-direction: column; gap: 22px; align-items: center">
+      <div class="ui surface" style="margin-right: 34px; transform: rotate(2deg)">
+        <div class="search"><span class="symbol s-search"></span><span>gift<span class="caret"></span></span></div>
+        <div class="result">
+          <span class="mark"><svg><use href="#qi"/></svg></span>
+          <span class="spot-line">Linen scarf from the Lisbon market · <b>gift</b> idea</span>
+        </div>
+      </div>
+      <div class="ui surface" style="margin-left: 34px; transform: rotate(-2deg)">
+        <div class="opened">
+          <div class="opened-head"><span>gift idea</span><span class="symbol s-xmark"></span></div>
+          <div class="opened-value">Linen scarf from the Lisbon market</div>
+          <span class="primary"><span class="symbol s-copy"></span>Copy</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="half right">
+    <div class="copy">
+      <h1>
+        <span class="ln" style="font-size: 72px">Remember it</span>
+        <span class="ln" style="font-size: 92px; margin: 18px 0 14px"><span class="brush">instantly</span></span>
+        <span class="ln accent" style="font-size: 100px">when it</span>
+        <span class="ln accent" style="font-size: 112px">matters.</span>
+      </h1>
+      <p>Months later, the birthday comes around. Type “gift” in Spotlight.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · Ideas without a keyword: the details alone, and Spotlight finding them by their own words. -->
+<section class="shot light" id="s3">
+  <div class="half left">
+    <div class="copy">
+      <h1>
+        <span class="ln" style="font-size: 72px">Note your</span>
+        <span class="ln" style="font-size: 132px">ideas.</span>
+        <span class="ln accent" style="font-size: 56px; margin-top: 12px">before they’re</span>
+        <span class="ln accent" style="font-size: 132px">gone.</span>
+      </h1>
+      <p>No keyword needed.<br>Its own words find it.</p>
+    </div>
+  </div>
+  <div class="half right">
+    <div style="zoom: 1.7; display: flex; flex-direction: column; gap: 22px; align-items: center">
+      <div class="ui surface" style="margin-right: 34px; transform: rotate(-2deg)">
+        <div class="card focused">
+          <div class="field"><span class="card-label">Value</span><span class="value">Story: the lighthouse keeper’s log<span class="caret"></span></span></div>
+          <div class="divider"></div>
+          <div class="field"><span class="card-label">Keyword (Optional)</span><span class="placeholder">What you’ll type in Spotlight to find it.</span></div>
+          <div class="card-foot"><span class="primary">Save <span class="key">⌘↩</span></span></div>
+        </div>
+      </div>
+      <div class="ui surface" style="margin-left: 34px; transform: rotate(2deg)">
+        <div class="search"><span class="symbol s-search"></span><span>lighthouse<span class="caret"></span></span></div>
+        <div class="result">
+          <span class="mark"><svg><use href="#qi"/></svg></span>
+          <span class="spot-line">Story: the <b>lighthouse</b> keeper’s log</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · From anywhere: one shortcut in any app, the details, then the keyword if you like. -->
+<section class="shot dark" id="s4">
   <div class="half left">
     <div style="zoom: 1.7; display: flex; flex-direction: column; gap: 22px; align-items: center">
       <div class="ui surface" style="margin-right: 34px; transform: rotate(2deg)">
@@ -117,9 +185,9 @@ body.single .shot:not(.active) { display: none; }
       </div>
       <div class="ui surface" style="margin-left: 34px; transform: rotate(-2deg)">
         <div class="card focused">
-          <div class="field"><span class="card-label">Value</span><span class="value">C24</span></div>
+          <div class="field"><span class="card-label">Value</span><span class="value">Arrival (2016)</span></div>
           <div class="divider"></div>
-          <div class="field"><span class="card-label">Keyword (Optional)</span><span class="keyword">gate<span class="caret" style="height: 16px"></span></span></div>
+          <div class="field"><span class="card-label">Keyword (Optional)</span><span class="keyword">film recommendation<span class="caret" style="height: 16px"></span></span></div>
           <div class="card-foot"><span class="primary">Save <span class="key">⌘↩</span></span></div>
         </div>
       </div>
@@ -132,48 +200,36 @@ body.single .shot:not(.active) { display: none; }
         <span class="ln" style="font-size: 76px; margin-top: 4px">in a</span>
         <span class="ln" style="font-size: 108px; margin-top: 14px"><span class="brush">keystroke.</span></span>
       </h1>
-      <p>Press ⌃⌘M in any app.<br>Type it, and it’s saved.</p>
+      <p>Press ⌃⌘M in any app,<br>or save from the Share menu.</p>
     </div>
   </div>
 </section>
 
-<!-- 3 · Find: Spotlight lines for a trip detail, a decision and a how-to. -->
-<section class="shot light" id="s3">
+<!-- 5 · The recipe: a long value opened from Spotlight, four lines as the panel shows it, and Copy. -->
+<section class="shot light" id="s5">
   <div class="half left">
     <div class="copy">
       <h1>
-        <span class="ln" style="font-size: 84px">Find it in</span>
-        <span class="ln" style="font-size: 124px; margin-top: 16px"><span class="brush">Spotlight.</span></span>
+        <span class="ln" style="font-size: 96px">Save the</span>
+        <span class="ln" style="font-size: 132px; margin: 14px 0 10px"><span class="brush">recipe</span></span>
+        <span class="ln accent" style="font-size: 64px">to make it again.</span>
       </h1>
-      <p>Type the keyword you chose.<br>What you saved is right there.</p>
+      <p>Recipes, steps and advice,<br>a search away.</p>
     </div>
   </div>
   <div class="half right">
-    <div style="zoom: 1.6; display: flex; flex-direction: column; gap: 16px; align-items: center">
-      <div class="ui surface" style="margin-right: 40px; transform: rotate(-2deg)">
-        <div class="spotlight">
-          <span class="mark"><svg><use href="#qi"/></svg></span>
-          <div><div class="spot-line">C24 · gate</div><div class="spot-hint">Found when you type “gate”</div></div>
-        </div>
-      </div>
-      <div class="ui surface" style="transform: rotate(1deg)">
-        <div class="spotlight">
-          <span class="mark"><svg><use href="#qi"/></svg></span>
-          <div><div class="spot-line">Launch moved to May 12 · meeting decision</div><div class="spot-hint">Found when you type “meeting decision”</div></div>
-        </div>
-      </div>
-      <div class="ui surface" style="margin-left: 40px; transform: rotate(-1.5deg)">
-        <div class="spotlight">
-          <span class="mark"><svg><use href="#qi"/></svg></span>
-          <div><div class="spot-line">305XL black · printer ink</div><div class="spot-hint">Found when you type “printer ink”</div></div>
-        </div>
+    <div class="ui surface" style="zoom: 1.75; transform: rotate(-2deg)">
+      <div class="opened">
+        <div class="opened-head"><span>tiramisu</span><span class="symbol s-xmark"></span></div>
+        <div class="opened-value">Giulia’s way: 3 eggs, 250 g mascarpone, 3 tbsp sugar. Dip the ladyfingers in cold espresso. Dust with cocoa, chill overnight.</div>
+        <span class="primary"><span class="symbol s-copy"></span>Copy</span>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 4 · The Stack: what you reach for most, a click from the clipboard. -->
-<section class="shot dark" id="s4">
+<!-- 6 · The trip at a glance: the Paris trip in the Stack, a click or ⌘1–9 from the clipboard. -->
+<section class="shot dark" id="s6">
   <div class="half left">
     <div class="ui surface" style="zoom: 1.8; transform: rotate(2deg)">
       <div class="stack-head"><span class="stack-title">Stack · 5</span><span class="stack-keys">⌘1–5</span></div>
@@ -190,15 +246,15 @@ body.single .shot:not(.active) { display: none; }
         </div>
         <div class="row">
           <span class="index">3</span>
-          <div class="row-text"><span class="row-keyword">hotel booking</span><span class="row-value mono">Q7M4LX</span></div>
+          <div class="row-text"><span class="row-keyword">room</span><span class="row-value mono">412</span></div>
         </div>
         <div class="row">
           <span class="index">4</span>
-          <div class="row-text"><span class="row-keyword">parking</span><span class="row-value">Level B2 blue zone 147</span></div>
+          <div class="row-text"><span class="row-keyword">hotel</span><span class="row-value">Le Petit Jardin</span></div>
         </div>
         <div class="row">
           <span class="index">5</span>
-          <div class="row-text"><span class="row-keyword">printer ink</span><span class="row-value">305XL black</span></div>
+          <div class="row-text"><span class="row-keyword">hotel address</span><span class="row-value">9 rue des Gobelins</span></div>
         </div>
       </div>
     </div>
@@ -206,74 +262,49 @@ body.single .shot:not(.active) { display: none; }
   <div class="half right">
     <div class="copy">
       <h1>
-        <span class="ln" style="font-size: 84px">Keep it</span>
-        <span class="ln accent" style="font-size: 124px; margin-top: 10px">at hand.</span>
+        <span class="ln" style="font-size: 92px">Your trip,</span>
+        <span class="ln" style="font-size: 72px; margin-top: 6px">at a</span>
+        <span class="ln accent" style="font-size: 132px; margin-top: 6px">glance.</span>
       </h1>
-      <p>Pin details to your Stack.<br>Copy one with a click or ⌘1–9.</p>
+      <p>Gate, seat and hotel in your Stack.<br>Copy one with a click or ⌘1–9.</p>
     </div>
   </div>
 </section>
 
-<!-- 5 · Options: how long it stays, its category, the Stack — under the card, as in the panel. -->
-<section class="shot light" id="s5">
+<!-- 7 · Backed up and synced: Settings' iCloud rows and backups, and the panel's iCloud dot. -->
+<section class="shot light" id="s7">
   <div class="half left">
     <div class="copy">
       <h1>
-        <span class="ln" style="font-size: 84px">Keep it a day.</span>
-        <span class="ln accent" style="font-size: 108px; margin-top: 14px">Or for good.</span>
+        <span class="ln" style="font-size: 112px"><span class="brush">Backed</span> up</span>
+        <span class="ln accent" style="font-size: 120px; margin-top: 14px">&amp; synced.</span>
       </h1>
-      <p>Let a gate number expire tonight and keep a recipe for years. Mindrop can sort it for you.</p>
+      <p>On your Mac, iPhone and iPad.<br>End&#8209;to&#8209;end encrypted iCloud Sync,<br>encrypted backups in iCloud Drive.</p>
     </div>
   </div>
   <div class="half right">
-    <div class="ui surface" style="zoom: 1.75; transform: rotate(-2deg); display: flex; flex-direction: column; gap: 8px">
-      <div class="card">
-        <div class="field"><span class="card-label">Value</span><span class="value">C24</span></div>
-        <div class="divider"></div>
-        <div class="field"><span class="card-label">Keyword (Optional)</span><span class="keyword">gate</span></div>
-        <div class="card-foot"><span class="primary">Save <span class="key">⌘↩</span></span></div>
+    <div style="zoom: 1.45; display: flex; flex-direction: column; gap: 22px; align-items: center">
+      <div class="ui settings" style="margin-right: 30px; transform: rotate(-2deg)">
+        <div class="form-section">
+          <div class="form-row">iCloud Sync<span class="spacer"></span><span class="switch regular on"></span></div>
+          <div class="form-row">iCloud Drive Backups<span class="spacer"></span><span class="symbol s-forward"></span></div>
+        </div>
+        <div class="form-footer">Keeps your memories the same on every device signed in to your iCloud account. Keywords and values are end-to-end encrypted.</div>
+        <div class="form-section">
+          <div class="form-row">Automatic Backups<span class="spacer"></span><span class="switch regular on"></span></div>
+          <div class="form-row">Last Successful Backup<span class="spacer"></span><span class="muted">Today, 9:41</span></div>
+        </div>
+        <div class="form-footer" style="padding-bottom: 4px">Mindrop keeps the three latest uploaded backups in this folder.</div>
       </div>
-      <div class="options">
-        <span class="chip">Category<span class="spacer"></span><span class="chosen">Automatic</span><span class="symbol s-chevrons"></span></span>
-        <span class="chip">Keep<span class="spacer"></span><span class="chosen">1 Day</span><span class="symbol s-chevrons"></span></span>
-        <span class="chip">Sensitive<span class="spacer"></span><span class="switch"></span></span>
-        <span class="chip">Add to Stack<span class="spacer"></span><span class="switch on"></span></span>
+      <div class="ui surface" style="margin-left: 60px; transform: rotate(2deg)">
+        <div class="panel-foot" style="border-top: 0; padding-top: 0"><span class="dot"></span>iCloud Sync<span class="spacer"></span><span class="icon"><span class="symbol s-gear"></span></span><span class="icon"><span class="symbol s-power"></span></span></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 6 · Sensitive: Spotlight shows the keyword and a lock, the value opens with Touch ID. -->
-<section class="shot dark" id="s6">
-  <div class="half left">
-    <div style="zoom: 1.7; display: flex; flex-direction: column; gap: 22px; align-items: center">
-      <div class="ui surface" style="margin-right: 34px; transform: rotate(-2deg)">
-        <div class="spotlight">
-          <span class="mark"><svg><use href="#qi"/></svg></span>
-          <div><div class="spot-line">door code · 🔒</div><div class="spot-hint">Found when you type “door code”</div></div>
-        </div>
-      </div>
-      <div class="ui surface" style="margin-left: 34px; transform: rotate(2deg)">
-        <div class="opened">
-          <div class="opened-head"><span>door code</span><span class="symbol s-xmark"></span></div>
-          <span class="bordered"><span class="symbol s-lock-open"></span>Show Value</span>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="half right">
-    <div class="copy">
-      <h1>
-        <span class="ln" style="font-size: 84px">Private things</span>
-        <span class="ln accent" style="font-size: 108px; margin-top: 14px">stay private.</span>
-      </h1>
-      <p>Mark a memory Sensitive. Spotlight shows only its keyword; Touch ID shows the rest.</p>
-    </div>
-  </div>
-</section>
-
-<!-- 7 · The quiet page: who made it. Same as the last iPhone, iPad and Duo frames. -->
-<section class="shot dark" id="s7">
+<!-- 8 · The quiet page: who made it. Same as the last iPhone, iPad and Duo frames. -->
+<section class="shot dark" id="s8">
   <div class="half left">
     <div class="photo-wrap" style="zoom: 2"><div class="blob one"></div><div class="blob two"></div><div class="photo"><img src="../../../Mindrop/Resources/Assets.xcassets/SupporterPhoto.imageset/SupporterPhoto.jpg" alt=""></div></div>
   </div>

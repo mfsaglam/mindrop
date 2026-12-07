@@ -427,17 +427,20 @@ Yedi kare, yatay iç ekran, `2853 × 2007 px`. Kaynak [AppStore/Duo/source/scree
 
 ### İngilizce Mac serisi
 
-Yedi kare, `2880 × 1800 px` (16:10). Kaynak, render betiği ve mağaza metinleri [AppStore/Mac](AppStore/Mac/copy.md) klasöründedir. Kare iki 720 pt’lik yarıdan oluşur: yazı birinde ortalı, bileşen öbüründe; kareden kareye yer değiştirir. Bileşenler menü çubuğu panelinin parçalarıdır ve [MenuBarPanelView.swift](Mindrop/App/MenuBar/MenuBarPanelView.swift) ile birebir çizilir: Value üstte, Keyword (Optional) altta.
+Sekiz kare, `2880 × 1800 px` (16:10). Kaynak, render betiği ve mağaza metinleri [AppStore/Mac](AppStore/Mac/copy.md) klasöründedir. Kare iki 720 pt’lik yarıdan oluşur: yazı birinde ortalı, bileşen öbüründe; kareden kareye yer değiştirir. Bileşenler menü çubuğu panelinin parçalarıdır ve [MenuBarPanelView.swift](Mindrop/App/MenuBar/MenuBarPanelView.swift) ile birebir çizilir: Value üstte, Keyword (Optional) altta. Seri, iPhone serisinin hikâyesini kare kare izler (sahibin kararı, 7 Aralık 2026): aynı başlıklar, aynı örnekler, aynı açık-koyu sırası; iPhone’a özgü parçaların yerine Mac’in karşılığı gelir. Spotlight araması panelin yüzeyinde çizilir ki seri tek görünümde kalsın.
 
 | # | Zemin | Başlık (fırça kalın) | Alt metin | Bileşen |
 | --- | --- | --- | --- | --- |
-| 1 | Açık | **Note** / it now to / Find it later. | Ideas are too valuable to lose. | Kayıt kartı `Launch moved to May 12` / `meeting decision` ve Spotlight satırı |
-| 2 | Koyu | Capture it / in a / **keystroke.** | Press ⌃⌘M in any app. Type it, and it’s saved. | ⌃ ⌘ M tuş kapakları ve `C24` / `gate` kartı |
-| 3 | Açık | Find it in / **Spotlight.** | Type the keyword you chose. What you saved is right there. | Üç Spotlight satırı |
-| 4 | Koyu | Keep it / at hand. | Pin details to your Stack. Copy one with a click or ⌘1–9. | Beş satırlı Yığın: biri kopyalanmış, biri süreli |
-| 5 | Açık | Keep it a day. / Or for good. | Let a gate number expire tonight and keep a recipe for years. Mindrop can sort it for you. | Kayıt kartı ve altında Kategori, Sakla, Hassas, Yığın’a ekle |
-| 6 | Koyu | Private things / stay private. | Mark a memory Sensitive. Spotlight shows only its keyword; Touch ID shows the rest. | `door code · 🔒` Spotlight satırı ve kilitli kayıt |
-| 7 | Koyu | Sessiz sayfa: fotoğraf solda, söz sağda | — | — |
+| 1 | Açık | **Note** / it now to / Find it later. | Ideas are too valuable to lose. | Kayıt kartı `Linen scarf from the Lisbon market` / `gift idea` ve Spotlight satırı |
+| 2 | Koyu | Remember it / **instantly** / when it / matters. | Months later, the birthday comes around. Type “gift” in Spotlight. | Spotlight’ta “gift” ve Mindrop sonucu; panelde açılmış kayıt ve Kopyala |
+| 3 | Açık | Note your / ideas. / before they’re / gone. | No keyword needed. Its own words find it. | Anahtar kelimesiz kayıt kartı (`Story: the lighthouse keeper’s log`, boş alanda ipucu) ve Spotlight’ta “lighthouse” |
+| 4 | Koyu | Capture it / in a / **keystroke.** | Press ⌃⌘M in any app, or save from the Share menu. | ⌃ ⌘ M tuş kapakları ve `Arrival (2016)` / `film recommendation` kartı (iPhone’daki “Save it from anywhere”ın Mac karşılığı) |
+| 5 | Açık | Save the / **recipe** / to make it again. | Recipes, steps and advice, a search away. | Panelde açılmış `tiramisu`: panel gibi en fazla dört satır, Kopyala |
+| 6 | Koyu | Your trip, / at a / glance. | Gate, seat and hotel in your Stack. Copy one with a click or ⌘1–9. | Paris trip verisiyle beş satırlı Yığın: biri kopyalanmış, biri süreli |
+| 7 | Açık | **Backed** up / & synced. | On your Mac, iPhone and iPad. End-to-end encrypted iCloud Sync, encrypted backups in iCloud Drive. | Ayarlar’daki iCloud ile eşzamanla ve iCloud Drive Yedekleri satırları; panelin yeşil noktalı iCloud Sync altlığı |
+| 8 | Koyu | Sessiz sayfa: fotoğraf solda, söz sağda | — | — |
+
+1.0’ın Keep (“Keep it a day. Or for good.”), Hassas (“Private things stay private.”) ve düz Spotlight listesi kareleri iPhone’da da olmadığı için çıkarıldı; ikisi de açıklamada anlatılır. Panelin değer alanı tek satırdır, bu yüzden 3. karedeki fikir iPhone’dakinden (`…keeper’s last log entry`) kısadır; 5. karedeki tarif de dört satıra sığacak kadar kısaltıldı.
 
 ### İngilizce Apple Watch serisi
 

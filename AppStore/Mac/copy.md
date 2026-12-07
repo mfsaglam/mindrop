@@ -4,9 +4,12 @@ Paste-ready text for the **macOS** version of Mindrop in App Store Connect. The 
 line: **capture ideas and info, then find them when you need them. Some things are too
 valuable to lose.** Every field below, and every screenshot, says a part of it.
 
-**Status (7 December 2026):** the marketing refresh draft ([brief](../marketing-refresh-prompt.md)),
-approved by the owner as a first draft; revisions are expected. Nothing has been entered in
-App Store Connect.
+**Status (7 December 2026):** the text for **macOS 1.1**, the Mac's first update. 1.0 is live
+as the menu bar app with a required keyword; its listing still says "type a keyword and a value".
+Everything below follows the iPhone listing ([../copy.md](../copy.md)) sentence for sentence,
+changed only where the Mac works differently (the shortcut, Services, the panel, Touch ID; no
+widgets, camera or Supporter). The owner asked for the Mac listing and screenshots to match
+iOS on 7 December 2026; nothing has been entered in App Store Connect yet.
 
 Mindrop's Mac app shares the iPhone app's bundle ID, so it is a second platform of the same
 App Store record (universal purchase), not a separate app. Some fields belong to the record
@@ -33,56 +36,56 @@ Changing them here changes the iPhone listing too.
 
 ---
 
-## macOS version 1.0 — English (U.S.)
+## macOS version 1.1 — English (U.S.)
 
-**Promotional Text** — limit 170 [143]
+**Promotional Text** — limit 170 [109]. The same as iPhone.
 
 ```
-Capture ideas and info, then find them when you need them. Some things are too valuable to lose. Press ⌃⌘M in any app; Spotlight does the rest.
+Capture ideas and info, then find them in Spotlight when you need them. Some things are too valuable to lose.
 ```
 
-**Description** — limit 4000 [2,101]
+**Description** — limit 4000 [2,490]. The iPhone description, with the Mac's ways in.
 
 ```
 Capture ideas and info, then find them when you need them. Some things are too valuable to lose.
 
-Mindrop lives in your menu bar. Press Control-Command-M in any app, type what you want to keep, add a keyword if you like, and press Command-Return. Later, type that word in Spotlight: what you saved is right there in the results.
+An idea on a walk. The gate on the departure board. The film a friend swears by. Press Control-Command-M in any app, save it in seconds, add a keyword if you like, and later type that word in Spotlight: what you saved is right there in the results. You don't even have to open Mindrop.
 
-meeting decision → Launch moved to May 12
-film recommendation → Arrival (2016)
 gate → C24
-printer ink → 305XL black
+gift idea → Linen scarf from the Lisbon market
+water shutoff → Under the kitchen sink, turn right
+film recommendation → Arrival (2016)
 
-CAPTURE
-• One shortcut from any app. Mindrop opens with the cursor in place, ready for typing. Change the shortcut in Settings.
-• Type the details, and a keyword if you want one. No keyword? Words in the details will find it.
+No keyword in mind? Save the thought alone as a quick note. Its own words will find it.
+
+CAPTURE IN SECONDS
+• One shortcut from any app. Mindrop opens in the menu bar with the cursor in place, ready for typing. Change the shortcut in Settings.
 • Text on the clipboard? Shift-Command-V puts it in the details.
-• Keep it for a day, a week, a month or for good. A temporary memory leaves Spotlight on its own when it expires.
-• Mindrop suggests a category, or you choose one.
 • Save selected text from any app with Services › Save to Mindrop, or from the Share menu.
+• Keep it for a day, a week, a month or for good. A temporary memory leaves Spotlight on its own when it expires.
 
-FIND
-• Spotlight is the search. Type the keyword you chose, or a word from what you saved.
+FIND IT WHEN YOU NEED IT
+• Spotlight is the search. Type the keyword, or a word from what you saved.
 • Click a result to open it in Mindrop, ready to copy.
+• Mindrop suggests a category on your Mac, Ideas among them for your own thoughts and plans. On iPhone and iPad, folders keep a trip or a project together.
 
-KEEP AT HAND
-• Your Stack holds the details you reach for most, right under the capture card.
-• Copy one with a click, with the arrow keys and Return, or with Command-1 to 9.
+KEEP IT AT HAND
+• Your Stack keeps today's details right under the capture card. Copy one with a click, with the arrow keys and Return, or with Command-1 to 9.
 
 DON'T LOSE IT
 • With iCloud Sync, your memories, folders and Stack stay up to date on your Mac, iPhone and iPad. Synced memories are end-to-end encrypted.
-• Encrypted backups go to your iCloud Drive automatically.
-• Organize your library, and recover what you deleted, on iPhone and iPad.
+• Encrypted backups go to your iCloud Drive automatically, and the three latest are kept.
+• Deleted something by mistake? Recently Deleted on iPhone and iPad keeps it for 30 days.
 
 PRIVATE WHEN IT MATTERS
-• Mark a memory Sensitive. Spotlight shows only its keyword, and the value opens with Touch ID or your password.
+• Mark a memory Sensitive. Spotlight shows only its keyword, and the value opens with Touch ID or your password. A sensitive value you copy leaves the clipboard after 90 seconds.
 
-STAYS OUT OF THE WAY
+FREE, WITH NO ADS
+• Every feature is free. No account, no sign-in, no ads, no tracking.
 • No Dock icon, no windows: Mindrop lives in the menu bar and opens at login if you like.
-• No account, no sign-in, no ads, no tracking.
 
 WHAT IT IS NOT
-Mindrop is not a password manager or a vault. An ordinary memory's value shows in Spotlight results, so anyone using your Mac can read it. Mark a memory Sensitive if it shouldn't be.
+Mindrop is not a password manager or a vault. An ordinary memory's value shows in Spotlight results, so anyone using your Mac can read it. Mark a memory Sensitive, or leave it out of Mindrop, if it shouldn't be read over your shoulder.
 ```
 
 **Keywords** — limit 100 [97], comma separated, no space after a comma. Words in the name
@@ -93,73 +96,94 @@ left out.
 menu bar,capture,remember,save,keyword,lookup,clipboard,snippets,shortcut,memo,thought,info,stack
 ```
 
-**What's New in This Version** — App Store Connect does not ask for it on a platform's first
-version. From 1.1 on, write it per release.
+**What's New in This Version** — 1.1 [473]. Assumes 1.0 was built from the menu bar
+commits of 4 December 2026 (`3b48936`), before quick memories.
+
+```
+• Quick notes: type the details and save. A keyword is now optional; without one, words in the details find it in Spotlight.
+• The details come first in the capture card, with the keyword under them.
+• A new Ideas category for your own thoughts and plans.
+• What you add to the Stack now goes on top.
+• A sensitive value you copy leaves the clipboard after 90 seconds, and clipboard managers are asked not to keep it.
+• Smaller fixes in the capture card and the Share menu.
+```
 
 **Support URL** · **Marketing URL** — the same as iOS, from [website.md](../website.md).
 
 **Copyright** — `2026 Fatih Saglam`
 
-**Version** — `1.0`, matching `MARKETING_VERSION` of the `MindropMac` target.
+**Version** — `1.1`, matching `MARKETING_VERSION` of the `MindropMac` and `MindropMacShare`
+targets.
 
 ---
 
-## macOS version 1.0 — Turkish
+## macOS version 1.1 — Turkish
 
-**Promosyon Metni** — sınır 170 [156]
+**Promosyon Metni** — sınır 170 [104]. iPhone'la aynı.
 
 ```
-Fikirleri ve bilgileri yakala, gerektiğinde bul. Bazı şeyler kaybedilmeyecek kadar değerli. Herhangi bir uygulamada ⌃⌘M'ye bas; gerisini Spotlight halleder.
+Fikirleri ve bilgileri yakala, gerektiğinde Spotlight'ta bul. Bazı şeyler kaybedilmeyecek kadar değerli.
 ```
 
-**Açıklama** — sınır 4000 [2,132]
+**Açıklama** — sınır 4000 [2,549]
 
 ```
 Fikirleri ve bilgileri yakala, gerektiğinde bul. Bazı şeyler kaybedilmeyecek kadar değerli.
 
-Mindrop menü çubuğunda yaşar. Herhangi bir uygulamada Control-Command-M'ye bas, saklamak istediğini yaz, istersen bir anahtar kelime ekle ve Command-Return ile kaydet. Sonra Spotlight'ta o kelimeyi yaz: kaydettiğin şey sonuçlarda karşında.
+Yürürken aklına gelen bir fikir. Kalkış ekranındaki kapı numarası. Bir arkadaşının ısrarla önerdiği film. Herhangi bir uygulamada Control-Command-M'ye bas, saniyeler içinde kaydet, istersen bir anahtar kelime ekle; sonra Spotlight'ta o kelimeyi yaz: kaydettiğin şey sonuçlarda karşında. Mindrop'u açmana bile gerek yok.
 
-toplantı kararı → Lansman 12 Mayıs'a kaydı
-film önerisi → Arrival (2016)
 kapı → C24
-yazıcı mürekkebi → 305XL siyah
+hediye fikri → Lizbon pazarındaki keten şal
+ana vana → Mutfak lavabosunun altında, sağa çevir
+film önerisi → Arrival (2016)
 
-YAKALA
-• Her uygulamadan tek kısayol. Mindrop imleç yerinde, yazmaya hazır açılır. Kısayolu Ayarlar'dan değiştirebilirsin.
-• Ayrıntıyı yaz, istersen bir anahtar kelime ekle. Anahtar kelime yok mu? Ayrıntıdaki kelimeler onu bulur.
+Aklında bir anahtar kelime yok mu? Düşünceyi tek başına hızlı not olarak kaydet; kendi kelimeleri onu bulur.
+
+SANİYELER İÇİNDE YAKALA
+• Her uygulamadan tek kısayol. Mindrop menü çubuğunda, imleç yerinde, yazmaya hazır açılır. Kısayolu Ayarlar'dan değiştirebilirsin.
 • Panoda metin mi var? Shift-Command-V onu ayrıntıya koyar.
-• Bir gün, bir hafta, bir ay ya da süresiz sakla. Süreli kayıt, süresi dolunca Spotlight'tan kendiliğinden çıkar.
-• Mindrop bir kategori önerir, istersen sen seçersin.
 • Herhangi bir uygulamada seçtiğin metni Hizmetler › Save to Mindrop ile ya da Paylaş menüsünden kaydet.
+• Bir gün, bir hafta, bir ay ya da süresiz sakla. Süreli kayıt, süresi dolunca Spotlight'tan kendiliğinden çıkar.
 
-BUL
-• Arama Spotlight'ta. Seçtiğin kelimeyi ya da kaydettiğin şeyden bir kelimeyi yaz.
+GEREKTİĞİNDE BUL
+• Arama Spotlight'ta. Anahtar kelimeyi ya da kaydettiğin şeyden bir kelimeyi yaz.
 • Bir sonuca tıkla; Mindrop onu kopyalanmaya hazır açar.
+• Mindrop Mac'inde bir kategori önerir; kendi düşüncelerin ve planların için Fikirler de aralarında. iPhone ve iPad'de klasörler bir seyahati ya da bir projeyi bir arada tutar.
 
 EL ALTINDA TUT
-• Yığın, en sık ihtiyaç duyduğun bilgileri kayıt kartının hemen altında tutar.
-• Birini tıklayarak, ok tuşları ve Return ile ya da Command-1–9 ile kopyala.
+• Yığın, günün bilgilerini kayıt kartının hemen altında tutar. Birini tıklayarak, ok tuşları ve Return ile ya da Command-1–9 ile kopyala.
 
 KAYBETME
 • iCloud ile eşzamanlama açıkken kayıtların, klasörlerin ve Yığın Mac, iPhone ve iPad'inde güncel kalır. Eşzamanlanan kayıtlar uçtan uca şifrelenir.
-• Şifreli yedekler kendiliğinden iCloud Drive'ına gider.
-• Kütüphaneni düzenlemek ve sildiğini geri almak iPhone ve iPad'de.
+• Şifreli yedekler kendiliğinden iCloud Drive'ına gider; en yeni üçü saklanır.
+• Yanlışlıkla mı sildin? iPhone ve iPad'deki Son Silinenler onu 30 gün saklar.
 
 GEREKTİĞİNDE GİZLİ
-• Bir kaydı Hassas olarak işaretle. Spotlight yalnızca anahtar kelimesini gösterir; değer Touch ID ya da parolanla açılır.
+• Bir kaydı Hassas olarak işaretle. Spotlight yalnızca anahtar kelimesini gösterir; değer Touch ID ya da parolanla açılır. Kopyaladığın hassas bir değer 90 saniye sonra panodan çıkar.
 
-YOLUNA ÇIKMAZ
+ÜCRETSİZ, REKLAMSIZ
+• Tüm özellikler ücretsiz. Hesap yok, giriş yok, reklam yok, takip yok.
 • Dock simgesi yok, pencere yok: Mindrop menü çubuğunda yaşar, istersen oturum açılınca başlar.
-• Hesap yok, giriş yok, reklam yok, takip yok.
 
 NE DEĞİLDİR
-Mindrop bir parola yöneticisi ya da kasa değildir. Sıradan bir kaydın değeri Spotlight sonuçlarında görünür; Mac'ini kullanan herkes onu okuyabilir. Okunmasını istemediğin bir şeyi Hassas olarak işaretle.
+Mindrop bir parola yöneticisi ya da kasa değildir. Sıradan bir kaydın değeri Spotlight sonuçlarında görünür; Mac'ini kullanan herkes onu okuyabilir. Omzunun üstünden okunmasını istemediğin bir şeyi Hassas olarak işaretle ya da Mindrop'a koyma.
 ```
 
 **Anahtar Kelimeler** — sınır 100 [99]
 
 ```
 menü çubuğu,yakala,kaydet,hatırla,anahtar,kelime,pano,kısayol,notlar,fikirler,bilgi,yığın,spotlight
+```
+
+**Bu Sürümdeki Yenilikler** — 1.1 [468]. İngilizce metindeki varsayımla aynı.
+
+```
+• Hızlı notlar: ayrıntıyı yaz ve kaydet. Anahtar kelime artık isteğe bağlı; yoksa ayrıntıdaki kelimeler onu Spotlight'ta bulur.
+• Kayıt kartında önce ayrıntı, altında anahtar kelime gelir.
+• Kendi düşüncelerin ve planların için yeni Fikirler kategorisi.
+• Yığın'a eklediğin kayıt artık en üste gelir.
+• Kopyaladığın hassas bir değer 90 saniye sonra panodan çıkar; pano yöneticilerinden onu saklamamaları istenir.
+• Kayıt kartında ve Paylaş menüsünde küçük düzeltmeler.
 ```
 
 > The Turkish Services item stays **Save to Mindrop**: that is the menu title the app
@@ -170,20 +194,27 @@ menü çubuğu,yakala,kaydet,hatırla,anahtar,kelime,pano,kısayol,notlar,fikirl
 
 ## Screenshots
 
-Seven, 2880 × 1800 (16:10), PNG without an alpha channel, in [en-US/](en-US/). One set covers
+Eight, 2880 × 1800 (16:10), PNG without an alpha channel, in [en-US/](en-US/). One set covers
 every Mac size; the Turkish listing falls back to it. Upload them in this order: the first
-three show in search results. The look (centred headlines, the red brush behind one word, the
-panel drawn on its own and tilted a little) is in DESIGN.md → App Store görselleri.
+three show in search results. They tell the iPhone set's story frame for frame, with the menu
+bar panel's pieces in place of the iPhone's: the same headlines, the same examples, the same
+light and dark order. The look (centred headlines, the red brush behind one word, the panel
+drawn on its own and tilted a little) is in DESIGN.md → App Store görselleri.
 
 | # | File | Headline (brushed word in **bold**) | Line under it | Component shown |
 |---|---|---|---|---|
-| 1 | `01.png` | **Note** it now to / Find it later. | Ideas are too valuable to lose. | Capture card (`Launch moved to May 12` above `meeting decision`) and its Spotlight line |
-| 2 | `02.png` | Capture it in a **keystroke.** | Press ⌃⌘M in any app. Type it, and it's saved. | The shortcut keycaps; the capture card (`C24` above `gate`) |
-| 3 | `03.png` | Find it in **Spotlight.** | Type the keyword you chose. What you saved is right there. | Three Spotlight lines |
-| 4 | `04.png` | Keep it at hand. | Pin details to your Stack. Copy one with a click or ⌘1–9. | The Stack: five rows, one copied, one expiring |
-| 5 | `05.png` | Keep it a day. Or for good. | Let a gate number expire tonight and keep a recipe for years. Mindrop can sort it for you. | The capture card with the options under it: Category, Keep, Sensitive, Add to Stack |
-| 6 | `06.png` | Private things stay private. | Mark a memory Sensitive. Spotlight shows only its keyword; Touch ID shows the rest. | A sensitive Spotlight line (`door code · 🔒`) and the locked memory |
-| 7 | `07.png` | “An app for recalling ideas and info instantly.” — Gamze & Fatih | Made with love by a **couple**, not a company. | None: the photo, the same quiet page as the other sets |
+| 1 | `01.png` | **Note** it now to / Find it later. | Ideas are too valuable to lose. | Capture card (`Linen scarf from the Lisbon market` above `gift idea`) and its Spotlight line |
+| 2 | `02.png` | Remember it **instantly** when it matters. | Months later, the birthday comes around. Type “gift” in Spotlight. | “gift” in Spotlight with Mindrop's result, and the memory opened in the panel with Copy |
+| 3 | `03.png` | Note your ideas. before they’re gone. | No keyword needed. Its own words find it. | Capture card with the details only (`Story: the lighthouse keeper’s log`), and “lighthouse” in Spotlight |
+| 4 | `04.png` | Capture it in a **keystroke.** | Press ⌃⌘M in any app, or save from the Share menu. | The shortcut keycaps; the capture card (`Arrival (2016)` above `film recommendation`) |
+| 5 | `05.png` | Save the **recipe** to make it again. | Recipes, steps and advice, a search away. | `tiramisu` opened in the panel, four lines as the panel shows them, and Copy |
+| 6 | `06.png` | Your trip, at a glance. | Gate, seat and hotel in your Stack. Copy one with a click or ⌘1–9. | The Stack with the Paris trip: gate, seat, room, hotel, hotel address; one copied, one expiring |
+| 7 | `07.png` | **Backed** up & synced. | On your Mac, iPhone and iPad. End-to-end encrypted iCloud Sync, encrypted backups in iCloud Drive. | Settings' iCloud Sync and iCloud Drive Backups rows, and the panel's iCloud footer |
+| 8 | `08.png` | “An app for recalling ideas and info instantly.” — Gamze & Fatih | Made with love by a **couple**, not a company. | None: the photo, the same quiet page as the other sets |
+
+1.0's frames for Keep, Sensitive and a plain Spotlight list are gone, as on iPhone; the
+description still covers both. App Store Connect keeps 1.0's seven screenshots until they are
+replaced: delete them and upload these eight.
 
 Sources and how to re-render them: [source/](source/) and [render.sh](render.sh). The panel's
 styles are in [source/panel.css](source/panel.css), shared with the website's Mac panel image.
