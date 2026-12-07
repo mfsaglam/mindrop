@@ -119,6 +119,43 @@ struct MenuBarModelTests {
         #expect(repository.memories.isEmpty)
     }
 
+    @Test("Fixing what a save was refused for clears the refusal")
+    func editingClearsProblem() throws {
+        let (model, _, _) = try makeModel()
+        model.value = "4821"
+        model.isSensitive = true
+        #expect(model.save() == nil)
+        #expect(model.problem == .sensitiveNeedsKeyword)
+
+        model.isSensitive = false
+        #expect(model.problem == nil)
+
+        model.keyword = "gat"
+        #expect(model.save() == nil)
+        #expect(model.problem == .keywordTooShort)
+
+        model.keyword = "gate"
+        #expect(model.problem == nil)
+        #expect(model.save() != nil)
+    }
+
+    @Test("A storage failure is reported until the next save succeeds")
+    func changeFailedClearsOnNextSave() throws {
+        let store = InMemoryMemoryStore()
+        let (repository, _, _) = try makeRepository(store: store)
+        let model = MenuBarModel(repository: repository, copy: { _ in }, now: { Date(timeIntervalSince1970: 1_000) })
+        model.value = "Parked on B2"
+        store.saveError = CocoaError(.fileWriteUnknown)
+
+        #expect(model.save() == nil)
+        #expect(model.changeFailed)
+        #expect(model.value == "Parked on B2")
+
+        store.saveError = nil
+        #expect(model.save() != nil)
+        #expect(!model.changeFailed)
+    }
+
     @Test("Escape clears what is being written first, then lets the panel close")
     func escapeClearsThenCloses() throws {
         let (model, _, _) = try makeModel()

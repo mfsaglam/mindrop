@@ -163,11 +163,13 @@ public struct SaveToMindropView: View {
     }
 
     private func load() async {
-        #if os(macOS)
-        focusedField = .keyword
-        #endif
         let shared = await loadShared()
         if let text = shared.text, value.isEmpty { value = text }
+        #if os(macOS)
+        // Shared text fills the details, so the cursor waits in the optional keyword, where
+        // Return saves. With nothing shared, the details come first.
+        focusedField = value.isEmpty ? .details : .keyword
+        #endif
         #if os(iOS)
         if let image = shared.image {
             imageLines = .reading

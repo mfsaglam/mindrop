@@ -26,12 +26,14 @@ public final class MenuBarModel {
 
     // MARK: - The memory being written
 
-    public var keyword = ""
-    public var value = ""
+    // Editing what a refused save complained about clears the complaint, so the card's
+    // hint goes back to describing what is typed now.
+    public var keyword = "" { didSet { problem = nil } }
+    public var value = "" { didSet { problem = nil } }
     /// Nil hands the choice to the categorizer.
     public var category: MemoryCategory?
     public var lifetime: MemoryLifetime.Option = .forever
-    public var isSensitive = false
+    public var isSensitive = false { didSet { problem = nil } }
     /// On by default: on the Mac, the Stack is what a new memory is usually for.
     public var addsToStack = true
     /// Why the last save was refused, so the card can point at the field.
@@ -91,6 +93,8 @@ public final class MenuBarModel {
     /// `problem` says which field to fix, or `changeFailed` that storage failed.
     @discardableResult
     public func save() -> Memory? {
+        problem = nil
+        changeFailed = false
         let expiresAt = MemoryLifetime(lifetime, until: now()).expiry(from: now())
         do {
             let memory = try repository.create(
@@ -117,6 +121,7 @@ public final class MenuBarModel {
         isSensitive = false
         addsToStack = true
         problem = nil
+        changeFailed = false
     }
 
     /// Escape: clears what is being written first. False when there was nothing to clear,
@@ -131,7 +136,6 @@ public final class MenuBarModel {
     /// Text from elsewhere, such as the clipboard or a Services selection, as the details.
     public func useAsValue(_ text: String) {
         value = MemoryNormalizer.normalizeValue(text)
-        problem = nil
     }
 
     // MARK: - The Stack
