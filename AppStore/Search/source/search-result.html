@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mindrop — App Store search results asset (draft)</title>
+<!--
+  The App Store's search results creative asset (iOS 27): 3:2, 3840 × 2560, no alpha. Laid out
+  at 1920 × 1280 and drawn at 2×. Everything that matters stays inside Apple's art safe area,
+  2168 × 1030 at x 836, y 765 (1084 × 515 at x 418, y 382.5 here); the rest is atmosphere that
+  may be cropped. Open with #safe to see the safe area outlined.
+  Headline (owner, 7 December 2026): "Quick note taking. Idea capture. Easy retrieval."
+
+  The story: an idea is noted with no keyword and comes back from Spotlight when it's needed.
+  The New Memory sheet (MemoryEditorView: details first, "Keyword (Optional)") and the
+  Spotlight result (SpotlightAttributes: a memory with no keyword shows its value alone; the
+  Ideas category icon with the app icon on its corner) come from the iPhone series' components.
+-->
+<link rel="stylesheet" href="../../iPhone/source/symbols.css">
+<link rel="stylesheet" href="../../iPhone/source/components.css">
+<script src="../../iPhone/source/brush.js" defer></script>
+<style>
+  html, body { background: #000; }
+  body { width: 3840px; }
+  .canvas {
+    zoom: 2; width: 1920px; height: 1280px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(ellipse 620px 420px at 1210px 640px, rgba(52, 86, 209, 0.34), transparent 70%),
+      linear-gradient(160deg, var(--night-start) 0%, var(--night) 72%);
+    color: var(--ivory);
+  }
+  .safe { position: absolute; left: 418px; top: 382.5px; width: 1084px; height: 515px; }
+  html.show-safe .safe { outline: 2px dashed #E5412D; outline-offset: 0; }
+
+  /* Headline: left half of the safe area, centred in it. */
+  .head {
+    position: absolute; left: 0; top: 0; width: 500px; height: 515px;
+    display: flex; flex-direction: column; justify-content: center; text-align: center;
+    font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; letter-spacing: 0;
+  }
+  .head .ln { display: block; white-space: nowrap; line-height: 0.96; }
+  .head .accent { color: var(--light-cobalt); }
+
+  /* The two app pieces: right half, as large as the safe area allows, tilted a little; the
+     result sits just under the sheet. Only the sheet's top (title, Save, the details) is drawn:
+     it is the part that says "noted". */
+  .pieces { position: absolute; left: 516px; top: 0; width: 568px; height: 515px; }
+  .pieces .ui { zoom: 1.74; }
+  .sheet-wrap { position: absolute; left: 6px; top: 10px; transform: rotate(-2deg); }
+  .result-wrap { position: absolute; right: 8px; bottom: 12px; transform: rotate(2deg); }
+  .spot-card.night-glass {
+    background: rgba(58, 70, 98, 0.94); border: 0.5px solid rgba(255, 255, 255, 0.18); color: #fff;
+  }
+  .spot-search { display: flex; align-items: center; gap: 8px; font-size: 17px; margin: 2px 2px 12px; color: #fff; }
+  .spot-search .symbol { height: 16px; color: rgba(235, 235, 245, 0.6); }
+
+  /* Atmosphere: other ideas, out of focus, outside the safe area. */
+  .ghost { position: absolute; opacity: 0.3; filter: blur(2.5px); }
+  .ghost .ui { zoom: 1.3; }
+</style>
+</head>
+<body>
+
+<div class="canvas">
+  <div class="ghost" style="left: 70px; top: 120px; transform: rotate(-6deg)">
+    <div class="ui"><div class="card" style="width: 250px">
+      <div class="card-head"><span class="symbol s-bulb"></span>talk idea</div>
+      <div class="card-value">Why small notes beat big systems</div>
+    </div></div>
+  </div>
+  <div class="ghost" style="left: 1480px; top: 110px; transform: rotate(5deg)">
+    <div class="ui"><div class="card" style="width: 250px">
+      <div class="card-head"><span class="symbol s-bulb"></span>name ideas</div>
+      <div class="card-value">Tidewell, Lumen Lane, Northbook</div>
+    </div></div>
+  </div>
+  <div class="ghost" style="left: 110px; top: 960px; transform: rotate(4deg)">
+    <div class="ui"><div class="card" style="width: 250px">
+      <div class="card-head"><span class="symbol s-bulb"></span>gift idea</div>
+      <div class="card-value">Linen scarf from the Lisbon market</div>
+    </div></div>
+  </div>
+  <div class="ghost" style="left: 1500px; top: 970px; transform: rotate(-5deg)">
+    <div class="ui"><div class="card" style="width: 250px">
+      <div class="card-head"><span class="symbol s-bulb"></span>meeting decision</div>
+      <div class="card-value">Launch moved to May 12</div>
+    </div></div>
+  </div>
+
+  <div class="safe">
+    <h1 class="head">
+      <span class="ln" style="font-size: 70px">Quick note</span>
+      <span class="ln" style="font-size: 70px">taking.</span>
+      <span class="ln" style="font-size: 66px; margin: 10px 0 12px"><span class="brush">Idea</span> capture.</span>
+      <span class="ln accent" style="font-size: 70px">Easy</span>
+      <span class="ln accent" style="font-size: 70px">retrieval.</span>
+    </h1>
+
+    <div class="pieces">
+      <div class="sheet-wrap">
+        <div class="ui sheet lift-dark" style="width: 300px; padding-bottom: 16px">
+          <div class="navbar">
+            <span class="glass-btn"><span class="symbol s-xmark"></span></span>
+            <span class="title">New Memory</span>
+            <span class="glass-btn prominent"><span class="symbol s-check"></span></span>
+          </div>
+          <div class="section"><div class="row" style="align-items: flex-start; min-height: 74px"><span style="flex: 1">Story: the lighthouse keeper’s last log entry</span><span class="symbol s-plus" style="height: 18px; color: var(--secondary); margin-top: 2px"></span></div></div>
+        </div>
+      </div>
+
+      <div class="result-wrap">
+        <div class="ui spot-card night-glass lift-dark" style="width: 292px">
+          <div class="spot-search"><span class="symbol s-search"></span>lighthouse<span class="caret" style="background: #fff"></span></div>
+          <div class="spot-row">
+            <span class="spot-icon" style="background: var(--idea)"><span class="symbol s-bulb"></span><img src="../../../docs/assets/app-icon.png" alt=""></span>
+            <span class="spot-line">Story: the <b style="font-weight: 600">lighthouse</b> keeper’s last log entry</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  if (location.hash === "#safe") document.documentElement.classList.add("show-safe");
+</script>
+</body>
+</html>

@@ -451,6 +451,14 @@ Yedi kare, `2880 × 1800 px` (16:10). Kaynak, render betiği ve mağaza metinler
 
 Saatteki Yığın ekranı yanıltıcı bulunduğu için kullanılmaz. watchOS simülatörü durum çubuğundaki saati sabitlemeye izin vermez; üç ekrandaki saatler farklıdır (açık iş).
 
+### App Store arama sonucu görseli
+
+iOS 27 ile App Store’un Arama sekmesinde, ürün sayfasından önce, ekran görüntülerinin yerine tek bir görsel gösterilebilir. Mindrop’unki 3:2, `3840 × 2560 px`, alfa kanalı olmayan PNG. Apple’ın güvenli alanı `2168 × 1030 px` (x 836, y 765), tam ortada; önemli her şey onun içinde durur, dışı kırpılabilecek atmosferdir. Fiyat, URL ve © yazılmaz. Kaynak [AppStore/Search/source/search-result.html](AppStore/Search/source/search-result.html) (`#safe` güvenli alanı çizer), üretim `sh AppStore/Search/render.sh`.
+
+- **Başlık** (sahip, 7 Aralık 2026): “Quick note taking. **Idea** capture. Easy retrieval.” Fırça “Idea” kelimesinde, son ifade açık kobalt; güvenli alanın sol yarısında ortalı.
+- **Örnek:** bir fikir anahtar kelimesiz kaydedilir ve sonra Spotlight’tan geri gelir. Sağ yarıda Yeni Kayıt formunun üstü (başlık, Kaydet, “Story: the lighthouse keeper’s last log entry”) ve altında Spotlight kartı (“lighthouse” → aynı kayıt, Fikirler ampulü). Arama sonucunda küçük görüneceği için bileşenler güvenli alanın izin verdiği en büyük ölçüde çizilir.
+- **Zemin:** koyu gradyan; güvenli alanın dışında bulanık fikir kartları.
+
 ## Çalışma sırası ve kaynaklar
 
 Uygulamada görünen bir şey değişince önce uygulamayı, sonra o parçayı çizen kaynağı güncelle ve seriyi yeniden üret. Bileşenler SwiftUI kodundan ölçülerek çizildiği için kod değişince görseller de güncellenmelidir.
