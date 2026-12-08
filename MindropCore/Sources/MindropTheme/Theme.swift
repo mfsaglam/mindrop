@@ -1,9 +1,9 @@
 import Foundation
 
 /// The palettes of Mindrop's screens and of the Home Screen widget. Cobalt is the brand's
-/// and everyone's. The others are a thank-you for Mindrop Supporter and stay off until it
-/// ships (`SupporterPerks.isEnabled`). Every theme is dark, as Mindrop's screens are; the
-/// widget follows the system's appearance, so each theme also has a light widget.
+/// and everyone's. The others are a thank-you for Mindrop Supporter
+/// (`SupporterPerks.isEnabled`). Every theme is dark, as Mindrop's screens are; the widget
+/// follows the system's appearance, so each theme also has a light widget.
 public enum Theme: String, CaseIterable, Codable, Sendable {
     case cobalt
     case graphite

@@ -36,7 +36,7 @@ public final class SupportModel {
     public private(set) var theme: Theme
     public private(set) var icon: AppIcon
 
-    /// Supporter perks ship switched off (`SupporterPerks.isEnabled`); until then nothing unlocks.
+    /// A supporter's themes and icons, while `SupporterPerks.isEnabled` is on.
     public var perksUnlocked: Bool { perksEnabled && isSupporter }
 
     /// Follows the store's changes once `start` ran; exposed so tests can await it.

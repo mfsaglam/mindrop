@@ -1129,10 +1129,9 @@ brand's and the default, and four that are a thank-you for Mindrop Supporter (se
 **Amber**. Every theme is dark, as Mindrop's screens are always dark; the widget follows the
 system's appearance, so each theme also has a light widget background.
 
-- **Off until Mindrop Supporter ships.** `SupporterPerks.isEnabled` is `false` in release
-  builds, TestFlight included: everyone sees Cobalt, whatever was chosen, and there is no
-  icon to choose. Debug builds turn it on: Settings shows Become a Supporter, where a
-  supporter picks both (see "Mindrop Supporter purchase").
+- **On since 1.3.** `SupporterPerks.isEnabled` is `true` in every build: Settings shows
+  Become a Supporter, where a supporter picks both (see "Mindrop Supporter purchase").
+  Turned off, everyone sees Cobalt, whatever was chosen, and there is no icon to choose.
 - **`MindropTheme`** (package, Foundation only) holds the palettes as sRGB values and
   `ThemeSetting`: the choice, kept in the widget's App Group defaults
   (`group.mfsaglam.Mindrop.widget`, key `theme`) so the widget reads it too, and the rule

@@ -74,7 +74,7 @@ struct SettingsView: View {
                 }
 
                 #if os(iOS)
-                // Off with the rest of Mindrop Supporter until it ships (`SupporterPerks`).
+                // Mindrop Supporter, with its themes and icons (`SupporterPerks`).
                 if SupporterPerks.isEnabled {
                     Section {
                         NavigationLink {
