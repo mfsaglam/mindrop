@@ -137,6 +137,14 @@ struct SettingsView: View {
                     Text(verbatim: "Debug")
                 }
                 #endif
+
+                // No rows: the version is a line of text under everything else.
+                Section {
+                } footer: {
+                    Text("Version \(Self.appVersion)")
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity)
+                }
             }
             .navigationTitle("Settings")
             .inlineNavigationTitle()
@@ -150,6 +158,15 @@ struct SettingsView: View {
             }
             #endif
         }
+    }
+
+    /// The version and build, as in "1.3 (4)": what a support email or a TestFlight
+    /// report needs.
+    private static var appVersion: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(version) (\(build))"
     }
 }
 
