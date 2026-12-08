@@ -235,6 +235,8 @@ To test:
 4. Turn on "Add to Stack" while saving to see the memory in the Stack below the capture card; click it to copy.
 
 No account or sign-in is needed. iCloud Sync uses the reviewer's own iCloud account if signed in, and the app works fully without it.
+
+The optional in-app purchase Mindrop Supporter is offered only in the iPhone and iPad app (Settings > Become a Supporter). The Mac app has no purchase in this version.
 ```
 
 **Sign-in required** — No.
