@@ -1169,7 +1169,8 @@ Mindrop never opens the screen by itself.
   `SupporterPerks.isEnabled` is on. A photo of the two of us and how Mindrop began, signed
   "Gamze & Fatih", then the theme and icon choices, then the price on the purchase button
   with "one-time, shared with your family" under it, and Restore Purchase. Before buying,
-  the choices are a preview: each says what it gives, and a tap does nothing (taps are
+  the choices are a preview: each says what it gives and "Available to supporters.", every
+  choice but Cobalt carries a small lock, and a tap does nothing (taps are
   blocked rather than `disabled`, whose dimming would hide the colours). A supporter sees
   a thank-you card above them, and they work. The photo is the `SupporterPhoto` image in the asset
   catalog, a square crop around the two of us at 396 px (a 132 pt circle at 3x). The icon previews are

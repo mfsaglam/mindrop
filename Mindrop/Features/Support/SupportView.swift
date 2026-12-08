@@ -214,8 +214,8 @@ private struct SupportStory: View {
     private static let photoSize: CGFloat = 132
 }
 
-/// A perk's heading. Before buying, it also says what the perk gives, and the choices under
-/// it are a preview: drawn faded and not chosen.
+/// A perk's heading. Before buying, it also says what the perk gives and that it is for
+/// supporters, and the choices under it are a preview: drawn faded, locked and not chosen.
 private struct PerkSection<Choices: View>: View {
     let title: Text
     let preview: Text
@@ -228,6 +228,10 @@ private struct PerkSection<Choices: View>: View {
                 title.font(.title3.weight(.bold))
                 if !isActive {
                     preview.font(.subheadline).foregroundStyle(.secondary)
+                    Label("Available to supporters.", systemImage: "lock.fill")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 2)
                 }
             }
             // Not `disabled`: its dimming hides the colours a preview is for. The model
@@ -258,6 +262,9 @@ private struct ThemeChoice: View {
                     } label: {
                         VStack(spacing: 8) {
                             ThemeSwatch(theme: theme, isSelected: isSelected)
+                                .overlay(alignment: .bottomTrailing) {
+                                    if !support.perksUnlocked && theme != .cobalt { LockBadge() }
+                                }
                             Text(theme.displayName)
                                 .font(.caption)
                                 .foregroundStyle(isSelected ? .primary : .secondary)
@@ -328,6 +335,9 @@ private struct IconChoice: View {
                                             .strokeBorder(.themeKeyword, lineWidth: 2.5)
                                     }
                                 }
+                                .overlay(alignment: .bottomTrailing) {
+                                    if !support.perksUnlocked && icon != .cobalt { LockBadge() }
+                                }
                                 .accessibilityHidden(true)
                             Text(icon.displayName)
                                 .font(.caption)
@@ -339,6 +349,19 @@ private struct IconChoice: View {
                 }
             }
         }
+    }
+}
+
+/// Marks a theme or icon that only a supporter can choose. Cobalt, everyone's, has none.
+private struct LockBadge: View {
+    var body: some View {
+        Image(systemName: "lock.fill")
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(.white)
+            .frame(width: 22, height: 22)
+            .background(Circle().fill(.black.opacity(0.6)))
+            .overlay { Circle().strokeBorder(.white.opacity(0.25), lineWidth: 1) }
+            .accessibilityHidden(true)
     }
 }
 
