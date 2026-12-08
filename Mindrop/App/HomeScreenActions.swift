@@ -1,7 +1,23 @@
 import MindropIntents
+import MindropWidgetData
 import UIKit
+import WidgetKit
 
 final class HomeScreenActionAppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        // After an update iOS can keep the old extension's widgets and controls, whose
+        // buttons then do nothing: ask for fresh ones on the new build's first launch.
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        if InstalledBuild.recordLaunch(of: build) {
+            WidgetCenter.shared.reloadAllTimelines()
+            ControlCenter.shared.reloadAllControls()
+        }
+        return true
+    }
+
     func application(
         _ application: UIApplication,
         configurationForConnecting connectingSceneSession: UISceneSession,
