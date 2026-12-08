@@ -74,7 +74,9 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
         value = try container.decode(String.self, forKey: .value)
         createdAt = try container.decode(Date.self, forKey: .createdAt)
         updatedAt = try container.decode(Date.self, forKey: .updatedAt)
-        category = try container.decodeIfPresent(CategoryAssignment.self, forKey: .category)
+        // A category a later version added reads as none, so a file that version wrote
+        // still loads; the categorizer files the memory again.
+        category = try? container.decodeIfPresent(CategoryAssignment.self, forKey: .category)
         expiresAt = try container.decodeIfPresent(Date.self, forKey: .expiresAt)
         isSensitive = try container.decodeIfPresent(Bool.self, forKey: .isSensitive) ?? false
         if !isSensitive {

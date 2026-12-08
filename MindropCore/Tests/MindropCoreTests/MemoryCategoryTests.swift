@@ -182,6 +182,22 @@ struct MemoryCategoryTests {
         #expect(memories.first?.category == nil)
     }
 
+    @Test("A category from a later version reads as none instead of failing the file")
+    func decodesUnknownCategory() throws {
+        let json = """
+        [{"id":"7D3F0B7E-1A2B-4C5D-8E9F-0A1B2C3D4E5F","keyword":"wifi","value":"x",
+          "createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z",
+          "category":{"category":"someday","source":"automatic","version":9}},
+         {"id":"8D3F0B7E-1A2B-4C5D-8E9F-0A1B2C3D4E5F","keyword":"visa","value":"4111",
+          "createdAt":"2026-01-01T00:00:00Z","updatedAt":"2026-01-01T00:00:00Z",
+          "category":{"category":"finance","source":"manual"}}]
+        """
+        let memories = try JSONDecoder.mindrop.decode([Memory].self, from: Data(json.utf8))
+        #expect(memories.map(\.keyword) == ["wifi", "visa"])
+        #expect(memories[0].category == nil)
+        #expect(memories[1].category == CategoryAssignment(category: .finance, source: .manual))
+    }
+
     @Test("A better categorizer redoes its predecessor's choices, but not the user's")
     func newVersionRecategorises() async throws {
         let old = makeMemory(keyword: "atlas ssn", value: "123-45-6789", at: 10)
