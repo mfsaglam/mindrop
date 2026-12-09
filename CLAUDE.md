@@ -121,5 +121,6 @@ Work on these is welcome; do them as separate, behaviour-preserving changes with
    `RootView`'s Mac branch and the Mac branches of the detail, Stack and Recently Deleted
    views compile but nothing opens them. Reuse what the panel's later stages need (search,
    folders, detail) and delete the rest; don't build new Mac features on them.
-6. **No CI for code.** `.github/workflows` only deploys the website; add a macOS job that
-   runs the package tests.
+6. ~~No CI for code~~ — done: `.github/workflows/tests.yml` runs the package tests on
+   macOS for pushes to `main` and `develop` and for pull requests that touch `MindropCore`.
+   The app targets are not built in CI yet.

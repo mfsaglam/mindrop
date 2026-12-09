@@ -87,7 +87,9 @@ yere geliyor mu). Sonuç README'nin Spotlight bölümüne, ölçüldüğü gibi 
    Actions) ve Spotlight'ın semantik eşlemesi. `displayName` dışındaki alanların eşlenmediği
    bulguyu değiştirebilir; önce Debug'da Spotlight Experiments altında doğrulanmalı.
    `MindropIntents` hedefine girer.
-4. **CI.** CLAUDE.md borç 6: paket testlerini koşturan bir macOS job'u. Diğer her şeyden önce.
+4. ~~**CI.**~~ Yapıldı (9 Aralık 2026): `.github/workflows/tests.yml` paket testlerini
+   `main` ve `develop` push'larında ve PR'larda macOS'ta koşturur. Uygulama hedeflerinin
+   build'i henüz CI'da yok.
 
 ## P1: kullanım senaryolarını tamamlayan
 
