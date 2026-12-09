@@ -1,0 +1,128 @@
+# Mindrop yol haritası
+
+9 Aralık 2026'da yapılan ürün incelemesi ve rakip kıyasından çıkan öncelikli özellik
+listesi. README.md mevcut davranışın, CLAUDE.md mimari kuralların ve borç listesinin
+kaynağıdır; burası yalnız "sırada ne var" sorusunu cevaplar.
+
+## Mindrop bugün nerede
+
+Tek keyword + değer, keyword'süz hızlı kayıt, sabit kategoriler (Apple Intelligence ile),
+klasörler, Stack (ana ekran, kilit ekranı, saat yüzü widget'ı), geçici kayıt (süre dolunca
+Spotlight'tan düşer), hassas kayıt (Face ID, panoda 90 saniye), kart/IBAN/kurtarma cümlesi
+düzeni, Wi-Fi QR, bağlantı önizlemesi, paylaşım sayfası (metin, link, görselden OCR ve QR),
+Scan, Siri/Shortcuts/Action button/Control Center, Watch'tan dikte ile kayıt, Mac menü
+paneli, CKSyncEngine ile uçtan uca şifreli sync, Recently Deleted, iCloud Drive yedekleri,
+15 dil, temalar ve Supporter satın alması, iPhone Duo.
+
+## Rakip kıyası
+
+| Özellik | Mindrop | Apple Notes | Google Keep | Data Jar | RemSheet / Cheatsheet | Anybox | Paste / Snippety |
+|---|---|---|---|---|---|---|---|
+| Değer Spotlight sonucunda okunur (uygulama açılmadan) | ✅ | ❌ | ❌ | ❌ | ❌ | kısmen (link) | ❌ |
+| Keyword → değer modeli | ✅ | ❌ | ❌ | ✅ (Shortcuts için) | ✅ | ❌ | ✅ (snippet) |
+| Geçici kayıt, otomatik düşme | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ (pano geçmişi) |
+| Face ID ile gizli değer | ✅ | ✅ (kilitli not) | ❌ | ❌ | ✅ (tüm uygulama) | ❌ | ❌ |
+| Görselden metin/QR okuyan paylaşım | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Watch'tan kayıt | ✅ | ✅ (iOS 26) | ❌ | ❌ | ✅ | ❌ | ❌ |
+| Mac'te küresel kısayol paneli | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ |
+| Uçtan uca şifreli sync | ✅ | ADP'ye bağlı | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Birden fazla keyword / etiket** | ❌ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ |
+| **Başkasıyla paylaşma (ortak klasör)** | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| **Hatırlatma / bildirim** | ❌ | ❌ | ✅ (konum kalktı) | ❌ | ❌ | ❌ | ❌ |
+| **Görsel ek olarak saklama** | ❌ (sadece metni) | ✅ | ✅ | ✅ (dosya) | ❌ | ✅ | ✅ |
+| **Dışa/içe aktarma** | şifreli yedek | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ |
+| **Her uygulamada yapıştırma (klavye)** | ❌ | ❌ | ❌ | ❌ | ✅ (Cheatsheet) | ❌ | ✅ |
+| Android / web | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
+
+Kalın satırlar Mindrop'un geride kaldığı yerler. Rakiplerin hiçbiri aynı bilgiyi tekrar
+tekrar güncellemek (her seyahatte yeni gate) için tasarlanmamış ve hiçbiri sesle geri
+çağırmayı yapmıyor. Google Keep'in 2025'te konum hatırlatmalarını kaldırması küçük bir fırsat.
+
+## Sıradaki iş: Spotlight'ta Top Hit
+
+İlk geliştirilecek ve ilk test edilecek özellik (sahibin kararı, 9 Aralık 2026).
+Uygulamanın ana vaadi Spotlight araması; Books gibi
+sonucun büyük kartta en üstte çıkması hedef. Satır içinde kelime vurgulama
+third-party'ye kapalı; Top Hit'i Spotlight kendi modeliyle seçiyor ama sinyalleri biz
+veriyoruz. Bugün gönderilenler: `userCreated`, `lastUsedDate`, `rankingHint`
+(`SpotlightUsage`), `thumbnailData`.
+
+Eklenecekler:
+
+- `MemoryEntity` (`AppEntity`, `displayRepresentation` ile başlık, alt başlık ve
+  kategori görseli) ve `OpenMemoryIntent` (`OpenIntent`), Spotlight sonucunu entity
+  üstünden açmak için. Share extension'lar `MindropIntents`'i linklemediğinden hedef
+  yerleşimi (yeni bir entity hedefi mi, `MindropSpotlight` mı) tasarımda kararlaştırılır.
+- `CSSearchableItemAttributeSet.associateAppEntity(_:priority:)` (iOS 26): Apple,
+  yüksek priority'li öğeleri önerilerde ve sonuçlarda öne çıkardığını yazıyor. Kural
+  paket içinde test edilir: Stack'tekiler en yüksek, sonra kullanım sayısı, kalanı 1.
+  Extension'ın entity'siz indekslediği kayıtları uygulama ön plana gelince yeniden indeksler.
+- `ShowInAppSearchResultsIntent`, mevcut `CoreSpotlightContinuation` yolunun entity
+  karşılığı.
+- `currentIndexFormatVersion` artar; Debug'daki Spotlight Experiments'a priority
+  anahtarı ve "son Top Hit" gözlemi eklenir. Top Hit'e çıkıp çıkmadığı yalnız gerçek
+  iPhone'da doğrulanabilir; README'nin cihaz kontrol listesine madde eklenir.
+- Şematize edilmemiş entity'ler için Apple, `IndexedEntity`'nin Spotlight arayüzünde
+  davranış değiştirmediğini söylüyor; beklenti priority ve açılış yolundan, görünümden değil.
+
+Test planı: paket testleri priority kuralını ve entity'nin alanlarını kapsar; asıl ölçüm
+gerçek iPhone'da, README'deki cihaz kontrol listesine eklenen adımlarla yapılır (Stack'teki
+bir kayıt keyword'üyle arandığında Top Hit kartında çıkıyor mu, sık açılan kayıt sıradan
+kaydın üstüne geçiyor mu, extension'dan kaydedilen kayıt uygulama açıldıktan sonra aynı
+yere geliyor mu). Sonuç README'nin Spotlight bölümüne, ölçüldüğü gibi yazılır.
+
+## P0: çekirdeği güçlendiren, rakiplerin yapamadığı
+
+1. **Aynı keyword'le kaydetmede "Değiştir / İkisini de tut" ve değer geçmişi.** `gate`,
+   `room`, `parking` her seferinde yeniden yazılır; bugün ikinci kayıt Spotlight'ta iki satır
+   üretir. Kaydederken eşleşen keyword bulununca değeri güncelleme, eski değerleri detayda
+   "Önceki" olarak gösterme. `MindropDomain` ve `MindropCore` içinde test edilebilir.
+2. **Ek keyword'ler (alias).** İki dilli kullanıcı `gate` ve `kapı` ile arayabilmeli.
+   Spotlight yalnız `displayName`'i eşlediği için alias'lar satıra `C24 · gate · kapı`
+   olarak eklenir. README'deki `Kadikoy` / `Kadıköy` ve `mom's` / `mom’s` sorununa da en
+   gerçekçi cevap: isteğe bağlı ASCII kopya alias.
+3. **Siri ve Spotlight'ta App Entity.** Memory'yi `AppEntity` + `IndexedEntity` yapmak:
+   "Siri, what's my gate?" ile sesle okuma (Watch ve CarPlay dahil), Spotlight sonucunda
+   uygulama açılmadan Copy aksiyonu (iOS 26 `relatedAppEntityIdentifier`, macOS 26 Spotlight
+   Actions) ve Spotlight'ın semantik eşlemesi. `displayName` dışındaki alanların eşlenmediği
+   bulguyu değiştirebilir; önce Debug'da Spotlight Experiments altında doğrulanmalı.
+   `MindropIntents` hedefine girer.
+4. **CI.** CLAUDE.md borç 6: paket testlerini koşturan bir macOS job'u. Diğer her şeyden önce.
+
+## P1: kullanım senaryolarını tamamlayan
+
+5. **Süresi dolmadan bildirim.** "Parking expires in 1 hour" yerel bildirimi; geçici kayıt
+   modeline küçük bir ek, `MemoryChange` abonesi olarak, UserNotifications için bir portla.
+   Konum hatırlatması gizlilik duruşuyla çelişir; önce zaman tabanlı.
+6. **Live Activity.** `gate → C24` süresi dolana kadar Dynamic Island'da. ActivityKit portu.
+7. **Konum değer olarak.** `parking` kaydına mevcut konumu bir satır olarak eklemek;
+   `MapLink` zaten adresten harita açıyor. CoreLocation portu, izin yalnız o anda.
+8. **Görseli saklamak.** Paylaşım sayfası görseli okuyup atıyor; otopark tabelasının
+   fotoğrafı çoğu zaman metinden değerli. Küçültülmüş tek görsel eki, Spotlight küçük
+   resminde de gösterilebilir. Depolama ve sync maliyeti var.
+9. **Ortak klasör (CKShare).** "Ev" klasörü partnerle paylaşılır ve onun Spotlight'ında da
+   çıkar: Wi-Fi, kapı kodu, ana vana. Uçtan uca şifreli zone'la uyumlu; en büyük iş kalemi.
+10. **Düz dışa/içe aktarma.** JSON/CSV dışa, Apple Notes ve Keep'ten içe. Drive yedeği
+    (şifreli, Mindrop'a özel) bunu karşılamıyor.
+
+## P2: yüzeyler
+
+11. Klasör widget'ı (seyahat boyunca "Paris trip" ana ekranda); Watch'ta arama ve okuma
+    (bugün yalnız kayıt ve Stack); Mac panelinde arama ve temalar; Mac'te pano öğesini
+    kalıcı kayda çevirme (macOS 26 pano geçmişi en çok 7 gün tutuyor).
+12. Özel klavye ile her uygulamada yapıştırma. Hassas değerler için uygun değil ve Full
+    Access gerektirdiği için gizlilik vaadiyle gerilir. Düşük öncelik.
+
+## Bilerek dışarıda bırakılanlar
+
+Android/web (Anybox da Apple-only), parola yöneticisi özellikleri (DESIGN.md reddediyor),
+zengin metin ve checklist (bu bir not uygulaması değil), keyword önerme (ürün ilkesi:
+keyword'ü hep kullanıcı yazar), film ve dizi araması (beklemede, CLAUDE.md).
+
+## Kaynaklar
+
+Data Jar, RemSheet, Cheatsheet, Snippety, Drafts ve Here We Note App Store sayfaları;
+Anybox incelemeleri (numericcitizen.me, supasidebar.com); TextExpander ve Switching to Mac
+pano yöneticisi karşılaştırmaları (2026); MacRumors iOS 26 Notes rehberi; 9to5Mac ve
+MacRumors macOS 26 / 26.1 Spotlight yazıları; Gadget Hacks'in Google Keep hatırlatma
+haberi; ClickUp Keep vs Notes karşılaştırması.
