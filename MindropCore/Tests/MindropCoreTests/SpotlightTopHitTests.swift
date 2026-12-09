@@ -229,7 +229,7 @@ struct SpotlightEventLogTests {
 @MainActor
 struct MemoryEntityTests {
     @Test("The query offers live memories only, in the order asked")
-    func query() throws {
+    func query() {
         let kept = makeMemory(keyword: "gate", value: "C24")
         let other = makeMemory(keyword: "room", value: "512")
         var deleted = makeMemory(keyword: "old")
@@ -238,10 +238,11 @@ struct MemoryEntityTests {
             keyword: "parking", value: "B2", createdAt: .distantPast, updatedAt: .distantPast,
             expiresAt: Date(timeIntervalSince1970: 10)
         )
-        let (repository, _, _) = try makeRepository(memories: [kept, other, deleted, expired])
 
         let found = MemoryEntityQuery.entities(
-            for: [other.id, kept.id, deleted.id, expired.id, UUID()], in: repository, now: Date(timeIntervalSince1970: 1_000)
+            for: [other.id, kept.id, deleted.id, expired.id, UUID()],
+            in: [kept, other, deleted, expired],
+            now: Date(timeIntervalSince1970: 1_000)
         )
         #expect(found.map(\.id) == [other.id, kept.id])
         #expect(found.last?.title == "C24")
@@ -264,14 +265,9 @@ struct MemoryEntityTests {
         #expect(handled == [.memory(id), .search("gate")])
     }
 
-    @Test("A query that comes before the library waits for it")
-    func waitsForLibrary() async throws {
-        let library = MemoryEntityLibrary()
-        let (repository, _, _) = try makeRepository()
-        async let waited = library.repository(timeout: .seconds(5))
-        await Task.yield()
-        library.connect(repository)
-        #expect(await waited === repository)
-        #expect(await MemoryEntityLibrary().repository(timeout: .milliseconds(10)) == nil)
+    @Test("A tapped result always runs in the app")
+    @available(macOS 26.0, *)
+    func opensApp() {
+        #expect(OpenMemoryIntent.supportedModes == .foreground)
     }
 }

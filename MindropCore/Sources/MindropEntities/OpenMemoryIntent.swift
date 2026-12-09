@@ -19,6 +19,10 @@ public struct OpenMemoryIntent: OpenIntent {
         self.target = target
     }
 
+    /// Always in the app: a tapped result has to land on the memory.
+    @available(iOS 26.0, macOS 26.0, *)
+    public static var supportedModes: IntentModes { .foreground }
+
     @MainActor
     public func perform() async throws -> some IntentResult {
         MemoryOpenRequest.shared.request(.memory(target.id))
@@ -95,35 +99,18 @@ public final class MemoryOpenRequest {
     }
 }
 
-/// The library the entity query reads. The app connects it once the library is loaded;
-/// a query that comes first, as when a tapped result launches the app, waits for it.
+/// The library the entity query reads, once the app has loaded it. Before that, as when a
+/// tapped result launches the app in the background, the query reads the file itself.
 @MainActor
 public final class MemoryEntityLibrary {
     public static let shared = MemoryEntityLibrary()
 
-    private var repository: MemoryRepository?
-    private var waiting: [UUID: CheckedContinuation<MemoryRepository?, Never>] = [:]
+    public private(set) var repository: MemoryRepository?
 
     package init() {}
 
     public func connect(_ repository: MemoryRepository) {
         self.repository = repository
-        let waiting = waiting
-        self.waiting = [:]
-        for continuation in waiting.values { continuation.resume(returning: repository) }
-    }
-
-    /// The library, waiting up to `timeout` for the app to load it. Nil if it does not.
-    func repository(timeout: Duration = .seconds(5)) async -> MemoryRepository? {
-        if let repository { return repository }
-        let id = UUID()
-        return await withCheckedContinuation { continuation in
-            waiting[id] = continuation
-            Task { @MainActor in
-                try? await Task.sleep(for: timeout)
-                self.waiting.removeValue(forKey: id)?.resume(returning: nil)
-            }
-        }
     }
 }
 

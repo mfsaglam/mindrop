@@ -312,8 +312,22 @@ Run these on a real iPhone, which is the authoritative environment:
 15. Tap a result → the log says which path opened it: the app entity (`OpenMemoryIntent`) or
     the Spotlight item. Either way the right memory opens, with no flash of the list.
 
-Not measured yet: whether any of this reaches the Top Hit card. Record the outcome here, as
-measured, once 12–15 have been run on a physical iPhone.
+**First measurement, physical iPhone, 9 December 2026** (Debug, entity on, index format 15):
+
+- Results came under the Mindrop section, not as the Top Hit, for most searches.
+- Once, the Top Hit: the query was `yeni bir cumle`, the whole keyword of a memory whose value
+  is `bu keywordlu`. Spotlight also completed the line inline in the search field. Whether the
+  entity's priority played a part is not known yet; run 12 with the switch off to tell.
+- In the Top Hit card the line was cut **from the front**, `…keywordlu · yeni bir cumle`:
+  Spotlight keeps the matched end in view, so with the keyword last the value is what gets
+  cut, in the one place it should be read in full.
+- The card's icon was a generic picture placeholder with a small badge, not the category icon.
+- Tapping a result opened nothing. Cause found in code: Spotlight resolves the entity through
+  `MemoryEntityQuery` before running `OpenMemoryIntent`, with the app launched in the
+  background and no screen; the query waited for a library that only the screen loads, and
+  gave up. It now reads the memories file when no library is loaded, logs every query
+  ("Entity query: 1 of 1 found"), and the intent declares `.foreground`. To be confirmed on
+  device: step 15.
 
 ### Limits Apple imposes
 

@@ -48,6 +48,13 @@ Stack 200–300, kullanılan 21–101, kalan 1. Extension kayıtları `withoutEn
 uygulama ön plana gelince entity'yi ekler. Debug'daki Spotlight Experiments'ta priority
 anahtarı, Top Hit gözlem butonları ve Spotlight Log var. README cihaz listesinde 12–15. adımlar
 ölçülecek; sonuç README'nin Spotlight bölümüne yazılacak.
+
+İlk cihaz ölçümü (9 Aralık 2026, README'de ayrıntısı): sonuçlar çoğunlukla Mindrop
+bölümünde geldi; bir kez, keyword tam yazılınca Top Hit oldu ama kart satırı baştan kesti ve
+değer görünmedi. Sonuca dokununca uygulama açılmadı (entity sorgusu kütüphaneyi bekliyordu;
+düzeltildi, cihazda doğrulanacak). Sıradaki sorular: entity kapalıyken Top Hit değişiyor mu,
+ve Top Hit kartında değer nasıl görünür kalır (keyword'ü başa almak eşleşmeyi bozmadan
+denenebilir mi).
 Uygulamanın ana vaadi Spotlight araması; Books gibi
 sonucun büyük kartta en üstte çıkması hedef. Satır içinde kelime vurgulama
 third-party'ye kapalı; Top Hit'i Spotlight kendi modeliyle seçiyor ama sinyalleri biz

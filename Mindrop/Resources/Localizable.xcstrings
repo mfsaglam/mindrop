@@ -11750,6 +11750,7 @@
     },
     "Memory" : {
       "comment" : "The App Intents name of a saved memory, shown in Shortcuts and Siri. A memory is a saved piece of information with a keyword, not a recollection.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14751,6 +14752,7 @@
     },
     "Open a memory in Mindrop." : {
       "comment" : "Description of the Open Memory action in Shortcuts.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15235,6 +15237,7 @@
     },
     "Open Memory" : {
       "comment" : "Shortcuts action that opens one saved memory in Mindrop.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19037,6 +19040,7 @@
     },
     "Search" : {
       "comment" : "Parameter of the Search Mindrop action: what to search for.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19321,6 +19325,7 @@
     },
     "Search Mindrop" : {
       "comment" : "Shortcuts and Spotlight action that searches the memories in Mindrop.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19416,6 +19421,7 @@
     },
     "Search your memories in Mindrop." : {
       "comment" : "Description of the Search Mindrop action in Shortcuts.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -23841,101 +23847,6 @@
         }
       }
     },
-    "Your own memories, as Spotlight shows them." : {
-      "comment" : "Caption under the Spotlight preview on How Mindrop Works, when the preview plays the user's own saved memories instead of samples.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عناصرك أنت، كما يعرضها Spotlight."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine eigenen Einträge, so wie Spotlight sie zeigt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your own memories, as Spotlight shows them."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus propias entradas, tal como las muestra Spotlight."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos propres entrées, telles que Spotlight les affiche."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपकी अपनी एंट्री, जैसे Spotlight उन्हें दिखाता है।"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le tue voci, così come le mostra Spotlight."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あなたの項目は、Spotlightでこう表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 항목이 Spotlight에 이렇게 표시돼요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je eigen items, zoals Spotlight ze toont."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suas próprias entradas, como o Spotlight as mostra."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваши записи — так, как их показывает Spotlight."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kendi kayıtların, Spotlight’ta göründüğü gibi."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你自己的条目，在“聚焦”中就是这样显示的。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你自己的項目，在 Spotlight 中就是這樣顯示的。"
-          }
-        }
-      }
-    },
     "You’ll become a supporter as soon as it’s approved." : {
       "comment" : "Under 'Waiting for approval.'",
       "localizations" : {
@@ -24122,6 +24033,101 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你是 Mindrop 支持者"
+          }
+        }
+      }
+    },
+    "Your own memories, as Spotlight shows them." : {
+      "comment" : "Caption under the Spotlight preview on How Mindrop Works, when the preview plays the user's own saved memories instead of samples.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عناصرك أنت، كما يعرضها Spotlight."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine eigenen Einträge, so wie Spotlight sie zeigt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your own memories, as Spotlight shows them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus propias entradas, tal como las muestra Spotlight."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos propres entrées, telles que Spotlight les affiche."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी अपनी एंट्री, जैसे Spotlight उन्हें दिखाता है।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue voci, così come le mostra Spotlight."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの項目は、Spotlightでこう表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 항목이 Spotlight에 이렇게 표시돼요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je eigen items, zoals Spotlight ze toont."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas próprias entradas, como o Spotlight as mostra."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши записи — так, как их показывает Spotlight."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendi kayıtların, Spotlight’ta göründüğü gibi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你自己的条目，在“聚焦”中就是这样显示的。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你自己的項目，在 Spotlight 中就是這樣顯示的。"
           }
         }
       }
