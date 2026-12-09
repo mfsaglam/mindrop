@@ -45,12 +45,17 @@ depends only on targets above it, and the compiler enforces it:
 | `MindropCloud` | `CloudSync`, CloudKit records, CloudKit backups | + CloudKit |
 | `MindropBackup` | `DriveMemoryBackup` (iCloud Drive, Keychain key), `MetadataQueryDriveDiscovery` | + Security |
 | `MindropFeatures` | Screen models: `MemoryDetailModel`, `MemoryListModel`, `MenuBarModel` (the Mac panel), `SupportModel` (Mindrop Supporter) | + Observation, `MindropTheme` (no SwiftUI) |
+| `MindropEntities` | `MemoryEntity`, `OpenMemoryIntent`, `SearchMindropIntent`, `MemoryOpenRequest`, `MemoryEntityLibrary` | + AppIntents, CoreSpotlight |
 
 Beside them, small targets that extensions link on their own: `MindropSaveUI`,
 `MindropIntents`, `MindropWidgetData` and `MindropTheme` (the theme palettes and the rule
 for which one is drawn, shared by the app and the Home Screen widget; Foundation only).
 `MindropStore` is an adapter like `MindropCloud` but its own product, linked only by the
 iPhone and iPad app: `StoreKitSupportPurchasing`, buying Mindrop Supporter with StoreKit.
+
+`MindropEntities` is its own product, linked only by the iPhone/iPad and Mac apps: the
+entity query reads the library, and the entity's type is registered through the app's App
+Intents metadata, so extensions index without it and the app adds it (`withoutEntity`).
 
 The `MindropCore` *product* bundles all six, so Xcode targets link one product and import
 the modules they use. The app target has `MemberImportVisibility` on: a file must import

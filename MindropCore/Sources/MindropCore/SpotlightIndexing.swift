@@ -10,4 +10,11 @@ public protocol SpotlightIndexing: Sendable {
     /// What Spotlight holds for Mindrop right now: each item's identifier and the line it
     /// draws. How the launch check finds items Spotlight lost.
     func indexedItems() async throws -> [String: String]
+    /// Whether this indexer attaches the app entity an item carries. Only the app's does:
+    /// the share extensions index without it, and the app catches up (`resume`).
+    var attachesEntities: Bool { get }
+}
+
+public extension SpotlightIndexing {
+    var attachesEntities: Bool { false }
 }

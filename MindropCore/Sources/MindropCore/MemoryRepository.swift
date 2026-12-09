@@ -41,6 +41,7 @@ public final class MemoryRepository {
         self.stack = stack
         self.store = store
         self.now = now
+        synchronizer.isInStack = { [weak stack] id in stack?.contains(id) ?? false }
         let spotlight = SpotlightUpdater(synchronizer: synchronizer)
         let categorization = categorizer.map(MemoryCategorization.init(categorizer:))
         self.spotlight = spotlight
@@ -114,6 +115,12 @@ public final class MemoryRepository {
     /// and never before showing the UI: talking to Core Spotlight can take seconds.
     public func resumeSpotlightSync() async {
         await spotlight.synchronizer.resume(allMemories: memories.filter { !$0.isDeleted })
+    }
+
+    /// On returning to the foreground, after `load`: gives what the share extension saved
+    /// the app entity it could not attach itself.
+    public func catchUpSpotlight() async {
+        await spotlight.synchronizer.catchUp(allMemories: memories.filter { !$0.isDeleted })
     }
 
     /// Records that the user opened or copied a memory: Spotlight ranks by it.
@@ -492,9 +499,10 @@ public final class MemoryRepository {
             let eligible = Set(results(for: "").filter { !$0.isSensitive }.map(\.id))
             guard eligible.isSuperset(of: ids) else { throw MemoryStack.SelectionError.unavailableMemory }
         }
+        let changed = Set(ids.filter { stack.contains($0) != included })
         try stack.setMembership(ids, included: included)
         observers.send(.stackContentChanged)
-        publish(.library)
+        publish(MemoryChange(restacked: memories.filter { changed.contains($0.id) }))
     }
 
     public func reorderStack(_ orderedIDs: [UUID]) throws {
@@ -724,6 +732,12 @@ extension MemoryRepository: CloudSyncLibrary {
         try folders.applyRemote(definitions: definitions, placements: placements)
         let previousStack = stack.positions
         try stack.applyRemote(positions)
-        if stack.positions != previousStack { observers.send(.stackContentChanged) }
+        if stack.positions != previousStack {
+            observers.send(.stackContentChanged)
+            let restacked = memories.filter { memory in
+                (previousStack[memory.id]?.isIncluded == true) != stack.contains(memory.id)
+            }
+            if !restacked.isEmpty { publish(MemoryChange(isLocal: false, restacked: restacked)) }
+        }
     }
 }

@@ -14,7 +14,24 @@ public struct SpotlightExtras: Sendable {
     public var categoryIcons: [MemoryCategory: Data]
     /// Coordinates for an address, for the Directions experiment. Nil when not found.
     public var locate: (@Sendable (String) async -> SpotlightLocation?)?
+    #if canImport(CoreSpotlight)
+    /// Attaches the app entity to an item's attributes, with its priority. Only the app can:
+    /// the entity's type is registered with the system through the app's App Intents
+    /// metadata, so an extension leaves it out and the app adds it later.
+    public var associateEntity: (@Sendable (SpotlightEntity, CSSearchableItemAttributeSet) -> Void)?
+    #endif
 
+    #if canImport(CoreSpotlight)
+    public init(
+        categoryIcons: [MemoryCategory: Data] = [:],
+        locate: (@Sendable (String) async -> SpotlightLocation?)? = nil,
+        associateEntity: (@Sendable (SpotlightEntity, CSSearchableItemAttributeSet) -> Void)? = nil
+    ) {
+        self.categoryIcons = categoryIcons
+        self.locate = locate
+        self.associateEntity = associateEntity
+    }
+    #else
     public init(
         categoryIcons: [MemoryCategory: Data] = [:],
         locate: (@Sendable (String) async -> SpotlightLocation?)? = nil
@@ -22,6 +39,7 @@ public struct SpotlightExtras: Sendable {
         self.categoryIcons = categoryIcons
         self.locate = locate
     }
+    #endif
 
     public static let none = SpotlightExtras()
 }
@@ -65,15 +83,21 @@ public struct CoreSpotlightIndexer: SpotlightIndexing, @unchecked Sendable {
             if let address = attributes.address, let locate = extras.locate {
                 location = await locate(address)
             }
-            searchableItems.append(Self.searchableItem(
+            let item = Self.searchableItem(
                 for: attributes,
                 icon: attributes.iconCategory.flatMap { extras.categoryIcons[$0] },
                 location: location,
                 domainIdentifier: domainIdentifier
-            ))
+            )
+            if let entity = attributes.entity, let associateEntity = extras.associateEntity {
+                associateEntity(entity, item.attributeSet)
+            }
+            searchableItems.append(item)
         }
         try await searchableIndex.indexSearchableItems(searchableItems)
     }
+
+    public var attachesEntities: Bool { extras.associateEntity != nil }
 
     public func remove(ids: [UUID]) async throws {
         guard !ids.isEmpty else { return }

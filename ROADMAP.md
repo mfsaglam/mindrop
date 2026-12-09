@@ -41,6 +41,13 @@ tekrar güncellemek (her seyahatte yeni gate) için tasarlanmamış ve hiçbiri 
 ## Sıradaki iş: Spotlight'ta Top Hit
 
 İlk geliştirilecek ve ilk test edilecek özellik (sahibin kararı, 9 Aralık 2026).
+
+**Durum (9 Aralık 2026): kod tamam, cihaz ölçümü bekliyor.** Entity yeni `MindropEntities`
+hedefinde (yalnız iOS ve Mac uygulaması linkler). Priority kuralı `SpotlightEntity` içinde:
+Stack 200–300, kullanılan 21–101, kalan 1. Extension kayıtları `withoutEntity` ile işaretlenir,
+uygulama ön plana gelince entity'yi ekler. Debug'daki Spotlight Experiments'ta priority
+anahtarı, Top Hit gözlem butonları ve Spotlight Log var. README cihaz listesinde 12–15. adımlar
+ölçülecek; sonuç README'nin Spotlight bölümüne yazılacak.
 Uygulamanın ana vaadi Spotlight araması; Books gibi
 sonucun büyük kartta en üstte çıkması hedef. Satır içinde kelime vurgulama
 third-party'ye kapalı; Top Hit'i Spotlight kendi modeliyle seçiyor ama sinyalleri biz

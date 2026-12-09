@@ -35,6 +35,9 @@ public struct SpotlightAttributes: Equatable, Sendable {
     public let phoneNumber: String?
     /// For Spotlight's Directions button, once located. Never for a sensitive memory.
     public let address: String?
+    /// The app entity to attach, with its priority. Nil when the option is off. Only the
+    /// app can attach it; an indexer that cannot leaves the item without one.
+    public let entity: SpotlightEntity?
 
     public static let domain = "memory"
 
@@ -70,9 +73,10 @@ public enum SpotlightAttributesFactory {
     public static func make(
         for memory: Memory,
         options: SpotlightOptions = .shipping,
-        usage: SpotlightUsage? = nil
+        usage: SpotlightUsage? = nil,
+        inStack: Bool = false
     ) -> SpotlightAttributes {
-        make(for: memory, options: options, usage: usage, placement: keywordPlacement)
+        make(for: memory, options: options, usage: usage, inStack: inStack, placement: keywordPlacement)
     }
 
     /// With a placement other than the shipped one, for tests.
@@ -80,6 +84,7 @@ public enum SpotlightAttributesFactory {
         for memory: Memory,
         options: SpotlightOptions = .shipping,
         usage: SpotlightUsage? = nil,
+        inStack: Bool = false,
         placement: KeywordPlacement
     ) -> SpotlightAttributes {
         let words = searchKeywords(for: memory.keyword)
@@ -99,7 +104,8 @@ public enum SpotlightAttributesFactory {
             rankingHint: usage?.rankingHint,
             iconCategory: options.showsCategoryIcon ? category : nil,
             phoneNumber: options.offersCall && actsOnValue ? ValueDetector.phoneNumber(in: memory.value, category: category) : nil,
-            address: options.offersDirections && actsOnValue ? ValueDetector.address(in: memory.value, category: category) : nil
+            address: options.offersDirections && actsOnValue ? ValueDetector.address(in: memory.value, category: category) : nil,
+            entity: options.associatesEntity ? SpotlightEntity.make(for: memory, inStack: inStack, usage: usage) : nil
         )
     }
 

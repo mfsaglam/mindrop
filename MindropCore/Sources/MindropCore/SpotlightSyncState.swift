@@ -17,19 +17,24 @@ public struct SpotlightSyncState: Codable, Equatable, Sendable {
     /// How each memory has been used on this device, for Spotlight's ranking. Kept here,
     /// not in the memory: it is this device's habit, and not worth an iCloud change.
     public var usage: [UUID: SpotlightUsage]
+    /// Memories indexed by a process that could not attach the app entity, the share
+    /// extensions. The app indexes them again, with it, when it next resumes.
+    public var withoutEntity: Set<UUID>
 
     public init(
         indexFormatVersion: Int = 0,
         pendingIndex: Set<UUID> = [],
         pendingDelete: Set<UUID> = [],
         indexedOptions: SpotlightOptions? = nil,
-        usage: [UUID: SpotlightUsage] = [:]
+        usage: [UUID: SpotlightUsage] = [:],
+        withoutEntity: Set<UUID> = []
     ) {
         self.indexFormatVersion = indexFormatVersion
         self.pendingIndex = pendingIndex
         self.pendingDelete = pendingDelete
         self.indexedOptions = indexedOptions
         self.usage = usage
+        self.withoutEntity = withoutEntity
     }
 
     /// Written out by hand only so that files saved before a field existed still decode.
@@ -40,6 +45,7 @@ public struct SpotlightSyncState: Codable, Equatable, Sendable {
         pendingDelete = try container.decode(Set<UUID>.self, forKey: .pendingDelete)
         indexedOptions = try container.decodeIfPresent(SpotlightOptions.self, forKey: .indexedOptions)
         usage = try container.decodeIfPresent([UUID: SpotlightUsage].self, forKey: .usage) ?? [:]
+        withoutEntity = try container.decodeIfPresent(Set<UUID>.self, forKey: .withoutEntity) ?? []
     }
 
     public var hasPendingWork: Bool { !pendingIndex.isEmpty || !pendingDelete.isEmpty }

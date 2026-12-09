@@ -1,9 +1,12 @@
 import AppIntents
+import MindropEntities
 import MindropIntents
 
-/// Lets the app's App Intents metadata include the intents from the package.
+/// Lets the app's App Intents metadata include the intents and the memory entity from the package.
 struct MindropAppIntentsPackage: AppIntentsPackage {
-    static var includedPackages: [any AppIntentsPackage.Type] { [MindropIntentsPackage.self] }
+    static var includedPackages: [any AppIntentsPackage.Type] {
+        [MindropIntentsPackage.self, MindropEntitiesPackage.self]
+    }
 }
 
 /// Offered with no setup: under Mindrop when choosing what the Action button does, in the

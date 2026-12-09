@@ -18,6 +18,10 @@ final class SpotlightIndexerSpy: SpotlightIndexing, @unchecked Sendable {
 
     var operations: [Operation] { lock.withLock { _operations } }
 
+    /// Whether this stands in for the app's indexer, which attaches the app entity, or a
+    /// share extension's, which cannot.
+    var attachesEntities = false
+
     /// What Spotlight would hold now, by identifier.
     var held: [String: SpotlightAttributes] { lock.withLock { _held } }
 

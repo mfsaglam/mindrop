@@ -17,7 +17,8 @@ public extension MemoryRepository {
             store: try FileMemoryStore.shared(),
             synchronizer: SpotlightSynchronizer(
                 indexer: CoreSpotlightIndexer(extras: spotlightExtras),
-                stateStore: try FileSpotlightSyncStateStore.shared()
+                stateStore: try FileSpotlightSyncStateStore.shared(),
+                eventLog: .shared
             ),
             categorizer: categorizer,
             folders: folders,

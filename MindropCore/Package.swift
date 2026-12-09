@@ -18,6 +18,9 @@ import PackageDescription
 // `MindropIntents`, `MindropWidgetData` and `MindropTheme` (the palettes, shared by the app
 // and the Home Screen widget; Foundation only). And `MindropStore`, the StoreKit adapter for
 // Mindrop Supporter, an outer layer like `MindropCloud` that only the iPhone and iPad app links.
+// `MindropEntities`, the App Intents adapter for memories (the app entity Spotlight and Siri
+// see, and the intents that open one), is linked by the iPhone, iPad and Mac apps only: its
+// query reads the library, which only the app can answer.
 let package = Package(
     name: "MindropCore",
     defaultLocalization: "en",
@@ -34,6 +37,7 @@ let package = Package(
         .library(name: "MindropWidgetData", targets: ["MindropWidgetData"]),
         .library(name: "MindropTheme", targets: ["MindropTheme"]),
         .library(name: "MindropStore", targets: ["MindropStore"]),
+        .library(name: "MindropEntities", targets: ["MindropEntities"]),
     ],
     targets: [
         .target(name: "MindropDomain"),
@@ -42,6 +46,7 @@ let package = Package(
         .target(name: "MindropCloud", dependencies: ["MindropDomain", "MindropCore"]),
         .target(name: "MindropBackup", dependencies: ["MindropDomain", "MindropCore"]),
         .target(name: "MindropStore", dependencies: ["MindropCore"]),
+        .target(name: "MindropEntities", dependencies: ["MindropDomain", "MindropCore"]),
         .target(name: "MindropFeatures", dependencies: ["MindropDomain", "MindropCore", "MindropTheme"]),
         .target(
             name: "MindropSaveUI",
@@ -55,7 +60,7 @@ let package = Package(
             name: "MindropCoreTests",
             dependencies: [
                 "MindropDomain", "MindropCore", "MindropSpotlight", "MindropCloud", "MindropBackup",
-                "MindropFeatures", "MindropWidgetData", "MindropIntents", "MindropTheme",
+                "MindropFeatures", "MindropWidgetData", "MindropIntents", "MindropTheme", "MindropEntities",
             ]
         ),
     ]

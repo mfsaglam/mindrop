@@ -3,6 +3,7 @@ import MindropBackup
 import MindropCloud
 import MindropCore
 import MindropDomain
+import MindropEntities
 import MindropIntents
 import MindropSpotlight
 import SwiftUI
@@ -272,6 +273,8 @@ final class MindropSession {
             try? repository.purge()
             // Show the list first: reconciling the Spotlight index can take seconds.
             phase = .ready(repository)
+            // App Intents can now find memories: a tapped Spotlight result's entity among them.
+            MemoryEntityLibrary.shared.connect(repository)
             preparePreviews(in: repository)
             startCloudSync(for: repository)
             // Registered only now: what loading and purging changed is sent once sync starts.
@@ -318,7 +321,11 @@ final class MindropSession {
 
     func refreshOnActivation() {
         refresh(checksDriveBackup: true)
-        if let repository { preparePreviews(in: repository) }
+        if let repository {
+            preparePreviews(in: repository)
+            // What the share extension saved meanwhile gets the app entity it could not attach.
+            Task { await repository.catchUpSpotlight() }
+        }
     }
 
     private func preparePreviews(in repository: MemoryRepository) {
@@ -414,19 +421,48 @@ final class MindropSession {
         #if DEBUG
         lastSpotlightActivity = (activity.activityType, (activity.userInfo ?? [:]).keys.map { "\($0)" }.sorted())
         #endif
-        switch SpotlightRouter.destination(activityType: activity.activityType, userInfo: activity.userInfo) {
+        let destination = SpotlightRouter.destination(activityType: activity.activityType, userInfo: activity.userInfo)
+        SpotlightEventLog.shared?.add(Self.logLine(for: destination))
+        switch destination {
         case .memory(let id, let query):
-            var transaction = Transaction()
-            transaction.disablesAnimations = true
-            withTransaction(transaction) {
-                path = [.memory(id)]
-            }
-            spotlightHighlight = query.map { (id, $0) }
+            openMemory(id, query: query)
         case .search(let query):
-            path = usesSplitLibrary ? [.search] : []
-            pendingSearch = query
+            search(query, usesSplitLibrary: usesSplitLibrary)
         case nil:
             break
+        }
+    }
+
+    /// A memory or a search asked for through App Intents: the entity of a tapped Spotlight
+    /// result, or Spotlight's search in Mindrop.
+    func open(_ destination: MemoryOpenRequest.Destination, usesSplitLibrary: Bool = false) {
+        switch destination {
+        case .memory(let id): openMemory(id, query: nil)
+        case .search(let query): search(query, usesSplitLibrary: usesSplitLibrary)
+        }
+    }
+
+    private func openMemory(_ id: UUID, query: String?) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            path = [.memory(id)]
+        }
+        spotlightHighlight = query.map { (id, $0) }
+    }
+
+    private func search(_ query: String, usesSplitLibrary: Bool) {
+        path = usesSplitLibrary ? [.search] : []
+        pendingSearch = query
+    }
+
+    /// For the Debug log, beside the App Intents path `MemoryOpenRequest` logs.
+    static func logLine(for destination: SpotlightRouter.Destination?) -> String {
+        switch destination {
+        case .memory(let id, let query):
+            "Opened through the Spotlight item (CSSearchableItemActionType): \(id.uuidString.prefix(8))\(query.map { ", typed “\($0)”" } ?? "")"
+        case .search(let query): "Search in Mindrop through the Spotlight activity: “\(query)”"
+        case nil: "A Spotlight activity Mindrop could not read"
         }
     }
 
@@ -439,9 +475,13 @@ final class MindropSession {
     /// experiment: it sends them to Apple Maps.
     static var spotlightExtras: SpotlightExtras {
         #if DEBUG
-        SpotlightExtras(categoryIcons: SpotlightIcons.make(), locate: { await AddressLocator.shared.locate($0) })
+        SpotlightExtras(
+            categoryIcons: SpotlightIcons.make(),
+            locate: { await AddressLocator.shared.locate($0) },
+            associateEntity: { MemoryEntity.associate($0, with: $1) }
+        )
         #else
-        SpotlightExtras(categoryIcons: SpotlightIcons.make())
+        SpotlightExtras(categoryIcons: SpotlightIcons.make(), associateEntity: { MemoryEntity.associate($0, with: $1) })
         #endif
     }
 }

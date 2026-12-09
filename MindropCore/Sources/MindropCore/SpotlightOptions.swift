@@ -16,15 +16,20 @@ public struct SpotlightOptions: Codable, Equatable, Sendable {
     /// An address's coordinates, for Spotlight's Directions button. Finding them goes
     /// through Apple Maps, so the address leaves the device: not shipped.
     public var offersDirections: Bool
+    /// The app entity on each item, with a priority from the Stack and from use, for
+    /// Spotlight's Top Hit. Shipped; switched off in Debug to compare with and without.
+    public var associatesEntity: Bool
 
     public init(
         showsCategoryIcon: Bool = true,
         offersCall: Bool = true,
-        offersDirections: Bool = false
+        offersDirections: Bool = false,
+        associatesEntity: Bool = true
     ) {
         self.showsCategoryIcon = showsCategoryIcon
         self.offersCall = offersCall
         self.offersDirections = offersDirections
+        self.associatesEntity = associatesEntity
     }
 
     /// Written out by hand so that choices stored by an earlier experiment screen, with
@@ -35,6 +40,7 @@ public struct SpotlightOptions: Codable, Equatable, Sendable {
         showsCategoryIcon = try container.decodeIfPresent(Bool.self, forKey: .showsCategoryIcon) ?? shipping.showsCategoryIcon
         offersCall = try container.decodeIfPresent(Bool.self, forKey: .offersCall) ?? shipping.offersCall
         offersDirections = try container.decodeIfPresent(Bool.self, forKey: .offersDirections) ?? shipping.offersDirections
+        associatesEntity = try container.decodeIfPresent(Bool.self, forKey: .associatesEntity) ?? shipping.associatesEntity
     }
 
     public static let shipping = SpotlightOptions()

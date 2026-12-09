@@ -2,6 +2,7 @@
 import AppKit
 import MindropCore
 import MindropDomain
+import MindropEntities
 import MindropIntents
 import MindropSpotlight
 
@@ -10,6 +11,13 @@ final class MacServices: NSObject, NSApplicationDelegate {
         MenuBarController.shared.install()
         // Control Center, Shortcuts and Siri's New Memory: the panel, ready for typing.
         NewMemoryRequest.shared.handleMacRequests { MenuBarController.shared.showCapture() }
+        // A Spotlight result opened through its app entity: like the activity below.
+        MemoryOpenRequest.shared.handle { destination in
+            switch destination {
+            case .memory(let id): MenuBarController.shared.open(memoryID: id)
+            case .search: MenuBarController.shared.show(from: .shortcut)
+            }
+        }
         NSApp.servicesProvider = self
         NSUpdateDynamicServices()
         DistributedNotificationCenter.default().addObserver(
@@ -31,7 +39,9 @@ final class MacServices: NSObject, NSApplicationDelegate {
         continue userActivity: NSUserActivity,
         restorationHandler: @escaping ([any NSUserActivityRestoring]) -> Void
     ) -> Bool {
-        switch SpotlightRouter.destination(activityType: userActivity.activityType, userInfo: userActivity.userInfo) {
+        let destination = SpotlightRouter.destination(activityType: userActivity.activityType, userInfo: userActivity.userInfo)
+        SpotlightEventLog.shared?.add(MindropSession.logLine(for: destination))
+        switch destination {
         case .memory(let id, _):
             MenuBarController.shared.open(memoryID: id)
             return true

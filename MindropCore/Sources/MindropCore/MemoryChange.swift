@@ -14,17 +14,22 @@ public struct MemoryChange: Sendable {
     package let recategorized: [Memory]
     /// Memories that must leave Spotlight: moved to Recently Deleted or deleted for good.
     package let removedIDs: [UUID]
+    /// Memories that joined or left the Stack. Their content is unchanged; Spotlight
+    /// reindexes them because the Stack raises an item's priority.
+    package let restacked: [Memory]
 
     package init(
         isLocal: Bool = true,
         saved: [Memory] = [],
         recategorized: [Memory] = [],
-        removedIDs: [UUID] = []
+        removedIDs: [UUID] = [],
+        restacked: [Memory] = []
     ) {
         self.isLocal = isLocal
         self.saved = saved
         self.recategorized = recategorized
         self.removedIDs = removedIDs
+        self.restacked = restacked
     }
 
     /// Only folders, placements or the Stack changed.

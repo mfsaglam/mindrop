@@ -1,5 +1,6 @@
 import MindropCore
 import MindropDomain
+import MindropEntities
 import MindropSpotlight
 import MindropTheme
 import SwiftUI
@@ -19,6 +20,7 @@ enum LibraryRoute: Hashable {
 struct RootView: View {
     let session: MindropSession
     @Environment(\.scenePhase) private var scenePhase
+    private let openRequest = MemoryOpenRequest.shared
     @AppStorage(ThemeSetting.defaultsKey, store: ThemeSetting.defaults) private var chosenTheme: Theme = .cobalt
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -82,6 +84,16 @@ struct RootView: View {
             session.open(activity: activity, usesSplitLibrary: usesSplitLibrary)
             #else
             session.open(activity: activity)
+            #endif
+        }
+        // A memory or a search asked for through App Intents, as when Spotlight opens a
+        // result through its app entity.
+        .onChange(of: openRequest.pending, initial: true) { _, pending in
+            guard pending != nil, let destination = openRequest.take() else { return }
+            #if os(iOS)
+            session.open(destination, usesSplitLibrary: usesSplitLibrary)
+            #else
+            session.open(destination)
             #endif
         }
         .onChange(of: scenePhase) { _, phase in

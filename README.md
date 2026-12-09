@@ -143,6 +143,7 @@ Per memory:
 | `thumbnailData` | the category's icon | drawn in place of Mindrop's icon, with Mindrop's as a badge |
 | `phoneNumbers`, `supportsPhoneCall` | a phone number in a Contacts or Family & People memory | Spotlight's **Call** button |
 | `userCreated`, `lastUsedDate`, `rankingHint` | always true; last opened; how much it is opened | ranking signals |
+| `associateAppEntity(_:priority:)` | a `MemoryEntity`; priority 200–300 in the Stack, 21–101 once used, else 1 | Apple favours higher-priority items in suggestions and results: the bid for the Top Hit card |
 | `domainIdentifier` | `memory` | lets one call clear everything Mindrop indexed, and lets the launch check find it all |
 | `expirationDate` | the memory's expiry, else `.distantFuture` | **without this, indexed items expire about a month after indexing**; a temporary memory leaves Spotlight at its expiry even if the app is never opened |
 
@@ -235,6 +236,17 @@ memory records when and how often, and reindexes it with `lastUsedDate` and a `r
 (1 use is 20, 3 are 40, 7 are 60, 31 or more are 100). Spotlight documents both as ranking
 inputs; how much they move a result is Spotlight's business.
 
+**The app entity** (`MemoryEntity`, in `MindropEntities`, only in the iPhone, iPad and Mac
+apps) is attached to every item with a priority (`SpotlightEntity.priority`): the Stack above
+everything, then use (by `rankingHint`), then the rest at 1. Joining or leaving the Stack, and
+each use, reindexes the memory with its new priority. A tapped result may now come back as
+`OpenMemoryIntent` instead of the `CSSearchableItemActionType` activity, and Spotlight's search
+in the app as `SearchMindropIntent`; both paths open the same screens. The share extensions
+cannot attach the entity (its type is registered through the app's App Intents metadata), so
+they index without it and note the memory in the Spotlight state file (`withoutEntity`); the
+app attaches it when it next comes to the foreground (`catchUpSpotlight`) or launches. The
+entity is not schematized, so it does not change how the row is drawn.
+
 A memory deleted before its indexing succeeded is removed from the index rather than
 resurrected. A failed full reindex deliberately does not bump the version, so it runs again
 next launch.
@@ -243,8 +255,12 @@ next launch.
 
 Settings → Debug → **Spotlight Experiments**: how many memories Spotlight holds, Check Now,
 Reindex Everything, and *Empty Spotlight, as After a Restore* to watch the check put it back;
-category icons, Call and Directions; and the keys of the last activity
-Spotlight handed the app. Each change reindexes everything. The choices live in the App
+category icons, Call, Directions and the app entity with its priority; the keys of the last
+activity Spotlight handed the app; **Top Hit Observation**, to record whether a searched
+keyword was the Top Hit; and the **Spotlight Log** (`SpotlightEventLog`, last 300 entries, in
+the App Group so the share extension's indexing shows too): what was indexed, with or without
+the entity and at which priority, uses, and how each result opened (app entity or Spotlight
+item). Share sends it as text. Each change reindexes everything. The choices live in the App
 Group, so the share extension indexes the same way. Release builds always use
 `SpotlightOptions.shipping`.
 
@@ -285,6 +301,19 @@ Run these on a real iPhone, which is the authoritative environment:
 10. A phone number under Contacts → a Call button on the result (restart the iPhone once if it
     does not appear). Tap **Search in App** on the Mindrop section → the list, searching.
 11. Spotlight Experiments → Empty Spotlight → search: nothing. Relaunch Mindrop → found again.
+12. **Top Hit.** Put `gate` / `C24` in the Stack, search `gate` → is Mindrop's result the Top
+    Hit card? Record it under Top Hit Observation. Then turn App Entity and Priority off, search
+    again, record again: the difference is what the entity buys.
+13. Two memories with similar keywords, open one five times, search the shared word → the used
+    one is above the other. The log shows its priority rising.
+14. Save a memory from Safari's share sheet, search it (no entity yet: the log says "app adds
+    it"), open Mindrop, go back to Spotlight → the log shows the entity added; does the result
+    rank as the others do?
+15. Tap a result → the log says which path opened it: the app entity (`OpenMemoryIntent`) or
+    the Spotlight item. Either way the right memory opens, with no flash of the list.
+
+Not measured yet: whether any of this reaches the Top Hit card. Record the outcome here, as
+measured, once 12–15 have been run on a physical iPhone.
 
 ### Limits Apple imposes
 
