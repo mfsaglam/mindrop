@@ -58,6 +58,13 @@ kelimeye vermiyor. Entity kapalıyken kart çerçeveli, kategori ikonlu, satır 
 açılıyor; açıkken bunların hepsi bozuluyor. **Karar: entity yayında kapalı** (Debug'da anahtarla
 açılabilir, index format 16). Kod Siri için (P0-3) duruyor; orada entity'yi Spotlight
 öğesine bağlamadan, yalnız App Intents tarafında kullanmak denenmeli.
+
+**Deney: not şeması (iOS 27).** Notes'un Top Hit kartı zengin (renkli başlık, gövde, klasör).
+iOS 27 App Intents'e herkese açık bir `notes` şeması ekledi; `MemoryNoteEntity`
+`@AppEntity(schema: .notes.note)` ile tanımlandı ve Debug'da *As a Note* anahtarıyla açılıyor.
+Soru: Spotlight bunu not kartı gibi çiziyor mu? README cihaz listesinde 16. adım. Kart
+değişmezse kod silinir; değişirse Mindrop'un kaydı "not" olarak Siri'ye tanıtması ürün
+açısından ayrıca tartışılır.
 Uygulamanın ana vaadi Spotlight araması; Books gibi
 sonucun büyük kartta en üstte çıkması hedef. Satır içinde kelime vurgulama
 third-party'ye kapalı; Top Hit'i Spotlight kendi modeliyle seçiyor ama sinyalleri biz

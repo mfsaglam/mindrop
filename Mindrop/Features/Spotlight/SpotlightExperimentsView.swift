@@ -60,8 +60,12 @@ struct SpotlightExperimentsView: View {
                     .themeTint()
                 Toggle(isOn: $options.associatesEntity) { Text(verbatim: "App Entity and Priority") }
                     .themeTint()
+                if #available(iOS 27.0, macOS 27.0, *) {
+                    Toggle(isOn: $options.associatesNoteEntity) { Text(verbatim: "As a Note (iOS 27 Experiment)") }
+                        .themeTint()
+                }
             } footer: {
-                Text(verbatim: "Icons: each result shows its category's icon, with Mindrop's as a badge. Call: a phone number in a Contacts or Family & People memory. Directions: a place's coordinates, found through Apple Maps, so the address leaves the device. Neither button for sensitive memories. iOS may only draw the buttons after a restart. App Entity: each item carries a memory entity with a priority, Stack 200–300, used 21–101, the rest 1, for Spotlight's Top Hit. Not shipped: on device it did not change the Top Hit, and it took the icon and the tap away.")
+                Text(verbatim: "Icons: each result shows its category's icon, with Mindrop's as a badge. Call: a phone number in a Contacts or Family & People memory. Directions: a place's coordinates, found through Apple Maps, so the address leaves the device. Neither button for sensitive memories. iOS may only draw the buttons after a restart. App Entity: each item carries a memory entity with a priority, Stack 200–300, used 21–101, the rest 1, for Spotlight's Top Hit. Not shipped: on device it did not change the Top Hit, and it took the icon and the tap away. As a Note: the entity declared with App Intents' notes schema, in place of the plain one, to see whether the Top Hit becomes a card like Notes' own. The value is the note's name, the keyword its content, the Stack pinned.")
             }
 
             Section {

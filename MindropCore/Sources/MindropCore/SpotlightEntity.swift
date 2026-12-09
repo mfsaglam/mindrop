@@ -9,24 +9,47 @@ import MindropDomain
 /// favours items with a higher one in suggestions and results; whether that is enough to
 /// reach the Top Hit card is measured on a physical iPhone (README, device checklist).
 public struct SpotlightEntity: Equatable, Sendable {
+    /// Which entity type the app attaches.
+    public enum Kind: String, Codable, Sendable {
+        /// `MemoryEntity`, without a schema.
+        case memory
+        /// `MemoryNoteEntity`, declared with App Intents' `notes.note` schema (iOS 27): a
+        /// Debug experiment, to see whether Spotlight draws such a result as a richer card.
+        case note
+    }
+
     /// The memory's id, which is also the Spotlight item's identifier.
     public let id: UUID
+    public let kind: Kind
     public let title: String
     public let subtitle: String?
     public let category: MemoryCategory?
     public let priority: Int
+    /// In the Stack: a note entity reports it as pinned.
+    public let isInStack: Bool
+    public let createdAt: Date
+    public let modifiedAt: Date
 
-    public init(id: UUID, title: String, subtitle: String?, category: MemoryCategory?, priority: Int) {
+    public init(
+        id: UUID, kind: Kind = .memory, title: String, subtitle: String?, category: MemoryCategory?,
+        priority: Int, isInStack: Bool = false, createdAt: Date = .distantPast, modifiedAt: Date = .distantPast
+    ) {
         self.id = id
+        self.kind = kind
         self.title = title
         self.subtitle = subtitle
         self.category = category
         self.priority = priority
+        self.isInStack = isInStack
+        self.createdAt = createdAt
+        self.modifiedAt = modifiedAt
     }
 
     /// The value leads with the keyword under it, as on the Spotlight line. A sensitive
     /// memory gives its keyword and a lock, never its value; a quick memory its value alone.
-    public static func make(for memory: Memory, inStack: Bool, usage: SpotlightUsage?) -> SpotlightEntity {
+    public static func make(
+        for memory: Memory, inStack: Bool, usage: SpotlightUsage?, kind: Kind = .memory
+    ) -> SpotlightEntity {
         let title: String
         let subtitle: String?
         if memory.isSensitive {
@@ -38,10 +61,14 @@ public struct SpotlightEntity: Equatable, Sendable {
         }
         return SpotlightEntity(
             id: memory.id,
+            kind: kind,
             title: title,
             subtitle: subtitle,
             category: memory.category?.category,
-            priority: priority(inStack: inStack, usage: usage)
+            priority: priority(inStack: inStack, usage: usage),
+            isInStack: inStack,
+            createdAt: memory.createdAt,
+            modifiedAt: memory.modifiedAt
         )
     }
 

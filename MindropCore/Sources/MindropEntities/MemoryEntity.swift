@@ -33,48 +33,72 @@ public struct MemoryEntity: IndexedEntity {
         }
     }
 
-    /// What the app hands `SpotlightExtras.associateEntity`.
+    /// What the app hands `SpotlightExtras.associateEntity`: the note entity for the note
+    /// experiment where the system has its schema (iOS 27), the plain one otherwise.
     public static func associate(_ content: SpotlightEntity, with attributeSet: CSSearchableItemAttributeSet) {
-        attributeSet.associateAppEntity(MemoryEntity(content), priority: content.priority)
+        if content.kind == .note, #available(iOS 27.0, macOS 27.0, *) {
+            attributeSet.associateAppEntity(MemoryNoteEntity(content), priority: content.priority)
+        } else {
+            attributeSet.associateAppEntity(MemoryEntity(content), priority: content.priority)
+        }
     }
 }
 
 /// Finds memories for App Intents: the one a Spotlight result names, or the Stack as
 /// suggestions.
-///
-/// A tapped result is resolved here before `OpenMemoryIntent` runs, often with the app
-/// launched in the background and no screen, so no library loaded. Then the query reads
-/// the memories file itself rather than wait for one: waiting is what made tapped results
-/// open nothing on device.
 public struct MemoryEntityQuery: EntityQuery {
     public init() {}
 
     public func entities(for identifiers: [UUID]) async throws -> [MemoryEntity] {
-        let found: [MemoryEntity]
-        let source: String
-        if let repository = await MemoryEntityLibrary.shared.repository {
-            found = await MainActor.run { Self.entities(for: identifiers, in: repository.memories, now: Date()) }
-            source = "library"
-        } else {
-            found = Self.entities(for: identifiers, in: (try? FileMemoryStore.shared().load()) ?? [], now: Date())
-            source = "memories file, app not loaded yet"
-        }
-        SpotlightEventLog.shared?.add("Entity query: \(found.count) of \(identifiers.count) found (\(source))")
-        return found
+        await MemoryEntityLookup.contents(for: identifiers, kind: .memory).map(MemoryEntity.init)
     }
 
     public func suggestedEntities() async throws -> [MemoryEntity] {
+        await MemoryEntityLookup.stack(kind: .memory).map(MemoryEntity.init)
+    }
+}
+
+/// How both entity queries find memories.
+///
+/// A tapped result is resolved before its open intent runs, often with the app launched in
+/// the background and no screen, so no library loaded. Then the memories file is read
+/// directly rather than waiting for one: waiting is what made tapped results open nothing.
+enum MemoryEntityLookup {
+    static func contents(for identifiers: [UUID], kind: SpotlightEntity.Kind) async -> [SpotlightEntity] {
+        let found: [SpotlightEntity]
+        let source: String
+        if let repository = await MemoryEntityLibrary.shared.repository {
+            found = await MainActor.run {
+                contents(for: identifiers, in: repository.memories, isInStack: repository.isInStack, now: Date(), kind: kind)
+            }
+            source = "library"
+        } else {
+            let memories = (try? FileMemoryStore.shared().load()) ?? []
+            found = contents(for: identifiers, in: memories, isInStack: { _ in false }, now: Date(), kind: kind)
+            source = "memories file, app not loaded yet"
+        }
+        SpotlightEventLog.shared?.add(
+            "\(kind == .note ? "Note entity" : "Entity") query: \(found.count) of \(identifiers.count) found (\(source))"
+        )
+        return found
+    }
+
+    static func stack(kind: SpotlightEntity.Kind) async -> [SpotlightEntity] {
         guard let repository = await MemoryEntityLibrary.shared.repository else { return [] }
-        return await MainActor.run { repository.stackMemories.map { MemoryEntity(SpotlightEntity.make(for: $0, inStack: true, usage: nil)) } }
+        return await MainActor.run {
+            repository.stackMemories.map { SpotlightEntity.make(for: $0, inStack: true, usage: nil, kind: kind) }
+        }
     }
 
     /// The live memories among `identifiers`, in the order asked. One in Recently Deleted
     /// or expired is not offered.
-    static func entities(for identifiers: [UUID], in memories: [Memory], now: Date) -> [MemoryEntity] {
+    static func contents(
+        for identifiers: [UUID], in memories: [Memory], isInStack: (UUID) -> Bool, now: Date, kind: SpotlightEntity.Kind
+    ) -> [SpotlightEntity] {
         let byID = Dictionary(memories.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return identifiers.compactMap { id in
             guard let memory = byID[id], !memory.isDeleted, !memory.isExpired(at: now) else { return nil }
-            return MemoryEntity(SpotlightEntity.make(for: memory, inStack: false, usage: nil))
+            return SpotlightEntity.make(for: memory, inStack: isInStack(id), usage: nil, kind: kind)
         }
     }
 }

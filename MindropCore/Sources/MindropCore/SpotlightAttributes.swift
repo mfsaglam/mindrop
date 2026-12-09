@@ -105,7 +105,7 @@ public enum SpotlightAttributesFactory {
             iconCategory: options.showsCategoryIcon ? category : nil,
             phoneNumber: options.offersCall && actsOnValue ? ValueDetector.phoneNumber(in: memory.value, category: category) : nil,
             address: options.offersDirections && actsOnValue ? ValueDetector.address(in: memory.value, category: category) : nil,
-            entity: options.associatesEntity ? SpotlightEntity.make(for: memory, inStack: inStack, usage: usage) : nil
+            entity: options.entityKind.map { SpotlightEntity.make(for: memory, inStack: inStack, usage: usage, kind: $0) }
         )
     }
 

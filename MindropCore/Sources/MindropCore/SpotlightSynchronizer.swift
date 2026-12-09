@@ -69,7 +69,7 @@ public final class SpotlightSynchronizer {
 
     /// Whether joining or leaving the Stack changes what Spotlight is handed: the entity's
     /// priority.
-    public var indexesStack: Bool { options().associatesEntity }
+    public var indexesStack: Bool { options().entityKind != nil }
 
     /// What Spotlight is handed for a memory, with this device's usage of it.
     func attributes(for memory: Memory, options: SpotlightOptions) -> SpotlightAttributes {
@@ -119,7 +119,10 @@ public final class SpotlightSynchronizer {
         guard let eventLog else { return }
         let how = { (item: SpotlightAttributes) -> String in
             guard let entity = item.entity else { return "no entity" }
-            return self.indexer.attachesEntities ? "entity, priority \(entity.priority)" : "no entity yet, app adds it (priority \(entity.priority))"
+            let name = entity.kind == .note ? "note entity" : "entity"
+            return self.indexer.attachesEntities
+                ? "\(name), priority \(entity.priority)"
+                : "no \(name) yet, app adds it (priority \(entity.priority))"
         }
         if memories.count <= 5 {
             for (memory, item) in zip(memories, items) {
@@ -275,7 +278,10 @@ public final class SpotlightSynchronizer {
                 $0.indexFormatVersion = Self.currentIndexFormatVersion
                 $0.indexedOptions = options
             }
-            eventLog?.add("Reindexed everything: \(items.count) memories, \(items.filter { $0.entity != nil }.count) with an entity", at: now())
+            let notes = items.filter { $0.entity?.kind == .note }.count
+            let plain = items.filter { $0.entity?.kind == .memory }.count
+            let carried = notes > 0 ? "\(notes) with a note entity" : "\(plain) with an entity"
+            eventLog?.add("Reindexed everything: \(items.count) memories, \(carried)", at: now())
         } catch {
             // Version is deliberately not bumped, so the next launch tries again.
             log.error("Full reindex failed; will retry on next launch")

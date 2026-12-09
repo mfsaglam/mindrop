@@ -345,6 +345,20 @@ framed, shows the category icon and the whole line, and a tap opens the memory; 
 card lost the icon and the frame, cut the line from the front, and a tap opened nothing. Hence
 the entity is not shipped. Steps 12–15 stay on the checklist to measure it again on a later iOS.
 
+**The note experiment (iOS 27, Debug only).** Notes' own Top Hit is a richer card (a coloured
+header, the note's body, the match highlighted, its folder). No `CSSearchableItemAttributeSet`
+field styles the card, but iOS 27 adds a public `notes` schema to App Intents. With *As a Note*
+on, each item carries `MemoryNoteEntity`, declared `@AppEntity(schema: .notes.note)`: the value
+is the note's name, the keyword its content, a Stack memory is pinned; the folder and
+attachments the schema requires are left empty (`MemoryNoteFolderEntity` and
+`MemoryNoteAccountEntity` exist only because the schema asks for them). To measure:
+
+16. Turn *As a Note* on (the log says "Reindexed everything: … with a note entity"). Search a
+    keyword so that it is the Top Hit (the start of a keyword works). Screenshot the card:
+    is it drawn like a note, or like the plain entity's (generic icon, no frame)? Tap it: the
+    log should show "Note entity query" and "OpenMemoryNoteIntent ran", and the memory open.
+    Then turn it off and compare with the same search.
+
 ### Limits Apple imposes
 
 - Spotlight renders the row. No control over ordering, font, colour or truncation, and no
