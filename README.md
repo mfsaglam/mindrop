@@ -345,19 +345,15 @@ framed, shows the category icon and the whole line, and a tap opens the memory; 
 card lost the icon and the frame, cut the line from the front, and a tap opened nothing. Hence
 the entity is not shipped. Steps 12–15 stay on the checklist to measure it again on a later iOS.
 
-**The note experiment (iOS 27, Debug only).** Notes' own Top Hit is a richer card (a coloured
-header, the note's body, the match highlighted, its folder). No `CSSearchableItemAttributeSet`
-field styles the card, but iOS 27 adds a public `notes` schema to App Intents. With *As a Note*
-on, each item carries `MemoryNoteEntity`, declared `@AppEntity(schema: .notes.note)`: the value
-is the note's name, the keyword its content, a Stack memory is pinned; the folder and
-attachments the schema requires are left empty (`MemoryNoteFolderEntity` and
-`MemoryNoteAccountEntity` exist only because the schema asks for them). To measure:
-
-16. Turn *As a Note* on (the log says "Reindexed everything: … with a note entity"). Search a
-    keyword so that it is the Top Hit (the start of a keyword works). Screenshot the card:
-    is it drawn like a note, or like the plain entity's (generic icon, no frame)? Tap it: the
-    log should show "Note entity query" and "OpenMemoryNoteIntent ran", and the memory open.
-    Then turn it off and compare with the same search.
+**The note experiment, removed.** Notes' and Calendar's own Top Hits are richer cards (a
+coloured background, the note's body or the event's date); no `CSSearchableItemAttributeSet`
+field styles the card. iOS 27 adds a public `notes` schema to App Intents, so a Debug build
+attached a `MemoryNoteEntity` declared `@AppEntity(schema: .notes.note)` (the value as the
+note's name, the keyword as its content, the Stack as pinned). Measured on the same iPhone on
+9 December 2026: the Top Hit card looked exactly as without any entity, framed, with the
+category icon and the whole line. The schema does not give a third-party result Notes' card,
+so the code was removed (index format 17 clears what it attached). A two-letter query (`bu k`)
+gave the Top Hit to Calendar's card; Mindrop took it from `bu keyword` on.
 
 ### Limits Apple imposes
 

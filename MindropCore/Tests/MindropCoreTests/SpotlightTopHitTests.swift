@@ -54,15 +54,6 @@ struct SpotlightEntityTests {
         #expect(SpotlightAttributesFactory.make(for: memory, options: .withEntity).entity?.priority == 1)
     }
 
-    @Test("The note experiment wins over the plain entity, and is off as shipped")
-    func entityKind() {
-        #expect(SpotlightOptions.shipping.entityKind == nil)
-        #expect(SpotlightOptions(associatesEntity: true).entityKind == .memory)
-        #expect(SpotlightOptions(associatesEntity: true, associatesNoteEntity: true).entityKind == .note)
-        let note = SpotlightAttributesFactory.make(for: makeMemory(), options: SpotlightOptions(associatesNoteEntity: true))
-        #expect(note.entity?.kind == .note)
-    }
-
     @Test("Options stored before the entity existed decode with it as shipped, off")
     func oldOptionsDecode() throws {
         let data = Data(#"{"showsCategoryIcon":false,"offersCall":true,"offersDirections":false}"#.utf8)
@@ -257,34 +248,14 @@ struct MemoryEntityTests {
             expiresAt: Date(timeIntervalSince1970: 10)
         )
 
-        let found = MemoryEntityLookup.contents(
+        let found = MemoryEntityQuery.entities(
             for: [other.id, kept.id, deleted.id, expired.id, UUID()],
             in: [kept, other, deleted, expired],
-            isInStack: { $0 == kept.id },
-            now: Date(timeIntervalSince1970: 1_000),
-            kind: .memory
+            now: Date(timeIntervalSince1970: 1_000)
         )
         #expect(found.map(\.id) == [other.id, kept.id])
         #expect(found.last?.title == "C24")
         #expect(found.last?.subtitle == "gate")
-        #expect(found.last?.isInStack == true)
-    }
-
-    @Test("A note entity takes the value as its name, the keyword as content, and the Stack as pinned")
-    @available(macOS 27.0, *)
-    func noteEntity() {
-        let memory = Memory(
-            keyword: "gate", value: "C24",
-            createdAt: Date(timeIntervalSince1970: 10), updatedAt: Date(timeIntervalSince1970: 20)
-        )
-        let note = MemoryNoteEntity(SpotlightEntity.make(for: memory, inStack: true, usage: nil, kind: .note))
-        #expect(note.id == memory.id)
-        #expect(note.name == "C24")
-        #expect(note.content.map { String($0.characters) } == "gate")
-        #expect(note.isPinned)
-        #expect(note.creationDate == Date(timeIntervalSince1970: 10))
-        #expect(note.modificationDate == Date(timeIntervalSince1970: 20))
-        #expect(note.folder == nil && note.attachments.isEmpty)
     }
 
     @Test("An open request waits for the app, then goes straight through")

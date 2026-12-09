@@ -21,29 +21,17 @@ public struct SpotlightOptions: Codable, Equatable, Sendable {
     /// it did not change which result was the Top Hit, and it cost the result its category
     /// icon and its tap, which opened nothing. Kept for Siri, and to measure again.
     public var associatesEntity: Bool
-    /// The entity declared as a note (App Intents' `notes.note` schema, iOS 27), in place of
-    /// the plain one. A Debug experiment: does Spotlight draw it as a richer Top Hit card, as
-    /// it does Notes' own? Never shipped.
-    public var associatesNoteEntity: Bool
-
-    /// Which entity the attributes carry, if any. The note wins when both are on.
-    public var entityKind: SpotlightEntity.Kind? {
-        if associatesNoteEntity { return .note }
-        return associatesEntity ? .memory : nil
-    }
 
     public init(
         showsCategoryIcon: Bool = true,
         offersCall: Bool = true,
         offersDirections: Bool = false,
-        associatesEntity: Bool = false,
-        associatesNoteEntity: Bool = false
+        associatesEntity: Bool = false
     ) {
         self.showsCategoryIcon = showsCategoryIcon
         self.offersCall = offersCall
         self.offersDirections = offersDirections
         self.associatesEntity = associatesEntity
-        self.associatesNoteEntity = associatesNoteEntity
     }
 
     /// Written out by hand so that choices stored by an earlier experiment screen, with
@@ -55,7 +43,6 @@ public struct SpotlightOptions: Codable, Equatable, Sendable {
         offersCall = try container.decodeIfPresent(Bool.self, forKey: .offersCall) ?? shipping.offersCall
         offersDirections = try container.decodeIfPresent(Bool.self, forKey: .offersDirections) ?? shipping.offersDirections
         associatesEntity = try container.decodeIfPresent(Bool.self, forKey: .associatesEntity) ?? shipping.associatesEntity
-        associatesNoteEntity = try container.decodeIfPresent(Bool.self, forKey: .associatesNoteEntity) ?? shipping.associatesNoteEntity
     }
 
     public static let shipping = SpotlightOptions()
