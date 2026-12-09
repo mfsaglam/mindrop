@@ -27,7 +27,8 @@ public final class SpotlightSynchronizer {
     /// 14: Codes & PINs drawn with a number sign, no longer the lock that marks a sensitive
     /// memory in the app.
     /// 15: the app entity on every item, with a priority from the Stack and from use.
-    public static let currentIndexFormatVersion = 15
+    /// 16: the entity off again (see `SpotlightOptions.associatesEntity`).
+    public static let currentIndexFormatVersion = 16
 
     private let indexer: SpotlightIndexing
     private let stateStore: SpotlightSyncStateStore

@@ -52,9 +52,12 @@ anahtarı, Top Hit gözlem butonları ve Spotlight Log var. README cihaz listesi
 İlk cihaz ölçümü (9 Aralık 2026, README'de ayrıntısı): sonuçlar çoğunlukla Mindrop
 bölümünde geldi; bir kez, keyword tam yazılınca Top Hit oldu ama kart satırı baştan kesti ve
 değer görünmedi. Sonuca dokununca uygulama açılmadı (entity sorgusu kütüphaneyi bekliyordu;
-düzeltildi, cihazda doğrulanacak). Sıradaki sorular: entity kapalıyken Top Hit değişiyor mu,
-ve Top Hit kartında değer nasıl görünür kalır (keyword'ü başa almak eşleşmeyi bozmadan
-denenebilir mi).
+düzeltildi, cihazda doğrulanacak). İkinci ölçüm (aynı gün, entity açık/kapalı): Top Hit iki durumda da aynı; Spotlight onu
+keyword'ün ya da çizilen satırın başıyla eşleşen aramaya veriyor, değerin ortasındaki
+kelimeye vermiyor. Entity kapalıyken kart çerçeveli, kategori ikonlu, satır tam ve dokununca
+açılıyor; açıkken bunların hepsi bozuluyor. **Karar: entity yayında kapalı** (Debug'da anahtarla
+açılabilir, index format 16). Kod Siri için (P0-3) duruyor; orada entity'yi Spotlight
+öğesine bağlamadan, yalnız App Intents tarafında kullanmak denenmeli.
 Uygulamanın ana vaadi Spotlight araması; Books gibi
 sonucun büyük kartta en üstte çıkması hedef. Satır içinde kelime vurgulama
 third-party'ye kapalı; Top Hit'i Spotlight kendi modeliyle seçiyor ama sinyalleri biz

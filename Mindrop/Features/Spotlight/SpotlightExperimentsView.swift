@@ -58,10 +58,10 @@ struct SpotlightExperimentsView: View {
                     .themeTint()
                 Toggle(isOn: $options.offersDirections) { Text(verbatim: "Directions Button") }
                     .themeTint()
-                Toggle(isOn: $options.associatesEntity) { Text(verbatim: "App Entity and Priority (shipped)") }
+                Toggle(isOn: $options.associatesEntity) { Text(verbatim: "App Entity and Priority") }
                     .themeTint()
             } footer: {
-                Text(verbatim: "Icons: each result shows its category's icon, with Mindrop's as a badge. Call: a phone number in a Contacts or Family & People memory. Directions: a place's coordinates, found through Apple Maps, so the address leaves the device. Neither button for sensitive memories. iOS may only draw the buttons after a restart. App Entity: each item carries a memory entity with a priority, Stack 200–300, used 21–101, the rest 1, for Spotlight's Top Hit. Turn it off to compare.")
+                Text(verbatim: "Icons: each result shows its category's icon, with Mindrop's as a badge. Call: a phone number in a Contacts or Family & People memory. Directions: a place's coordinates, found through Apple Maps, so the address leaves the device. Neither button for sensitive memories. iOS may only draw the buttons after a restart. App Entity: each item carries a memory entity with a priority, Stack 200–300, used 21–101, the rest 1, for Spotlight's Top Hit. Not shipped: on device it did not change the Top Hit, and it took the icon and the tap away.")
             }
 
             Section {

@@ -17,14 +17,16 @@ public struct SpotlightOptions: Codable, Equatable, Sendable {
     /// through Apple Maps, so the address leaves the device: not shipped.
     public var offersDirections: Bool
     /// The app entity on each item, with a priority from the Stack and from use, for
-    /// Spotlight's Top Hit. Shipped; switched off in Debug to compare with and without.
+    /// Spotlight's Top Hit. Not shipped: measured on a physical iPhone (9 December 2026),
+    /// it did not change which result was the Top Hit, and it cost the result its category
+    /// icon and its tap, which opened nothing. Kept for Siri, and to measure again.
     public var associatesEntity: Bool
 
     public init(
         showsCategoryIcon: Bool = true,
         offersCall: Bool = true,
         offersDirections: Bool = false,
-        associatesEntity: Bool = true
+        associatesEntity: Bool = false
     ) {
         self.showsCategoryIcon = showsCategoryIcon
         self.offersCall = offersCall

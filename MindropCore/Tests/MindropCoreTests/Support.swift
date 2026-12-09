@@ -96,12 +96,13 @@ func makeRepository(
     categorizer: (any MemoryCategorizing)? = nil,
     folders: MemoryFolders = MemoryFolders(),
     stack: MemoryStack = MemoryStack(),
+    options: SpotlightOptions = .shipping,
     now: @escaping @Sendable () -> Date = { Date(timeIntervalSince1970: 1_000) }
 ) throws -> (MemoryRepository, InMemoryMemoryStore, SpotlightIndexerSpy) {
     let store = store ?? InMemoryMemoryStore(memories)
     let repository = MemoryRepository(
         store: store,
-        synchronizer: SpotlightSynchronizer(indexer: indexer, stateStore: syncState, options: { .shipping }, now: now),
+        synchronizer: SpotlightSynchronizer(indexer: indexer, stateStore: syncState, options: { options }, now: now),
         categorizer: categorizer,
         folders: folders,
         stack: stack,

@@ -47,20 +47,29 @@ struct SpotlightEntityTests {
         #expect(!entity.title.contains("4321") && entity.subtitle?.contains("4321") != true)
     }
 
-    @Test("The attributes carry the entity only while the option is on")
+    @Test("The attributes carry the entity only while the option is on, which is not shipped")
     func followsOption() {
         let memory = makeMemory()
-        #expect(SpotlightAttributesFactory.make(for: memory).entity?.priority == 1)
-        let off = SpotlightOptions(associatesEntity: false)
-        #expect(SpotlightAttributesFactory.make(for: memory, options: off).entity == nil)
+        #expect(SpotlightAttributesFactory.make(for: memory).entity == nil)
+        #expect(SpotlightAttributesFactory.make(for: memory, options: .withEntity).entity?.priority == 1)
     }
 
-    @Test("Options stored before the entity existed decode with it on")
+    @Test("Options stored before the entity existed decode with it as shipped, off")
     func oldOptionsDecode() throws {
         let data = Data(#"{"showsCategoryIcon":false,"offersCall":true,"offersDirections":false}"#.utf8)
         let options = try JSONDecoder().decode(SpotlightOptions.self, from: data)
-        #expect(options.associatesEntity)
+        #expect(!options.associatesEntity)
         #expect(!options.showsCategoryIcon)
+    }
+
+    @Test("With the shipped options, joining the Stack does not reindex")
+    @MainActor
+    func stackWithoutEntity() async throws {
+        let memory = makeMemory()
+        let (repository, _, indexer) = try makeRepository(memories: [memory])
+        try repository.setStackMembership([memory.id], included: true)
+        await repository.indexingTask?.value
+        #expect(indexer.operations.isEmpty)
     }
 }
 
@@ -70,7 +79,7 @@ struct SpotlightPriorityTests {
     @Test("Joining and leaving the Stack reindexes with the new priority")
     func stackMembership() async throws {
         let memory = makeMemory(keyword: "gate", value: "C24")
-        let (repository, _, indexer) = try makeRepository(memories: [memory])
+        let (repository, _, indexer) = try makeRepository(memories: [memory], options: .withEntity)
 
         try repository.setStackMembership([memory.id], included: true)
         await repository.indexingTask?.value
@@ -83,7 +92,7 @@ struct SpotlightPriorityTests {
 
     @Test("A memory saved straight into the Stack is indexed with the Stack's priority")
     func createdInStack() async throws {
-        let (repository, _, indexer) = try makeRepository()
+        let (repository, _, indexer) = try makeRepository(options: .withEntity)
         let memory = try repository.create(keyword: "room", value: "512", addsToStack: true)
         await repository.indexingTask?.value
         #expect(indexer.attributes(of: memory.id)?.entity?.priority == SpotlightEntity.stackPriority)
@@ -92,7 +101,7 @@ struct SpotlightPriorityTests {
     @Test("Opening a memory raises its priority")
     func use() async throws {
         let memory = makeMemory()
-        let (repository, _, indexer) = try makeRepository(memories: [memory])
+        let (repository, _, indexer) = try makeRepository(memories: [memory], options: .withEntity)
         repository.recordUse(of: memory)
         await repository.indexingTask?.value
         #expect(indexer.attributes(of: memory.id)?.entity?.priority == 21)
@@ -110,9 +119,9 @@ struct SpotlightEntityCatchUpTests {
         let appIndexer = SpotlightIndexerSpy()
         appIndexer.attachesEntities = true
         // The app's synchronizer is created first and reads the state before the extension writes.
-        let app = SpotlightSynchronizer(indexer: appIndexer, stateStore: state, options: { .shipping })
+        let app = SpotlightSynchronizer(indexer: appIndexer, stateStore: state, options: { .withEntity })
         let extensionIndexer = SpotlightIndexerSpy()
-        let shared = SpotlightSynchronizer(indexer: extensionIndexer, stateStore: state, options: { .shipping })
+        let shared = SpotlightSynchronizer(indexer: extensionIndexer, stateStore: state, options: { .withEntity })
 
         let memory = makeMemory()
         await shared.index([memory])
@@ -143,7 +152,7 @@ struct SpotlightEntityCatchUpTests {
         let indexer = SpotlightIndexerSpy()
         indexer.attachesEntities = true
         let app = SpotlightSynchronizer(
-            indexer: indexer, stateStore: state, options: { .shipping }, now: { Date(timeIntervalSince1970: 100) }
+            indexer: indexer, stateStore: state, options: { .withEntity }, now: { Date(timeIntervalSince1970: 100) }
         )
 
         await app.catchUp(allMemories: [gone, expired])
@@ -158,7 +167,7 @@ struct SpotlightEntityCatchUpTests {
         waiting.withoutEntity = [memory.id]
         let indexer = SpotlightIndexerSpy()
         let synchronizer = SpotlightSynchronizer(
-            indexer: indexer, stateStore: InMemorySpotlightSyncStateStore(waiting), options: { .shipping }
+            indexer: indexer, stateStore: InMemorySpotlightSyncStateStore(waiting), options: { .withEntity }
         )
         await synchronizer.catchUp(allMemories: [memory])
         #expect(indexer.operations.isEmpty)
@@ -183,7 +192,7 @@ struct SpotlightEntityCatchUpTests {
         let indexer = SpotlightIndexerSpy()
         indexer.attachesEntities = true
         let app = SpotlightSynchronizer(
-            indexer: indexer, stateStore: InMemorySpotlightSyncStateStore(waiting), options: { .shipping }
+            indexer: indexer, stateStore: InMemorySpotlightSyncStateStore(waiting), options: { .withEntity }
         )
         await app.resume(allMemories: [memory])
         #expect(indexer.attributes(of: memory.id)?.entity != nil)
@@ -195,7 +204,7 @@ struct SpotlightEntityCatchUpTests {
         let log = SpotlightEventLog()
         let synchronizer = SpotlightSynchronizer(
             indexer: SpotlightIndexerSpy(), stateStore: InMemorySpotlightSyncStateStore(current),
-            options: { .shipping }, eventLog: log
+            options: { .withEntity }, eventLog: log
         )
         await synchronizer.index([makeMemory(keyword: "gate", value: "C24")])
         #expect(log.entries.map(\.message) == ["Indexed “gate”: no entity yet, app adds it (priority 1)"])
@@ -270,4 +279,9 @@ struct MemoryEntityTests {
     func opensApp() {
         #expect(OpenMemoryIntent.supportedModes == .foreground)
     }
+}
+
+extension SpotlightOptions {
+    /// The shipped options with the app entity on, as Debug's switch sets them.
+    static let withEntity = SpotlightOptions(associatesEntity: true)
 }

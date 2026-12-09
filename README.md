@@ -143,7 +143,7 @@ Per memory:
 | `thumbnailData` | the category's icon | drawn in place of Mindrop's icon, with Mindrop's as a badge |
 | `phoneNumbers`, `supportsPhoneCall` | a phone number in a Contacts or Family & People memory | Spotlight's **Call** button |
 | `userCreated`, `lastUsedDate`, `rankingHint` | always true; last opened; how much it is opened | ranking signals |
-| `associateAppEntity(_:priority:)` | a `MemoryEntity`; priority 200–300 in the Stack, 21–101 once used, else 1 | Apple favours higher-priority items in suggestions and results: the bid for the Top Hit card |
+| `associateAppEntity(_:priority:)` | **not shipped** (Debug switch): a `MemoryEntity`; priority 200–300 in the Stack, 21–101 once used, else 1 | measured on device: no change to the Top Hit, and it broke the icon and the tap (below) |
 | `domainIdentifier` | `memory` | lets one call clear everything Mindrop indexed, and lets the launch check find it all |
 | `expirationDate` | the memory's expiry, else `.distantFuture` | **without this, indexed items expire about a month after indexing**; a temporary memory leaves Spotlight at its expiry even if the app is never opened |
 
@@ -237,7 +237,8 @@ memory records when and how often, and reindexes it with `lastUsedDate` and a `r
 inputs; how much they move a result is Spotlight's business.
 
 **The app entity** (`MemoryEntity`, in `MindropEntities`, only in the iPhone, iPad and Mac
-apps) is attached to every item with a priority (`SpotlightEntity.priority`): the Stack above
+apps) is off in shipping builds (`SpotlightOptions.associatesEntity`, index format 16), after
+the device measurement below. With Debug's switch on, it is attached to every item with a priority (`SpotlightEntity.priority`): the Stack above
 everything, then use (by `rankingHint`), then the rest at 1. Joining or leaving the Stack, and
 each use, reindexes the memory with its new priority. A tapped result may now come back as
 `OpenMemoryIntent` instead of the `CSSearchableItemActionType` activity, and Spotlight's search
@@ -326,8 +327,23 @@ Run these on a real iPhone, which is the authoritative environment:
   `MemoryEntityQuery` before running `OpenMemoryIntent`, with the app launched in the
   background and no screen; the query waited for a library that only the screen loads, and
   gave up. It now reads the memories file when no library is loaded, logs every query
-  ("Entity query: 1 of 1 found"), and the intent declares `.foreground`. To be confirmed on
-  device: step 15.
+  ("Entity query: 1 of 1 found"), and the intent declares `.foreground`. With that build,
+  tapping still opened nothing while the entity was on.
+
+**Second measurement, same iPhone, the same day**, the same searches with the entity on and off:
+
+| Query | What it matches | Entity on | Entity off |
+|---|---|---|---|
+| `Yeni bir` / `Yeni bir cumle` | the start of a keyword | Top Hit | Top Hit |
+| `Bu bir deneme` | a whole keyword | Top Hit | Top Hit |
+| `keywordlu` | a word inside a value | not Top Hit | not Top Hit |
+| `bu keywor` | the start of the drawn line | – | Top Hit, line in full, Open offered inline |
+
+So the priority made no difference to the Top Hit: Spotlight gives it to a result whose
+keyword, or drawn line, starts with what was typed. With the entity off the Top Hit card is
+framed, shows the category icon and the whole line, and a tap opens the memory; with it on, the
+card lost the icon and the frame, cut the line from the front, and a tap opened nothing. Hence
+the entity is not shipped. Steps 12–15 stay on the checklist to measure it again on a later iOS.
 
 ### Limits Apple imposes
 
