@@ -5,6 +5,14 @@ import Observation
 public struct MemoryFolder: Codable, Identifiable, Sendable {
     public let id: UUID
     public let name: String
+    /// Nil unless the folder is shared with other people.
+    public var sharing: FolderSharing?
+
+    public init(id: UUID, name: String, sharing: FolderSharing? = nil) {
+        self.id = id
+        self.name = name
+        self.sharing = sharing
+    }
 }
 
 /// The local folder index. Folder changes and assignments have their own revisions,
@@ -18,6 +26,12 @@ public final class MemoryFolders {
     public enum ValidationError: Error {
         case emptyName
         case unknownFolder
+        /// A sensitive memory stays out of a shared folder, and a memory in one cannot be
+        /// made sensitive: the people it is shared with would read the value.
+        case sensitiveInSharedFolder
+        /// Memories do not move into or out of a folder someone else shares with you; they
+        /// are created, edited and deleted there.
+        case joinedFolder
     }
 
     private struct LegacyIndex: Decodable {
@@ -43,7 +57,7 @@ public final class MemoryFolders {
     private static let orderSpacing = 1024
 
     public var custom: [MemoryFolder] {
-        Self.ordered(index.definitions).map { MemoryFolder(id: $0.id, name: $0.details.name) }
+        Self.ordered(index.definitions).map { MemoryFolder(id: $0.id, name: $0.details.name, sharing: $0.details.sharing) }
     }
 
     var definitions: [UUID: LibraryChange<LibraryFolderDetails>] { index.definitions }
@@ -77,7 +91,64 @@ public final class MemoryFolders {
                 throw ValidationError.unknownFolder
             }
             guard details.name != name else { return }
-            index.definitions[id] = .set(LibraryFolderDetails(name: name, order: details.order), replacing: previous)
+            index.definitions[id] = .set(
+                LibraryFolderDetails(name: name, order: details.order, sharing: details.sharing), replacing: previous
+            )
+        }
+    }
+
+    /// Whether the folder is shared, and from which side. Nil for General and for a folder
+    /// that is not shared.
+    public func sharing(of folderID: UUID) -> FolderSharing? {
+        index.definitions[folderID]?.value?.sharing
+    }
+
+    /// Whether a memory's folder is shared.
+    public func sharing(ofFolderHolding memoryID: UUID) -> FolderSharing? {
+        sharing(of: folderID(for: memoryID))
+    }
+
+    /// Marks a folder as shared from this account, or as no longer shared.
+    package func setSharing(_ sharing: FolderSharing?, for id: UUID) throws {
+        try update { index in
+            guard let previous = index.definitions[id], let details = previous.value else {
+                throw ValidationError.unknownFolder
+            }
+            guard details.sharing != sharing else { return }
+            index.definitions[id] = .set(
+                LibraryFolderDetails(name: details.name, order: details.order, sharing: sharing), replacing: previous
+            )
+        }
+    }
+
+    /// A folder someone else shares with this account, under the owner's id and name, or
+    /// its new name. Placed after the other folders the first time.
+    package func join(_ id: UUID, named name: String) throws {
+        try update { index in
+            let previous = index.definitions[id]
+            if let details = previous?.value {
+                guard details.name != name || details.sharing != .participant else { return }
+                index.definitions[id] = .set(
+                    LibraryFolderDetails(name: name, order: details.order, sharing: .participant), replacing: previous
+                )
+            } else {
+                let order = index.definitions.values.compactMap { $0.value?.order }.max() ?? -1
+                index.definitions[id] = .set(
+                    LibraryFolderDetails(name: name, order: order + 1, sharing: .participant), replacing: previous
+                )
+            }
+        }
+    }
+
+    /// Takes a joined folder off this device after leaving it, or after its owner stopped
+    /// sharing it. Its memories are removed by the caller; they were never this account's.
+    package func leave(_ id: UUID) throws {
+        try update { index in
+            guard let previous = index.definitions[id], previous.value?.sharing == .participant else { return }
+            index.definitions[id] = .set(nil, replacing: previous)
+            for (memoryID, placement) in index.placements where placement.value == id {
+                index.placements[memoryID] = nil
+            }
         }
     }
 
@@ -125,7 +196,9 @@ public final class MemoryFolders {
                 guard let previous = index.definitions[id], let details = previous.value, details.order != order else {
                     continue
                 }
-                index.definitions[id] = .set(LibraryFolderDetails(name: details.name, order: order), replacing: previous)
+                index.definitions[id] = .set(
+                    LibraryFolderDetails(name: details.name, order: order, sharing: details.sharing), replacing: previous
+                )
             }
         }
     }

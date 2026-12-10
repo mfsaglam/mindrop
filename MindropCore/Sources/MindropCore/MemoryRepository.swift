@@ -238,6 +238,7 @@ public final class MemoryRepository {
             aliases: aliases
         )
         if addsToStack, !isEligibleForStack(memory) { throw MemoryStack.SelectionError.unavailableMemory }
+        if isSensitive, folders.sharing(of: folderID) != nil { throw MemoryFolders.ValidationError.sensitiveInSharedFolder }
         let isCustom = folderID != MemoryFolders.generalID
         if isCustom { try folders.assign(memory.id, to: folderID) }
         do {
@@ -272,6 +273,9 @@ public final class MemoryRepository {
     ) throws -> Memory {
         let position = memories.firstIndex(where: { $0.id == memory.id })
         let current = position.map { memories[$0] } ?? memory
+        if isSensitive, !current.isSensitive, folders.sharing(ofFolderHolding: current.id) != nil {
+            throw MemoryFolders.ValidationError.sensitiveInSharedFolder
+        }
         let edited = try current.updating(
             keyword: keyword,
             value: value,
@@ -513,9 +517,16 @@ public final class MemoryRepository {
     public func move(ids: [UUID], to folderID: UUID) throws {
         guard !ids.isEmpty else { return }
         let selection = Set(ids)
-        let movable = memories.filter { selection.contains($0.id) && !$0.isDeleted }.map(\.id)
+        let movable = memories.filter { selection.contains($0.id) && !$0.isDeleted }
         guard !movable.isEmpty else { return }
-        try folders.assign(movable, to: folderID)
+        let target = folders.sharing(of: folderID)
+        for memory in movable {
+            let source = folders.sharing(ofFolderHolding: memory.id)
+            if folders.folderID(for: memory.id) == folderID { continue }
+            if source == .participant || target == .participant { throw MemoryFolders.ValidationError.joinedFolder }
+            if target != nil, memory.isSensitive { throw MemoryFolders.ValidationError.sensitiveInSharedFolder }
+        }
+        try folders.assign(movable.map(\.id), to: folderID)
     }
 
     /// Removes a custom folder and sends its memories through the usual recoverable deletion flow.
