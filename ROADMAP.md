@@ -169,9 +169,89 @@ görüntü yazar (`StackWidgetSnapshot`), widget'lar yalnız onu okur. Öncelik 
    3). Anlık görüntüyü okuyan kod da üç sağlayıcıda tekrarlanıyor.
 
 Bilinen sınırlar, iş değil: anlık görüntüyü yalnız ana uygulama yazar, başka cihazdaki
-Stack değişikliği uygulama push ile uyanana ya da açılana kadar widget'a yansımaz; kilit
-ekranında anahtar kelime bilerek gösterilmez (Single Focus'ta küçük bir satıra yer var);
+Stack değişikliği uygulama push ile uyanana ya da açılana kadar widget'a yansımaz;
 Mac'te ayrı widget uzantısı yok, iPhone widget'ları masaüstünde sistem üzerinden görünür.
+
+### Widget tasarımı
+
+10 Aralık 2026'da simülatörde doğrulandı (iPhone 18 Pro Max, açık görünüm). Ana ekran
+widget'ı galeride ve gerçek ana ekranda, kilit ekranı widget'ı Automatic yerleşimde gerçek
+kilit ekranında görüldü; öbür beş yerleşim aynı kaynak dosyadan widget'ın gerçek boyutunda
+çizdirildi. Yukarıdaki liste widget'ın *ne yaptığını* genişletir; bu liste bugün yaptığını
+*daha iyi göstermesini* sağlar. Yeni veri ya da yeni aile gerektirmez.
+
+Ortak ilke: widget bir bakışta okunur. Değer en büyük öğedir, adı hemen yanında durur,
+geri kalan her şey (düğme, ayraç, boşluk) ondan daha sessizdir.
+
+**Ana ekran**
+
+1. **Az kayıtta değer büyüsün, adıyla bir arada dursun.**
+   *Sorun:* büyük widget'ta iki kayıt varken anahtar kelime hücrenin en üstünde, değer en
+   altında kalıyor; arası boş ve yazı büyümüyor. En görünür kusur bu: widget boş duruyor
+   ve göz adı değerle eşleştirmek için yol kat ediyor.
+   *Çözüm:* anahtar kelime ile değer tek blok olur, aralarındaki esnek boşluk kalkar, blok
+   hücrede dikeyde ortalanır. Yazı boyutu kayıt sayısına ve hücre yüksekliğine göre seçilir:
+   iki kayıtlı büyük widget'ta değer bugünkünün kabaca iki katı çizilir.
+2. **Bir satırdaki değerler aynı boyda olsun.**
+   *Sorun:* her hücre kendi başına küçülüyor (`minimumScaleFactor`). Galerideki büyük
+   örnekte "B17", yanındaki "09:30"dan belirgin biçimde büyük; satır dağınık okunuyor.
+   *Çözüm:* boyutu hücre değil satır belirler. Satırın en uzun değerine göre tek bir kademe
+   seçilir, satırdaki bütün hücreler onu kullanır. Hücre başına küçültme yalnız son çare
+   olarak kalır. 1 ile aynı kural: `StackWidgetMosaic`'in yanında, pakette, testli tek bir
+   "yazı kademesi" hesabı ikisini de çözer.
+3. **Artı düğmesi sessizleşsin.**
+   *Sorun:* 30 pt'lik opak kobalt daire widget'ın en yüksek sesli öğesi, değerlerden önce
+   göze çarpıyor. Orta boyda komşu hücrenin köşesine biniyor.
+   *Çözüm:* soluk kobalt zemin üstünde kobalt simge, biraz daha küçük. İlk satırın sağ
+   kenarında düğmeye yer ayrılır, içerik altına girmez.
+4. **Dikey ayraçlar kalksın.**
+   *Sorun:* satırlar farklı sayıda hücreye bölündüğü için dikey çizgiler satırdan satıra
+   kayıyor ve büyük boyda tuğla duvar deseni oluşuyor.
+   *Çözüm:* yalnız yatay çizgiler kalır; sütunları boşluk ayırır.
+
+**Kilit ekranı**
+
+5. **Üç kayda kadar anahtar kelime görünsün.**
+   *Sorun:* widget yalnız değer çiziyor: "C24 18A 412 / B17 09:30". Hangisinin kapı,
+   hangisinin koltuk olduğu anlaşılmıyor. Kaydı yeni ekleyen kişi bilir, bir gün sonra
+   bakan bilemez.
+   *Çözüm:* Single Focus, Stacked, Side by Side ve Priority'de ad değerle aynı satırda
+   çizilir: "gate" ince ve soluk, "C24" kalın. Dört ve beş kayıtlık yoğun yerleşimlerde
+   (Grid, dolu Automatic) yer yok, onlar yalnız değer göstermeyi sürdürür.
+   *Bedeli:* adlı düzen üç kayıt alır, adsız Automatic beş. Varsayılanın hangisi olacağı
+   ürün kararı; widget ayarına "Anahtar kelimeleri göster" seçeneği eklemek ikisini de
+   açık tutar. Önceki karar adı bilerek göstermemekti; bu madde o kararı değiştirir.
+6. **Uzun değer kesilmesin.**
+   *Sorun:* sabit yerleşimler değerin uzunluğuna bakmıyor. "Level B2 blue zone 147"
+   Side by Side'da "Level…", Grid'de "Level B2…", Priority'de "Level B2 bl…" kalıyor.
+   Kesilmiş bir değer işe yaramaz. Yalnız Automatic uzun değere tam satır veriyor.
+   *Çözüm:* sabit yerleşimler de Automatic'in genişlik kuralını kullanır; bir değer
+   hücresine sığmıyorsa o kare için Automatic yerleşime düşülür. Yukarıdaki 7 ile aynı iş:
+   kural pakete taşınınca hem testlenir hem buraya uygulanır.
+7. **Side by Side'da hücreler hizalansın.**
+   *Sorun:* küçülen değer yukarıda kalıyor, yanındaki büyük değerle aynı çizgide durmuyor.
+   *Çözüm:* iki hücre tek boyut kullanır ve taban çizgisine hizalanır (ana ekrandaki 2 ile
+   aynı ilke).
+8. **Single Focus alanı doldursun.**
+   *Sorun:* tek değer solda duruyor, widget'ın sağ yarısı boş.
+   *Çözüm:* değerin üstüne anahtar kelime gelir. Süreli kayıtta sağ tarafa kalan süre
+   yazılır (yukarıdaki 3); süresiz kayıtta değer genişliği doldurur.
+9. **Sığmayan kayıt belli olsun.**
+   *Sorun:* Automatic altı kısa kayıttan beşini gösteriyor, altıncı sessizce düşüyor.
+   *Çözüm:* son satırın sonuna soluk bir "+1". Ana ekranda da aynı işaret.
+
+**Sıra.** Önce 1 ve 2 birlikte: tek kural ikisini çözer ve en çok göze batan bunlar. Sonra
+5, çünkü kilit ekranı widget'ının anlaşılır olup olmadığını o belirler. Ardından 6 ve 7,
+paket taşımasıyla (yukarıdaki 7) aynı değişiklikte. 3, 4, 8 ve 9 küçük işler. Her adım
+aynı çizim sayfasıyla önce ve sonra karşılaştırılır; görüntüler `Design/widget-review/`
+altında (git'e girmez).
+
+**Bittiğinde.** `docs/assets/devices/` altındaki üç cihaz görseli (ana ekran, kilit ekranı,
+saat) eski bir tasarımı gösteriyor: eşit iki sütun, artı düğmesi yok, kilit ekranında
+anahtar kelime var. Yeni tasarımla yeniden çekilir.
+
+**Henüz bakılmayanlar.** Koyu görünüm, renkli ve saydam ana ekran, saat widget'ı, StandBy.
+Çözümler de henüz denenmedi; yukarıdaki boyutlar ve oranlar ilk çizimde değişebilir.
 
 ## P2: yüzeyler
 
