@@ -311,9 +311,9 @@ struct MemoryDetailView: View {
             // A Live Activity: never for a sensitive memory, the Lock Screen being anyone's.
             if let liveMemory {
                 if liveMemory.isShown(memory) {
-                    Button("Remove from Lock Screen", systemImage: "pin.slash") { liveMemory.hide() }
+                    Button("Remove from Lock Screen", systemImage: Self.liveActivitySymbol) { liveMemory.hide() }
                 } else if liveMemory.canShow(memory) {
-                    Button("Show on Lock Screen", systemImage: "pin") { liveMemory.show(memory) }
+                    Button("Show on Lock Screen", systemImage: Self.liveActivitySymbol) { liveMemory.show(memory) }
                 }
             }
 
@@ -920,6 +920,8 @@ struct MemoryDetailView: View {
                 }
                 .buttonStyle(.glass)
 
+                liveActivityButton(for: memory)
+
                 if let action = MemoryAction(memory: memory) {
                     Link(destination: action.url) {
                         Label { Text(action.title) } icon: { Image(systemName: action.symbolName) }
@@ -933,6 +935,36 @@ struct MemoryDetailView: View {
         }
         .buttonBorderShape(.capsule)
         .controlSize(.large)
+    }
+
+    /// An iPhone with a card at the bottom of its screen: the Lock Screen's Live Activity.
+    static let liveActivitySymbol = "platter.filled.bottom.iphone"
+
+    /// Shows the memory on the Lock Screen, or takes it off: filled in the category's
+    /// colour while it is there. Not offered for a sensitive memory.
+    @ViewBuilder
+    private func liveActivityButton(for memory: Memory) -> some View {
+        if let liveMemory, liveMemory.isShown(memory) || liveMemory.canShow(memory) {
+            let isShown = liveMemory.isShown(memory)
+            let tint = memory.category?.category.tint ?? .accentColor
+            let label = Label(
+                isShown ? "Remove from Lock Screen" : "Show on Lock Screen",
+                systemImage: Self.liveActivitySymbol
+            )
+            .labelStyle(.iconOnly)
+            .font(.headline)
+            .padding(6)
+            if isShown {
+                Button { liveMemory.hide() } label: {
+                    label.foregroundStyle(tint.contrastingForeground(in: environment))
+                }
+                .buttonStyle(.glassProminent)
+                .tint(tint)
+            } else {
+                Button { liveMemory.show(memory) } label: { label }
+                    .buttonStyle(.glass)
+            }
+        }
     }
 
     /// The exact expiry date and the remaining time to expire or be deleted.
