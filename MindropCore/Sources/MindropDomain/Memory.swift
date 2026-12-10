@@ -41,6 +41,9 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
     public var modifiedAt: Date
     /// When the memory was moved to Recently Deleted. Nil while it is not deleted.
     public var deletedAt: Date?
+    /// The values it held before, newest first, at most `previousValueLimit`. Hidden like
+    /// the value itself while a sensitive memory is locked.
+    public package(set) var previousValues: [PreviousValue] = []
 
     public init(
         id: UUID = UUID(),
@@ -85,6 +88,7 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
         }
         modifiedAt = try container.decodeIfPresent(Date.self, forKey: .modifiedAt) ?? updatedAt
         deletedAt = try container.decodeIfPresent(Date.self, forKey: .deletedAt)
+        previousValues = (try? container.decodeIfPresent([PreviousValue].self, forKey: .previousValues)) ?? []
     }
 }
 
@@ -163,13 +167,16 @@ public extension Memory {
     /// An automatic category is dropped, since it described the old text; the memory is
     /// then categorised again. A category the user picked is kept. Changing only the
     /// expiry or whether it is sensitive is not a new edit: the memory keeps its place in
-    /// the list.
+    /// the list. A changed value puts the old one on top of `previousValues`.
     func updating(keyword: String, value: String, expiresAt: Date?, isSensitive: Bool, now: Date) throws -> Memory {
         let fields = try MemoryNormalizer.validate(keyword: keyword, value: value, isSensitive: isSensitive)
         var copy = self
         copy.expiresAt = expiresAt
         copy.isSensitive = isSensitive
         if fields.keyword != self.keyword || fields.value != self.value {
+            if fields.value != self.value {
+                copy.previousValues = Self.previousValues(previousValues, replacing: self.value, with: fields.value, at: now)
+            }
             copy.keyword = fields.keyword
             copy.value = fields.value
             copy.updatedAt = now
@@ -239,6 +246,7 @@ public extension Memory {
         if other.updatedAt > winner.updatedAt {
             winner.keyword = other.keyword
             winner.value = other.value
+            winner.previousValues = other.previousValues
             winner.updatedAt = other.updatedAt
             if winner.category?.source != .manual { winner.category = other.category }
         }

@@ -183,6 +183,9 @@ public final class MemoryRepository {
 
     public var stackMemories: [Memory] { query.stackMemories }
 
+    /// The memory saving `keyword` again would replace, if any.
+    public func memory(withKeyword keyword: String) -> Memory? { query.memory(withKeyword: keyword) }
+
     public func stackCandidates(matching query: String) -> [Memory] {
         self.query.stackCandidates(matching: query)
     }

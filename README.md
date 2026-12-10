@@ -984,6 +984,36 @@ is made: the editor, the share sheet, the Mac panel, the watch and the Shortcuts
   the first line of its value, cut to 40 characters (`Memory.name`). The Spotlight guide
   takes its examples from memories with a keyword only, since it animates typing one.
 
+## Saving a keyword again, and Previous
+
+`gate`, `room` and `parking` are saved again and again. A second memory under the same
+keyword would put two lines in Spotlight, so saving one asks first.
+
+- **Where it asks.** The editor and Save to Mindrop (the share sheet and the action
+  extension on iPhone and iPad), through `NewMemorySaving` in `MindropCore` and one shared
+  dialog (`replaceKeywordDialog` in `MindropSaveUI`). Siri, Shortcuts, the Apple Watch, the
+  Mac panel and the Mac share sheet (which writes to an inbox the app imports) keep both
+  without asking, as before: no one is there to answer.
+- **What matches.** A memory whose keyword is the same, ignoring case and spacing
+  (`Memory.hasKeyword(matching:)`); the most recently touched one if there are several.
+  An expired memory matches, one in Recently Deleted does not, and a quick memory never
+  does. The same value under the same keyword is not asked about: the memory is just
+  brought up to date.
+- **Replace** keeps the existing memory, its keyword, folder and Spotlight line, and gives
+  it the new value and the new save's expiry. A category the user picked stays; an
+  automatic one is worked out again for the new value, as after any edit. It stays sensitive if it was. The
+  Stack switch adds it to the Stack. **Keep Both** saves a new memory. Cancel goes back to
+  editing.
+- **Previous.** Every change of a memory's value, by Replace or by an edit, puts the old
+  value on top of `Memory.previousValues`, newest first, at most 10. Restoring one takes it
+  out of the list, so it is never listed twice. The detail screen lists them under
+  Previous: tap one to copy it or bring it back. Hidden with the value while a sensitive
+  memory is locked, and not shown in Recently Deleted.
+- **Stored with the memory.** In the memories file and in backups as a field older files
+  simply lack; in iCloud as the encrypted `previousValues` field (JSON), so it is end to
+  end encrypted like the value. Older app versions ignore the field. When two devices
+  merge, the history goes with the newer text. Never in Spotlight.
+
 ## The editor's layout
 
 The editor and the share sheet's save form have the same sections, the details first:

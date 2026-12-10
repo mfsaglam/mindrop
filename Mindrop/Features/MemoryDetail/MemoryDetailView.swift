@@ -36,6 +36,7 @@ struct MemoryDetailView: View {
     private enum CopiedPart {
         case value
         case wiFiPassword
+        case previousValue
     }
 
     private struct HeaderArtwork {
@@ -169,6 +170,11 @@ struct MemoryDetailView: View {
                         if model.isEligibleForStack(memory) {
                             stackToggle(for: memory)
                                 .frame(width: actionWidth, alignment: .leading)
+                        }
+
+                        // Hidden with the value while a sensitive memory is locked.
+                        if canShow {
+                            previousValues(for: memory)
                         }
 
                         info(for: memory)
@@ -336,6 +342,45 @@ struct MemoryDetailView: View {
         .foregroundStyle(.secondary)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+
+    /// The values this memory held before, newest first. Tap to copy one; the menu also
+    /// brings it back.
+    @ViewBuilder
+    private func previousValues(for memory: Memory) -> some View {
+        let previous = model.previousValues(of: memory)
+        if !previous.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Previous")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                ForEach(previous, id: \.self) { old in
+                    Menu {
+                        Button("Copy", systemImage: "document.on.document") {
+                            Clipboard.copy(old.value, from: memory)
+                            confirmCopy(.previousValue)
+                        }
+                        Button("Restore", systemImage: "arrow.uturn.backward") {
+                            model.restore(old, for: memory)
+                        }
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(old.value)
+                                .lineLimit(2)
+                                .foregroundStyle(.primary)
+                            Text("Replaced \(old.replacedAt, format: .relative(presentation: .named))")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(.rect)
+                    }
+                    .menuStyle(.button)
+                    .buttonStyle(.plain)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private func stackToggle(for memory: Memory) -> some View {

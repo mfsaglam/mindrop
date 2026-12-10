@@ -37,6 +37,8 @@ struct MemoryEditorView: View {
     @State private var isSensitive: Bool
     @State private var addsToStack: Bool
     @State private var saveError: String?
+    /// Asks Replace or Keep Both when a new memory's keyword is already used.
+    @State private var saving: NewMemorySaving
     /// The keyword field was left with a keyword in it, so a short one is pointed out.
     @State private var hasLeftKeyword = false
     @State private var keywordWarningID: UUID?
@@ -63,6 +65,7 @@ struct MemoryEditorView: View {
         self.folderID = folderID
         self.onCreate = onCreate
         self.onClose = onClose
+        _saving = State(initialValue: NewMemorySaving(repository: repository))
         switch mode {
         case .create:
             _keyword = State(initialValue: "")
@@ -153,6 +156,9 @@ struct MemoryEditorView: View {
             }
             .onChange(of: isSensitive) { _, sensitive in
                 if sensitive { addsToStack = false }
+            }
+            .replaceKeywordDialog(for: saving) { answer in
+                Task { await finishCreating(try await saving.complete(answer)) }
             }
             .alert("Couldn’t save", isPresented: .constant(saveError != nil)) {
                 Button("OK") { saveError = nil }
@@ -408,11 +414,12 @@ struct MemoryEditorView: View {
             let expiresAt = MemoryLifetime(lifetime, until: untilDate).expiry(from: .now)
             switch mode {
             case .create:
-                try repository.create(
+                let draft = NewMemoryDraft(
                     keyword: keyword, value: value, expiresAt: expiresAt, isSensitive: isSensitive,
                     folderID: folderID, addsToStack: addsToStack
                 )
-                onCreate?()
+                Task { await finishCreating(try await saving.save(draft)) }
+                return
             case .edit(let memory):
                 try repository.update(
                     memory,
@@ -422,6 +429,17 @@ struct MemoryEditorView: View {
                     isSensitive: isSensitive
                 )
             }
+            close()
+        } catch {
+            saveError = String(describing: error)
+        }
+    }
+
+    /// Closes once a new memory is saved; stays open while Replace or Keep Both is asked.
+    private func finishCreating(_ outcome: @autoclosure () async throws -> NewMemorySaving.Outcome?) async {
+        do {
+            guard try await outcome() != nil else { return }
+            onCreate?()
             close()
         } catch {
             saveError = String(describing: error)

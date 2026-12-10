@@ -35,6 +35,8 @@ public enum CloudRecord {
         static let expiresAt = "expiresAt"
         static let deletedAt = "deletedAt"
         static let isSensitive = "isSensitive"
+        /// JSON of `[PreviousValue]`, encrypted like the value itself.
+        static let previousValues = "previousValues"
     }
 
     /// Writes every field of the memory into the record, clearing the ones it lacks.
@@ -50,6 +52,9 @@ public enum CloudRecord {
         record[Field.expiresAt] = memory.expiresAt
         record[Field.deletedAt] = memory.deletedAt
         record[Field.isSensitive] = memory.isSensitive
+        record.encryptedValues[Field.previousValues] = memory.previousValues.isEmpty
+            ? nil
+            : try? JSONEncoder.mindrop.encode(memory.previousValues)
     }
 
     /// Nil for a record that is not a complete memory, such as one written by a newer
@@ -74,7 +79,7 @@ public enum CloudRecord {
                 version: record[Field.categoryVersion] as? Int
             )
         }
-        return Memory(
+        var memory = Memory(
             id: id,
             keyword: keyword,
             value: value,
@@ -86,6 +91,11 @@ public enum CloudRecord {
             modifiedAt: record[Field.modifiedAt] as? Date ?? updatedAt,
             deletedAt: record[Field.deletedAt] as? Date
         )
+        // Older versions write none. Unreadable history is dropped, never the memory.
+        if let data = record.encryptedValues[Field.previousValues] as? Data {
+            memory.previousValues = (try? JSONDecoder.mindrop.decode([PreviousValue].self, from: data)) ?? []
+        }
+        return memory
     }
 
     /// The record's identity and change tag, without its contents. Kept per memory so the

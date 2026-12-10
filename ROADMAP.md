@@ -95,10 +95,12 @@ yere geliyor mu). Sonuç README'nin Spotlight bölümüne, ölçüldüğü gibi 
 
 ## P0: çekirdeği güçlendiren, rakiplerin yapamadığı
 
-1. **Aynı keyword'le kaydetmede "Değiştir / İkisini de tut" ve değer geçmişi.** `gate`,
-   `room`, `parking` her seferinde yeniden yazılır; bugün ikinci kayıt Spotlight'ta iki satır
-   üretir. Kaydederken eşleşen keyword bulununca değeri güncelleme, eski değerleri detayda
-   "Önceki" olarak gösterme. `MindropDomain` ve `MindropCore` içinde test edilebilir.
+1. ~~**Aynı keyword'le kaydetmede "Değiştir / İkisini de tut" ve değer geçmişi.**~~
+   Yapıldı (10 Aralık 2026): editör ve Save to Mindrop eşleşen keyword'de (büyük/küçük harf
+   ayrımı olmadan) Değiştir / İkisini de Tut diye soruyor; Siri, Shortcuts, Watch ve Mac
+   paneli sormadan ikisini de tutuyor. Her değer değişikliği eski değeri son 10'la sınırlı
+   "Önceki"ye yazıyor; iCloud'la şifreli alanda sync ediliyor, Spotlight'a girmiyor.
+   README "Saving a keyword again".
 2. **Ek keyword'ler (alias).** İki dilli kullanıcı `gate` ve `kapı` ile arayabilmeli.
    Spotlight yalnız `displayName`'i eşlediği için alias'lar satıra `C24 · gate · kapı`
    olarak eklenir. README'deki `Kadikoy` / `Kadıköy` ve `mom's` / `mom’s` sorununa da en

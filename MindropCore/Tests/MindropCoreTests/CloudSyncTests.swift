@@ -67,18 +67,21 @@ struct CloudSyncTests {
         original.expiresAt = Date(timeIntervalSince1970: 40)
         original.deletedAt = Date(timeIntervalSince1970: 50)
         original.isSensitive = true
+        original.previousValues = [PreviousValue(value: "OldPassword", replacedAt: Date(timeIntervalSince1970: 15))]
 
         let record = CKRecord(recordType: CloudRecord.recordType, recordID: CloudRecord.recordID(for: original.id))
         CloudRecord.fill(record, from: original)
         #expect(record.recordID.zoneID == CloudRecord.zoneID)
         #expect(record["keyword"] == nil)
         #expect(record["value"] == nil)
+        #expect(record["previousValues"] == nil)
         #expect(try #require(CloudRecord.memory(from: record)) == original)
 
         var plain = original
         plain.category = nil
         plain.expiresAt = nil
         plain.deletedAt = nil
+        plain.previousValues = []
         CloudRecord.fill(record, from: plain)
         #expect(CloudRecord.memory(from: record) == plain)
     }

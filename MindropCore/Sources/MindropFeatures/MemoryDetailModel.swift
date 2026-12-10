@@ -65,6 +65,17 @@ public final class MemoryDetailModel {
         perform { try repository.setStackMembership([memory.id], included: included) }
     }
 
+    /// The values the memory held before, shown under Previous: none while it is in
+    /// Recently Deleted.
+    public func previousValues(of memory: Memory) -> [PreviousValue] {
+        memory.isDeleted ? [] : memory.previousValues
+    }
+
+    /// Makes an old value the memory's value again; the current one goes to Previous.
+    public func restore(_ previous: PreviousValue, for memory: Memory) {
+        perform { try repository.update(memory, keyword: memory.keyword, value: previous.value) }
+    }
+
     /// With nil, keeps the memory for good; for an expired one that is recovering it.
     public func setExpiry(_ expiresAt: Date?, for memory: Memory) {
         perform { try repository.setExpiry(expiresAt, for: memory) }
