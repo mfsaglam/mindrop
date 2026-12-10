@@ -81,11 +81,7 @@ struct MemoryStackView: View {
             .sheet(isPresented: $showsPicker) {
                 StackMemoryPicker(repository: repository)
             }
-            .alert("Couldn’t save", isPresented: $changeFailed) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Please try again.")
-            }
+            .failureToast($changeFailed)
     }
 
     #if os(iOS)
@@ -246,7 +242,9 @@ struct MemoryStackView: View {
     }
 
     private func remove(_ id: UUID) {
-        change { try repository.setStackMembership([id], included: false) }
+        if change({ try repository.setStackMembership([id], included: false) }) {
+            ToastCenter.shared.show(.removedFromStack)
+        }
     }
 
     private func move(_ id: UUID, by offset: Int) {
@@ -256,11 +254,14 @@ struct MemoryStackView: View {
         change { try repository.reorderStack(order) }
     }
 
-    private func change(_ action: () throws -> Void) {
+    @discardableResult
+    private func change(_ action: () throws -> Void) -> Bool {
         do {
             try action()
+            return true
         } catch {
             changeFailed = true
+            return false
         }
     }
 }
@@ -349,6 +350,7 @@ struct StackMemoryPicker: View {
         do {
             try repository.setStackMembership(selected, included: true)
             dismiss()
+            ToastCenter.shared.show(.addedToStack)
         } catch {
             let available = Set(repository.stackCandidates(matching: "").map(\.id))
             selected.removeAll { !available.contains($0) }

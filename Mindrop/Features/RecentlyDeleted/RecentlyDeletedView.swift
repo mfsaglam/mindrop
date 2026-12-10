@@ -43,10 +43,10 @@ struct RecentlyDeletedView: View {
             } message: { _ in
                 Text("This memory will be deleted on all your devices. This can’t be undone.")
             }
-            .alert("Couldn’t save", isPresented: .constant(errorMessage != nil)) {
-                Button("OK") { errorMessage = nil }
-            } message: {
-                Text("Please try again.")
+            .onChange(of: errorMessage) { _, message in
+                guard message != nil else { return }
+                ToastCenter.shared.show(.couldNotSave)
+                errorMessage = nil
             }
     }
 
@@ -141,6 +141,7 @@ struct RecentlyDeletedView: View {
     private func recover(_ memory: Memory) {
         do {
             try repository.recoverDeleted(memory)
+            ToastCenter.shared.show(.recovered)
         } catch {
             errorMessage = String(describing: error)
         }
@@ -154,6 +155,7 @@ struct RecentlyDeletedView: View {
     private func deletePermanently(_ memory: Memory) {
         do {
             try repository.deletePermanently(ids: [memory.id])
+            ToastCenter.shared.show(repository.deletedMemories.isEmpty ? .recentlyDeletedEmptied : .deletedForGood)
         } catch {
             errorMessage = String(describing: error)
         }
@@ -169,6 +171,7 @@ extension View {
             Button("Delete All", role: .destructive) {
                 do {
                     try repository.deletePermanently(ids: repository.deletedMemories.map(\.id))
+                    ToastCenter.shared.show(.recentlyDeletedEmptied)
                 } catch {
                     onError(error)
                 }

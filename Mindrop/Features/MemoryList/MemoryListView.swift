@@ -250,16 +250,12 @@ struct MemoryListView: View {
         }
         .memoryDeletionAlert(for: $pendingDeletion, onDelete: delete)
         .folderDeletionAlert(for: $pendingFolderDeletion) { folder in
-            model.deleteFolder(folder)
+            if model.deleteFolder(folder) { ToastCenter.shared.show(.folderDeleted) }
         }
         .emptyTrashAlert(isPresented: $isConfirmingEmptyTrash, repository: repository) { _ in
             model.changeFailed = true
         }
-        .alert("Couldn’t save", isPresented: $model.changeFailed) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Please try again.")
-        }
+        .failureToast($model.changeFailed)
     }
 
     private struct FolderSummary {
@@ -318,7 +314,9 @@ struct MemoryListView: View {
                     memories: memories,
                     open: { session.path.append(.memory($0.id)) },
                     remove: { memory in
-                        model.perform { try repository.setStackMembership([memory.id], included: false) }
+                        if model.perform({ try repository.setStackMembership([memory.id], included: false) }) {
+                            ToastCenter.shared.show(.removedFromStack)
+                        }
                     }
                 )
             }
@@ -569,7 +567,7 @@ struct MemoryListView: View {
                     }
                     if model.canAddToStack(memory) {
                         Button("Add to Stack", systemImage: "square.stack") {
-                            model.addToStack(memory)
+                            if model.addToStack(memory) { ToastCenter.shared.show(.addedToStack) }
                         }
                     }
                 }
@@ -638,7 +636,9 @@ struct MemoryListView: View {
         if !repository.folders.custom.isEmpty {
             let source = repository.folders.folderID(for: memory.id)
             MoveToFolderMenu(folders: repository.folders, sourceFolderID: source) { id in
-                model.move(memory, to: id)
+                if model.move(memory, to: id) {
+                    ToastCenter.shared.show(.moved(to: repository.folders.name(for: id)))
+                }
             }
         }
     }
@@ -654,11 +654,13 @@ struct MemoryListView: View {
 
     /// Brings an expired memory back for good, not on a new timer.
     private func recover(_ memory: Memory) {
-        model.recover(memory)
+        if model.recover(memory) { ToastCenter.shared.show(.recovered) }
     }
 
     private func delete(_ ids: [UUID]) {
-        if model.delete(ids: ids) { selectedIDs = nil }
+        guard model.delete(ids: ids) else { return }
+        selectedIDs = nil
+        ToastCenter.shared.show(.movedToRecentlyDeleted)
     }
 }
 

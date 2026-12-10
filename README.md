@@ -720,9 +720,8 @@ once it passes). Tapping it opens the memory. One at a time: a new one replaces 
   Lock Screen stays closed. If it starts beside one shown by hand, the older one ends when
   Mindrop next opens.
 - **By hand**: the Show as Live Activity switch below Show in Stack on the detail screen,
-  for any memory; on while it is showing, switched off to take it off. A short message drops
-  from the top: "Added as a Live Activity" with where to see it, or "Live Activity removed";
-  VoiceOver reads the same. The Actions menu has the same, as Show as Live Activity and
+  for any memory; on while it is showing, switched off to take it off. A toast says
+  "Added as a Live Activity" with where to see it, or "Live Activity removed". The Actions menu has the same, as Show as Live Activity and
   Remove Live Activity.
 - **Never a sensitive memory**: the action is not offered, and one made sensitive while on
   show is taken off.
@@ -737,6 +736,25 @@ once it passes). Tapping it opens the memory. One at a time: a new one replaces 
   Dynamic Island, the Lock Screen card, Remove from Lock Screen recognised after a relaunch,
   the automatic start for a memory expiring in 3 hours, counting down, and a scheduled one
   starting on time with Mindrop closed.
+
+## Toasts
+
+After an action, a short message drops from the top of the screen, gone after three seconds
+(four for a failure) or a tap. One at a time: a new one replaces the last. `Toast` and
+`ToastCenter` in `Mindrop/Features/Toasts/`; `RootView` hosts them with `.toastHost()`, so a
+toast raised as a screen closes (delete from the detail screen, a sheet's Save) still shows.
+
+- **Success**, a light green tone and a success haptic: added to the Stack, added as a Live
+  Activity, moved to a folder, a new expiry ("Expires tomorrow"), kept forever, recovered,
+  previous value restored, folder created or renamed, Recently Deleted emptied.
+- **Info**, the theme's own colours and a light tap: removed from the Stack, Live Activity
+  removed, moved to Recently Deleted, folder deleted, deleted for good.
+- **Failure**, a light red tone and an error haptic: "Couldn’t save. Please try again." It
+  replaces the alert of the same words on the library, folder, Stack, detail and Recently
+  Deleted screens; sheets (the editor, a new folder, the Stack picker) keep their alert, as
+  the sheet covers the toast.
+- Opaque, not glass, so the screen below never shows through the words. VoiceOver reads
+  each one.
 
 ## Sensitive memories
 

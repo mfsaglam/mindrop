@@ -16,8 +16,6 @@ struct MemoryDetailView: View {
     @State private var isEditing = false
     /// What was just copied, for its button's "Copied" moment.
     @State private var copied: CopiedPart?
-    @State private var lockScreenToast: LockScreenToast?
-    @State private var lockScreenToastCount = 0
     @State private var copyCount = 0
     @State private var contentWidth: CGFloat = 0
     @State private var unsavedPreview: (request: LinkPreview.Request, metadata: MemoryLinkPreview)?
@@ -54,6 +52,7 @@ struct MemoryDetailView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.sensitiveAccess) private var sensitiveAccess
     @Environment(\.liveMemory) private var liveMemory
+    @Environment(\.toasts) private var toasts
     @Environment(\.detailArtworkLoader) private var artworkLoader
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
@@ -243,7 +242,10 @@ struct MemoryDetailView: View {
             }
         }
         .memoryDeletionAlert(for: $pendingDeletion) { _ in
-            if model.delete(memory) { dismiss() }
+            if model.delete(memory) {
+                toasts.show(.movedToRecentlyDeleted)
+                dismiss()
+            }
         }
         .confirmationDialog(
             removeMatchTitle(for: memory), isPresented: $isConfirmingMatchRemoval, titleVisibility: .visible
@@ -282,30 +284,7 @@ struct MemoryDetailView: View {
             guard !Task.isCancelled else { return }
             withAnimation { copied = nil }
         }
-        .overlay(alignment: .top) {
-            if let lockScreenToast {
-                LockScreenToastView(
-                    toast: lockScreenToast,
-                    symbol: Self.liveActivitySymbol,
-                    tint: memory.category?.category.tint ?? .accentColor
-                )
-                .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
-                .onTapGesture { withAnimation { self.lockScreenToast = nil } }
-            }
-        }
-        .sensoryFeedback(.success, trigger: lockScreenToastCount)
-        // Another tap starts the wait again.
-        .task(id: lockScreenToastCount) {
-            guard lockScreenToast != nil else { return }
-            try? await Task.sleep(for: .seconds(3))
-            guard !Task.isCancelled else { return }
-            withAnimation(reduceMotion ? nil : .smooth) { lockScreenToast = nil }
-        }
-        .alert("Couldn’t save", isPresented: $model.changeFailed) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Please try again.")
-        }
+        .failureToast($model.changeFailed)
     }
 
     /// What else can be done with the memory: file it, give it an expiry, take off a wrong
@@ -313,15 +292,15 @@ struct MemoryDetailView: View {
     private func actionsMenu(for memory: Memory) -> some View {
         Menu {
             MoveToFolderMenu(folders: model.folders, sourceFolderID: model.folderID(of: memory)) { folderID in
-                model.move(memory, to: folderID)
+                if model.move(memory, to: folderID) { toasts.show(.moved(to: folderName(folderID))) }
             }
             .disabled(!model.canMove(memory))
 
             if model.canSetLifetime(of: memory) {
                 Menu("Keep", systemImage: "timer") {
-                    Button("1 Day") { model.setLifetime(.day, for: memory, now: .now) }
-                    Button("1 Week") { model.setLifetime(.week, for: memory, now: .now) }
-                    Button("1 Month") { model.setLifetime(.month, for: memory, now: .now) }
+                    Button("1 Day") { setLifetime(.day, for: memory) }
+                    Button("1 Week") { setLifetime(.week, for: memory) }
+                    Button("1 Month") { setLifetime(.month, for: memory) }
                 }
             }
 
@@ -332,9 +311,9 @@ struct MemoryDetailView: View {
             // A Live Activity: never for a sensitive memory, the Lock Screen being anyone's.
             if let liveMemory {
                 if liveMemory.isShown(memory) {
-                    Button("Remove Live Activity", systemImage: Self.liveActivitySymbol) { removeFromLockScreen(liveMemory) }
+                    Button("Remove Live Activity", systemImage: Toast.liveActivitySymbol) { removeFromLockScreen(liveMemory) }
                 } else if liveMemory.canShow(memory) {
-                    Button("Show as Live Activity", systemImage: Self.liveActivitySymbol) { showOnLockScreen(memory, liveMemory) }
+                    Button("Show as Live Activity", systemImage: Toast.liveActivitySymbol) { showOnLockScreen(memory, liveMemory) }
                 }
             }
 
@@ -392,7 +371,7 @@ struct MemoryDetailView: View {
                             confirmCopy(.previousValue)
                         }
                         Button("Restore", systemImage: "arrow.uturn.backward") {
-                            model.restore(old, for: memory)
+                            if model.restore(old, for: memory) { toasts.show(.previousValueRestored) }
                         }
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
@@ -419,7 +398,10 @@ struct MemoryDetailView: View {
         VStack(alignment: .leading, spacing: 14) {
             Toggle("Show in Stack", isOn: Binding(
                 get: { model.isInStack(memory) },
-                set: { model.setInStack($0, for: memory) }
+                set: { included in
+                    guard model.setInStack(included, for: memory) else { return }
+                    toasts.show(included ? .addedToStack : .removedFromStack)
+                }
             ))
             .toggleStyle(.switch)
             .themeTint()
@@ -963,23 +945,23 @@ struct MemoryDetailView: View {
 
     private func showOnLockScreen(_ memory: Memory, _ liveMemory: LiveMemoryCoordinator) {
         liveMemory.show(memory)
-        announce(.added)
+        toasts.show(.liveActivityAdded)
     }
 
     private func removeFromLockScreen(_ liveMemory: LiveMemoryCoordinator) {
         liveMemory.hide()
-        announce(.removed)
+        toasts.show(.liveActivityRemoved)
     }
 
-    /// The toast from the top, and the same words for VoiceOver.
-    private func announce(_ toast: LockScreenToast) {
-        withAnimation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.2)) { lockScreenToast = toast }
-        lockScreenToastCount += 1
-        AccessibilityNotification.Announcement(toast.announcement).post()
+    private func setLifetime(_ lifetime: MemoryLifetime, for memory: Memory) {
+        let now = Date.now
+        guard model.setLifetime(lifetime, for: memory, now: now), let expiresAt = lifetime.expiry(from: now) else { return }
+        toasts.show(.expires(expiresAt))
     }
 
-    /// An iPhone with a card at the bottom of its screen: the Lock Screen's Live Activity.
-    static let liveActivitySymbol = "platter.filled.bottom.iphone"
+    private func folderName(_ id: UUID) -> String {
+        model.folders.custom.first { $0.id == id }?.name ?? String(localized: "General")
+    }
 
     /// Shows the memory as a Live Activity, or takes it off. Not offered for a sensitive
     /// memory: the Lock Screen is anyone's.
@@ -1071,8 +1053,11 @@ struct MemoryDetailView: View {
         }
     }
 
+    /// A new expiry, kept forever, or an expired memory recovered.
     private func setExpiry(_ expiresAt: Date?, for memory: Memory) {
-        model.setExpiry(expiresAt, for: memory)
+        let wasExpired = memory.isExpired(at: .now)
+        guard model.setExpiry(expiresAt, for: memory) else { return }
+        toasts.show(expiresAt.map(Toast.expires) ?? (wasExpired ? .recovered : .keptForever))
     }
 
     #if os(iOS)

@@ -67,6 +67,7 @@ struct RootView: View {
             }
         }
         .memoryScreenBackground()
+        .toastHost()
         .preferredColorScheme(.dark)
         .environment(\.mindropTheme, ThemeSetting.effective(chosenTheme))
         .environment(\.sensitiveAccess, session.sensitiveAccess)

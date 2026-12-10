@@ -133,6 +133,7 @@ struct FolderEditorView: View {
             case .rename(let id): try folders.rename(id, to: name)
             }
             dismiss()
+            ToastCenter.shared.show(mode == .create ? .folderCreated : .folderRenamed)
         } catch {
             saveFailed = true
         }
@@ -184,12 +185,14 @@ struct FolderSelectionMenu: View {
 
         Menu {
             MoveToFolderMenu(folders: repository.folders, sourceFolderID: folderID) { destination in
-                perform { try repository.move(ids: selection.map(\.id), to: destination) }
+                perform(.moved(to: repository.folders.name(for: destination))) {
+                    try repository.move(ids: selection.map(\.id), to: destination)
+                }
             }
             .disabled(repository.folders.custom.isEmpty)
 
             Button {
-                perform { try repository.setStackMembership(stackAdditions, included: true) }
+                perform(.addedToStack) { try repository.setStackMembership(stackAdditions, included: true) }
             } label: {
                 Label {
                     if !stackAdditions.isEmpty, stackAdditions.count < selection.count {
@@ -225,10 +228,11 @@ struct FolderSelectionMenu: View {
         .disabled(selection.isEmpty)
     }
 
-    private func perform(_ action: () throws -> Void) {
+    private func perform(_ toast: Toast, _ action: () throws -> Void) {
         do {
             try action()
             onSuccess()
+            ToastCenter.shared.show(toast)
         } catch {
             onFailure()
         }
@@ -236,6 +240,11 @@ struct FolderSelectionMenu: View {
 }
 
 extension MemoryFolders {
+    /// The folder's name for a message, "General" for the default folder.
+    func name(for id: UUID) -> String {
+        custom.first { $0.id == id }?.name ?? String(localized: "General")
+    }
+
     func title(for id: UUID) -> Text {
         if let folder = custom.first(where: { $0.id == id }) {
             Text(folder.name)
