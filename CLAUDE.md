@@ -76,7 +76,8 @@ rules, never away from them.
 2. **Ports for every outside service.** Existing ports: `MemoryStore`, `SpotlightIndexing`,
    `SpotlightSyncStateStore`, `CloudSyncStateStore`, `MemoryCategorizing`,
    `CloudSyncLibrary`, `DriveBackupStoring`, `DriveBackupDiscovering`, `MediaCatalog`,
-   `MediaTitleRefining`, `SupportPurchasing`, `ExpiryReminderScheduling`, `LiveMemoryPresenting`. Outside services still without one (link metadata, the Watch
+   `MediaTitleRefining`, `SupportPurchasing`, `ExpiryReminderScheduling`, `LiveMemoryPresenting`,
+   `CurrentPlaceLocating`. Outside services still without one (link metadata, the Watch
    link) get a port the same way, with an in-memory fake in `MindropCore/Tests/MindropCoreTests/Support.swift`.
 3. **Business rules live in the package, not in the app target.** The app target has no
    test target; logic left there is untested. Views render state and forward intent; a
