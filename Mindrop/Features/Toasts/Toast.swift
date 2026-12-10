@@ -107,6 +107,31 @@ extension Toast {
         Toast(.info, symbol: "trash", title: String(localized: "Deleted for good"))
     }
 
+    static func joinedSharedFolder(_ name: String?) -> Toast {
+        Toast(.success, symbol: "person.2.fill",
+              title: name.map { String(localized: "Joined \($0)") } ?? String(localized: "Joined the shared folder"),
+              message: String(localized: "Its memories show up in Spotlight too."))
+    }
+
+    static var sharedFolderNeedsSync: Toast {
+        Toast(.failure, symbol: "icloud.slash", title: String(localized: "Turn on iCloud Sync"),
+              message: String(localized: "Shared folders come through iCloud. Turn it on in Settings, then open the invitation again."))
+    }
+
+    static var couldNotJoinSharedFolder: Toast {
+        Toast(.failure, symbol: "exclamationmark.triangle.fill", title: String(localized: "Couldn’t join the folder"),
+              message: String(localized: "Check that you’re signed in to iCloud, then try again."))
+    }
+
+    static var leftSharedFolder: Toast {
+        Toast(.info, symbol: "person.2.slash", title: String(localized: "Left the shared folder"))
+    }
+
+    static var sharingStopped: Toast {
+        Toast(.info, symbol: "person.2.slash", title: String(localized: "Folder no longer shared"),
+              message: String(localized: "Its memories stay here."))
+    }
+
     static var recentlyDeletedEmptied: Toast {
         Toast(.success, symbol: "trash.slash", title: String(localized: "Recently Deleted is empty"),
               message: String(localized: "Deleted for good on all your devices."))

@@ -12,6 +12,7 @@ struct MemoryListView: View {
     private enum Sheet: Hashable, Identifiable {
         case newMemory(folderID: UUID, scanning: Bool = false, addsToStack: Bool = false)
         case folderEditor(FolderEditorView.Mode)
+        case folderSharing(UUID)
         case stackPicker
         case settings
 
@@ -35,6 +36,7 @@ struct MemoryListView: View {
     @State private var selectedIDs: Set<UUID>?
     @State private var pendingDeletion: [Memory] = []
     @State private var pendingFolderDeletion: MemoryFolder?
+    @State private var pendingLeave: MemoryFolder?
     @State private var isConfirmingEmptyTrash = false
     @State private var shouldRequestReviewAfterDismissal = false
     @State private var reviewRequestID: UUID?
@@ -198,6 +200,12 @@ struct MemoryListView: View {
                 )
             case .folderEditor(let mode):
                 FolderEditorView(folders: repository.folders, mode: mode)
+            case .folderSharing(let id):
+                #if os(iOS)
+                if let folder = repository.folders.custom.first(where: { $0.id == id }) {
+                    FolderSharingView(folder: folder, session: session)
+                }
+                #endif
             case .stackPicker:
                 StackMemoryPicker(repository: repository)
             case .settings:
@@ -252,6 +260,7 @@ struct MemoryListView: View {
         .folderDeletionAlert(for: $pendingFolderDeletion) { folder in
             if model.deleteFolder(folder) { ToastCenter.shared.show(.folderDeleted) }
         }
+        .folderLeaveAlert(for: $pendingLeave) { session.leave($0) }
         .emptyTrashAlert(isPresented: $isConfirmingEmptyTrash, repository: repository) { _ in
             model.changeFailed = true
         }
@@ -411,15 +420,18 @@ struct MemoryListView: View {
                         session.path.append(.folder(folder.id))
                     } label: {
                         CompactFolderRow(
-                            title: Text(folder.name), count: summary.count, artwork: summary.artwork,
-                            position: .init(index: offset + 1, count: rowCount)
+                            title: Text(folder.name), systemImage: folder.symbol, count: summary.count,
+                            artwork: summary.artwork, position: .init(index: offset + 1, count: rowCount)
                         )
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
                         FolderMenuActions(
+                            folder: folder,
                             rename: { sheet = .folderEditor(.rename(folder.id)) },
-                            delete: { pendingFolderDeletion = folder }
+                            delete: { pendingFolderDeletion = folder },
+                            share: sharingAction(for: folder),
+                            leave: { pendingLeave = folder }
                         )
                     }
                 }
@@ -631,11 +643,20 @@ struct MemoryListView: View {
         )
     }
 
+    /// Sharing a folder is offered on the iPhone and iPad.
+    private func sharingAction(for folder: MemoryFolder) -> (() -> Void)? {
+        #if os(iOS)
+        { sheet = .folderSharing(folder.id) }
+        #else
+        nil
+        #endif
+    }
+
     @ViewBuilder
     private func moveMenu(for memory: Memory) -> some View {
         if !repository.folders.custom.isEmpty {
             let source = repository.folders.folderID(for: memory.id)
-            MoveToFolderMenu(folders: repository.folders, sourceFolderID: source) { id in
+            MoveToFolderMenu(folders: repository.folders, sourceFolderID: source, memories: [memory]) { id in
                 if model.move(memory, to: id) {
                     ToastCenter.shared.show(.moved(to: repository.folders.name(for: id)))
                 }

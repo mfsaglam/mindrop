@@ -284,7 +284,7 @@ struct MemoryDetailView: View {
     /// film or TV match, or delete it.
     private func actionsMenu(for memory: Memory) -> some View {
         Menu {
-            MoveToFolderMenu(folders: model.folders, sourceFolderID: model.folderID(of: memory)) { folderID in
+            MoveToFolderMenu(folders: model.folders, sourceFolderID: model.folderID(of: memory), memories: [memory]) { folderID in
                 if model.move(memory, to: folderID) { toasts.show(.moved(to: folderName(folderID))) }
             }
             .disabled(!model.canMove(memory))

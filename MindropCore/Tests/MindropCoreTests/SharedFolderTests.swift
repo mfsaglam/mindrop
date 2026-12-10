@@ -163,3 +163,87 @@ struct SharedFolderCloudTests {
         #expect(state.sharing == nil)
     }
 }
+
+@Suite("Folders shared with this account")
+@MainActor
+struct JoinedFolderTests {
+    private let zone = CKRecordZone.ID(zoneName: CloudRecord.zoneID.zoneName, ownerName: "_owner")
+
+    @Test("Memories from a share land in the joined folder; edits and new ones there are sent back")
+    func applyAndSend() throws {
+        let (repository, _, _) = try makeRepository()
+        let folderID = UUID()
+        try repository.joinFolder(folderID, named: "Ev")
+        let door = makeMemory(keyword: "door", value: "4821")
+        try repository.applyShared([(door, folderID)], removedIDs: [])
+        #expect(repository.folders.folderID(for: door.id) == folderID)
+        #expect(repository.sharedFolder(holding: door.id)?.sharing == .participant)
+
+        var state = SharedFolderSyncState()
+        state.zones[folderID] = .init(zone)
+        state.known[door.id] = door.modifiedAt
+        state.folderOfMemory[door.id] = folderID
+        let new = try repository.create(keyword: "wifi", value: "Ev-5G", folderID: folderID)
+        let mine = try repository.create(keyword: "router", value: "admin")
+
+        let pending = state.pendingChanges(
+            for: repository.memories,
+            folder: { repository.sharedFolder(holding: $0)?.id },
+            exists: { repository.memory(id: $0) != nil }
+        )
+        #expect(pending.saves.map(\.0) == [new.id], "not the unchanged door, never this account's own")
+        #expect(!pending.saves.map(\.0).contains(mine.id))
+        #expect(pending.deletes.isEmpty)
+        #expect(state.recordID(for: door.id)?.zoneID == zone)
+    }
+
+    @Test("A memory deleted for good here is deleted from the owner's zone")
+    func deletes() {
+        let folderID = UUID(), goneID = UUID()
+        var state = SharedFolderSyncState()
+        state.zones[folderID] = .init(zone)
+        state.known[goneID] = .now
+        state.folderOfMemory[goneID] = folderID
+        let pending = state.pendingChanges(for: [], folder: { _ in nil }, exists: { _ in false })
+        #expect(pending.deletes == [goneID])
+    }
+
+    @Test("Leaving forgets the folder's memories first, so nothing is deleted from the owner")
+    func leaving() throws {
+        let (repository, _, _) = try makeRepository()
+        let folderID = UUID()
+        try repository.joinFolder(folderID, named: "Ev")
+        let door = makeMemory(keyword: "door", value: "4821")
+        try repository.applyShared([(door, folderID)], removedIDs: [])
+        let mine = try repository.create(keyword: "router", value: "admin")
+
+        var state = SharedFolderSyncState()
+        state.zones[folderID] = .init(zone)
+        state.known[door.id] = door.modifiedAt
+        state.folderOfMemory[door.id] = folderID
+        state.forgetFolder(folderID)
+        let removed = try repository.leaveFolder(folderID)
+
+        #expect(removed == [door.id])
+        #expect(repository.memory(id: door.id) == nil)
+        #expect(repository.memory(id: mine.id) != nil)
+        #expect(repository.folders.custom.isEmpty)
+        #expect(state.pendingChanges(for: repository.memories, folder: { _ in nil }, exists: { _ in false }).deletes.isEmpty)
+    }
+
+    @Test("Leaving after the folder already went here, through another device, still takes its memories")
+    func leavingAfterFolderWent() throws {
+        let (repository, _, _) = try makeRepository()
+        let folderID = UUID()
+        try repository.joinFolder(folderID, named: "Ev")
+        let door = makeMemory(keyword: "door", value: "4821")
+        try repository.applyShared([(door, folderID)], removedIDs: [])
+        // The folder's removal synced from another device before the share's own did.
+        try repository.folders.leave(folderID)
+        #expect(repository.memory(id: door.id) != nil)
+
+        let removed = try repository.leaveFolder(folderID, memberIDs: [door.id])
+        #expect(removed == [door.id])
+        #expect(repository.memory(id: door.id) == nil)
+    }
+}

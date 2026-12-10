@@ -21,6 +21,9 @@ public final class CloudSync {
     nonisolated public static let containerIdentifier = CloudRecord.containerIdentifier
 
     let library: any CloudSyncLibrary
+    /// Memories synced elsewhere, through a folder someone shares with this account
+    /// (`SharedFolderSync.tracks`). Never sent to this account's own iCloud.
+    public var isSyncedElsewhere: (UUID) -> Bool = { _ in false }
     /// Kept photos travel inside their memory's record.
     private let photos: (any MemoryPhotoStoring)?
     private let stateStore: CloudSyncStateStore
@@ -88,7 +91,9 @@ public final class CloudSync {
     public func sendLocalChanges() {
         guard let engine else { return }
         // A folder someone else shares lives in their iCloud, synced by `SharedFolderSync`.
-        let own = library.memories.filter { library.sharedFolder(holding: $0.id)?.sharing != .participant }
+        let own = library.memories.filter {
+            library.sharedFolder(holding: $0.id)?.sharing != .participant && !isSyncedElsewhere($0.id)
+        }
         let pending = state.pendingChanges(for: own, parent: ownedSharedFolder(holding:))
         let folders = state.pendingSharedFolders(library.ownedSharedFolders)
         var changes: [CKSyncEngine.PendingRecordZoneChange] =

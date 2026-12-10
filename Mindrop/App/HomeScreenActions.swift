@@ -1,3 +1,4 @@
+import CloudKit
 import MindropIntents
 import MindropNotifications
 import MindropWidgetData
@@ -43,6 +44,14 @@ final class HomeScreenActionSceneDelegate: NSObject, UIWindowSceneDelegate {
         if let shortcutItem = connectionOptions.shortcutItem {
             handle(shortcutItem)
         }
+        if let invitation = connectionOptions.cloudKitShareMetadata {
+            SharedFolderInvitation.shared.receive(invitation)
+        }
+    }
+
+    /// An invitation to a shared folder, tapped while Mindrop is running.
+    func windowScene(_ windowScene: UIWindowScene, userDidAcceptCloudKitShareWith cloudKitShareMetadata: CKShare.Metadata) {
+        SharedFolderInvitation.shared.receive(cloudKitShareMetadata)
     }
 
     func windowScene(

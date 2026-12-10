@@ -222,6 +222,7 @@ struct MacLibraryView: View {
                 folderRow(Text(folder.name), area: .folder(folder.id), count: counts[folder.id, default: 0])
                     .contextMenu {
                         FolderMenuActions(
+                            folder: folder,
                             rename: { folderEditor = .rename(folder.id) },
                             delete: { pendingFolderDeletion = folder }
                         )
@@ -315,7 +316,7 @@ struct MacLibraryView: View {
                     }
                     if !repository.folders.custom.isEmpty {
                         let source = repository.folders.folderID(for: memory.id)
-                        MoveToFolderMenu(folders: repository.folders, sourceFolderID: source) { id in
+                        MoveToFolderMenu(folders: repository.folders, sourceFolderID: source, memories: [memory]) { id in
                             change { try repository.move(memory, to: id) }
                         }
                     }

@@ -665,6 +665,94 @@
         }
       }
     },
+    "In a shared folder, so the people it’s shared with see it too, and it can’t be sensitive." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في مجلد مشترك، لذا يراه أيضًا الأشخاص الذين تمت مشاركته معهم، ولا يمكن جعله حساسًا."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In einem geteilten Ordner: Die Personen, mit denen er geteilt ist, sehen sie auch, deshalb kann sie nicht vertraulich sein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está en una carpeta compartida: las personas con quienes se comparte también lo ven, así que no puede ser confidencial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans un dossier partagé : les personnes avec qui il est partagé le voient aussi, il ne peut donc pas être sensible."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर किए गए फ़ोल्डर में है, इसलिए जिनके साथ शेयर है वे भी इसे देखते हैं, और यह संवेदनशील नहीं हो सकती।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In una cartella condivisa: anche le persone con cui è condivisa lo vedono, quindi non può essere sensibile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有フォルダ内にあるため共有相手にも表示され、機密にはできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유 폴더에 있으므로 공유받은 사람도 볼 수 있으며, 민감한 항목으로 설정할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In een gedeelde map: de mensen met wie hij gedeeld is, zien hem ook, dus hij kan niet gevoelig zijn."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está em uma pasta compartilhada: as pessoas com quem ela é compartilhada também a veem, então não pode ser sensível."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В общей папке: её видят и те, с кем ею поделились, поэтому она не может быть секретной."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşılan bir klasörde; paylaşılan kişiler de görür, bu yüzden hassas yapılamaz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位于共享文件夹中，与其共享的人也能看到，因此不能设为敏感。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "位於共享檔案夾中，與其共享的人也能看到，因此不能設為敏感。"
+          }
+        }
+      }
+    },
     "Keep" : {
       "comment" : "Label of the picker for how long a memory is kept.",
       "localizations" : {

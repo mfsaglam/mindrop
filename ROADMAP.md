@@ -148,8 +148,14 @@ yere geliyor mu). Sonuç README'nin Spotlight bölümüne, ölçüldüğü gibi 
    küçük resminde (hassas kayıtta asla). iCloud'da kaydın şifreli alanında gider; Drive
    yedeği artık binary plist (sürüm 3), fotoğraflar base64 değil ham bayt. Mac, Watch ve
    widget'larda henüz yok. İki cihaz arası sync denenmedi. README "A photo with a memory".
-9. **Ortak klasör (CKShare).** "Ev" klasörü partnerle paylaşılır ve onun Spotlight'ında da
-   çıkar: Wi-Fi, kapı kodu, ana vana. Uçtan uca şifreli zone'la uyumlu; en büyük iş kalemi.
+9. ~~**Ortak klasör (CKShare).**~~ Yapıldı (10 Aralık 2026), iki cihazda denenmedi: klasör
+   menüsünde Share Folder / Manage Sharing, davet edilen okur ve düzenler, klasör onun
+   Spotlight'ında da çıkar. Hassas kayıt ortak klasöre girmez, ortak klasördeki kayıt hassas
+   yapılamaz. Katılınan klasöre kayıt taşınmaz, orada oluşturulur; menüsünde yalnız Leave
+   Folder. Klasör, sahibinin şifreli zone'unda bir `SharedFolder` kaydı ve paylaşımın kökü;
+   kayıtlar ona parent ile bağlanır. Katılan taraf `SharedFolderSync` (paylaşılan veritabanı).
+   İlk sürüm iPhone/iPad; Mac yalnız gösterir. Yayından önce production şemasına
+   `SharedFolder` kayıt tipi deploy edilmeli. README "Shared folders".
 10. **Düz dışa/içe aktarma.** JSON/CSV dışa, Apple Notes ve Keep'ten içe. Drive yedeği
     (şifreli, Mindrop'a özel) bunu karşılamıyor.
 

@@ -519,13 +519,7 @@ public final class MemoryRepository {
         let selection = Set(ids)
         let movable = memories.filter { selection.contains($0.id) && !$0.isDeleted }
         guard !movable.isEmpty else { return }
-        let target = folders.sharing(of: folderID)
-        for memory in movable {
-            let source = folders.sharing(ofFolderHolding: memory.id)
-            if folders.folderID(for: memory.id) == folderID { continue }
-            if source == .participant || target == .participant { throw MemoryFolders.ValidationError.joinedFolder }
-            if target != nil, memory.isSensitive { throw MemoryFolders.ValidationError.sensitiveInSharedFolder }
-        }
+        if let refusal = folders.refusal(moving: movable, to: folderID) { throw refusal }
         try folders.assign(movable.map(\.id), to: folderID)
     }
 
@@ -692,6 +686,35 @@ extension MemoryRepository: CategorizationTarget {
         stored[position].modifiedAt = now()
         try commit(stored)
         publish(MemoryChange(recategorized: [stored[position]]))
+    }
+}
+
+// MARK: - Folders shared with this account
+
+@available(watchOS 10.0, *)
+extension MemoryRepository: SharedFolderLibrary {
+    package func joinFolder(_ id: UUID, named name: String) throws {
+        try folders.join(id, named: name)
+    }
+
+    @discardableResult
+    package func applyShared(_ remote: [(memory: Memory, folderID: UUID)], removedIDs: [UUID]) throws -> [UUID: Memory] {
+        let result = try applyRemote(remote.map(\.memory), deletedIDs: removedIDs)
+        let byFolder = Dictionary(grouping: remote, by: \.folderID)
+        for (folderID, members) in byFolder {
+            let moving = members.map(\.memory.id).filter { folders.folderID(for: $0) != folderID }
+            if !moving.isEmpty { try folders.assign(moving, to: folderID) }
+        }
+        return result
+    }
+
+    @discardableResult
+    package func leaveFolder(_ id: UUID, memberIDs: [UUID] = []) throws -> [UUID] {
+        let known = Set(memberIDs)
+        let members = memories.filter { known.contains($0.id) || folders.placements[$0.id]?.value == id }.map(\.id)
+        if !members.isEmpty { try applyRemote([], deletedIDs: members) }
+        try folders.leave(id)
+        return members
     }
 }
 

@@ -931,6 +931,42 @@ local folder layout and Stack can transfer them to a second device, including an
 Check offline moves, a Stack reorder concurrent with a removal, and memory edits from an older
 build. These checks require two devices signed into the same iCloud account.
 
+### Shared folders
+
+A folder can be shared with other people, for the Wi-Fi, the door code and the main valve
+that a household all need. On the iPhone and iPad: hold a folder, **Share Folder**, and the
+system screen invites people through Messages, Mail or a link. Later the same menu says
+**Manage Sharing**, where people are added or removed and sharing is stopped.
+
+- **Everyone reads and edits.** The people invited open the invitation, the folder appears in
+  their Mindrop and their Spotlight, and they can edit, add and delete its memories. Two
+  edits of the same memory merge like any synced change (the later one wins, Previous keeps
+  the other). The system screen offers only this: private, read and write.
+- **Sensitive memories stay out.** A sensitive memory cannot be moved into a shared folder,
+  one cannot be created in it, and a memory in it cannot be made sensitive: the switch is
+  off with a line saying why. The menus only offer the folders a memory may move to.
+- **A folder someone shares with you** shows people on its folder icon. Its memories don't
+  move into or out of it; you create them there. Its menu has only **Leave Folder**: its
+  memories go from your devices and Spotlight, and the owner keeps them. The same happens
+  when the owner stops sharing it. Deleting a shared folder you own removes it for everyone.
+- **How it is stored.** The shared folder is one encrypted `SharedFolder` record in the
+  owner's `Memories` zone, the root of a CloudKit share; its memories name it as their
+  parent (`CloudSharedFolder`). Moving a memory in or out changes only its parent, so nothing
+  moves between zones and every field stays end-to-end encrypted, for the people it is
+  shared with as for the owner. `CloudSync` sends the folder records and parents for the
+  owner; `SharedFolderSync`, a second `CKSyncEngine` on the shared database, keeps joined
+  folders for everyone else, behind the `SharedFolderLibrary` port. It forgets a folder's
+  memories before taking them off the device, so leaving never deletes anything from the
+  owner, and the owner's own sync never uploads memories of a joined folder.
+- The rules (`FolderSharing`, `MemoryFolders.refusal(moving:to:)`) are in the package, with
+  tests. Sharing needs iCloud Sync on. The Mac shows and searches joined folders' memories
+  but does not start or accept a share yet.
+
+Not verified: everything that needs two Apple Accounts on two devices: inviting, accepting,
+editing on both sides, leaving and stopping. The simulator here has no iCloud account; it
+shows the menu and the "Couldn’t share the folder" screen. Before release the
+`SharedFolder` record type must be deployed to the production CloudKit schema.
+
 ### iCloud Drive backups
 
 Settings → iCloud Drive Backups supports manual file backups and enables

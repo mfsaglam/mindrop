@@ -193,6 +193,8 @@ final class MindropSession {
     /// Photos kept with memories: their files, and clearing out the ones no memory names.
     private(set) var photos: MemoryPhotos?
     private(set) var cloudSync: CloudSync?
+    /// Folders other people share with this account.
+    private(set) var sharedFolders: SharedFolderSync?
     #if os(iOS)
     private let watchLink: WatchLink
     private let stackWidgetPublisher = StackWidgetPublisher()
@@ -302,6 +304,7 @@ final class MindropSession {
             repository.observe { [weak self] event in
                 guard case .changed(let change) = event, change.isLocal else { return }
                 self?.cloudSync?.sendLocalChanges()
+                self?.sharedFolders?.sendLocalChanges()
             }
             let driveBackups = DriveBackupCoordinator(
                 repository: repository,
@@ -392,8 +395,10 @@ final class MindropSession {
         try? repository?.purge()
         repository?.categorizePending()
         cloudSync?.sendLocalChanges()
+        sharedFolders?.sendLocalChanges()
         Task {
             await cloudSync?.fetchChanges()
+            await sharedFolders?.fetchChanges()
             if checksDriveBackup { refreshDriveBackups() }
         }
     }
@@ -404,7 +409,7 @@ final class MindropSession {
     }
 
     /// On unless the user turned it off in Settings.
-    private static var syncsWithICloud: Bool {
+    static var syncsWithICloud: Bool {
         UserDefaults.standard.object(forKey: Preference.syncsWithICloud) as? Bool ?? true
     }
 
@@ -434,7 +439,13 @@ final class MindropSession {
     }
 
     func syncPreferenceChanged() {
-        if Self.syncsWithICloud { cloudSync?.start() } else { cloudSync?.stop() }
+        if Self.syncsWithICloud {
+            cloudSync?.start()
+            sharedFolders?.start()
+        } else {
+            cloudSync?.stop()
+            sharedFolders?.stop()
+        }
         #if os(iOS)
         watchLink.setSyncsWithICloud(Self.syncsWithICloud)
         #endif
@@ -460,13 +471,37 @@ final class MindropSession {
     private func startCloudSync(for repository: MemoryRepository) {
         guard let cloudSync = try? CloudSync.live(repository: repository) else { return }
         self.cloudSync = cloudSync
+        let sharedFolders = try? SharedFolderSync.live(repository: repository)
+        self.sharedFolders = sharedFolders
+        cloudSync.isSyncedElsewhere = { [weak sharedFolders] in sharedFolders?.tracks($0) ?? false }
         // Lets iCloud wake the app when another device changes something.
         #if os(macOS)
         NSApplication.shared.registerForRemoteNotifications()
         #else
         UIApplication.shared.registerForRemoteNotifications()
         #endif
-        if Self.syncsWithICloud { cloudSync.start() }
+        if Self.syncsWithICloud {
+            cloudSync.start()
+            sharedFolders?.start()
+        }
+        SharedFolderInvitation.shared.onAccept = { [weak self] metadata in
+            Task { await self?.accept(metadata) }
+        }
+    }
+
+    /// An invitation to someone's shared folder, opened on this device. Accepting it turns
+    /// on nothing else: with iCloud sync off there is nowhere for the folder to come from.
+    private func accept(_ metadata: CKShare.Metadata) async {
+        guard let sharedFolders, Self.syncsWithICloud else {
+            ToastCenter.shared.show(.sharedFolderNeedsSync)
+            return
+        }
+        do {
+            try await sharedFolders.accept(metadata)
+            ToastCenter.shared.show(.joinedSharedFolder(metadata.share[CKShare.SystemFieldKey.title] as? String))
+        } catch {
+            ToastCenter.shared.show(.couldNotJoinSharedFolder)
+        }
     }
 
     /// Opens the memory behind a tapped Spotlight result, without animating in from

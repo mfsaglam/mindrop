@@ -108,6 +108,17 @@ public final class MemoryFolders {
         sharing(of: folderID(for: memoryID))
     }
 
+    /// Why these memories may not move to the folder, or nil when they may. Memories
+    /// already there are left out.
+    public func refusal(moving memories: [Memory], to folderID: UUID) -> ValidationError? {
+        let target = sharing(of: folderID)
+        for memory in memories where self.folderID(for: memory.id) != folderID {
+            if sharing(ofFolderHolding: memory.id) == .participant || target == .participant { return .joinedFolder }
+            if target != nil, memory.isSensitive { return .sensitiveInSharedFolder }
+        }
+        return nil
+    }
+
     /// Marks a folder as shared from this account, or as no longer shared.
     package func setSharing(_ sharing: FolderSharing?, for id: UUID) throws {
         try update { index in

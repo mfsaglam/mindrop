@@ -42,7 +42,7 @@ depends only on targets above it, and the compiler enforces it:
 | `MindropDomain` | `Memory`, categories, lifetime, `ValueLayout`, `ValueDetector`, `MediaInput`, media/link-preview models, library revisions | Foundation only |
 | `MindropCore` | `MemoryRepository`, `MemoryStore`, folders, Stack, Spotlight synchronisation and attributes, `DriveBackupCoordinator`, `MediaLookup`, the ports, backup data types | + Observation, os, CryptoKit |
 | `MindropSpotlight` | `CoreSpotlightIndexer`, `SpotlightRouter`, `MemoryRepository.live` | + CoreSpotlight |
-| `MindropCloud` | `CloudSync`, CloudKit records, CloudKit backups | + CloudKit |
+| `MindropCloud` | `CloudSync`, `SharedFolderSync` (folders shared with this account), CloudKit records and shares, CloudKit backups | + CloudKit |
 | `MindropBackup` | `DriveMemoryBackup` (iCloud Drive, Keychain key), `MetadataQueryDriveDiscovery` | + Security |
 | `MindropNotifications` | `UserNotificationReminders` (expiry reminders, their buttons) | + UserNotifications |
 | `MindropLiveActivity` | `ActivityKitLiveMemory` (one memory on the Lock Screen, iPhone only) | + ActivityKit, `MindropWidgetData` |
@@ -77,7 +77,7 @@ rules, never away from them.
    `SpotlightSyncStateStore`, `CloudSyncStateStore`, `MemoryCategorizing`,
    `CloudSyncLibrary`, `DriveBackupStoring`, `DriveBackupDiscovering`, `MediaCatalog`,
    `MediaTitleRefining`, `SupportPurchasing`, `ExpiryReminderScheduling`, `LiveMemoryPresenting`,
-   `CurrentPlaceLocating`, `MemoryPhotoStoring`. Outside services still without one (link metadata, the Watch
+   `CurrentPlaceLocating`, `MemoryPhotoStoring`, `SharedFolderLibrary`. Outside services still without one (link metadata, the Watch
    link) get a port the same way, with an in-memory fake in `MindropCore/Tests/MindropCoreTests/Support.swift`.
 3. **Business rules live in the package, not in the app target.** The app target has no
    test target; logic left there is untested. Views render state and forward intent; a

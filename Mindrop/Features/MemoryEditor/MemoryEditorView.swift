@@ -271,7 +271,10 @@ struct MemoryEditorView: View {
             option: $lifetime,
             date: $untilDate,
             earliestDate: mode.memory?.expiresAt.map { min($0, .now) } ?? .now,
-            sensitiveToggleTint: theme.color(.accent)
+            sensitiveToggleTint: theme.color(.accent),
+            isInSharedFolder: repository.folders.sharing(
+                of: mode.memory.map { repository.folders.folderID(for: $0.id) } ?? folderID
+            ) != nil
         )
     }
 
