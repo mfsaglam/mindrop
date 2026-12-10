@@ -16,6 +16,8 @@ struct MemoryDetailView: View {
     @State private var isEditing = false
     /// What was just copied, for its button's "Copied" moment.
     @State private var copied: CopiedPart?
+    @State private var lockScreenToast: LockScreenToast?
+    @State private var lockScreenToastCount = 0
     @State private var copyCount = 0
     @State private var contentWidth: CGFloat = 0
     @State private var unsavedPreview: (request: LinkPreview.Request, metadata: MemoryLinkPreview)?
@@ -280,6 +282,25 @@ struct MemoryDetailView: View {
             guard !Task.isCancelled else { return }
             withAnimation { copied = nil }
         }
+        .overlay(alignment: .top) {
+            if let lockScreenToast {
+                LockScreenToastView(
+                    toast: lockScreenToast,
+                    symbol: Self.liveActivitySymbol,
+                    tint: memory.category?.category.tint ?? .accentColor
+                )
+                .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                .onTapGesture { withAnimation { self.lockScreenToast = nil } }
+            }
+        }
+        .sensoryFeedback(.success, trigger: lockScreenToastCount)
+        // Another tap starts the wait again.
+        .task(id: lockScreenToastCount) {
+            guard lockScreenToast != nil else { return }
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            withAnimation(reduceMotion ? nil : .smooth) { lockScreenToast = nil }
+        }
         .alert("Couldn’t save", isPresented: $model.changeFailed) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -311,9 +332,9 @@ struct MemoryDetailView: View {
             // A Live Activity: never for a sensitive memory, the Lock Screen being anyone's.
             if let liveMemory {
                 if liveMemory.isShown(memory) {
-                    Button("Remove from Lock Screen", systemImage: Self.liveActivitySymbol) { liveMemory.hide() }
+                    Button("Remove from Lock Screen", systemImage: Self.liveActivitySymbol) { removeFromLockScreen(liveMemory) }
                 } else if liveMemory.canShow(memory) {
-                    Button("Show on Lock Screen", systemImage: Self.liveActivitySymbol) { liveMemory.show(memory) }
+                    Button("Show on Lock Screen", systemImage: Self.liveActivitySymbol) { showOnLockScreen(memory, liveMemory) }
                 }
             }
 
@@ -937,6 +958,23 @@ struct MemoryDetailView: View {
         .controlSize(.large)
     }
 
+    private func showOnLockScreen(_ memory: Memory, _ liveMemory: LiveMemoryCoordinator) {
+        liveMemory.show(memory)
+        announce(.added)
+    }
+
+    private func removeFromLockScreen(_ liveMemory: LiveMemoryCoordinator) {
+        liveMemory.hide()
+        announce(.removed)
+    }
+
+    /// The toast from the top, and the same words for VoiceOver.
+    private func announce(_ toast: LockScreenToast) {
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.2)) { lockScreenToast = toast }
+        lockScreenToastCount += 1
+        AccessibilityNotification.Announcement(toast.announcement).post()
+    }
+
     /// An iPhone with a card at the bottom of its screen: the Lock Screen's Live Activity.
     static let liveActivitySymbol = "platter.filled.bottom.iphone"
 
@@ -955,13 +993,13 @@ struct MemoryDetailView: View {
             .font(.headline)
             .padding(6)
             if isShown {
-                Button { liveMemory.hide() } label: {
+                Button { removeFromLockScreen(liveMemory) } label: {
                     label.foregroundStyle(tint.contrastingForeground(in: environment))
                 }
                 .buttonStyle(.glassProminent)
                 .tint(tint)
             } else {
-                Button { liveMemory.show(memory) } label: { label }
+                Button { showOnLockScreen(memory, liveMemory) } label: { label }
                     .buttonStyle(.glass)
             }
         }

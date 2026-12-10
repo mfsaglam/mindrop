@@ -721,8 +721,9 @@ once it passes). Tapping it opens the memory. One at a time: a new one replaces 
   Mindrop next opens.
 - **By hand**: the Lock Screen button beside Copy and Share on the detail screen (an iPhone
   with a card at its bottom), for any memory; filled in the category's colour while it is
-  on show, tapped again to take it off. The Actions menu has the same, as Show on Lock
-  Screen and Remove from Lock Screen.
+  on show, tapped again to take it off. A short message drops from the top: "Added to the
+  Lock Screen" with where to see it, or "Removed from the Lock Screen"; VoiceOver reads the
+  same. The Actions menu has the same, as Show on Lock Screen and Remove from Lock Screen.
 - **Never a sensitive memory**: the action is not offered, and one made sensitive while on
   show is taken off.
 - **It follows the memory**: an edit updates it; deleting, expiring or making it sensitive
