@@ -258,6 +258,39 @@ anahtar kelime var. Yeni tasarımla yeniden çekilir.
 **Henüz bakılmayanlar.** Koyu görünüm, renkli ve saydam ana ekran, saat widget'ı, StandBy.
 Çözümler de henüz denenmedi; yukarıdaki boyutlar ve oranlar ilk çizimde değişebilir.
 
+### Stack ya da klasör Live Activity olarak
+
+10 Aralık 2026'da konuşuldu, sonraya bırakıldı. Bugün Live Activity tek kayıt gösteriyor
+(P1-6). Fikir: Stack'i ya da bir klasörü tek bir Live Activity olarak göstermek; uzun
+basınca içindeki kayıtlar görünür.
+
+**Apple'ın sınırları tasarımı belirler.**
+- Kilit ekranı kartı en çok ~160 pt: anahtar kelime ve değeriyle 3–4 satır.
+- Uzun basınca açılan görünüm yalnız Dynamic Island'da var; kilit ekranındaki kart uzun
+  basınca büyümez, dokununca uygulamayı açar.
+- Bir Live Activity en çok 4 KB veri taşır: kısaltılmış değerlerle 8–10 kayıt.
+- En çok 8 saat etkin, sonra 4 saat daha kilit ekranında kalıp biter. Sunucusuz arka planda
+  yeniden başlatılamaz; uygulama her açıldığında yenilenebilir. Süresiz sabitlenmiş bir
+  Stack olmaz.
+- Hassas kayıtlar hiç gösterilmez, tek kayıttaki kural gibi.
+
+**Önerilen tasarım: liste Live Activity'si.**
+- Kaynak Stack ya da bir klasör: klasör menüsünde "Show as Live Activity", Stack ekranında
+  bir anahtar.
+- Kilit ekranı: ilk 3–4 kayıt anahtar kelime ve değeriyle, altında "+5 more".
+- Dynamic Island kapalı: Stack ya da klasör simgesi ve kayıt sayısı.
+- Dynamic Island uzun basınca: 3–4 kayıt ve bir "Sonraki" düğmesi (`LiveActivityIntent`,
+  uygulamayı açmadan sayfayı çevirir), böylece taşınan 8–10 kaydın hepsi gezilir. Satıra
+  dokununca o kayıt açılır.
+- Stack ya da klasöre kayıt eklenince veya çıkınca güncellenir.
+- Aynı anda yine tek Live Activity: tek kayıt, Stack ya da klasör; biri açılınca öteki biter.
+
+**Mimari.** `LiveMemoryContent` tek kayıt yerine bir başlık ve satır listesi taşıyacak
+şekilde genişler. Hangi kayıtların girdiği, kaç tane ve nasıl kısaltıldığı `LiveMemory`'de,
+pakette, testli; ActivityKit yine `MindropLiveActivity` adaptöründe.
+
+**Açık karar.** Önce yalnız Stack mi, yoksa Stack ve klasör birlikte mi.
+
 ## P2: yüzeyler
 
 11. Klasör widget'ı (yukarıda, Widget'lar 6); Watch'ta arama ve okuma
