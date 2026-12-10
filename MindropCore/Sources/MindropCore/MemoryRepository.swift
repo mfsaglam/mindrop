@@ -699,6 +699,19 @@ extension MemoryRepository: CategorizationTarget {
 
 @available(watchOS 10.0, *)
 extension MemoryRepository: CloudSyncLibrary {
+    public func sharedFolder(holding memoryID: UUID) -> (id: UUID, sharing: FolderSharing)? {
+        let folderID = folders.folderID(for: memoryID)
+        return folders.sharing(of: folderID).map { (folderID, $0) }
+    }
+
+    public var ownedSharedFolders: [UUID: String] {
+        Dictionary(uniqueKeysWithValues: folders.custom.filter { $0.sharing == .owner }.map { ($0.id, $0.name) })
+    }
+
+    public func setSharing(_ sharing: FolderSharing?, forFolder folderID: UUID) throws {
+        try folders.setSharing(sharing, for: folderID)
+    }
+
     /// Takes in what iCloud sent: changed memories, merged with this device's own version
     /// (`Memory.merged`), and memories deleted for good elsewhere. Returns what is now
     /// stored for each changed id. Reported as a change that is not local.

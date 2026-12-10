@@ -18,14 +18,25 @@ public struct CloudSyncState: Codable, Sendable {
     public var systemFields: [UUID: Data] = [:]
     /// Absent only on devices that have never fetched library metadata.
     var library: CloudLibrarySyncState?
+    /// Absent until a folder is first shared.
+    var sharing: CloudSharingSyncState?
 
     public init() {}
 
     /// Memories to send, and ids to delete from iCloud because they were deleted for
     /// good here.
-    func pendingChanges(for memories: [Memory]) -> (saves: [UUID], deletes: [UUID]) {
+    ///
+    /// `parent` gives the shared folder each memory belongs in: one whose folder changed
+    /// since iCloud last saw it is sent again, to join or leave the share.
+    func pendingChanges(
+        for memories: [Memory], parent: (UUID) -> UUID? = { _ in nil }
+    ) -> (saves: [UUID], deletes: [UUID]) {
+        let parents = sharing?.parents ?? [:]
         let saves = memories
-            .filter { memory in known[memory.id].map { !Self.isSameInstant($0, memory.modifiedAt) } ?? true }
+            .filter { memory in
+                guard let date = known[memory.id], Self.isSameInstant(date, memory.modifiedAt) else { return true }
+                return parents[memory.id] != parent(memory.id)
+            }
             .map(\.id)
         let present = Set(memories.map(\.id))
         let deletes = known.keys.filter { !present.contains($0) }
@@ -44,6 +55,24 @@ public struct CloudSyncState: Codable, Sendable {
         known = [:]
         systemFields = [:]
         if library != nil { library = CloudLibrarySyncState() }
+        sharing = nil
+    }
+
+    /// Records the shared folder a memory's record names, or that it names none.
+    mutating func setParent(_ folderID: UUID?, of memoryID: UUID) {
+        guard folderID != nil || sharing?.parents[memoryID] != nil else { return }
+        var sharing = sharing ?? CloudSharingSyncState()
+        sharing.parents[memoryID] = folderID
+        self.sharing = sharing
+    }
+
+    /// Shared folder records to save, because they are new or renamed, and to delete,
+    /// because their folders are no longer shared.
+    func pendingSharedFolders(_ desired: [UUID: String]) -> (saves: [UUID], deletes: [UUID]) {
+        let names = sharing?.names ?? [:]
+        let saves = desired.filter { names[$0.key] != $0.value }.map(\.key)
+        let deletes = names.keys.filter { desired[$0] == nil }
+        return (saves, deletes)
     }
 
     mutating func prepareLibrarySync() {
@@ -53,6 +82,15 @@ public struct CloudSyncState: Codable, Sendable {
         // Fetch the zone from the beginning once, keeping record tags and pending deletions.
         engineState = nil
     }
+}
+
+/// What iCloud has of the folders this account shares.
+struct CloudSharingSyncState: Codable, Sendable {
+    /// The shared folder each memory's record names as its parent, when it names one.
+    var parents: [UUID: UUID] = [:]
+    /// Each shared folder's name as its record has it.
+    var names: [UUID: String] = [:]
+    var systemFields: [UUID: Data] = [:]
 }
 
 struct CloudLibrarySyncState: Codable, Sendable {

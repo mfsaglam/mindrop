@@ -1,4 +1,6 @@
+import CloudKit
 import Foundation
+@testable import MindropCloud
 @testable import MindropCore
 @testable import MindropDomain
 import Testing
@@ -91,5 +93,73 @@ struct SharedFolderTests {
         #expect(folders.custom.count == 2)
         #expect(folders.sharing(of: joined) == nil)
         #expect(folders.folderID(for: door.id) == MemoryFolders.generalID)
+    }
+}
+
+@Suite("Shared folders in iCloud")
+struct SharedFolderCloudTests {
+    @Test("A shared folder's record keeps its name encrypted, and its memories name it as parent")
+    func records() throws {
+        let folderID = UUID()
+        let record = CKRecord(recordType: CloudSharedFolder.recordType, recordID: CloudSharedFolder.recordID(for: folderID))
+        CloudSharedFolder.fill(record, name: "Ev")
+        #expect(record["name"] == nil, "only in an encrypted field")
+        #expect(CloudSharedFolder.read(record)?.id == folderID)
+        #expect(CloudSharedFolder.read(record)?.name == "Ev")
+        // Not mistaken for library metadata, which older versions read.
+        #expect(LibraryRecordID(record.recordID) == nil)
+        #expect(CloudRecord.memoryID(of: record.recordID) == nil)
+
+        let memory = makeMemory()
+        let child = CKRecord(recordType: CloudRecord.recordType, recordID: CloudRecord.recordID(for: memory.id))
+        child.parent = CloudSharedFolder.parent(for: folderID, in: CloudRecord.zoneID)
+        #expect(CloudSharedFolder.folderID(parentOf: child) == folderID)
+        child.parent = CloudSharedFolder.parent(for: nil, in: CloudRecord.zoneID)
+        #expect(CloudSharedFolder.folderID(parentOf: child) == nil)
+    }
+
+    @Test("A memory in someone else's zone, shared with this account, is still a memory")
+    func sharedZone() {
+        let id = UUID()
+        let theirs = CKRecordZone.ID(zoneName: CloudRecord.zoneID.zoneName, ownerName: "_someone")
+        #expect(CloudRecord.memoryID(of: CloudRecord.recordID(for: id, in: theirs)) == id)
+        #expect(CloudSharedFolder.folderID(of: CloudSharedFolder.recordID(for: id, in: theirs)) == id)
+    }
+
+    @Test("Moving a memory into or out of a shared folder sends it again, unchanged otherwise")
+    func pendingParents() {
+        let folderID = UUID()
+        let stays = makeMemory(keyword: "router")
+        let joins = makeMemory(keyword: "wifi")
+        let leaves = makeMemory(keyword: "door")
+        var state = CloudSyncState()
+        for memory in [stays, joins, leaves] { state.known[memory.id] = memory.modifiedAt }
+        state.setParent(folderID, of: stays.id)
+        state.setParent(folderID, of: leaves.id)
+
+        let inFolder: Set<UUID> = [stays.id, joins.id]
+        let pending = state.pendingChanges(for: [stays, joins, leaves]) { inFolder.contains($0) ? folderID : nil }
+        #expect(Set(pending.saves) == [joins.id, leaves.id])
+        #expect(pending.deletes.isEmpty)
+    }
+
+    @Test("Shared folder records: new and renamed are saved, unshared are deleted")
+    func pendingFolders() {
+        let kept = UUID(), renamed = UUID(), unshared = UUID(), new = UUID()
+        var state = CloudSyncState()
+        state.sharing = CloudSharingSyncState(names: [kept: "Ev", renamed: "Office", unshared: "Old"])
+        let pending = state.pendingSharedFolders([kept: "Ev", renamed: "Work", new: "Car"])
+        #expect(Set(pending.saves) == [renamed, new])
+        #expect(pending.deletes == [unshared])
+
+        state.forgetServer()
+        #expect(state.pendingSharedFolders([kept: "Ev"]).saves == [kept])
+    }
+
+    @Test("Sync state from before sharing still loads")
+    func olderState() throws {
+        let data = Data(#"{"known":[],"systemFields":[]}"#.utf8)
+        let state = try JSONDecoder.mindrop.decode(CloudSyncState.self, from: data)
+        #expect(state.sharing == nil)
     }
 }

@@ -14,12 +14,14 @@ public enum CloudRecord {
     static let recordType = "Memory"
     public static let zoneID = CKRecordZone.ID(zoneName: "Memories")
 
-    static func recordID(for id: UUID) -> CKRecord.ID {
+    static func recordID(for id: UUID, in zoneID: CKRecordZone.ID = zoneID) -> CKRecord.ID {
         CKRecord.ID(recordName: id.uuidString, zoneID: zoneID)
     }
 
+    /// The memory a record stands for, in this account's zone or in someone else's zone
+    /// shared with it, which has the same name and another owner.
     static func memoryID(of recordID: CKRecord.ID) -> UUID? {
-        guard recordID.zoneID == zoneID else { return nil }
+        guard recordID.zoneID.zoneName == zoneID.zoneName else { return nil }
         return UUID(uuidString: recordID.recordName)
     }
 
