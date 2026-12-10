@@ -6,6 +6,9 @@ import MindropCore
 import MindropDomain
 import MindropEntities
 import MindropIntents
+#if os(iOS)
+import MindropLiveActivity
+#endif
 import MindropNotifications
 import MindropSpotlight
 import SwiftUI
@@ -184,6 +187,8 @@ final class MindropSession {
     @ObservationIgnored private var previewPreparationTask: Task<Void, Never>?
     private var driveBackups: DriveBackupCoordinator?
     private var expiryReminders: ExpiryReminderCoordinator?
+    /// One memory on the Lock Screen and in the Dynamic Island (README "Live Activity").
+    private(set) var liveMemory: LiveMemoryCoordinator?
     private(set) var cloudSync: CloudSync?
     #if os(iOS)
     private let watchLink: WatchLink
@@ -303,6 +308,11 @@ final class MindropSession {
             driveBackups.start()
             startExpiryReminders(for: repository)
             #if os(iOS)
+            let liveMemory = LiveMemoryCoordinator(repository: repository, presenter: ActivityKitLiveMemory())
+            self.liveMemory = liveMemory
+            liveMemory.start()
+            #endif
+            #if os(iOS)
             watchLink.deliver { [weak self] memory in self?.takeFromWatch(memory) }
             #endif
             repository.categorizePending()
@@ -332,6 +342,9 @@ final class MindropSession {
 
     func refreshOnActivation() {
         refresh(checksDriveBackup: true)
+        // A temporary memory in its last 8 hours goes on the Lock Screen by itself: only an
+        // app on screen may start a Live Activity.
+        liveMemory?.appBecameActive()
         if let repository {
             preparePreviews(in: repository)
             // What the share extension saved meanwhile gets the app entity it could not attach.

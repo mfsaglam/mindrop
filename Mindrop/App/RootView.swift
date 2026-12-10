@@ -70,10 +70,16 @@ struct RootView: View {
         .preferredColorScheme(.dark)
         .environment(\.mindropTheme, ThemeSetting.effective(chosenTheme))
         .environment(\.sensitiveAccess, session.sensitiveAccess)
+        .environment(\.liveMemory, session.liveMemory)
         .task { await session.start() }
         #if os(iOS)
         .onOpenURL { url in
-            if url == StackWidgetSnapshot.stackURL { session.path = [.stack] }
+            if url == StackWidgetSnapshot.stackURL {
+                session.path = [.stack]
+            } else if let id = MemoryWidgetURL.memoryID(from: url) {
+                // A tapped Live Activity.
+                MemoryOpenRequest.shared.request(.memory(id))
+            }
         }
         #endif
         .onContinueUserActivity(SpotlightRouter.activityType) { activity in

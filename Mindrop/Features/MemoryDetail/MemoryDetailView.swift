@@ -51,6 +51,7 @@ struct MemoryDetailView: View {
     @Environment(\.self) private var environment
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.sensitiveAccess) private var sensitiveAccess
+    @Environment(\.liveMemory) private var liveMemory
     @Environment(\.detailArtworkLoader) private var artworkLoader
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
@@ -305,6 +306,15 @@ struct MemoryDetailView: View {
 
             if model.canRemoveMatch(of: memory) {
                 Button("Not This Title", systemImage: "rectangle.badge.xmark") { isConfirmingMatchRemoval = true }
+            }
+
+            // A Live Activity: never for a sensitive memory, the Lock Screen being anyone's.
+            if let liveMemory {
+                if liveMemory.isShown(memory) {
+                    Button("Remove from Lock Screen", systemImage: "pin.slash") { liveMemory.hide() }
+                } else if liveMemory.canShow(memory) {
+                    Button("Show on Lock Screen", systemImage: "pin") { liveMemory.show(memory) }
+                }
             }
 
             Divider()
@@ -1078,4 +1088,9 @@ struct MemoryDetailView: View {
         withAnimation { copied = part }
         AccessibilityNotification.Announcement(String(localized: "Copied")).post()
     }
+}
+
+extension EnvironmentValues {
+    /// The Live Activity's coordinator, on the iPhone once the library is loaded.
+    @Entry var liveMemory: LiveMemoryCoordinator? = nil
 }

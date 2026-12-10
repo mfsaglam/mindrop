@@ -704,6 +704,32 @@ Verified on the simulator: the Keep picker, saving with 1 Week (stored expiry ex
 week later), the timer on rows, the Expired section, and Recover. Spotlight dropping the
 item at expiry needs a device, since the simulator's Spotlight drops all third-party items.
 
+## Live Activity
+
+One memory on the Lock Screen and in the Dynamic Island, on the iPhone: the value large,
+the keyword above it, and for a temporary memory a countdown to its expiry ("Expired"
+once it passes). Tapping it opens the memory. One at a time: a new one replaces the last.
+
+- **By itself**: when Mindrop comes forward and a temporary memory expires within 8 hours,
+  the soonest of them goes on the Lock Screen. Each memory only once, so one closed from
+  the Lock Screen stays closed. iOS lets an app start a Live Activity only while it is on
+  screen, and we have no server to push one, so it starts when Mindrop is next opened, not
+  at the 8-hour mark.
+- **By hand**: Show on Lock Screen in the detail screen's Actions menu, for any memory;
+  Remove from Lock Screen takes it off.
+- **Never a sensitive memory**: the action is not offered, and one made sensitive while on
+  show is taken off.
+- **It follows the memory**: an edit updates it; deleting, expiring or making it sensitive
+  ends it. It ends at the expiry or after the system's 8 hours, whichever is first.
+- Rules in `LiveMemory` and `LiveMemoryCoordinator` (MindropCore, tested); ActivityKit in
+  `ActivityKitLiveMemory` (`MindropLiveActivity`) behind the `LiveMemoryPresenting` port.
+  `MemoryActivityAttributes` in `MindropWidgetData` is shared with the widget extension,
+  which draws it (`MindropControls/MemoryLiveActivity.swift`). The app's Info.plist has
+  `NSSupportsLiveActivities`.
+- Verified on the simulator (iPhone 17): Show on Lock Screen, the compact and expanded
+  Dynamic Island, the Lock Screen card, Remove from Lock Screen recognised after a relaunch,
+  and the automatic start for a memory expiring in 3 hours, counting down.
+
 ## Sensitive memories
 
 Some values should not be readable by whoever picks up an unlocked iPhone and types a word

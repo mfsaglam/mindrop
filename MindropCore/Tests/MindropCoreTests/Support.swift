@@ -275,3 +275,18 @@ final class ExpiryReminderSchedulerSpy: ExpiryReminderScheduling {
     func requestPermission() async { permissionRequests += 1 }
     func replace(with reminders: [ExpiryReminder]) async { pending = reminders }
 }
+
+/// Stands in for ActivityKit: one Live Activity at a time, closable "by the person".
+@MainActor
+final class LiveMemoryPresenterSpy: LiveMemoryPresenting {
+    var isAvailable = true
+    var shown: LiveMemoryContent?
+    private(set) var started: [LiveMemoryContent] = []
+
+    func show(_ content: LiveMemoryContent) async {
+        shown = content
+        started.append(content)
+    }
+    func update(_ content: LiveMemoryContent) async { shown = content }
+    func end() async { shown = nil }
+}

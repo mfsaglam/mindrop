@@ -45,6 +45,7 @@ depends only on targets above it, and the compiler enforces it:
 | `MindropCloud` | `CloudSync`, CloudKit records, CloudKit backups | + CloudKit |
 | `MindropBackup` | `DriveMemoryBackup` (iCloud Drive, Keychain key), `MetadataQueryDriveDiscovery` | + Security |
 | `MindropNotifications` | `UserNotificationReminders` (expiry reminders, their buttons) | + UserNotifications |
+| `MindropLiveActivity` | `ActivityKitLiveMemory` (one memory on the Lock Screen, iPhone only) | + ActivityKit, `MindropWidgetData` |
 | `MindropFeatures` | Screen models: `MemoryDetailModel`, `MemoryListModel`, `MenuBarModel` (the Mac panel), `SupportModel` (Mindrop Supporter) | + Observation, `MindropTheme` (no SwiftUI) |
 | `MindropEntities` | `MemoryEntity`, `OpenMemoryIntent`, `SearchMindropIntent`, `MemoryOpenRequest`, `MemoryEntityLibrary` | + AppIntents, CoreSpotlight |
 
@@ -58,7 +59,7 @@ iPhone and iPad app: `StoreKitSupportPurchasing`, buying Mindrop Supporter with 
 entity query reads the library, and the entity's type is registered through the app's App
 Intents metadata, so extensions index without it and the app adds it (`withoutEntity`).
 
-The `MindropCore` *product* bundles all seven, so Xcode targets link one product and import
+The `MindropCore` *product* bundles all eight, so Xcode targets link one product and import
 the modules they use. The app target has `MemberImportVisibility` on: a file must import
 every module whose members it touches. Cross-target internals use `package` access, which
 stays invisible to the app and extensions.
@@ -75,7 +76,7 @@ rules, never away from them.
 2. **Ports for every outside service.** Existing ports: `MemoryStore`, `SpotlightIndexing`,
    `SpotlightSyncStateStore`, `CloudSyncStateStore`, `MemoryCategorizing`,
    `CloudSyncLibrary`, `DriveBackupStoring`, `DriveBackupDiscovering`, `MediaCatalog`,
-   `MediaTitleRefining`, `SupportPurchasing`, `ExpiryReminderScheduling`. Outside services still without one (link metadata, the Watch
+   `MediaTitleRefining`, `SupportPurchasing`, `ExpiryReminderScheduling`, `LiveMemoryPresenting`. Outside services still without one (link metadata, the Watch
    link) get a port the same way, with an in-memory fake in `MindropCore/Tests/MindropCoreTests/Support.swift`.
 3. **Business rules live in the package, not in the app target.** The app target has no
    test target; logic left there is untested. Views render state and forward intent; a
