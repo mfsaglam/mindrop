@@ -45,6 +45,7 @@ struct LockScreenStackWidget: Widget {
         ) { entry in
             LockScreenStackContent(records: entry.records, layout: entry.layout)
                 .widgetURL(StackWidgetSnapshot.widgetURL(for: entry.records))
+                .environment(\.stackWidgetDate, entry.date)
                 .containerBackground(.clear, for: .widget)
         }
         .configurationDisplayName("Stack")

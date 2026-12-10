@@ -182,8 +182,11 @@ görüntü yazar (`StackWidgetSnapshot`), widget'lar yalnız onu okur. Öncelik 
    (tek satır, en çok 5 karakter) değer, yoksa Stack simgesi ve sayısı, Stack boşsa yeni
    kayıt düğmesi. Saatte inline, circular ve corner eklendi (Stack'i açar). Kural
    `StackWidgetGlance`, testli. Kilit ekranına ve kadrana yerleştirip görmek denenmedi.
-3. **Geçici kayıtlarda geri sayım.** Kayıt `expiresAt`'i taşıyor ama yalnız filtre için.
-   Sistem zamanlayıcı metni, zaman çizelgesi yenilenmeden kendi akar.
+3. ~~**Geçici kayıtlarda geri sayım.**~~ Yapıldı (11 Aralık 2026): son 24 saatte sistem
+   zamanlayıcısı; ana ekranda keyword'ün karşısında, kilit ekranında tek kayıtta değerin
+   altında, saatte keyword'ün yanında. Zaman çizelgesi geri sayımın başladığı ana bir
+   giriş ekler. Kural `Record.countdown(at:)`, testli. Stack ekranının önizlemesinde
+   görüldü; gerçek widget'ta ve saatte görülmedi.
 4. **Akıllı Yığın için önem sinyali.** Sağlayıcılar relevance vermiyor; süresi yaklaşan
    kayıt varken yüksek puan, iPhone widget yığınında ve saatin Smart Stack'inde öne çıkarır.
 5. **Widget'tan kopyalama.** Hücrede kopyala düğmesi. Widget'tan çalışan bir intent'in

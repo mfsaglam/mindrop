@@ -13,6 +13,7 @@ struct HomeScreenStackWidget: Widget {
                 .widgetURL(StackWidgetSnapshot.widgetURL(for: entry.records))
                 .containerBackground(for: .widget) { HomeScreenStackBackground(theme: entry.theme) }
                 .environment(\.mindropTheme, entry.theme)
+                .environment(\.stackWidgetDate, entry.date)
         }
         .configurationDisplayName("Stack")
         .description("Keep memories from your Stack on the Home Screen.")

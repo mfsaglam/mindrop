@@ -21,6 +21,22 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
         public var url: URL {
             id.map(MemoryWidgetURL.memory) ?? StackWidgetSnapshot.stackURL
         }
+
+        /// How long before its expiry a widget starts counting a memory down.
+        public static let countdownWindow: TimeInterval = 24 * 60 * 60
+
+        /// What a widget counts down at `date`: to the expiry, in its last day. The system
+        /// draws the timer (`Text(timerInterval:)`), so it runs without new entries.
+        public func countdown(at date: Date) -> ClosedRange<Date>? {
+            guard let expiresAt, expiresAt > date,
+                  expiresAt.timeIntervalSince(date) <= Self.countdownWindow else { return nil }
+            return date...expiresAt
+        }
+
+        /// When the countdown starts: a moment the widget must be drawn again.
+        var countdownStart: Date? {
+            expiresAt?.addingTimeInterval(-Self.countdownWindow)
+        }
     }
 
     public struct Frame: Sendable {
@@ -69,16 +85,18 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
         }.prefix(capacity))
     }
 
-    /// Only expiry of an on-screen record can change the widget. Prepare the next
-    /// states now so that a replacement already exists when the record expires.
+    /// Only an on-screen record can change the widget: when it expires, and when its
+    /// countdown starts. Prepare the next states now so that a replacement already exists
+    /// when the record expires.
     public func displayTimeline(startingAt date: Date, capacity: Int) -> (frames: [Frame], refreshAt: Date?) {
         var date = date
         var frames: [Frame] = []
         for _ in 0..<24 {
             let visible = visibleRecords(at: date, capacity: capacity)
             frames.append(Frame(date: date, records: visible))
-            guard let nextExpiry = visible.compactMap(\.expiresAt).min() else { return (frames, nil) }
-            date = nextExpiry
+            let changes = visible.flatMap { [$0.expiresAt, $0.countdownStart] }.compactMap { $0 }
+            guard let next = changes.filter({ $0 > date }).min() else { return (frames, nil) }
+            date = next
         }
         return (frames, frames.last?.date)
     }

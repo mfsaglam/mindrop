@@ -543,6 +543,13 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   with several opens the Stack outside the tiles (`StackWidgetSnapshot.widgetURL(for:)`).
   A snapshot written by an older version has no IDs and keeps opening the Stack until
   Mindrop writes it again. The watch's widget still opens the Stack.
+- **A temporary memory counts down in its last day.** On the Home Screen widget its
+  tile shows the time left opposite the keyword ("5:42:10"); on the Lock Screen, a memory
+  shown alone has it under the value; on the watch, beside the keyword. The system draws
+  the timer (`Text(timerInterval:countsDown:)`), so it runs without new entries; the
+  timeline only adds an entry when a countdown starts (`Record.countdown(at:)`,
+  `countdownWindow` of 24 hours, in `MindropWidgetData`, with tests). The Stack screen's
+  preview counts down too. A memory further from its expiry shows no countdown.
 - **Stack at a Glance** is the Lock Screen's smallest Stack widget, apart from the
   rectangular one so it has no Layout setting. Inline, above the clock, it shows the first
   memory's value then its keyword ("C24 · gate"), the value's first line only. Circular

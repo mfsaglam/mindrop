@@ -147,6 +147,55 @@ extension StackWidgetGrid {
 
 /// The Stack's first record on its own, as the small widget shows it: a short value as
 /// large as the space allows, the first line of a long one large and the rest below it.
+extension EnvironmentValues {
+    /// The moment a widget entry is drawn for, or now in the Stack screen's preview. Nil
+    /// shows no countdown.
+    @Entry var stackWidgetDate: Date?
+}
+
+/// A record's keyword, and in its last day the time left until it expires
+/// (`StackWidgetSnapshot.Record.countdown(at:)`), drawn by the system so it keeps running.
+struct StackWidgetKeywordLine<Keyword: View>: View {
+    let record: StackWidgetSnapshot.Record
+    let font: Font
+    @ViewBuilder let keyword: Keyword
+
+    @Environment(\.stackWidgetDate) private var date
+
+    var body: some View {
+        let countdown = date.flatMap(record.countdown(at:))
+        if !record.keyword.isEmpty || countdown != nil {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if !record.keyword.isEmpty {
+                    keyword.layoutPriority(1)
+                }
+                if let countdown {
+                    StackWidgetCountdown(interval: countdown, font: font)
+                }
+            }
+        }
+    }
+}
+
+/// Time left until a memory expires, counting down; the system keeps it running.
+struct StackWidgetCountdown: View {
+    let interval: ClosedRange<Date>
+    let font: Font
+    var leading = false
+
+    var body: some View {
+        Text(timerInterval: interval, countsDown: true)
+            .font(font)
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(leading ? .leading : .trailing)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: leading ? .leading : .trailing)
+            .accessibilityLabel(Text("Expires in"))
+            .accessibilityValue(Text(timerInterval: interval, countsDown: true))
+    }
+}
+
 struct StackWidgetSingleRecord: View {
     let record: StackWidgetSnapshot.Record
     var reservesTopTrailingCorner = false
@@ -160,13 +209,13 @@ struct StackWidgetSingleRecord: View {
         let firstLine = lines.first.map(String.init) ?? record.value
         let width = StackWidgetMosaic.Width(value: firstLine)
         VStack(alignment: .leading, spacing: 4) {
-            if !record.keyword.isEmpty {
+            StackWidgetKeywordLine(record: record, font: .subheadline.weight(.medium)) {
                 Text(record.keyword)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(renderingMode == .fullColor ? AnyShapeStyle(.themeKeyword) : AnyShapeStyle(.secondary))
                     .lineLimit(2)
-                    .padding(.trailing, reservesTopTrailingCorner ? StackWidgetGrid.cornerButtonClearance : 0)
             }
+            .padding(.trailing, reservesTopTrailingCorner ? StackWidgetGrid.cornerButtonClearance : 0)
             Spacer(minLength: 0)
             Text(firstLine)
                 .font(Self.valueFont(width))
@@ -205,14 +254,14 @@ private struct StackWidgetTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            if !tile.record.keyword.isEmpty {
+            StackWidgetKeywordLine(record: tile.record, font: .caption.weight(.medium)) {
                 Text(tile.record.keyword)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(renderingMode == .fullColor ? AnyShapeStyle(.themeKeyword) : AnyShapeStyle(.secondary))
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
-                    .padding(.trailing, reservesTopTrailingCorner ? StackWidgetGrid.cornerButtonClearance : 0)
             }
+            .padding(.trailing, reservesTopTrailingCorner ? StackWidgetGrid.cornerButtonClearance : 0)
             Spacer(minLength: 0)
             Text(tile.record.value)
                 .font(valueFont)

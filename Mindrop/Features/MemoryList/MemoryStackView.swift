@@ -420,6 +420,8 @@ struct StackWidgetPreview: View {
                     )
                 }
             }
+            // Counts down as the widget does.
+            .environment(\.stackWidgetDate, .now)
             // Clear, drawn in lines: the widget as a clear or tinted Home Screen shows it.
             // Filled folders and cards around it, a line-drawn grid tells it apart without a
             // colour of its own. The frame keeps the size readable, which is what it previews.

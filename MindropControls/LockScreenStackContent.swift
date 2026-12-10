@@ -11,6 +11,8 @@ struct LockScreenStackContent: View {
 
     private let columnSpacing: CGFloat = 10
 
+    @Environment(\.stackWidgetDate) private var date
+
     var body: some View {
         Group {
             if let first = records.first {
@@ -100,9 +102,16 @@ struct LockScreenStackContent: View {
         }.min() ?? 15
     }
 
+    /// One record alone, with the time left in its last day under it.
     private func focus(_ record: Record) -> some View {
         let isLong = StackWidgetMosaic.Width(value: record.value) == .full
-        return cell(record, valueSize: isLong ? 20 : 40, valueLines: isLong ? 3 : 1)
+        let countdown = date.flatMap(record.countdown(at:))
+        return VStack(alignment: .leading, spacing: 0) {
+            cell(record, valueSize: isLong ? 20 : (countdown == nil ? 40 : 34), valueLines: isLong ? 2 : 1)
+            if let countdown {
+                StackWidgetCountdown(interval: countdown, font: .system(size: 13, weight: .semibold), leading: true)
+            }
+        }
     }
 
     private func featured(_ first: Record) -> some View {

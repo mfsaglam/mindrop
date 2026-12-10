@@ -8,7 +8,7 @@ struct WatchStackWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: StackWidgetSnapshot.watchKind, provider: WatchStackProvider()) { entry in
             if #available(watchOS 10, *) {
-                WatchStackWidgetContent(records: entry.records)
+                WatchStackWidgetContent(records: entry.records, date: entry.date)
                     .widgetURL(StackWidgetSnapshot.stackURL)
                     .containerBackground(for: .widget) {
                         LinearGradient(
@@ -17,7 +17,7 @@ struct WatchStackWidget: Widget {
                         )
                     }
             } else {
-                WatchStackWidgetContent(records: entry.records)
+                WatchStackWidgetContent(records: entry.records, date: entry.date)
                     .widgetURL(StackWidgetSnapshot.stackURL)
             }
         }
@@ -74,6 +74,8 @@ private struct WatchStackProvider: TimelineProvider {
 
 private struct WatchStackWidgetContent: View {
     let records: [StackWidgetSnapshot.Record]
+    /// The moment the entry is drawn for: a record in its last day counts down from it.
+    let date: Date
 
     @Environment(\.showsWidgetContainerBackground) private var showsBackground
     @Environment(\.widgetFamily) private var family
@@ -124,11 +126,22 @@ private struct WatchStackWidgetContent: View {
 
     private func field(_ record: StackWidgetSnapshot.Record, emphasized: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !record.keyword.isEmpty {
-                Text(record.keyword)
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+            let countdown = record.countdown(at: date)
+            if !record.keyword.isEmpty || countdown != nil {
+                HStack(spacing: 4) {
+                    if !record.keyword.isEmpty {
+                        Text(record.keyword).layoutPriority(1)
+                    }
+                    if let countdown {
+                        Text(timerInterval: countdown, countsDown: true)
+                            .monospacedDigit()
+                            .multilineTextAlignment(.trailing)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                }
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
             }
             Text(record.value)
                 .font(emphasized ? .title2.bold() : .headline)

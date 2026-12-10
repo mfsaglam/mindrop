@@ -85,3 +85,31 @@ struct StackWidgetGlanceTests {
         #expect(StackWidgetGlance.url(for: .stack(count: 2)) == StackWidgetSnapshot.stackURL)
     }
 }
+
+@Suite("Stack widget: countdown")
+struct StackWidgetCountdownTests {
+    typealias Record = StackWidgetSnapshot.Record
+
+    @Test("A memory counts down in its last day only; a permanent one never")
+    func countdown() {
+        let now = Date(timeIntervalSinceReferenceDate: 10_000)
+        let soon = now.addingTimeInterval(2 * 3600)
+        let later = now.addingTimeInterval(3 * 86_400)
+        #expect(Record(keyword: "gate", value: "C24", expiresAt: soon).countdown(at: now) == now...soon)
+        #expect(Record(keyword: "trip", value: "PNR", expiresAt: later).countdown(at: now) == nil)
+        #expect(Record(keyword: "gate", value: "C24", expiresAt: soon).countdown(at: soon) == nil)
+        #expect(Record(keyword: "room", value: "412").countdown(at: now) == nil)
+    }
+
+    @Test("The timeline is drawn again when a visible memory's countdown starts")
+    func timelineStartsCountdown() {
+        let now = Date(timeIntervalSinceReferenceDate: 10_000)
+        let expiry = now.addingTimeInterval(3 * 86_400)
+        let start = expiry.addingTimeInterval(-Record.countdownWindow)
+        let snapshot = StackWidgetSnapshot(records: [.init(keyword: "trip", value: "PNR", expiresAt: expiry)])
+
+        let timeline = snapshot.displayTimeline(startingAt: now, capacity: 1)
+        #expect(timeline.frames.map(\.date) == [now, start, expiry])
+        #expect(timeline.frames[1].records.first?.countdown(at: start) == start...expiry)
+    }
+}
