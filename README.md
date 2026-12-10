@@ -679,6 +679,23 @@ Forever (the default), 1 Day, 1 Week, 1 Month, or Until a Date — shared as
 - **Before it expires** the row says "Expires tomorrow", and the detail screen's expiry
   chip offers 1 More Day, 1 More Week or Keep Forever. A memory kept forever gets an expiry
   from the detail screen's Actions menu (Keep: 1 Day, 1 Week, 1 Month).
+- **A reminder an hour before.** A local notification, "hotel · Expires in 1 hour · Room
+  512", with **1 More Day** and **Keep Forever** buttons that change the expiry without
+  opening Mindrop; tapping it opens the memory. A sensitive memory's value is never in it,
+  only its keyword. On for every temporary memory, off with Settings › Expiry Reminders.
+  Permission is asked the first time a temporary memory is saved on the device, not at
+  launch. A memory set to expire within the hour gets none.
+  - Rules in `ExpiryReminder` (MindropCore): which memories, when, what it shows, and what
+    the buttons set. `ExpiryReminderCoordinator` follows the repository and reschedules on
+    every change, iCloud's and the watch's too, keeping the 60 soonest (the system holds
+    64). The adapter is `UserNotificationReminders` in `MindropNotifications`, behind the
+    `ExpiryReminderScheduling` port.
+  - It is the notification centre's delegate from launch, and holds a button's response
+    until the library is loaded, so a button pressed while Mindrop is not running still
+    lands.
+  - Verified on the simulator with a delivered reminder: permission on the first 1-day save,
+    the banner, 1 More Day (a day added to the expiry) and Keep Forever with Mindrop quit.
+    A reminder firing on its own after an hour is covered by tests, not watched.
 - **Not a category.** How long something is kept says nothing about what it is: a hotel
   room code is still a code. Changing only the expiry does not move a memory up the list.
 - Older files decode as kept forever: `expiresAt` is optional.

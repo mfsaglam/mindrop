@@ -15,6 +15,10 @@ enum Preference {
     static var makesAutomaticDriveBackups: Bool {
         UserDefaults.standard.object(forKey: automaticDriveBackup) as? Bool ?? automaticDriveBackupDefault
     }
+    static let expiryReminders = "expiryReminders"
+    static var remindsBeforeExpiry: Bool {
+        UserDefaults.standard.object(forKey: expiryReminders) as? Bool ?? true
+    }
 }
 
 struct SettingsView: View {
@@ -25,6 +29,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     #endif
     @AppStorage(Preference.syncsWithICloud) private var syncsWithICloud = true
+    @AppStorage(Preference.expiryReminders) private var remindsBeforeExpiry = true
     #if os(iOS)
     @Environment(SupportModel.self) private var support
     #endif
@@ -64,6 +69,14 @@ struct SettingsView: View {
                     }
                 } footer: {
                     Text("Keeps your memories the same on every device signed in to your iCloud account. Keywords and values are end-to-end encrypted.")
+                }
+
+                Section {
+                    Toggle("Expiry Reminders", isOn: $remindsBeforeExpiry)
+                        .themeTint()
+                        .onChange(of: remindsBeforeExpiry) { session.expiryReminderPreferenceChanged() }
+                } footer: {
+                    Text("A notification an hour before a temporary memory expires. A sensitive memory’s value is never shown.")
                 }
 
                 Section {

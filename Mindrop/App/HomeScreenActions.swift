@@ -1,4 +1,5 @@
 import MindropIntents
+import MindropNotifications
 import MindropWidgetData
 import UIKit
 import WidgetKit
@@ -8,6 +9,8 @@ final class HomeScreenActionAppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        // Before launching ends, so a reminder that launched the app is heard.
+        UserNotificationReminders.shared.activate()
         // After an update iOS can keep the old extension's widgets and controls, whose
         // buttons then do nothing: ask for fresh ones on the new build's first launch.
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""

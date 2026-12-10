@@ -17,7 +17,8 @@ public enum SiriMemoryLookup {
 
     /// The memories a spoken or typed name means. A keyword or alias that is the name, ignoring
     /// case, diacritics and the letters an English keyboard lacks (`kapi` is `kapı`), comes
-    /// first; then memories whose keywords contain it; then any memory the in-app search finds.
+    /// first; then memories whose keywords contain it; then any memory the in-app search finds,
+    /// except a sensitive one, which a word of its value must not reveal.
     public static func memories(named name: String, in memories: [Memory], now: Date) -> [Memory] {
         let wanted = folded(name)
         guard !wanted.isEmpty else { return [] }
@@ -26,7 +27,7 @@ public enum SiriMemoryLookup {
         if !exact.isEmpty { return exact }
         let partial = live.filter { $0.allKeywords.contains { folded($0).contains(wanted) } }
         if !partial.isEmpty { return partial }
-        return live.filter { $0.matches(query: name) }
+        return live.filter { !$0.isSensitive && $0.matches(query: name) }
     }
 
     public enum Reading: Equatable, Sendable {

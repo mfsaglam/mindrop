@@ -124,9 +124,12 @@ yere geliyor mu). Sonuç README'nin Spotlight bölümüne, ölçüldüğü gibi 
 
 ## P1: kullanım senaryolarını tamamlayan
 
-5. **Süresi dolmadan bildirim.** "Parking expires in 1 hour" yerel bildirimi; geçici kayıt
-   modeline küçük bir ek, `MemoryChange` abonesi olarak, UserNotifications için bir portla.
-   Konum hatırlatması gizlilik duruşuyla çelişir; önce zaman tabanlı.
+5. ~~**Süresi dolmadan bildirim.**~~ Yapıldı (10 Aralık 2026): her geçici kayıt için 1 saat
+   önce yerel bildirim (keyword, değer; hassasta yalnız keyword), 1 More Day ve Keep Forever
+   düğmeleri uygulamayı açmadan süreyi değiştirir. Ayarlar'da Expiry Reminders ile kapanır;
+   izin ilk geçici kayıtta istenir. `ExpiryReminder` kuralları ve koordinatör pakette,
+   `MindropNotifications` adaptörü `ExpiryReminderScheduling` portunun arkasında. README
+   "Temporary memories". Konum hatırlatması gizlilik duruşuyla çelişir, yapılmadı.
 6. **Live Activity.** `gate → C24` süresi dolana kadar Dynamic Island'da. ActivityKit portu.
 7. **Konum değer olarak.** `parking` kaydına mevcut konumu bir satır olarak eklemek;
    `MapLink` zaten adresten harita açıyor. CoreLocation portu, izin yalnız o anda.

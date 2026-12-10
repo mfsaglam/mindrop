@@ -265,3 +265,13 @@ final class SupportStoreFake: SupportPurchasing, @unchecked Sendable {
 
     func supporterChanges() -> AsyncStream<Bool> { changes }
 }
+
+/// Records what the expiry reminder coordinator asks of the system's notifications.
+@MainActor
+final class ExpiryReminderSchedulerSpy: ExpiryReminderScheduling {
+    private(set) var pending: [ExpiryReminder] = []
+    private(set) var permissionRequests = 0
+
+    func requestPermission() async { permissionRequests += 1 }
+    func replace(with reminders: [ExpiryReminder]) async { pending = reminders }
+}

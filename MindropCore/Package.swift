@@ -9,10 +9,11 @@ import PackageDescription
 //   MindropSpotlight  Core Spotlight adapter, and the live repository configuration.
 //   MindropCloud      CloudKit adapters: iCloud sync and backups.
 //   MindropBackup     iCloud Drive backups, encrypted with a key in the Keychain.
+//   MindropNotifications  expiry reminders as local notifications (UserNotifications).
 //   MindropFeatures   screen models: what a screen shows and what its actions do, without
 //                     SwiftUI, so they are testable here.
 //
-// The `MindropCore` product bundles all six so the app targets link a single product.
+// The `MindropCore` product bundles all seven so the app targets link a single product.
 //
 // Beside them, small targets that extensions link on their own: `MindropSaveUI`,
 // `MindropIntents`, `MindropWidgetData` and `MindropTheme` (the palettes, shared by the app
@@ -30,6 +31,7 @@ let package = Package(
             name: "MindropCore",
             targets: [
                 "MindropDomain", "MindropCore", "MindropSpotlight", "MindropCloud", "MindropBackup", "MindropFeatures",
+                "MindropNotifications",
             ]
         ),
         .library(name: "MindropSaveUI", targets: ["MindropSaveUI"]),
@@ -45,6 +47,11 @@ let package = Package(
         .target(name: "MindropSpotlight", dependencies: ["MindropDomain", "MindropCore"]),
         .target(name: "MindropCloud", dependencies: ["MindropDomain", "MindropCore"]),
         .target(name: "MindropBackup", dependencies: ["MindropDomain", "MindropCore"]),
+        .target(
+            name: "MindropNotifications",
+            dependencies: ["MindropCore"],
+            resources: [.process("Localizable.xcstrings")]
+        ),
         .target(name: "MindropStore", dependencies: ["MindropCore"]),
         .target(name: "MindropEntities", dependencies: ["MindropDomain", "MindropCore"]),
         .target(name: "MindropFeatures", dependencies: ["MindropDomain", "MindropCore", "MindropTheme"]),

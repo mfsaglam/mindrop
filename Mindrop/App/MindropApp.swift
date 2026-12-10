@@ -6,6 +6,7 @@ import MindropCore
 import MindropDomain
 import MindropEntities
 import MindropIntents
+import MindropNotifications
 import MindropSpotlight
 import SwiftUI
 #if os(macOS)
@@ -182,6 +183,7 @@ final class MindropSession {
     let cloudBackups = SavedCloudBackups()
     @ObservationIgnored private var previewPreparationTask: Task<Void, Never>?
     private var driveBackups: DriveBackupCoordinator?
+    private var expiryReminders: ExpiryReminderCoordinator?
     private(set) var cloudSync: CloudSync?
     #if os(iOS)
     private let watchLink: WatchLink
@@ -299,6 +301,7 @@ final class MindropSession {
             )
             self.driveBackups = driveBackups
             driveBackups.start()
+            startExpiryReminders(for: repository)
             #if os(iOS)
             watchLink.deliver { [weak self] memory in self?.takeFromWatch(memory) }
             #endif
@@ -386,6 +389,30 @@ final class MindropSession {
     }
 
     /// Follows the Settings switch, here and on the Apple Watch.
+    /// A notification an hour before a temporary memory expires (README "Temporary
+    /// memories"). A tapped reminder opens the memory; its 1 More Day and Keep Forever
+    /// buttons change the expiry without opening Mindrop.
+    private func startExpiryReminders(for repository: MemoryRepository) {
+        let reminders = ExpiryReminderCoordinator(
+            repository: repository,
+            scheduler: UserNotificationReminders.shared,
+            isEnabled: { Preference.remindsBeforeExpiry }
+        )
+        expiryReminders = reminders
+        reminders.start()
+        UserNotificationReminders.shared.connect { response, id in
+            if response == .open {
+                MemoryOpenRequest.shared.request(.memory(id))
+            } else {
+                try? reminders.handle(response, memoryID: id)
+            }
+        }
+    }
+
+    func expiryReminderPreferenceChanged() {
+        expiryReminders?.refresh(askingPermission: true)
+    }
+
     func syncPreferenceChanged() {
         if Self.syncsWithICloud { cloudSync?.start() } else { cloudSync?.stop() }
         #if os(iOS)

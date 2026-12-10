@@ -28,7 +28,13 @@ private struct ReplaceKeywordDialog: ViewModifier {
         ) {
             Button { answer(.replace) } label: { Text("Replace", bundle: .module) }
             Button { answer(.keepBoth) } label: { Text("Keep Both", bundle: .module) }
-            Button(role: .cancel) { saving.cancel() } label: { Text("Cancel", bundle: .module) }
+            // The system's own Cancel, translated everywhere. The package also builds for
+            // macOS 15, where no app of ours runs: the fallback is never shown.
+            if #available(macOS 26.0, *) {
+                Button(role: .cancel) { saving.cancel() }
+            } else {
+                Button(role: .cancel) { saving.cancel() } label: { Text(verbatim: "Cancel") }
+            }
         } message: {
             Text("Replace updates the saved memory and keeps its current details under Previous.", bundle: .module)
         }

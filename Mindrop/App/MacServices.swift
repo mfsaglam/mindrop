@@ -4,9 +4,15 @@ import MindropCore
 import MindropDomain
 import MindropEntities
 import MindropIntents
+import MindropNotifications
 import MindropSpotlight
 
 final class MacServices: NSObject, NSApplicationDelegate {
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // Before launching ends, so a reminder that launched the app is heard.
+        UserNotificationReminders.shared.activate()
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         MenuBarController.shared.install()
         // Control Center, Shortcuts and Siri's New Memory: the panel, ready for typing.

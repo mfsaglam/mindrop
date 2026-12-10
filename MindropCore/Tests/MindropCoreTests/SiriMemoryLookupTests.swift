@@ -38,6 +38,9 @@ struct SiriMemoryLookupTests {
         #expect(SiriMemoryLookup.memories(named: "code", in: all, now: now).map(\.id) == [gateCode.id])
         #expect(SiriMemoryLookup.memories(named: "opens", in: all, now: now).map(\.id) == [note.id])
         #expect(SiriMemoryLookup.memories(named: "  ", in: all, now: now).isEmpty)
+        // A word of a sensitive memory's value finds nothing.
+        let pin = try Memory.make(keyword: "card", value: "bank pin 4417", now: now, isSensitive: true)
+        #expect(SiriMemoryLookup.memories(named: "bank", in: [pin], now: now).isEmpty)
     }
 
     @Test func aSensitiveMemoryIsNeverRead() throws {
