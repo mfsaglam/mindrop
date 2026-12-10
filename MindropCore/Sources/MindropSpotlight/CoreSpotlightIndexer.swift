@@ -14,6 +14,9 @@ public struct SpotlightExtras: Sendable {
     public var categoryIcons: [MemoryCategory: Data]
     /// Coordinates for an address, for the Directions experiment. Nil when not found.
     public var locate: (@Sendable (String) async -> SpotlightLocation?)?
+    /// A small image of a kept photo, drawn as the result's thumbnail. Nil when the file
+    /// is missing; the category icon stands in.
+    public var photoThumbnail: (@Sendable (MemoryPhoto) async -> Data?)?
     #if canImport(CoreSpotlight)
     /// Attaches the app entity to an item's attributes, with its priority. Only the app can:
     /// the entity's type is registered with the system through the app's App Intents
@@ -25,19 +28,23 @@ public struct SpotlightExtras: Sendable {
     public init(
         categoryIcons: [MemoryCategory: Data] = [:],
         locate: (@Sendable (String) async -> SpotlightLocation?)? = nil,
+        photoThumbnail: (@Sendable (MemoryPhoto) async -> Data?)? = nil,
         associateEntity: (@Sendable (SpotlightEntity, CSSearchableItemAttributeSet) -> Void)? = nil
     ) {
         self.categoryIcons = categoryIcons
         self.locate = locate
+        self.photoThumbnail = photoThumbnail
         self.associateEntity = associateEntity
     }
     #else
     public init(
         categoryIcons: [MemoryCategory: Data] = [:],
-        locate: (@Sendable (String) async -> SpotlightLocation?)? = nil
+        locate: (@Sendable (String) async -> SpotlightLocation?)? = nil,
+        photoThumbnail: (@Sendable (MemoryPhoto) async -> Data?)? = nil
     ) {
         self.categoryIcons = categoryIcons
         self.locate = locate
+        self.photoThumbnail = photoThumbnail
     }
     #endif
 
@@ -88,6 +95,14 @@ public struct CoreSpotlightIndexer: SpotlightIndexing, @unchecked Sendable {
         return await locate(address)
     }
 
+    /// The kept photo's thumbnail, otherwise the category's icon.
+    static func icon(for attributes: SpotlightAttributes, extras: SpotlightExtras) async -> Data? {
+        if let photo = attributes.photo, let thumbnail = extras.photoThumbnail, let data = await thumbnail(photo) {
+            return data
+        }
+        return attributes.iconCategory.flatMap { extras.categoryIcons[$0] }
+    }
+
     public func index(_ items: [SpotlightAttributes]) async throws {
         guard !items.isEmpty else { return }
         var searchableItems: [CSSearchableItem] = []
@@ -95,7 +110,7 @@ public struct CoreSpotlightIndexer: SpotlightIndexing, @unchecked Sendable {
             let location = await Self.location(for: attributes, locate: extras.locate)
             let item = Self.searchableItem(
                 for: attributes,
-                icon: attributes.iconCategory.flatMap { extras.categoryIcons[$0] },
+                icon: await Self.icon(for: attributes, extras: extras),
                 location: location,
                 domainIdentifier: domainIdentifier
             )

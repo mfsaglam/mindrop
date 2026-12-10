@@ -21,6 +21,8 @@ public final class CloudSync {
     nonisolated public static let containerIdentifier = CloudRecord.containerIdentifier
 
     private let library: any CloudSyncLibrary
+    /// Kept photos travel inside their memory's record.
+    private let photos: (any MemoryPhotoStoring)?
     private let stateStore: CloudSyncStateStore
     private let containerIdentifier: String
     private var state: CloudSyncState
@@ -28,20 +30,28 @@ public final class CloudSync {
     private let log = Logger(subsystem: "mfsaglam.Mindrop", category: "icloud")
 
     public convenience init(
-        repository: MemoryRepository, stateStore: CloudSyncStateStore, containerIdentifier: String = containerIdentifier
+        repository: MemoryRepository, photos: (any MemoryPhotoStoring)? = nil, stateStore: CloudSyncStateStore,
+        containerIdentifier: String = containerIdentifier
     ) {
-        self.init(library: repository, stateStore: stateStore, containerIdentifier: containerIdentifier)
+        self.init(library: repository, photos: photos, stateStore: stateStore, containerIdentifier: containerIdentifier)
     }
 
-    package init(library: any CloudSyncLibrary, stateStore: CloudSyncStateStore, containerIdentifier: String = containerIdentifier) {
+    package init(
+        library: any CloudSyncLibrary, photos: (any MemoryPhotoStoring)? = nil, stateStore: CloudSyncStateStore,
+        containerIdentifier: String = containerIdentifier
+    ) {
         self.library = library
+        self.photos = photos
         self.stateStore = stateStore
         self.containerIdentifier = containerIdentifier
         self.state = (try? stateStore.load()) ?? CloudSyncState()
     }
 
     public static func live(repository: MemoryRepository) throws -> CloudSync {
-        CloudSync(repository: repository, stateStore: try FileCloudSyncStateStore.shared())
+        CloudSync(
+            repository: repository, photos: try? FileMemoryPhotoStore.shared(),
+            stateStore: try FileCloudSyncStateStore.shared()
+        )
     }
 
     public var isRunning: Bool { engine != nil }
@@ -186,6 +196,7 @@ public final class CloudSync {
             return (record, memory)
         }
         guard !incoming.isEmpty || !deletedIDs.isEmpty else { return }
+        storePhotos(of: incoming)
         let applied: [UUID: Memory]
         do {
             applied = try library.applyRemote(incoming.map(\.1), deletedIDs: deletedIDs)
@@ -296,8 +307,21 @@ public final class CloudSync {
         }
         let record = state.systemFields[id].flatMap(CloudRecord.record(fromSystemFields:))
             ?? CKRecord(recordType: CloudRecord.recordType, recordID: recordID)
-        CloudRecord.fill(record, from: memory)
+        CloudRecord.fill(record, from: memory, photoData: memory.photo.flatMap { photos?.data(for: $0.id) })
         return record
+    }
+
+    /// Writes the photos that arrived before their memories are stored, so a memory never
+    /// names a photo that is not on disk. One already here is not written again; one that
+    /// ends up unused is cleared out by `MemoryPhotos`.
+    private func storePhotos(of incoming: [(CKRecord, Memory)]) {
+        guard let photos else { return }
+        for (record, memory) in incoming {
+            guard let photo = memory.photo, photos.data(for: photo.id) == nil,
+                  let data = CloudRecord.photoData(from: record)
+            else { continue }
+            try? photos.write(data, for: photo.id)
+        }
     }
 
     private func libraryRecord(for id: CloudLibraryRecord.ID) -> CKRecord? {

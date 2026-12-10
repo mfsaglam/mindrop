@@ -12,11 +12,15 @@ public struct NewMemoryDraft: Equatable, Sendable {
     public var aliases: [String]
     public var folderID: UUID
     public var addsToStack: Bool
+    /// A photo to keep with the memory: the shared image, or one chosen in the editor.
+    public var photo: EncodedPhoto?
 
     public init(
         keyword: String, value: String, expiresAt: Date? = nil, isSensitive: Bool = false,
-        aliases: [String] = [], folderID: UUID = MemoryFolders.generalID, addsToStack: Bool = false
+        aliases: [String] = [], folderID: UUID = MemoryFolders.generalID, addsToStack: Bool = false,
+        photo: EncodedPhoto? = nil
     ) {
+        self.photo = photo
         self.aliases = aliases
         self.keyword = keyword
         self.value = value
@@ -52,9 +56,11 @@ public final class NewMemorySaving {
     public private(set) var match: Memory?
     @ObservationIgnored private var pendingDraft: NewMemoryDraft?
     @ObservationIgnored private let repository: MemoryRepository
+    @ObservationIgnored private let photos: MemoryPhotos?
 
-    public init(repository: MemoryRepository) {
+    public init(repository: MemoryRepository, photos: MemoryPhotos? = nil) {
         self.repository = repository
+        self.photos = photos
     }
 
     /// Saves the draft, or returns nil with `match` set when its keyword is already used,
@@ -114,8 +120,9 @@ public final class NewMemorySaving {
             keyword: draft.keyword, value: draft.value, expiresAt: draft.expiresAt, isSensitive: draft.isSensitive,
             aliases: draft.aliases, folderID: draft.folderID, addsToStack: draft.addsToStack
         )
+        let saved = keepPhoto(of: draft, with: memory)
         await repository.indexingTask?.value
-        return .created(memory)
+        return .created(saved)
     }
 
     /// The existing memory takes the new value and the new save's expiry; its keyword,
@@ -135,7 +142,15 @@ public final class NewMemorySaving {
         if draft.addsToStack, !repository.isInStack(updated.id), repository.isEligibleForStack(updated) {
             try repository.setStackMembership([updated.id], included: true)
         }
+        let saved = keepPhoto(of: draft, with: updated)
         await repository.indexingTask?.value
-        return .replaced(updated)
+        return .replaced(saved)
+    }
+
+    /// The memory is saved by now, so a photo that cannot be kept does not undo it: the
+    /// text is what the memory is for.
+    private func keepPhoto(of draft: NewMemoryDraft, with memory: Memory) -> Memory {
+        guard let photo = draft.photo, let photos else { return memory }
+        return (try? photos.attach(photo, to: memory)) ?? memory
     }
 }

@@ -70,6 +70,7 @@ let package = Package(
             dependencies: [
                 "MindropDomain", "MindropCore", "MindropSpotlight", "MindropCloud", "MindropBackup",
                 "MindropFeatures", "MindropWidgetData", "MindropIntents", "MindropTheme", "MindropEntities",
+                "MindropSaveUI",
             ]
         ),
     ]

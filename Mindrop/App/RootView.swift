@@ -72,6 +72,7 @@ struct RootView: View {
         .environment(\.mindropTheme, ThemeSetting.effective(chosenTheme))
         .environment(\.sensitiveAccess, session.sensitiveAccess)
         .environment(\.liveMemory, session.liveMemory)
+        .environment(\.memoryPhotos, session.photos)
         .task { await session.start() }
         #if os(iOS)
         .onOpenURL { url in

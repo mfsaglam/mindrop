@@ -10,6 +10,9 @@ import os
 @MainActor
 public final class DriveBackupCoordinator {
     private let repository: MemoryRepository
+    /// Puts kept photos into backups and takes them back out. Without it, backups hold
+    /// the memories alone.
+    private let photos: MemoryPhotos?
     private let store: any DriveBackupStoring
     private let discovery: any DriveBackupDiscovering
     private let isAutomatic: () -> Bool
@@ -29,6 +32,7 @@ public final class DriveBackupCoordinator {
     ///   - wait: How to wait between checks while a download or an upload is pending.
     public init(
         repository: MemoryRepository,
+        photos: MemoryPhotos? = nil,
         store: any DriveBackupStoring,
         discovery: any DriveBackupDiscovering,
         isAutomatic: @escaping () -> Bool,
@@ -36,6 +40,7 @@ public final class DriveBackupCoordinator {
         wait: @escaping (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
     ) {
         self.repository = repository
+        self.photos = photos
         self.store = store
         self.discovery = discovery
         self.isAutomatic = isAutomatic
@@ -131,6 +136,7 @@ public final class DriveBackupCoordinator {
                 if canRecover {
                     switch result {
                     case .ready(let snapshot):
+                        photos?.storePhotos(of: snapshot)
                         try repository.recoverDriveBackup(snapshot)
                         return true
                     case .downloading:
@@ -146,7 +152,7 @@ public final class DriveBackupCoordinator {
             }
         }
 
-        let library = try repository.driveBackupLibrary()
+        let library = try photos?.driveBackupLibrary() ?? repository.driveBackupLibrary()
         try await store.create(library: library, automatically: true, discovered: discovered)
         return true
     }

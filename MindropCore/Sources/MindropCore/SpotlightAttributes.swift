@@ -39,6 +39,9 @@ public struct SpotlightAttributes: Equatable, Sendable {
     /// "Add Current Location" does. Read on the device, so it needs no lookup and is always
     /// on. Never for a sensitive memory.
     public var coordinate: Coordinate?
+    /// The kept photo, drawn as the result's thumbnail in place of the category icon.
+    /// Never for a sensitive memory.
+    public var photo: MemoryPhoto?
     /// The app entity to attach, with its priority. Nil when the option is off. Only the
     /// app can attach it; an indexer that cannot leaves the item without one.
     public let entity: SpotlightEntity?
@@ -110,6 +113,7 @@ public enum SpotlightAttributesFactory {
             phoneNumber: options.offersCall && actsOnValue ? ValueDetector.phoneNumber(in: memory.value, category: category) : nil,
             address: options.offersDirections && actsOnValue ? ValueDetector.address(in: memory.value, category: category) : nil,
             coordinate: actsOnValue ? ValueDetector.coordinate(in: memory.value) : nil,
+            photo: actsOnValue ? memory.photo : nil,
             entity: options.associatesEntity ? SpotlightEntity.make(for: memory, inStack: inStack, usage: usage) : nil
         )
     }

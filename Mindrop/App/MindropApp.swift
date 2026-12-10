@@ -10,6 +10,7 @@ import MindropIntents
 import MindropLiveActivity
 #endif
 import MindropNotifications
+import MindropSaveUI
 import MindropSpotlight
 import SwiftUI
 #if os(macOS)
@@ -189,6 +190,8 @@ final class MindropSession {
     private var expiryReminders: ExpiryReminderCoordinator?
     /// One memory on the Lock Screen and in the Dynamic Island (README "Live Activity").
     private(set) var liveMemory: LiveMemoryCoordinator?
+    /// Photos kept with memories: their files, and clearing out the ones no memory names.
+    private(set) var photos: MemoryPhotos?
     private(set) var cloudSync: CloudSync?
     #if os(iOS)
     private let watchLink: WatchLink
@@ -278,7 +281,10 @@ final class MindropSession {
             #if os(macOS)
             try? repository.importMacShares()
             #endif
+            let photos = MemoryPhotos(repository: repository, store: try FileMemoryPhotoStore.shared())
+            self.photos = photos
             try? repository.purge()
+            photos.follow()
             // Show the list first: reconciling the Spotlight index can take seconds.
             phase = .ready(repository)
             // App Intents can now find memories: a tapped Spotlight result's entity among them.
@@ -299,6 +305,7 @@ final class MindropSession {
             }
             let driveBackups = DriveBackupCoordinator(
                 repository: repository,
+                photos: photos,
                 store: driveBackup,
                 discovery: MetadataQueryDriveDiscovery(),
                 isAutomatic: { Preference.makesAutomaticDriveBackups },
@@ -526,10 +533,22 @@ final class MindropSession {
         SpotlightExtras(
             categoryIcons: SpotlightIcons.make(),
             locate: { await AddressLocator.shared.locate($0) },
+            photoThumbnail: photoThumbnail,
             associateEntity: { MemoryEntity.associate($0, with: $1) }
         )
         #else
-        SpotlightExtras(categoryIcons: SpotlightIcons.make(), associateEntity: { MemoryEntity.associate($0, with: $1) })
+        SpotlightExtras(
+            categoryIcons: SpotlightIcons.make(),
+            photoThumbnail: photoThumbnail,
+            associateEntity: { MemoryEntity.associate($0, with: $1) }
+        )
         #endif
+    }
+
+    /// A kept photo, small, as a Spotlight result's thumbnail. Read off the main actor.
+    private static let photoThumbnail: @Sendable (MemoryPhoto) async -> Data? = { photo in
+        await Task.detached(priority: .utility) {
+            (try? FileMemoryPhotoStore.shared())?.data(for: photo.id).flatMap { PhotoEncoding.thumbnail(of: $0) }
+        }.value
     }
 }

@@ -142,9 +142,12 @@ yere geliyor mu). Sonuç README'nin Spotlight bölümüne, ölçüldüğü gibi 
    yönlendirir; Spotlight'ta arama yapmadan, yayında da açık. `CurrentPlaceLocating` portu,
    `CurrentPlaceModel`, adaptör uygulamada. Cihazda otoparkta denenmedi. README "Current
    location in a value".
-8. **Görseli saklamak.** Paylaşım sayfası görseli okuyup atıyor; otopark tabelasının
-   fotoğrafı çoğu zaman metinden değerli. Küçültülmüş tek görsel eki, Spotlight küçük
-   resminde de gösterilebilir. Depolama ve sync maliyeti var.
+8. ~~**Görseli saklamak.**~~ Yapıldı (10 Aralık 2026): paylaşım sayfası paylaşılan görseli,
+   editör Choose Photo ile seçileni saklar. 1600 px'e küçültülür, HEIC, 700 KB altı, konum
+   dahil metadata silinir. Detay ekranında değerin altında, dokununca tam ekran; Spotlight
+   küçük resminde (hassas kayıtta asla). iCloud'da kaydın şifreli alanında gider; Drive
+   yedeği artık binary plist (sürüm 3), fotoğraflar base64 değil ham bayt. Mac, Watch ve
+   widget'larda henüz yok. İki cihaz arası sync denenmedi. README "A photo with a memory".
 9. **Ortak klasör (CKShare).** "Ev" klasörü partnerle paylaşılır ve onun Spotlight'ında da
    çıkar: Wi-Fi, kapı kodu, ana vana. Uçtan uca şifreli zone'la uyumlu; en büyük iş kalemi.
 10. **Düz dışa/içe aktarma.** JSON/CSV dışa, Apple Notes ve Keep'ten içe. Drive yedeği

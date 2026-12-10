@@ -738,6 +738,42 @@ Arayicibasi Sk. 2/1, Kadikoy
 Checked on the simulator: the prompt and its text, the address and point written, Directions
 in the bottom bar opening Maps. Not checked on a device: precision in a car park and indoors.
 
+## A photo with a memory
+
+The photo of the parking sign is often worth more than the text read from it. A memory can
+keep **one photo**:
+
+- The share sheet keeps the shared image; the editor's **Choose Photo** keeps the picked one.
+  Both show it in a **Photo** row with a button to remove it before saving
+  (`PhotoAttachmentSection`, in `MindropSaveUI`).
+- It is shrunk before it is kept (`PhotoEncoding`): at most 1600 px on the longest side, HEIC
+  (JPEG where HEIC is unavailable), stepping down to 1200 and 900 px until it is under
+  700 KB. A phone photo comes out at a few hundred KB. Its metadata, location included, is
+  dropped.
+- The memory holds only which photo and its size (`MemoryPhoto`); the bytes are a file in the
+  App Group's `Photos` folder, behind the `MemoryPhotoStoring` port. `MemoryPhotos` attaches,
+  replaces and removes them, and clears out files no memory names (an hour after they were
+  written, so a save in progress in the share extension keeps its file). A memory in Recently
+  Deleted keeps its photo until it is deleted for good.
+- The detail screen shows it under the value; tapping it shows it full screen, pinched or
+  double-tapped to zoom. Hidden with the value while a sensitive memory is locked.
+- Spotlight shows a small copy as the result's thumbnail instead of the category icon. Never
+  for a sensitive memory.
+- **iCloud sync:** the bytes travel inside the memory's record, in an encrypted field, so they
+  are end-to-end encrypted like the value (a CKAsset would not be). The 700 KB limit keeps the
+  record under CloudKit's 1 MB. The photo follows the memory's own merge: the version changed
+  last wins. Arriving photos are written before their memory is stored.
+- **Drive backups** carry the photos as bytes. From this version the backup file is a binary
+  property list (version 3) instead of JSON, which would write every byte as text, a third
+  larger. Version 1 and 2 files still open. Restoring writes the backup's photos before its
+  memories.
+- Not yet: a photo on the Mac (the menu bar panel saves text only), the Apple Watch, the
+  widgets and the Live Activity.
+
+Checked on the simulator: Choose Photo, the Photo row, the detail screen and full screen; a
+3000 × 2000 photo kept as a 1600 × 1067 HEIC. Not checked: sync between two devices, and the
+Spotlight thumbnail on a device.
+
 ## Live Activity
 
 One memory on the Lock Screen and in the Dynamic Island, on the iPhone: the value large,
@@ -902,7 +938,8 @@ automatic backups by default. Mindrop checks for library changes when it opens a
 local edits. It backs up at most once every 24 hours per device and retains the three latest
 uploaded files in iCloud Drive → Mindrop → Backups. Settings shows the last confirmed upload.
 
-Drive backups include active memories, custom folders, and folder assignments. Mindrop
+Drive backups include active memories, custom folders, folder assignments and kept photos (see
+*A photo with a memory*). Mindrop
 compresses the snapshot, encrypts it with AES-GCM, and stores its key in iCloud Keychain.
 On a fresh installation with no local library, Mindrop downloads and restores the latest
 Drive backup when the file and its key become available. Restore from File brings back
@@ -1345,7 +1382,8 @@ deleted or expired memory: film and TV lookup, when it is turned on (it is on ho
 and the device language through the developer's Cloudflare proxy to TMDB
 (`Server/tmdb-proxy`, which logs no titles), link previews fetch a single-URL value's
 page directly, without cookies, and Add Current Location sends the point to Apple Maps for
-its street address, only when tapped. The keyword never leaves the device for either. A memory the user marks
+its street address, only when tapped. A kept photo is shrunk and stripped of its metadata,
+location included, before it is stored, and syncs encrypted like the value. The keyword never leaves the device for either. A memory the user marks
 as sensitive is kept out of Spotlight and hidden in the app until Face ID or the passcode
 (see *Sensitive memories*); its value is stored like any other. Categorisation sends the keyword and the first 200 characters of the value to
 the on-device model only; Apple Intelligence's on-device model does not use the network. The camera is used only while the scanner is open; frames are read on the device and nothing but the tapped text is kept. Storage lives in the App Group container with file
@@ -1366,7 +1404,8 @@ Spotlight receives, search, the switch, older files), Recently Deleted (deleting
 pending, the state file), how a value is laid out
 (card numbers, IBANs, recovery phrases, Wi-Fi labels and scanned Wi-Fi QR codes), and Spotlight's extras (the launch
 check, usage and ranking, category icons, the Call rule, search words and highlights, a
-continued search). The repository exposes `indexingTask` so tests await indexing instead of
+continued search), kept photos (attaching, replacing, orphans, the CloudKit record, backups as
+bytes, shrinking and stripping a camera photo). The repository exposes `indexingTask` so tests await indexing instead of
 guessing at timing.
 
 What the unit tests cannot cover, and what therefore needs the checklist above: whether iOS

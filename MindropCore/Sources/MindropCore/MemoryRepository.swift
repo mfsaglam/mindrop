@@ -317,6 +317,29 @@ public final class MemoryRepository {
         )
     }
 
+    /// Records the photo kept with a memory, or with `nil` that it has none. The file is
+    /// written before and removed after, by `MemoryPhotos`. Not an edit of the text: the
+    /// memory keeps its place in the list. Synced and reindexed, for Spotlight's thumbnail.
+    @discardableResult
+    public func setPhoto(_ photo: MemoryPhoto?, for memory: Memory) throws -> Memory? {
+        // Read under the same coordination so a concurrent share save survives.
+        var changed: Memory?
+        let updated = try store.update { stored in
+            guard let position = stored.firstIndex(where: { $0.id == memory.id }),
+                  stored[position].photo != photo
+            else { return nil }
+            var stored = stored
+            stored[position].photo = photo
+            stored[position].modifiedAt = now()
+            changed = stored[position]
+            return stored.sorted(by: Self.isOrderedBefore)
+        }
+        guard let updated, let changed else { return nil }
+        memories = updated
+        publish(MemoryChange(saved: [changed]))
+        return changed
+    }
+
     // MARK: - Derived data
 
     /// Saves a derived preview without changing edit dates, Spotlight, or iCloud sync.

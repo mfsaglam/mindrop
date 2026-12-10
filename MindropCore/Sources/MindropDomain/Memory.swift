@@ -47,6 +47,9 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
     /// More keywords that find the memory, drawn after the keyword in Spotlight. Empty
     /// for a quick memory. See `MemoryAliases`.
     public package(set) var aliases: [String] = []
+    /// The photo kept with the memory, if any. Hidden like the value while a sensitive
+    /// memory is locked, and never handed to Spotlight for one.
+    public package(set) var photo: MemoryPhoto?
 
     public init(
         id: UUID = UUID(),
@@ -93,6 +96,7 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
         deletedAt = try container.decodeIfPresent(Date.self, forKey: .deletedAt)
         previousValues = (try? container.decodeIfPresent([PreviousValue].self, forKey: .previousValues)) ?? []
         aliases = (try? container.decodeIfPresent([String].self, forKey: .aliases)) ?? []
+        photo = try? container.decodeIfPresent(MemoryPhoto.self, forKey: .photo)
     }
 }
 

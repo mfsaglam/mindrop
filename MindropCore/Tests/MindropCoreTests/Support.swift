@@ -335,3 +335,33 @@ actor CurrentPlaceLocatorFake: CurrentPlaceLocating {
         gate = nil
     }
 }
+
+/// Kept photos in memory, with a clock for when each was written.
+final class InMemoryPhotoStore: MemoryPhotoStoring, @unchecked Sendable {
+    private let lock = NSLock()
+    private var files: [UUID: (data: Data, writtenAt: Date)] = [:]
+    var failsWrites = false
+    let now: @Sendable () -> Date
+
+    init(now: @escaping @Sendable () -> Date = { Date(timeIntervalSince1970: 1_000) }) {
+        self.now = now
+    }
+
+    struct WriteFailure: Error {}
+
+    var ids: Set<UUID> { lock.withLock { Set(files.keys) } }
+
+    func data(for photoID: UUID) -> Data? { lock.withLock { files[photoID]?.data } }
+
+    func write(_ data: Data, for photoID: UUID) throws {
+        if failsWrites { throw WriteFailure() }
+        let date = now()
+        lock.withLock { files[photoID] = (data, date) }
+    }
+
+    func remove(_ photoIDs: [UUID]) {
+        lock.withLock { for id in photoIDs { files[id] = nil } }
+    }
+
+    func storedPhotos() -> [UUID: Date] { lock.withLock { files.mapValues(\.writtenAt) } }
+}

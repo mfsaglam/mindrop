@@ -37,6 +37,54 @@ struct DriveMemoryBackupTests {
         }
     }
 
+    @Test("Photos are kept as bytes: the file is barely larger than the photos it holds")
+    func photosAsBytes() throws {
+        var memory = makeMemory(keyword: "parking", value: "B2")
+        // Random bytes, like an encoded photo: compression cannot shrink them.
+        let bytes = Data((0..<200_000).map { _ in UInt8.random(in: 0...255) })
+        let photo = try #require(EncodedPhoto(data: bytes, width: 1600, height: 1200).photo())
+        memory.photo = photo
+        let library = DriveBackupLibrary(memories: [memory], folders: [], photos: [photo.id.uuidString: bytes])
+        let key = SymmetricKey(size: .bits256)
+        let file = try DriveBackupCodec.seal(library, id: UUID(), createdAt: .now, keyID: UUID(), key: key)
+        #expect(file.count < bytes.count + 4_000, "as text it would be a third larger")
+
+        let restored = try DriveBackupCodec.open(file) { _ in key }
+        #expect(restored.library.memories == [memory])
+        #expect(restored.library.photoData(for: photo.id) == bytes)
+    }
+
+    @Test("Version 2 files, JSON, remain readable after updating the app")
+    func version2File() throws {
+        struct Header: Encodable {
+            let version = 2
+            let keyID: UUID
+        }
+        struct Envelope: Encodable {
+            let header: Header
+            let sealed: Data
+        }
+        struct Snapshot: Encodable {
+            let id: UUID
+            let createdAt: Date
+            let library: DriveBackupLibrary
+        }
+        let key = SymmetricKey(size: .bits256)
+        let keyID = UUID()
+        let memory = makeMemory()
+        let snapshot = Snapshot(id: UUID(), createdAt: .now, library: DriveBackupLibrary(memories: [memory], folders: []))
+        let compressed = try (JSONEncoder().encode(snapshot) as NSData).compressed(using: .lzfse) as Data
+        let sealed = try AES.GCM.seal(
+            compressed, using: key, authenticating: Data("Mindrop backup 2 \(keyID.uuidString)".utf8)
+        )
+        let file = try JSONEncoder().encode(Envelope(header: Header(keyID: keyID), sealed: #require(sealed.combined)))
+
+        let restored = try DriveBackupCodec.open(file) { _ in key }
+        #expect(restored.id == snapshot.id)
+        #expect(restored.library.memories == [memory])
+        #expect(restored.library.photos.isEmpty)
+    }
+
     @Test("Version 1 files remain readable after updating the app")
     func legacyFile() throws {
         struct Header: Encodable {

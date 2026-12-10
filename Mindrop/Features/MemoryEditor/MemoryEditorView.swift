@@ -61,6 +61,13 @@ struct MemoryEditorView: View {
     @State private var isChoosingPhoto = false
     @State private var photo: PhotosPickerItem?
     @State private var imageLines = ImageLinesState.none
+    #if os(iOS)
+    @Environment(\.memoryPhotos) private var memoryPhotos
+    /// The photo kept with the memory as it is saved now.
+    @State private var savedPhoto: Data?
+    /// What Save does to the kept photo.
+    @State private var photoChange = PhotoChange.none
+    #endif
     @FocusState private var focusedField: Field?
 
     init(
@@ -140,11 +147,22 @@ struct MemoryEditorView: View {
             }
             #endif
             .photosPicker(isPresented: $isChoosingPhoto, selection: $photo, matching: .images)
+            #if os(iOS)
+            .task {
+                if let memory = mode.memory { savedPhoto = memoryPhotos?.data(for: memory) }
+            }
+            #endif
             .task(id: photo) {
                 guard let photo else { return }
                 imageLines = .reading
                 if let data = try? await photo.loadTransferable(type: Data.self) {
+                    #if os(iOS)
+                    async let encoded = Task.detached(priority: .userInitiated) { PhotoEncoding.encode(data) }.value
                     imageLines = .read(await ImageTextReader.lines(in: data))
+                    if let encoded = await encoded { withAnimation { photoChange = .keep(encoded) } }
+                    #else
+                    imageLines = .read(await ImageTextReader.lines(in: data))
+                    #endif
                 } else {
                     imageLines = .read([])
                 }
@@ -367,6 +385,9 @@ struct MemoryEditorView: View {
                     }
                 }
                 ImageLinesSection(state: imageLines, value: $value)
+                if let shownPhoto {
+                    PhotoAttachmentSection(data: shownPhoto) { withAnimation { photoChange = .remove } }
+                }
                 Section {
                     TextField("Keyword (Optional)", text: $keyword)
                         #if os(iOS)
@@ -517,7 +538,7 @@ struct MemoryEditorView: View {
                 Task { await finishCreating { try await saving.save(draft) } }
                 return
             case .edit(let memory):
-                try repository.update(
+                let edited = try repository.update(
                     memory,
                     keyword: keyword,
                     value: value,
@@ -525,6 +546,9 @@ struct MemoryEditorView: View {
                     isSensitive: isSensitive,
                     aliases: activeAliases
                 )
+                #if os(iOS)
+                try applyPhotoChange(to: edited)
+                #endif
             }
             close()
         } catch {
@@ -535,13 +559,47 @@ struct MemoryEditorView: View {
     /// Closes once a new memory is saved; stays open while Replace or Keep Both is asked.
     private func finishCreating(_ outcome: () async throws -> NewMemorySaving.Outcome?) async {
         do {
-            guard try await outcome() != nil else { return }
+            guard let outcome = try await outcome() else { return }
+            #if os(iOS)
+            switch outcome {
+            case .created(let memory), .replaced(let memory):
+                // The memory is saved: a photo that cannot be kept does not undo it.
+                try? applyPhotoChange(to: memory)
+            }
+            #endif
             onCreate?()
             close()
         } catch {
             saveError = String(describing: error)
         }
     }
+
+    #if os(iOS)
+    /// What Save does to the kept photo: nothing, keep a newly chosen one, or take it off.
+    enum PhotoChange {
+        case none
+        case keep(EncodedPhoto)
+        case remove
+    }
+
+    /// The photo the row shows: the one chosen now, otherwise the one already kept.
+    private var shownPhoto: Data? {
+        switch photoChange {
+        case .none: savedPhoto
+        case .keep(let photo): photo.data
+        case .remove: nil
+        }
+    }
+
+    private func applyPhotoChange(to memory: Memory) throws {
+        guard let memoryPhotos else { return }
+        switch photoChange {
+        case .none: break
+        case .keep(let photo): try memoryPhotos.attach(photo, to: memory)
+        case .remove: try memoryPhotos.remove(from: memory)
+        }
+    }
+    #endif
 
     private func close() {
         if let onClose { onClose() } else { dismiss() }

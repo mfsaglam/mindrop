@@ -138,6 +138,11 @@ struct MemoryDetailView: View {
 
                         valueCard(for: memory, url: url, preview: preview?.card)
 
+                        // Hidden with the value while a sensitive memory is locked.
+                        if canShow, let photo = memory.photo {
+                            MemoryPhotoView(memory: memory, photo: photo)
+                        }
+
                         if !memory.isDeleted, !memory.isSensitive, !memory.isExpired(at: now),
                            case .suggestions(let titles) = memory.media {
                             let undo = model.undoableDismissal(for: memory)
@@ -1126,4 +1131,6 @@ struct MemoryDetailView: View {
 extension EnvironmentValues {
     /// The Live Activity's coordinator, on the iPhone once the library is loaded.
     @Entry var liveMemory: LiveMemoryCoordinator? = nil
+    /// Photos kept with memories, once the library is loaded.
+    @Entry var memoryPhotos: MemoryPhotos? = nil
 }

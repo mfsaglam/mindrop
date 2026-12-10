@@ -45,6 +45,8 @@ public struct SaveToMindropView: View {
     @State private var hasLeftKeyword = false
     #if os(iOS)
     @State private var imageLines = ImageLinesState.none
+    /// The shared image, shrunk, kept with the memory unless removed.
+    @State private var photo: EncodedPhoto?
     #endif
     @FocusState private var focusedField: Field?
 
@@ -138,6 +140,9 @@ public struct SaveToMindropView: View {
             }
             #if os(iOS)
             ImageLinesSection(state: imageLines, value: $value)
+            if let photo {
+                PhotoAttachmentSection(data: photo.data) { withAnimation { self.photo = nil } }
+            }
             #endif
             Section {
                 TextField(text: $keyword) { localized("Keyword (Optional)") }
@@ -179,7 +184,9 @@ public struct SaveToMindropView: View {
         #if os(iOS)
         if let image = shared.image {
             imageLines = .reading
+            async let encoded = Task.detached(priority: .userInitiated) { PhotoEncoding.encode(image) }.value
             imageLines = .read(await ImageTextReader.lines(in: image))
+            photo = await encoded
         }
         #endif
     }
@@ -204,10 +211,13 @@ public struct SaveToMindropView: View {
             let saving = try self.saving ?? {
                 let repository = try MemoryRepository.live()
                 try repository.load()
-                return NewMemorySaving(repository: repository)
+                let photos = MemoryPhotos(repository: repository, store: try FileMemoryPhotoStore.shared())
+                return NewMemorySaving(repository: repository, photos: photos)
             }()
             self.saving = saving
-            let draft = NewMemoryDraft(keyword: keyword, value: value, expiresAt: expiresAt, isSensitive: isSensitive)
+            let draft = NewMemoryDraft(
+                keyword: keyword, value: value, expiresAt: expiresAt, isSensitive: isSensitive, photo: photo
+            )
             // Nil while Replace or Keep Both is asked; the dialog finishes it.
             if try await saving.save(draft) != nil { onFinish() } else { isSaving = false }
             #endif
