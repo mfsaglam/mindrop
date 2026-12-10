@@ -177,9 +177,11 @@ görüntü yazar (`StackWidgetSnapshot`), widget'lar yalnız onu okur. Öncelik 
    (`mindrop://memory/<id>`), tek kayıt gösteren widget (small, tek kayıtlı kilit ekranı)
    o kaydı, birden çok gösteren hücre dışında Stack'i açar. Saat widget'ı Stack'te kaldı.
    Ana ekrana widget koyup dokunmak simülatörde denenmedi; bağlantının açtığı ekran denendi.
-2. **Kilit ekranına inline ve circular aileleri.** Saatin üstündeki tek satır
-   (`C24 · gate`) "bir bakışta değer" vaadinin en yalın hali; circular tek kısa değer ya
-   da yeni kayıt düğmesi. Saatte de inline, circular ve corner yok.
+2. ~~**Kilit ekranına inline ve circular aileleri.**~~ Yapıldı (11 Aralık 2026): ayrı
+   "Stack at a Glance" widget'ı. Inline `C24 · gate`; circular Stack sırasında ilk kısa
+   (tek satır, en çok 5 karakter) değer, yoksa Stack simgesi ve sayısı, Stack boşsa yeni
+   kayıt düğmesi. Saatte inline, circular ve corner eklendi (Stack'i açar). Kural
+   `StackWidgetGlance`, testli. Kilit ekranına ve kadrana yerleştirip görmek denenmedi.
 3. **Geçici kayıtlarda geri sayım.** Kayıt `expiresAt`'i taşıyor ama yalnız filtre için.
    Sistem zamanlayıcı metni, zaman çizelgesi yenilenmeden kendi akar.
 4. **Akıllı Yığın için önem sinyali.** Sağlayıcılar relevance vermiyor; süresi yaklaşan

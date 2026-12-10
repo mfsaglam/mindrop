@@ -39,6 +39,7 @@ final class StackWidgetPublisher {
         }
         WidgetCenter.shared.reloadTimelines(ofKind: StackWidgetSnapshot.lockScreenKind)
         WidgetCenter.shared.reloadTimelines(ofKind: StackWidgetSnapshot.homeScreenKind)
+        WidgetCenter.shared.reloadTimelines(ofKind: StackWidgetSnapshot.glanceKind)
     }
 }
 #endif

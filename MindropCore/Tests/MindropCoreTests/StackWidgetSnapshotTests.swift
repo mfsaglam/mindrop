@@ -59,3 +59,29 @@ struct StackWidgetSnapshotTests {
         #expect(snapshot.records.first?.value == "C24")
     }
 }
+
+@Suite("Stack widget: inline and circular")
+struct StackWidgetGlanceTests {
+    typealias Record = StackWidgetSnapshot.Record
+
+    @Test("Inline is the value's first line, then the keyword; a quick memory its value alone")
+    func inline() {
+        #expect(StackWidgetGlance.inline(Record(keyword: "gate", value: "C24")) == "C24 · gate")
+        #expect(StackWidgetGlance.inline(Record(keyword: "parking", value: "B2 147\nKadıköy")) == "B2 147 · parking")
+        #expect(StackWidgetGlance.inline(Record(keyword: "", value: "Buy filter")) == "Buy filter")
+    }
+
+    @Test("Circular shows the first short one-line value, else the Stack, else a new memory button")
+    func circular() {
+        let long = Record(id: UUID(), keyword: "parking", value: "B2 blue 147")
+        let twoLines = Record(id: UUID(), keyword: "wifi", value: "Ev\nSuperFast")
+        let gate = Record(id: UUID(), keyword: "gate", value: "C24")
+        let seat = Record(id: UUID(), keyword: "seat", value: "18A")
+
+        #expect(StackWidgetGlance.circular([long, twoLines, gate, seat]) == .value(gate, text: "C24"))
+        #expect(StackWidgetGlance.circular([long, twoLines]) == .stack(count: 2))
+        #expect(StackWidgetGlance.circular([]) == .empty)
+        #expect(StackWidgetGlance.url(for: .value(gate, text: "C24")) == gate.url)
+        #expect(StackWidgetGlance.url(for: .stack(count: 2)) == StackWidgetSnapshot.stackURL)
+    }
+}

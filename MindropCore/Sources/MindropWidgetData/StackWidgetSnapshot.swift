@@ -30,6 +30,8 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
 
     public static let lockScreenKind = "mfsaglam.Mindrop.Stack.LockScreen"
     public static let homeScreenKind = "mfsaglam.Mindrop.Stack.HomeScreen"
+    /// The Lock Screen's inline and circular widget.
+    public static let glanceKind = "mfsaglam.Mindrop.Stack.Glance"
     public static let watchKind = "mfsaglam.Mindrop.Stack.Watch"
     public static let watchCapacity = 6
     public static let stackURL = URL(string: "mindrop://stack")!

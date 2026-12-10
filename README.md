@@ -543,6 +543,15 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   with several opens the Stack outside the tiles (`StackWidgetSnapshot.widgetURL(for:)`).
   A snapshot written by an older version has no IDs and keeps opening the Stack until
   Mindrop writes it again. The watch's widget still opens the Stack.
+- **Stack at a Glance** is the Lock Screen's smallest Stack widget, apart from the
+  rectangular one so it has no Layout setting. Inline, above the clock, it shows the first
+  memory's value then its keyword ("C24 · gate"), the value's first line only. Circular
+  shows the first memory in Stack order whose value is one line of at most five characters,
+  large, with its keyword under it; with none that short, the Stack's symbol and count;
+  with an empty Stack, a plus that starts a new memory for the Stack. Tapping opens the
+  memory shown, or the Stack. The watch's Stack widget offers the same inline and circular
+  faces plus the corner (the value, its keyword on the curve); they open the Stack. One
+  rule for all of them: `StackWidgetGlance` (`MindropWidgetData`, with tests).
 - **The Stack widget's plus starts the editor with Show in Stack on**
   (`NewStackMemoryIntent`, hidden from Shortcuts): asked for from the Stack, the memory
   lands on top of it. The switch shows it and can turn it off; making the memory sensitive
