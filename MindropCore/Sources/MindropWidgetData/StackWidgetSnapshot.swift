@@ -3,14 +3,23 @@ import Foundation
 /// The display-only copy of the Stack shared by Mindrop and the widget extension.
 public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
     public struct Record: Codable, Equatable, Sendable {
+        /// The memory it shows. Nil in snapshots written before widgets opened memories,
+        /// and in the gallery's examples.
+        public let id: UUID?
         public let keyword: String
         public let value: String
         public let expiresAt: Date?
 
-        public init(keyword: String, value: String, expiresAt: Date? = nil) {
+        public init(id: UUID? = nil, keyword: String, value: String, expiresAt: Date? = nil) {
+            self.id = id
             self.keyword = keyword
             self.value = value
             self.expiresAt = expiresAt
+        }
+
+        /// Opens the memory, or the Stack when the record does not say which memory it is.
+        public var url: URL {
+            id.map(MemoryWidgetURL.memory) ?? StackWidgetSnapshot.stackURL
         }
     }
 
@@ -32,6 +41,12 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
     }
 
     public let records: [Record]
+
+    /// Where tapping a widget that shows `records` goes, outside any tile with its own
+    /// link: the memory when it shows one, the Stack otherwise.
+    public static func widgetURL(for records: [Record]) -> URL {
+        records.count == 1 ? records[0].url : stackURL
+    }
 
     public init(records: [Record]) {
         self.records = records

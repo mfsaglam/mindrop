@@ -79,7 +79,7 @@ struct RootView: View {
             if url == StackWidgetSnapshot.stackURL {
                 session.path = [.stack]
             } else if let id = MemoryWidgetURL.memoryID(from: url) {
-                // A tapped Live Activity.
+                // A tapped Live Activity, or a memory in a Stack widget.
                 MemoryOpenRequest.shared.request(.memory(id))
             }
         }

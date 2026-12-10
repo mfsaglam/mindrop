@@ -10,7 +10,7 @@ struct HomeScreenStackWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: StackWidgetSnapshot.homeScreenKind, provider: HomeScreenStackProvider()) { entry in
             HomeScreenStackContent(records: entry.records)
-                .widgetURL(StackWidgetSnapshot.stackURL)
+                .widgetURL(StackWidgetSnapshot.widgetURL(for: entry.records))
                 .containerBackground(for: .widget) { HomeScreenStackBackground(theme: entry.theme) }
                 .environment(\.mindropTheme, entry.theme)
         }
@@ -133,7 +133,8 @@ private struct HomeScreenStackContent: View {
                 fillsAvailableHeight: true,
                 rowCount: layout.rowCount,
                 columnCount: layout.columnCount,
-                reservesTopTrailingCorner: true
+                reservesTopTrailingCorner: true,
+                linksRecords: true
             )
         }
     }

@@ -44,7 +44,7 @@ struct LockScreenStackWidget: Widget {
             provider: LockScreenStackProvider()
         ) { entry in
             LockScreenStackContent(records: entry.records, layout: entry.layout)
-                .widgetURL(StackWidgetSnapshot.stackURL)
+                .widgetURL(StackWidgetSnapshot.widgetURL(for: entry.records))
                 .containerBackground(.clear, for: .widget)
         }
         .configurationDisplayName("Stack")

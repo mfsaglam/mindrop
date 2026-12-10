@@ -535,6 +535,14 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   out of their sight. New memories still join only when asked: the Stack stays a short,
   chosen list rather than a copy of the most recent saves. Two devices adding at once get
   the same rank, and the UUID breaks the tie, as before.
+- **Tapping a memory in a Stack widget opens that memory.** Each record in the snapshot
+  carries its memory's ID (`StackWidgetSnapshot.Record.id`). In the medium, large and
+  extra large Home Screen widgets every tile is a link to its own memory
+  (`mindrop://memory/<id>`, the Live Activity's link); a widget that shows one memory (the
+  small one, or a Lock Screen widget with one record) opens it from anywhere on it, and one
+  with several opens the Stack outside the tiles (`StackWidgetSnapshot.widgetURL(for:)`).
+  A snapshot written by an older version has no IDs and keeps opening the Stack until
+  Mindrop writes it again. The watch's widget still opens the Stack.
 - **The Stack widget's plus starts the editor with Show in Stack on**
   (`NewStackMemoryIntent`, hidden from Shortcuts): asked for from the Stack, the memory
   lands on top of it. The switch shows it and can turn it off; making the memory sensitive

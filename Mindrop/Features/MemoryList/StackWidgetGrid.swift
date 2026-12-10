@@ -32,6 +32,8 @@ struct StackWidgetGrid: View {
     var inset: CGFloat = 4
     /// Keeps the keyword under the widget's New Memory button clear of it.
     var reservesTopTrailingCorner = false
+    /// Each tile opens its own memory: in the widget, not in the app's preview of it.
+    var linksRecords = false
 
     static let mediumRowCount = 2
     /// Room the New Memory button takes beside the keyword under it.
@@ -109,11 +111,13 @@ struct StackWidgetGrid: View {
     private func row(_ tiles: [StackWidgetMosaic.Tile], at index: Int, reservesCorner: Bool) -> some View {
         ProportionalRow(fractions: tiles.map { StackWidgetMosaic.fraction(of: $0, in: tiles) }) {
             ForEach(tiles.indices, id: \.self) { offset in
-                StackWidgetTile(
-                    tile: tiles[offset],
-                    reservesTopTrailingCorner: reservesCorner && index == 0 && offset == tiles.count - 1,
-                    valueLineLimit: fillsAvailableHeight ? nil : 3
-                )
+                linked(to: tiles[offset].record) {
+                    StackWidgetTile(
+                        tile: tiles[offset],
+                        reservesTopTrailingCorner: reservesCorner && index == 0 && offset == tiles.count - 1,
+                        valueLineLimit: fillsAvailableHeight ? nil : 3
+                    )
+                }
                 .overlay(alignment: .leading) {
                     if offset > 0 {
                         Self.divider.frame(width: 1)
@@ -126,6 +130,17 @@ struct StackWidgetGrid: View {
             if index > 0 {
                 Self.divider.frame(height: 1)
             }
+        }
+    }
+}
+
+extension StackWidgetGrid {
+    @ViewBuilder
+    private func linked(to record: StackWidgetSnapshot.Record, @ViewBuilder _ tile: () -> some View) -> some View {
+        if linksRecords {
+            Link(destination: record.url, label: tile)
+        } else {
+            tile()
         }
     }
 }

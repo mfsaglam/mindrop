@@ -172,9 +172,11 @@ ayarsız), kilit ekranı (yalnız rectangular; altı yerleşim), Control Center 
 Scan) ve saat (yalnız rectangular). Uygulama Stack değiştikçe App Group'a bir anlık
 görüntü yazar (`StackWidgetSnapshot`), widget'lar yalnız onu okur. Öncelik sırasıyla:
 
-1. **Tek kayda dokununca o kaydı aç.** `StackWidgetSnapshot.Record` kimlik taşımıyor,
-   bütün widget `mindrop://stack`'e gidiyor. Kimlik eklenince medium ve large'da her hücre
-   kendi kaydını açar. Aşağıdaki 5 ve 6'nın da önkoşulu.
+1. ~~**Tek kayda dokununca o kaydı aç.**~~ Yapıldı (11 Aralık 2026): kayıt kimliğini
+   taşıyor; medium, large ve extraLarge'da her hücre kendi kaydını açar
+   (`mindrop://memory/<id>`), tek kayıt gösteren widget (small, tek kayıtlı kilit ekranı)
+   o kaydı, birden çok gösteren hücre dışında Stack'i açar. Saat widget'ı Stack'te kaldı.
+   Ana ekrana widget koyup dokunmak simülatörde denenmedi; bağlantının açtığı ekran denendi.
 2. **Kilit ekranına inline ve circular aileleri.** Saatin üstündeki tek satır
    (`C24 · gate`) "bir bakışta değer" vaadinin en yalın hali; circular tek kısa değer ya
    da yeni kayıt düğmesi. Saatte de inline, circular ve corner yok.

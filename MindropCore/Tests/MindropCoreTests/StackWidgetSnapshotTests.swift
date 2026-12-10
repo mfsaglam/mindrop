@@ -36,4 +36,26 @@ struct StackWidgetSnapshotTests {
         #expect(timeline.frames.last?.records.first?.value == "24")
         #expect(timeline.refreshAt == timeline.frames.last?.date)
     }
+
+    @Test("A widget opens the memory it shows alone, the Stack otherwise; each record its own memory")
+    func links() throws {
+        let gate = StackWidgetSnapshot.Record(id: UUID(), keyword: "Gate", value: "C24")
+        let seat = StackWidgetSnapshot.Record(id: UUID(), keyword: "Seat", value: "18A")
+        let example = StackWidgetSnapshot.Record(keyword: "Room", value: "412")
+
+        #expect(gate.url == MemoryWidgetURL.memory(gate.id!))
+        #expect(MemoryWidgetURL.memoryID(from: gate.url) == gate.id)
+        #expect(example.url == StackWidgetSnapshot.stackURL)
+        #expect(StackWidgetSnapshot.widgetURL(for: [gate]) == gate.url)
+        #expect(StackWidgetSnapshot.widgetURL(for: [gate, seat]) == StackWidgetSnapshot.stackURL)
+        #expect(StackWidgetSnapshot.widgetURL(for: []) == StackWidgetSnapshot.stackURL)
+    }
+
+    @Test("A snapshot written before records carried their memory still reads")
+    func olderSnapshot() throws {
+        let data = Data(#"{"records":[{"keyword":"Gate","value":"C24"}]}"#.utf8)
+        let snapshot = try #require(StackWidgetSnapshot.decode(data))
+        #expect(snapshot.records.first?.id == nil)
+        #expect(snapshot.records.first?.value == "C24")
+    }
 }

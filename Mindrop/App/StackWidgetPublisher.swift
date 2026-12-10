@@ -9,6 +9,7 @@ import WidgetKit
 extension StackWidgetSnapshot.Record {
     init(memory: Memory) {
         self.init(
+            id: memory.id,
             keyword: String(memory.keyword.prefix(128)),
             value: String(memory.value.prefix(256)),
             expiresAt: memory.expiresAt
