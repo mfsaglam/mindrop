@@ -69,6 +69,7 @@ private actor LookupCounter {
 @Suite("Add Current Location")
 @MainActor
 struct CurrentPlaceModelTests {
+    @available(iOS 26.0, macOS 26.0, *)
     @Test("The place is added to the value")
     func adds() async {
         let place = CurrentPlace(coordinate: Coordinate(latitude: 41, longitude: 29)!, address: "Moda Cd. 12")
@@ -77,12 +78,14 @@ struct CurrentPlaceModelTests {
         #expect(!model.isLocating)
     }
 
+    @available(iOS 26.0, macOS 26.0, *)
     @Test("Access turned off and no position are told apart")
     func failures() async {
         #expect(await CurrentPlaceModel(locator: CurrentPlaceLocatorFake(result: .failure(.denied))).add(to: "") == .denied)
         #expect(await CurrentPlaceModel(locator: CurrentPlaceLocatorFake(result: .failure(.unavailable))).add(to: "") == .unavailable)
     }
 
+    @available(iOS 26.0, macOS 26.0, *)
     @Test("A second tap while looking does nothing")
     func secondTap() async {
         let locator = CurrentPlaceLocatorFake(result: .failure(.unavailable), waits: true)
