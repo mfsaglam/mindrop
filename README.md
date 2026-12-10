@@ -432,6 +432,10 @@ laid out to be read (`MemoryValueView`, using `ValueLayout`):
 Display only: tapping the value still copies it **exactly as saved**, never the grouped
 form. The category chip, the expiry chip and Edit work as before.
 
+**Copy, Share and the value's own action (Open, Directions) sit in a bar at the bottom of the
+screen**, in reach however long the value; the rest scrolls above them. A film or TV title
+keeps its own layout, with its actions under the title.
+
 ## The look: glass cards
 
 The list and the detail screen are built from native components and Liquid Glass.

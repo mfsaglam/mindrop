@@ -19,9 +19,6 @@ struct MemoryDetailView: View {
     @State private var copyCount = 0
     @State private var contentWidth: CGFloat = 0
     @State private var unsavedPreview: (request: LinkPreview.Request, metadata: MemoryLinkPreview)?
-    /// Whether Copy and Share below the value are on screen. A long value can push them
-    /// off; then they are pinned to the bottom instead.
-    @State private var inlineActionsVisible = true
     /// The memory Delete asks about; empty while no alert is up.
     @State private var pendingDeletion: [Memory] = []
     @State private var isConfirmingMatchRemoval = false
@@ -118,8 +115,9 @@ struct MemoryDetailView: View {
             ? loadedHeader?.artwork
             : cachedHeaderArtwork(for: artworkSources)
         let showsMediaTitle = !artworkSources.isEmpty
-        // A long value can push Copy and Share off the screen: then they stay in reach at the bottom.
-        let pinsActions = canShow && url == nil && !showsMediaTitle && !inlineActionsVisible
+        // Copy, Share and the value's own action stay at the bottom of the screen, in reach
+        // however long the value. A film or TV title keeps its own layout.
+        let pinsActions = canShow && !showsMediaTitle
         return ScrollView {
             VStack(spacing: 0) {
                 if let headerArtwork, let media {
@@ -148,27 +146,6 @@ struct MemoryDetailView: View {
                             }
                         }
                     } secondary: {
-                        if canShow {
-                            Group {
-                                if let url {
-                                    let action = LinkPreview.OpenAction(
-                                        originalURL: url,
-                                        kind: memory.isSensitive ? .web : MemoryLink(url: preview?.destination ?? url),
-                                        directions: preview?.directions
-                                    )
-                                    linkActions(for: memory, action: action)
-                                } else {
-                                    actions(for: memory)
-                                        .onScrollVisibilityChange(threshold: 0.3) { visible in
-                                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
-                                                inlineActionsVisible = visible
-                                            }
-                                        }
-                                }
-                            }
-                            .frame(width: actionWidth, alignment: .leading)
-                        }
-
                         if model.isEligibleForStack(memory) {
                             stackToggle(for: memory)
                                 .frame(width: actionWidth, alignment: .leading)
@@ -193,7 +170,18 @@ struct MemoryDetailView: View {
         .scrollBounceBehavior(headerArtwork == nil ? .automatic : .always, axes: .vertical)
         .safeAreaBar(edge: .bottom) {
             if pinsActions {
-                actions(for: memory)
+                Group {
+                    if let url {
+                        let action = LinkPreview.OpenAction(
+                            originalURL: url,
+                            kind: memory.isSensitive ? .web : MemoryLink(url: preview?.destination ?? url),
+                            directions: preview?.directions
+                        )
+                        linkActions(for: memory, action: action)
+                    } else {
+                        actions(for: memory)
+                    }
+                }
                     .frame(width: actionWidth, alignment: .leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal)
