@@ -136,8 +136,12 @@ yere geliyor mu). Sonuç README'nin Spotlight bölümüne, ölçüldüğü gibi 
    her hassas olmayan kayıtta detay ekranından Show on Lock Screen. Aynı anda tek tane.
    Kurallar `LiveMemory`'de, ActivityKit `MindropLiveActivity` adaptöründe. README
    "Live Activity".
-7. **Konum değer olarak.** `parking` kaydına mevcut konumu bir satır olarak eklemek;
-   `MapLink` zaten adresten harita açıyor. CoreLocation portu, izin yalnız o anda.
+7. ~~**Konum değer olarak.**~~ Yapıldı (10 Aralık 2026): editörün + menüsünde Add Current
+   Location, değerin altına sokak adresini ve tam noktayı (`40.98763, 29.02694`) yazar. İzin
+   ilk dokunuşta istenir. Nokta satırı detay ekranında ve Spotlight'ta Directions'ı o noktaya
+   yönlendirir; Spotlight'ta arama yapmadan, yayında da açık. `CurrentPlaceLocating` portu,
+   `CurrentPlaceModel`, adaptör uygulamada. Cihazda otoparkta denenmedi. README "Current
+   location in a value".
 8. **Görseli saklamak.** Paylaşım sayfası görseli okuyup atıyor; otopark tabelasının
    fotoğrafı çoğu zaman metinden değerli. Küçültülmüş tek görsel eki, Spotlight küçük
    resminde de gösterilebilir. Depolama ve sync maliyeti var.

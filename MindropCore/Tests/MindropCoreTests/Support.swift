@@ -302,3 +302,36 @@ final class LiveMemoryPresenterSpy: LiveMemoryPresenting {
         scheduled = nil
     }
 }
+
+/// Stands in for Core Location: answers with `result`, or holds the answer until `finish`.
+actor CurrentPlaceLocatorFake: CurrentPlaceLocating {
+    private let result: Result<CurrentPlace, CurrentPlaceError>
+    private let waits: Bool
+    private var hasStarted = false
+    private var startWaiters: [CheckedContinuation<Void, Never>] = []
+    private var gate: CheckedContinuation<Void, Never>?
+
+    init(result: Result<CurrentPlace, CurrentPlaceError>, waits: Bool = false) {
+        self.result = result
+        self.waits = waits
+    }
+
+    func currentPlace() async throws(CurrentPlaceError) -> CurrentPlace {
+        hasStarted = true
+        startWaiters.forEach { $0.resume() }
+        startWaiters = []
+        if waits { await withCheckedContinuation { gate = $0 } }
+        return try result.get()
+    }
+
+    /// Returns once a look has begun.
+    func started() async {
+        guard !hasStarted else { return }
+        await withCheckedContinuation { startWaiters.append($0) }
+    }
+
+    func finish() {
+        gate?.resume()
+        gate = nil
+    }
+}

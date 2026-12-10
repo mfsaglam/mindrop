@@ -708,6 +708,36 @@ Verified on the simulator: the Keep picker, saving with 1 Week (stored expiry ex
 week later), the timer on rows, the Expired section, and Recover. Spotlight dropping the
 item at expiry needs a device, since the simulator's Spotlight drops all third-party items.
 
+## Current location in a value
+
+For "where did I park": **Add Current Location** in the editor's + menu (iPhone) writes
+where the user is below the details, the street address over the exact point:
+
+```
+B2 blue147
+Arayicibasi Sk. 2/1, Kadikoy
+40.98763, 29.02694
+```
+
+- Location access (While Using) is asked the first time it is tapped, and Core Location runs
+  only until a position is found: within 20 m, or the best one after 8 seconds (a minute while
+  the permission prompt is up). Denied access gets an alert with Open Settings; no position, a
+  "Couldn’t Find Your Location" alert. The + shows progress meanwhile.
+- The point is read on the device. The address comes from Apple Maps (reverse geocoding),
+  so the point leaves the device for that, at the user's tap only. No address, no line: the
+  point alone is written.
+- A line that is a latitude and longitude with decimals (`ValueDetector.coordinate`) gets
+  **Directions** to that exact spot, on the detail screen and as Spotlight's Directions
+  button, before any address in the value. Spotlight gets it as it is, with no lookup, so it
+  is on in shipping builds; looking up a typed address stays a Debug experiment. Never for a
+  sensitive memory.
+- The rules (`CurrentPlace`, `Coordinate`, the detector) are in `MindropDomain`, the screen
+  logic in `CurrentPlaceModel` (`MindropFeatures`), Core Location behind the
+  `CurrentPlaceLocating` port; `CoreLocationPlaceLocator` is the app's adapter.
+
+Checked on the simulator: the prompt and its text, the address and point written, Directions
+in the bottom bar opening Maps. Not checked on a device: precision in a car park and indoors.
+
 ## Live Activity
 
 One memory on the Lock Screen and in the Dynamic Island, on the iPhone: the value large,
@@ -1313,8 +1343,9 @@ sync and Recently Deleted*). Two features reach the network, and never for a sen
 deleted or expired memory: film and TV lookup, when it is turned on (it is on hold; see
 *Film and TV lookup*), sends a title or IMDb ID, an optional year
 and the device language through the developer's Cloudflare proxy to TMDB
-(`Server/tmdb-proxy`, which logs no titles), and link previews fetch a single-URL value's
-page directly, without cookies. The keyword never leaves the device for either. A memory the user marks
+(`Server/tmdb-proxy`, which logs no titles), link previews fetch a single-URL value's
+page directly, without cookies, and Add Current Location sends the point to Apple Maps for
+its street address, only when tapped. The keyword never leaves the device for either. A memory the user marks
 as sensitive is kept out of Spotlight and hidden in the app until Face ID or the passcode
 (see *Sensitive memories*); its value is stored like any other. Categorisation sends the keyword and the first 200 characters of the value to
 the on-device model only; Apple Intelligence's on-device model does not use the network. The camera is used only while the scanner is open; frames are read on the device and nothing but the tapped text is kept. Storage lives in the App Group container with file

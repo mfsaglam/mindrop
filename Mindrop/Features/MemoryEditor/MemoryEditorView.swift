@@ -1,5 +1,6 @@
 import MindropCore
 import MindropDomain
+import MindropFeatures
 import MindropSaveUI
 import PhotosUI
 import SwiftUI
@@ -51,6 +52,11 @@ struct MemoryEditorView: View {
     @State private var showsValueWarning = false
     #if os(iOS)
     @State private var isScanning = false
+    #if os(iOS)
+    @State private var place = CurrentPlaceModel(locator: CoreLocationPlaceLocator())
+    /// Why the location could not be added, for its alert.
+    @State private var locationProblem: CurrentPlaceModel.Outcome?
+    #endif
     #endif
     @State private var isChoosingPhoto = false
     @State private var photo: PhotosPickerItem?
@@ -412,14 +418,50 @@ struct MemoryEditorView: View {
             } label: {
                 Label("Choose Photo", systemImage: "photo")
             }
+            Button {
+                Task { await addCurrentLocation() }
+            } label: {
+                Label("Add Current Location", systemImage: "location")
+            }
         } label: {
-            Image(systemName: "plus")
-                .font(.title3)
-                .foregroundStyle(.secondary)
-                .frame(minWidth: 28, minHeight: 28)
-                .contentShape(.rect)
+            Group {
+                if place.isLocating {
+                    ProgressView()
+                } else {
+                    Image(systemName: "plus")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(minWidth: 28, minHeight: 28)
+            .contentShape(.rect)
         }
+        .disabled(place.isLocating)
         .accessibilityLabel(Text("Fill In Details"))
+        .alert(
+            locationProblem == .denied ? Text("Location Access Is Off") : Text("Couldn’t Find Your Location"),
+            isPresented: Binding(get: { locationProblem != nil }, set: { if !$0 { locationProblem = nil } })
+        ) {
+            if locationProblem == .denied, let settings = URL(string: UIApplication.openSettingsURLString) {
+                Button("Open Settings") { UIApplication.shared.open(settings) }
+            }
+            Button("OK", role: .cancel) {}
+        } message: {
+            locationProblem == .denied
+                ? Text("Turn on Location for Mindrop in Settings to add where you are.")
+                : Text("Please try again.")
+        }
+    }
+
+    /// Writes the street address and the exact point below the details, for "parking".
+    private func addCurrentLocation() async {
+        guard let outcome = await place.add(to: value) else { return }
+        if case .added(let text) = outcome {
+            value = text
+            if keyword.isEmpty { focusedField = .keyword }
+        } else {
+            locationProblem = outcome
+        }
     }
 
     #endif

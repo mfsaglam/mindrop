@@ -75,14 +75,24 @@ public struct CoreSpotlightIndexer: SpotlightIndexing, @unchecked Sendable {
         self.domainIdentifier = domainIdentifier
     }
 
+    /// Where Directions go: a point written in the value as it is, otherwise the address
+    /// looked up, when looking up is on.
+    static func location(
+        for attributes: SpotlightAttributes,
+        locate: (@Sendable (String) async -> SpotlightLocation?)?
+    ) async -> SpotlightLocation? {
+        if let point = attributes.coordinate {
+            return SpotlightLocation(latitude: point.latitude, longitude: point.longitude)
+        }
+        guard let address = attributes.address, let locate else { return nil }
+        return await locate(address)
+    }
+
     public func index(_ items: [SpotlightAttributes]) async throws {
         guard !items.isEmpty else { return }
         var searchableItems: [CSSearchableItem] = []
         for attributes in items {
-            var location: SpotlightLocation?
-            if let address = attributes.address, let locate = extras.locate {
-                location = await locate(address)
-            }
+            let location = await Self.location(for: attributes, locate: extras.locate)
             let item = Self.searchableItem(
                 for: attributes,
                 icon: attributes.iconCategory.flatMap { extras.categoryIcons[$0] },
