@@ -201,11 +201,11 @@ public final class MemoryRepository {
     @discardableResult
     public func create(
         keyword: String, value: String, expiresAt: Date? = nil, isSensitive: Bool = false,
-        folderID: UUID = MemoryFolders.generalID, addsToStack: Bool = false
+        aliases: [String] = [], folderID: UUID = MemoryFolders.generalID, addsToStack: Bool = false
     ) throws -> Memory {
         try insert(
             keyword: keyword, value: value, expiresAt: expiresAt, isSensitive: isSensitive,
-            folderID: folderID, addsToStack: addsToStack
+            aliases: aliases, folderID: folderID, addsToStack: addsToStack
         )
     }
 
@@ -226,7 +226,7 @@ public final class MemoryRepository {
     }
 
     private func insert(
-        keyword: String, value: String, expiresAt: Date?, isSensitive: Bool,
+        keyword: String, value: String, expiresAt: Date?, isSensitive: Bool, aliases: [String] = [],
         folderID: UUID = MemoryFolders.generalID, addsToStack: Bool = false
     ) throws -> Memory {
         let memory = try Memory.make(
@@ -234,7 +234,8 @@ public final class MemoryRepository {
             value: value,
             now: now(),
             expiresAt: expiresAt,
-            isSensitive: isSensitive
+            isSensitive: isSensitive,
+            aliases: aliases
         )
         if addsToStack, !isEligibleForStack(memory) { throw MemoryStack.SelectionError.unavailableMemory }
         let isCustom = folderID != MemoryFolders.generalID
@@ -266,7 +267,8 @@ public final class MemoryRepository {
         keyword: String,
         value: String,
         expiresAt: Date?,
-        isSensitive: Bool
+        isSensitive: Bool,
+        aliases: [String]? = nil
     ) throws -> Memory {
         let position = memories.firstIndex(where: { $0.id == memory.id })
         let current = position.map { memories[$0] } ?? memory
@@ -275,6 +277,7 @@ public final class MemoryRepository {
             value: value,
             expiresAt: expiresAt,
             isSensitive: isSensitive,
+            aliases: aliases,
             now: now()
         )
         guard edited != current, let position else {

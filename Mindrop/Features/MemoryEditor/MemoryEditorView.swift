@@ -8,6 +8,7 @@ struct MemoryEditorView: View {
     private enum Field: Hashable {
         case keyword
         case details
+        case alias(Int)
     }
 
     enum Mode {
@@ -32,6 +33,9 @@ struct MemoryEditorView: View {
     @Environment(\.mindropTheme) private var theme
     @State private var keyword: String
     @State private var value: String
+    /// More keywords, drawn after the keyword in Spotlight. Kept while the keyword is
+    /// cleared, but saved only with one.
+    @State private var aliases: [String]
     @State private var lifetime: MemoryLifetime.Option
     @State private var untilDate: Date
     @State private var isSensitive: Bool
@@ -77,6 +81,7 @@ struct MemoryEditorView: View {
         // An existing expiry shows as its date, so saving a text edit leaves it exactly
         // where it was.
         _isSensitive = State(initialValue: mode.memory?.isSensitive ?? false)
+        _aliases = State(initialValue: mode.memory?.aliases ?? [])
         // On when the Stack widget's plus opened the editor; the switch still shows it.
         _addsToStack = State(initialValue: addsToStack && mode.memory == nil)
         let expiresAt = mode.memory?.expiresAt
@@ -89,7 +94,16 @@ struct MemoryEditorView: View {
     private var isKeywordTooShort: Bool { MemoryNormalizer.isTooShort(keyword: keyword) }
     /// Spotlight shows a sensitive memory by its keyword alone.
     private var sensitiveNeedsKeyword: Bool { isSensitive && normalizedKeyword.isEmpty }
-    private var keywordIsMissing: Bool { isKeywordTooShort || sensitiveNeedsKeyword }
+    /// The aliases to save: none without a keyword.
+    private var activeAliases: [String] { normalizedKeyword.isEmpty ? [] : aliases }
+    private var hasShortAlias: Bool { activeAliases.contains { MemoryNormalizer.isTooShort(keyword: $0) } }
+    private var keywordIsMissing: Bool { isKeywordTooShort || hasShortAlias || sensitiveNeedsKeyword }
+    /// `Kadikoy` for `Kadıköy`, offered while it is not a keyword already.
+    private var plainSpellingSuggestion: String? {
+        guard aliases.count < MemoryAliases.limit, let plain = MemoryAliases.plainSpelling(of: keyword) else { return nil }
+        let taken = ([normalizedKeyword] + aliases.map(MemoryNormalizer.normalizeKeyword)).map { $0.lowercased() }
+        return taken.contains(plain.lowercased()) ? nil : plain
+    }
     private var isValueEmpty: Bool { MemoryNormalizer.normalizeValue(value).isEmpty }
     private var isCreating: Bool {
         if case .create = mode { true } else { false }
@@ -158,7 +172,7 @@ struct MemoryEditorView: View {
                 if sensitive { addsToStack = false }
             }
             .replaceKeywordDialog(for: saving) { answer in
-                Task { await finishCreating(try await saving.complete(answer)) }
+                Task { await finishCreating { try await saving.complete(answer) } }
             }
             .alert("Couldn’t save", isPresented: .constant(saveError != nil)) {
                 Button("OK") { saveError = nil }
@@ -168,7 +182,7 @@ struct MemoryEditorView: View {
     }
 
     private var keywordHint: some View {
-        let showsLengthHint = isKeywordTooShort && (highlightsKeywordWarning || hasLeftKeyword)
+        let showsLengthHint = (isKeywordTooShort || hasShortAlias) && (highlightsKeywordWarning || hasLeftKeyword)
         let showsSensitiveHint = sensitiveNeedsKeyword && highlightsKeywordWarning
         let message: LocalizedStringKey = if showsLengthHint {
             "Use a keyword with at least 4 characters so Spotlight can find it."
@@ -182,6 +196,42 @@ struct MemoryEditorView: View {
             .shakeOnInvalidSave(trigger: keywordWarningID, reduceMotion: reduceMotion)
     }
 
+    /// More keywords under the keyword, once there is one: a field each, the plain
+    /// spelling as a suggestion, and a button for another, up to `MemoryAliases.limit`.
+    @ViewBuilder
+    private var aliasRows: some View {
+        if !normalizedKeyword.isEmpty {
+            ForEach(Array(aliases.enumerated()), id: \.offset) { index, _ in
+                HStack {
+                    TextField("Another Keyword", text: Binding(
+                        get: { aliases.indices.contains(index) ? aliases[index] : "" },
+                        set: { if aliases.indices.contains(index) { aliases[index] = $0 } }
+                    ))
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    #endif
+                    .autocorrectionDisabled()
+                    .focused($focusedField, equals: .alias(index))
+                    Button("Remove", systemImage: "minus.circle.fill") {
+                        if aliases.indices.contains(index) { aliases.remove(at: index) }
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                }
+            }
+            if let plain = plainSpellingSuggestion {
+                Button("Also Find with “\(plain)”", systemImage: "character") { aliases.append(plain) }
+            }
+            if aliases.count < MemoryAliases.limit {
+                Button("Add Another Keyword", systemImage: "plus") {
+                    aliases.append("")
+                    focusedField = .alias(aliases.count - 1)
+                }
+            }
+        }
+    }
+
     private func valueWarningOutline(cornerRadius: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: cornerRadius)
             .strokeBorder(showsValueWarning ? Color.pink : Color.clear, lineWidth: 2)
@@ -192,6 +242,7 @@ struct MemoryEditorView: View {
         MemoryOptionsSection(
             keyword: keyword,
             value: value,
+            aliases: activeAliases,
             isSensitive: $isSensitive,
             option: $lifetime,
             date: $untilDate,
@@ -222,6 +273,8 @@ struct MemoryEditorView: View {
                             .autocorrectionDisabled()
                             .focused($focusedField, equals: .keyword)
                             .onSubmit { focusedField = .details }
+                        aliasRows
+                            .controlSize(.small)
                         keywordHint
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -317,6 +370,7 @@ struct MemoryEditorView: View {
                         .autocorrectionDisabled()
                         .focused($focusedField, equals: .keyword)
                         .onSubmit(save)
+                    aliasRows
                 } footer: {
                     keywordHint
                 }
@@ -416,9 +470,9 @@ struct MemoryEditorView: View {
             case .create:
                 let draft = NewMemoryDraft(
                     keyword: keyword, value: value, expiresAt: expiresAt, isSensitive: isSensitive,
-                    folderID: folderID, addsToStack: addsToStack
+                    aliases: activeAliases, folderID: folderID, addsToStack: addsToStack
                 )
-                Task { await finishCreating(try await saving.save(draft)) }
+                Task { await finishCreating { try await saving.save(draft) } }
                 return
             case .edit(let memory):
                 try repository.update(
@@ -426,7 +480,8 @@ struct MemoryEditorView: View {
                     keyword: keyword,
                     value: value,
                     expiresAt: expiresAt,
-                    isSensitive: isSensitive
+                    isSensitive: isSensitive,
+                    aliases: activeAliases
                 )
             }
             close()
@@ -436,7 +491,7 @@ struct MemoryEditorView: View {
     }
 
     /// Closes once a new memory is saved; stays open while Replace or Keep Both is asked.
-    private func finishCreating(_ outcome: @autoclosure () async throws -> NewMemorySaving.Outcome?) async {
+    private func finishCreating(_ outcome: () async throws -> NewMemorySaving.Outcome?) async {
         do {
             guard try await outcome() != nil else { return }
             onCreate?()

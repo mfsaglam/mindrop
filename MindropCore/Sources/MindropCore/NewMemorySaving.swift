@@ -9,13 +9,15 @@ public struct NewMemoryDraft: Equatable, Sendable {
     public var value: String
     public var expiresAt: Date?
     public var isSensitive: Bool
+    public var aliases: [String]
     public var folderID: UUID
     public var addsToStack: Bool
 
     public init(
         keyword: String, value: String, expiresAt: Date? = nil, isSensitive: Bool = false,
-        folderID: UUID = MemoryFolders.generalID, addsToStack: Bool = false
+        aliases: [String] = [], folderID: UUID = MemoryFolders.generalID, addsToStack: Bool = false
     ) {
+        self.aliases = aliases
         self.keyword = keyword
         self.value = value
         self.expiresAt = expiresAt
@@ -110,14 +112,15 @@ public final class NewMemorySaving {
     private func create(_ draft: NewMemoryDraft) async throws -> Outcome {
         let memory = try repository.create(
             keyword: draft.keyword, value: draft.value, expiresAt: draft.expiresAt, isSensitive: draft.isSensitive,
-            folderID: draft.folderID, addsToStack: draft.addsToStack
+            aliases: draft.aliases, folderID: draft.folderID, addsToStack: draft.addsToStack
         )
         await repository.indexingTask?.value
         return .created(memory)
     }
 
     /// The existing memory takes the new value and the new save's expiry; its keyword,
-    /// folder and category stay. It stays sensitive if it was, so a hidden memory's
+    /// folder, category and aliases stay, and the draft's aliases join them, up to the
+    /// limit. It stays sensitive if it was, so a hidden memory's
     /// history is never shown by saving over it.
     private func replace(_ existing: Memory, with draft: NewMemoryDraft) async throws -> Outcome {
         let current = repository.memory(id: existing.id) ?? existing
@@ -126,7 +129,8 @@ public final class NewMemorySaving {
             keyword: current.keyword,
             value: draft.value,
             expiresAt: draft.expiresAt,
-            isSensitive: current.isSensitive || draft.isSensitive
+            isSensitive: current.isSensitive || draft.isSensitive,
+            aliases: current.aliases + draft.aliases
         )
         if draft.addsToStack, !repository.isInStack(updated.id), repository.isEligibleForStack(updated) {
             try repository.setStackMembership([updated.id], included: true)

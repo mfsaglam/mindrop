@@ -575,6 +575,13 @@ struct MemoryDetailView: View {
                 categoryMenu(for: memory)
                 #endif
             }
+            // Also findable by these, as Spotlight draws them after the keyword.
+            if memory.hasKeyword, !memory.aliases.isEmpty {
+                HighlightedText(memory.aliases.joined(separator: " · "), query: highlight)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
             #if os(macOS)
             VStack(alignment: .leading, spacing: 5) {
                 Text("Category")

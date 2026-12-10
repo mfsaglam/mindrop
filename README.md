@@ -201,7 +201,8 @@ Measured on the simulator (iOS 27), where third-party results now appear:
   simulator was restarted** following the install. Category icons appeared straight away.
 - Spotlight matches what was typed literally on some letters: `Kadikoy` does not find
   `Kadıköy` (ı and i are different letters), and the keyboard's curly apostrophe in `mom’s`
-  does not find a keyword saved as `mom's`.
+  does not find a keyword saved as `mom's`. The editor offers the plain spelling as an alias: see
+  [More keywords](#more-keywords-aliases).
 
 ### Search in Mindrop, and highlighting what was searched
 
@@ -1013,6 +1014,31 @@ keyword would put two lines in Spotlight, so saving one asks first.
   simply lack; in iCloud as the encrypted `previousValues` field (JSON), so it is end to
   end encrypted like the value. Older app versions ignore the field. When two devices
   merge, the history goes with the newer text. Never in Spotlight.
+
+## More keywords (aliases)
+
+One memory can answer to several keywords: `gate` and `kapı` for someone who searches in
+two languages, or `Kadıköy` and `Kadikoy`.
+
+- **Drawn in the line.** Spotlight matches only `displayName`, so every alias is drawn after
+  the keyword: `C24 · gate · kapı`, or `door code · kapı kodu · 🔒` for a sensitive memory.
+  They also go to `keywords`, split by word like the keyword. Whether a search by an alias
+  reaches Top Hit is not measured yet (the keyword's own start does).
+- **Rules** (`MemoryAliases.validate`): at most 3; trimmed and collapsed like a keyword;
+  each at least 4 characters; repeats and the keyword itself are dropped, ignoring case. A
+  quick memory has none: aliases are saved only with a keyword, and an edit that removes
+  the keyword drops them. A new keyword equal to an alias takes its place.
+- **The editor** lists them under the keyword field, each with a remove button, and offers
+  Add Another Keyword while there is room. A keyword with letters an English keyboard
+  cannot type (`ı`, `ö`, `ş`, `ß`, `’`) gets a suggestion, Also Find with "Kadikoy"
+  (`MemoryAliases.plainSpelling`), since Spotlight does not match one for the other. Save
+  to Mindrop, Siri, Shortcuts, the watch and the Mac panel save no aliases.
+- **The detail screen** shows them under the keyword. In-app search matches them, and so
+  does saving a keyword again: saving under `kapı` offers to replace the `gate` memory.
+  Replace keeps the memory's aliases.
+- **Stored with the memory**: in the file and backups as `aliases`, in iCloud as the
+  encrypted `aliases` field. Changing them is a text edit (`updatedAt`), so they merge
+  with the keyword and value. No index format change: memories saved before have none.
 
 ## The editor's layout
 

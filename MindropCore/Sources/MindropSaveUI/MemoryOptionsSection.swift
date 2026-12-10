@@ -13,6 +13,7 @@ import SwiftUI
 public struct MemoryOptionsSection: View {
     let keyword: String
     let value: String
+    let aliases: [String]
     @Binding var isSensitive: Bool
     @Binding var option: MemoryLifetime.Option
     @Binding var date: Date
@@ -24,6 +25,7 @@ public struct MemoryOptionsSection: View {
     public init(
         keyword: String,
         value: String,
+        aliases: [String] = [],
         isSensitive: Binding<Bool>,
         option: Binding<MemoryLifetime.Option>,
         date: Binding<Date>,
@@ -32,6 +34,7 @@ public struct MemoryOptionsSection: View {
     ) {
         self.keyword = keyword
         self.value = value
+        self.aliases = aliases
         _isSensitive = isSensitive
         _option = option
         _date = date
@@ -44,7 +47,8 @@ public struct MemoryOptionsSection: View {
     /// value alone.
     private var spotlightLine: String? {
         guard let fields = try? MemoryNormalizer.validate(keyword: keyword, value: value) else { return nil }
-        let draft = Memory(keyword: fields.keyword, value: fields.value, createdAt: .now, updatedAt: .now)
+        var draft = Memory(keyword: fields.keyword, value: fields.value, createdAt: .now, updatedAt: .now)
+        draft.aliases = (try? MemoryAliases.validate(aliases, keyword: fields.keyword)) ?? []
         return SpotlightAttributesFactory.make(for: draft).displayName
     }
 

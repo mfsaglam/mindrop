@@ -37,6 +37,8 @@ public enum CloudRecord {
         static let isSensitive = "isSensitive"
         /// JSON of `[PreviousValue]`, encrypted like the value itself.
         static let previousValues = "previousValues"
+        /// The memory's aliases, encrypted like the keyword.
+        static let aliases = "aliases"
     }
 
     /// Writes every field of the memory into the record, clearing the ones it lacks.
@@ -55,6 +57,7 @@ public enum CloudRecord {
         record.encryptedValues[Field.previousValues] = memory.previousValues.isEmpty
             ? nil
             : try? JSONEncoder.mindrop.encode(memory.previousValues)
+        record.encryptedValues[Field.aliases] = memory.aliases.isEmpty ? nil : memory.aliases
     }
 
     /// Nil for a record that is not a complete memory, such as one written by a newer
@@ -92,6 +95,7 @@ public enum CloudRecord {
             deletedAt: record[Field.deletedAt] as? Date
         )
         // Older versions write none. Unreadable history is dropped, never the memory.
+        memory.aliases = record.encryptedValues[Field.aliases] as? [String] ?? []
         if let data = record.encryptedValues[Field.previousValues] as? Data {
             memory.previousValues = (try? JSONDecoder.mindrop.decode([PreviousValue].self, from: data)) ?? []
         }

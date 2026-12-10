@@ -101,10 +101,11 @@ yere geliyor mu). Sonuç README'nin Spotlight bölümüne, ölçüldüğü gibi 
    paneli sormadan ikisini de tutuyor. Her değer değişikliği eski değeri son 10'la sınırlı
    "Önceki"ye yazıyor; iCloud'la şifreli alanda sync ediliyor, Spotlight'a girmiyor.
    README "Saving a keyword again".
-2. **Ek keyword'ler (alias).** İki dilli kullanıcı `gate` ve `kapı` ile arayabilmeli.
-   Spotlight yalnız `displayName`'i eşlediği için alias'lar satıra `C24 · gate · kapı`
-   olarak eklenir. README'deki `Kadikoy` / `Kadıköy` ve `mom's` / `mom’s` sorununa da en
-   gerçekçi cevap: isteğe bağlı ASCII kopya alias.
+2. ~~**Ek keyword'ler (alias).**~~ Yapıldı (10 Aralık 2026): editörde "Add Another
+   Keyword" ile en fazla 3 alias; Spotlight satırı `C24 · gate · kapı`. Keyword'de `ı`, `ö`,
+   `’` gibi harfler varsa editör düz yazımı (`Kadikoy`) alias olarak öneriyor. Alias'la
+   kaydetmek de Değiştir / İkisini de Tut sorusunu açıyor. Ölçülecek: alias'la yapılan
+   aramanın Top Hit'e çıkıp çıkmadığı. README "More keywords (aliases)".
 3. **Siri ve Spotlight'ta App Entity.** Memory'yi `AppEntity` + `IndexedEntity` yapmak:
    "Siri, what's my gate?" ile sesle okuma (Watch ve CarPlay dahil), Spotlight sonucunda
    uygulama açılmadan Copy aksiyonu (iOS 26 `relatedAppEntityIdentifier`, macOS 26 Spotlight

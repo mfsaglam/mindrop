@@ -87,7 +87,7 @@ public enum SpotlightAttributesFactory {
         inStack: Bool = false,
         placement: KeywordPlacement
     ) -> SpotlightAttributes {
-        let words = searchKeywords(for: memory.keyword)
+        let words = memory.allKeywords.flatMap(searchKeywords(for:))
         let name = displayName(for: memory, placement: placement)
         let category = memory.category?.category
         // A sensitive memory's value never reaches Spotlight, not even as a phone number.
@@ -114,10 +114,11 @@ public enum SpotlightAttributesFactory {
     /// stand in, so it is still found, and tapping it opens Mindrop, which asks to unlock.
     /// A quick memory has no keyword to add: its value alone is drawn and matched.
     static func displayName(for memory: Memory, placement: KeywordPlacement) -> String {
-        if memory.isSensitive { return "\(memory.keyword) · \(sensitivePlaceholder)" }
+        let keywords = memory.allKeywords.joined(separator: " · ")
+        if memory.isSensitive { return "\(keywords) · \(sensitivePlaceholder)" }
         guard memory.hasKeyword else { return memory.value }
         return switch placement {
-        case .displayedName: "\(memory.value) · \(memory.keyword)"
+        case .displayedName: "\(memory.value) · \(keywords)"
         case .bodyText, .hidden: memory.value
         }
     }
@@ -127,7 +128,7 @@ public enum SpotlightAttributesFactory {
     /// The keyword alone: repeating the value here would draw it twice.
     static func textContent(for memory: Memory, placement: KeywordPlacement) -> String? {
         switch placement {
-        case .bodyText: memory.hasKeyword ? memory.keyword : nil
+        case .bodyText: memory.hasKeyword ? memory.allKeywords.joined(separator: " · ") : nil
         case .displayedName, .hidden: nil
         }
     }

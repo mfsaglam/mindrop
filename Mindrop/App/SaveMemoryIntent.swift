@@ -112,7 +112,8 @@ struct SaveMemoryError: Error, CustomLocalizedStringResourceConvertible {
     var localizedStringResource: LocalizedStringResource {
         switch reason {
         case .sensitiveNeedsKeyword: "A sensitive memory needs a keyword."
-        case .keywordTooShort: "Use a keyword with at least 4 characters so Spotlight can find it."
+        // Siri and Shortcuts never send aliases; asking for a keyword covers both.
+        case .keywordTooShort, .aliasNeedsKeyword: "Use a keyword with at least 4 characters so Spotlight can find it."
         case .emptyValue: "Add the details to remember."
         }
     }

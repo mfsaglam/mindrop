@@ -17,12 +17,13 @@ public extension Memory {
     /// How many previous values a memory keeps, newest first.
     static let previousValueLimit = 10
 
-    /// Whether this memory is saved under `keyword`, ignoring case: what makes saving
-    /// `Gate` again offer to replace `gate`. A quick memory has no keyword to match.
+    /// Whether this memory is saved under `keyword`, or has it as an alias, ignoring case:
+    /// what makes saving `Gate` again offer to replace `gate`. A quick memory has no keyword
+    /// to match.
     func hasKeyword(matching keyword: String) -> Bool {
         let keyword = MemoryNormalizer.normalizeKeyword(keyword)
-        guard hasKeyword, !keyword.isEmpty else { return false }
-        return self.keyword.compare(keyword, options: [.caseInsensitive]) == .orderedSame
+        guard !keyword.isEmpty else { return false }
+        return allKeywords.contains { $0.compare(keyword, options: [.caseInsensitive]) == .orderedSame }
     }
 
     /// The history after `value` replaced `old`: the old value on top, the new one taken

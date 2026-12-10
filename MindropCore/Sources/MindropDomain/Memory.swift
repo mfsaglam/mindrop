@@ -44,6 +44,9 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
     /// The values it held before, newest first, at most `previousValueLimit`. Hidden like
     /// the value itself while a sensitive memory is locked.
     public package(set) var previousValues: [PreviousValue] = []
+    /// More keywords that find the memory, drawn after the keyword in Spotlight. Empty
+    /// for a quick memory. See `MemoryAliases`.
+    public package(set) var aliases: [String] = []
 
     public init(
         id: UUID = UUID(),
@@ -89,6 +92,7 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
         modifiedAt = try container.decodeIfPresent(Date.self, forKey: .modifiedAt) ?? updatedAt
         deletedAt = try container.decodeIfPresent(Date.self, forKey: .deletedAt)
         previousValues = (try? container.decodeIfPresent([PreviousValue].self, forKey: .previousValues)) ?? []
+        aliases = (try? container.decodeIfPresent([String].self, forKey: .aliases)) ?? []
     }
 }
 
@@ -98,6 +102,8 @@ public enum MemoryValidationError: Error, Equatable, Sendable {
     /// Spotlight shows a sensitive memory as its keyword and a lock, so without a
     /// keyword it could not be found there at all.
     case sensitiveNeedsKeyword
+    /// More keywords need a keyword to go with: a quick memory has none.
+    case aliasNeedsKeyword
 }
 
 /// Normalisation rules, kept in one place so the app and the share extension agree.
@@ -148,10 +154,11 @@ public extension Memory {
         now: Date,
         expiresAt: Date? = nil,
         isSensitive: Bool = false,
+        aliases: [String] = [],
         id: UUID = UUID()
     ) throws -> Memory {
         let fields = try MemoryNormalizer.validate(keyword: keyword, value: value, isSensitive: isSensitive)
-        return Memory(
+        var memory = Memory(
             id: id,
             keyword: fields.keyword,
             value: fields.value,
@@ -160,6 +167,8 @@ public extension Memory {
             expiresAt: expiresAt,
             isSensitive: isSensitive
         )
+        memory.aliases = try MemoryAliases.validate(aliases, keyword: fields.keyword)
+        return memory
     }
 
     /// Returns a copy with validated new fields, or the receiver unchanged if nothing differs.
@@ -167,12 +176,20 @@ public extension Memory {
     /// An automatic category is dropped, since it described the old text; the memory is
     /// then categorised again. A category the user picked is kept. Changing only the
     /// expiry or whether it is sensitive is not a new edit: the memory keeps its place in
-    /// the list. A changed value puts the old one on top of `previousValues`.
-    func updating(keyword: String, value: String, expiresAt: Date?, isSensitive: Bool, now: Date) throws -> Memory {
+    /// the list. A changed value puts the old one on top of `previousValues`. Aliases are
+    /// part of the text: nil keeps them, and an edit that removes the keyword drops them.
+    func updating(
+        keyword: String, value: String, expiresAt: Date?, isSensitive: Bool, aliases: [String]? = nil, now: Date
+    ) throws -> Memory {
         let fields = try MemoryNormalizer.validate(keyword: keyword, value: value, isSensitive: isSensitive)
+        let newAliases = fields.keyword.isEmpty ? [] : try MemoryAliases.validate(aliases ?? self.aliases, keyword: fields.keyword)
         var copy = self
         copy.expiresAt = expiresAt
         copy.isSensitive = isSensitive
+        if newAliases != self.aliases {
+            copy.aliases = newAliases
+            copy.updatedAt = now
+        }
         if fields.keyword != self.keyword || fields.value != self.value {
             if fields.value != self.value {
                 copy.previousValues = Self.previousValues(previousValues, replacing: self.value, with: fields.value, at: now)
@@ -247,6 +264,7 @@ public extension Memory {
             winner.keyword = other.keyword
             winner.value = other.value
             winner.previousValues = other.previousValues
+            winner.aliases = other.aliases
             winner.updatedAt = other.updatedAt
             if winner.category?.source != .manual { winner.category = other.category }
         }
@@ -276,7 +294,9 @@ public extension Memory {
     /// so typing part of a hidden value does not reveal which memory holds it.
     func matches(query: String) -> Bool {
         SearchHighlight.terms(in: query).allSatisfy { term in
-            SearchHighlight.contains(term, in: keyword) || (!isSensitive && SearchHighlight.contains(term, in: value))
+            SearchHighlight.contains(term, in: keyword)
+                || aliases.contains { SearchHighlight.contains(term, in: $0) }
+                || (!isSensitive && SearchHighlight.contains(term, in: value))
         }
     }
 }

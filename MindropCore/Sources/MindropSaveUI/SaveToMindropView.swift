@@ -80,7 +80,7 @@ public struct SaveToMindropView: View {
             }
             .task { await load() }
             .modifier(OptionalReplaceDialog(saving: saving) { answer in
-                Task { await finish(try await saving?.complete(answer)) }
+                Task { await finish { try await saving?.complete(answer) } }
             })
     }
 
@@ -218,7 +218,7 @@ public struct SaveToMindropView: View {
     }
 
     /// After Replace or Keep Both: closes, or shows the error.
-    private func finish(_ outcome: @autoclosure () async throws -> NewMemorySaving.Outcome?) async {
+    private func finish(_ outcome: () async throws -> NewMemorySaving.Outcome?) async {
         isSaving = true
         do {
             if try await outcome() != nil { onFinish() } else { isSaving = false }
