@@ -255,6 +255,23 @@ public final class MemoryRepository {
         return memory
     }
 
+    /// Adds memories made elsewhere (`LibraryTransfer`) in one write, each in the folder
+    /// `placements` names, General otherwise. The caller has validated them.
+    package func add(_ added: [Memory], placements: [UUID: UUID]) throws {
+        guard !added.isEmpty else { return }
+        for (folderID, ids) in Dictionary(grouping: placements.keys, by: { placements[$0]! }) {
+            try folders.assign(ids, to: folderID)
+        }
+        do {
+            let stored = try store.update { ($0 + added).sorted(by: Self.isOrderedBefore) }
+            if let stored { memories = stored }
+        } catch {
+            try? folders.assign(Array(placements.keys), to: MemoryFolders.generalID)
+            throw error
+        }
+        publish(MemoryChange(saved: added))
+    }
+
     /// Saves an edit of the text, keeping the memory's expiry and sensitivity.
     @discardableResult
     public func update(_ memory: Memory, keyword: String, value: String) throws -> Memory {

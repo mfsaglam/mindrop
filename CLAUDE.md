@@ -39,8 +39,8 @@ depends only on targets above it, and the compiler enforces it:
 
 | Target | Holds | May import |
 |---|---|---|
-| `MindropDomain` | `Memory`, categories, lifetime, `ValueLayout`, `ValueDetector`, `MediaInput`, media/link-preview models, library revisions | Foundation only |
-| `MindropCore` | `MemoryRepository`, `MemoryStore`, folders, Stack, Spotlight synchronisation and attributes, `DriveBackupCoordinator`, `MediaLookup`, the ports, backup data types | + Observation, os, CryptoKit |
+| `MindropDomain` | `Memory`, categories, lifetime, `ValueLayout`, `ValueDetector`, `MediaInput`, media/link-preview models, library revisions, `PortableMemory` (export and import formats) | Foundation only |
+| `MindropCore` | `MemoryRepository`, `MemoryStore`, folders, Stack, Spotlight synchronisation and attributes, `DriveBackupCoordinator`, `MediaLookup`, `LibraryTransfer` (plain export and import), the ports, backup data types | + Observation, os, CryptoKit |
 | `MindropSpotlight` | `CoreSpotlightIndexer`, `SpotlightRouter`, `MemoryRepository.live` | + CoreSpotlight |
 | `MindropCloud` | `CloudSync`, `SharedFolderSync` (folders shared with this account), CloudKit records and shares, CloudKit backups | + CloudKit |
 | `MindropBackup` | `DriveMemoryBackup` (iCloud Drive, Keychain key), `MetadataQueryDriveDiscovery` | + Security |

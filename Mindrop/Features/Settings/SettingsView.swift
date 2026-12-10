@@ -72,6 +72,15 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    NavigationLink("Export and Import") {
+                        ExportImportView(repository: repository, session: session)
+                            .settingsBackButton()
+                    }
+                } footer: {
+                    Text("Plain files to take your memories to another app, or to bring notes in from Google Keep, Obsidian and others.")
+                }
+
+                Section {
                     Toggle("Expiry Reminders", isOn: $remindsBeforeExpiry)
                         .themeTint()
                         .onChange(of: remindsBeforeExpiry) { session.expiryReminderPreferenceChanged() }

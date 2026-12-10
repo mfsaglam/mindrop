@@ -156,8 +156,13 @@ yere geliyor mu). Sonuç README'nin Spotlight bölümüne, ölçüldüğü gibi 
    kayıtlar ona parent ile bağlanır. Katılan taraf `SharedFolderSync` (paylaşılan veritabanı).
    İlk sürüm iPhone/iPad; Mac yalnız gösterir. Yayından önce production şemasına
    `SharedFolder` kayıt tipi deploy edilmeli. README "Shared folders".
-10. **Düz dışa/içe aktarma.** JSON/CSV dışa, Apple Notes ve Keep'ten içe. Drive yedeği
-    (şifreli, Mindrop'a özel) bunu karşılamıyor.
+10. ~~**Düz dışa/içe aktarma.**~~ Yapıldı (10 Aralık 2026): Ayarlar › Export and Import.
+    JSON (klasör, alias, fotoğraf) ve CSV dışa; hassas kayıtlar dışarıda, anahtar açılırsa
+    Face ID'den sonra dahil. İçe: Mindrop JSON/CSV, her tablonun CSV'si, Google Keep
+    (Takeout), Obsidian kasası ve Markdown/metin notları (not adı keyword, ilk düzey klasör
+    klasör, front matter `aliases` alias olur), Apple Notes için Paste Text ("keyword: değer"
+    satırları). İçe almadan önce özet: yeni, zaten var, kaydedilemez, yeni klasörler.
+    README "Export and import".
 
 ## Widget'lar
 

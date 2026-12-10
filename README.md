@@ -991,6 +991,41 @@ account has no previous backups.
 For distribution, ensure the iOS and macOS signing profiles include CloudDocuments and
 refresh the app's build version so iCloud Drive picks up its document container metadata.
 
+### Export and import
+
+Settings › **Export and Import** moves memories in and out as plain files, for another app
+or a spreadsheet, where a Drive backup is encrypted and opens only in Mindrop.
+
+- **Export as JSON** writes Mindrop's own file: keyword, value, aliases, folder by name, a
+  category the user picked, dates, and the photo. **Export as CSV** writes keyword, value,
+  aliases, folder, created and expires, for any spreadsheet. Deleted and expired memories
+  stay out.
+- **Sensitive memories stay out** unless **Include Sensitive Memories** is on, which asks for
+  Face ID first and then says the file shows their values to anyone who opens it.
+- **Import Files** takes files or a whole folder:
+  - Mindrop's JSON or CSV, and any spreadsheet's CSV: columns by name (keyword, title or
+    name; value, text, content or note), a semicolon separator and Excel's byte order mark
+    are understood; without a header two columns are keyword and value.
+  - Google Keep: Google Takeout writes a JSON file a note (unzip the archive in Files first).
+    The title is the keyword, a checklist becomes one line an item (☐ ☑), the first label
+    the folder; notes in Keep's trash are left out.
+  - Obsidian, and any Markdown or text notes: pick the vault. Each note becomes a memory
+    under its file name, its first-level folder becomes a Mindrop folder, front matter is
+    left out, its `aliases` become the memory's aliases, and a first heading that repeats the
+    title is dropped. Hidden folders (`.obsidian`, `.trash`) are skipped.
+- **Paste Text** is for Apple Notes and anything else that can be copied: a line
+  "keyword: value" (or keyword, tab, value) is a memory under the keyword, any other line a
+  quick memory. List bullets are dropped.
+- Before anything is saved, a summary says how many memories are new, how many Mindrop
+  already has (same keyword and value), how many cannot be saved (empty, expired, or
+  sensitive without a keyword) and which folders it creates. A folder of the same name is
+  reused. A keyword shorter than four characters becomes the start of the value
+  ("pin: 1234"), so nothing is lost. A folder shared with you takes nothing, and a sensitive
+  memory does not go into a folder you share: those land in General.
+- Everything is added in one write, so Spotlight, iCloud and backups see one change. The
+  rules are `LibraryTransfer` and `ImportFiles` (`MindropCore`) and the formats
+  `PortableMemory` (`MindropDomain`), with tests; the screen is `ExportImportView`.
+
 ## Apple Watch
 
 The watch app saves memories without reaching for the iPhone. The iPhone files the memory,

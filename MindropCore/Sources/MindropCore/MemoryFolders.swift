@@ -76,12 +76,15 @@ public final class MemoryFolders {
         return folderID
     }
 
-    public func add(named rawName: String) throws {
+    @discardableResult
+    public func add(named rawName: String) throws -> UUID {
         let name = try Self.validatedName(rawName)
+        let id = UUID()
         try update { index in
             let order = index.definitions.values.compactMap { $0.value?.order }.max() ?? -1
-            index.definitions[UUID()] = .set(LibraryFolderDetails(name: name, order: order + 1), replacing: nil)
+            index.definitions[id] = .set(LibraryFolderDetails(name: name, order: order + 1), replacing: nil)
         }
+        return id
     }
 
     public func rename(_ id: UUID, to rawName: String) throws {

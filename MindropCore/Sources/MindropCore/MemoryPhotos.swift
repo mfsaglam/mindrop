@@ -50,6 +50,13 @@ public final class MemoryPhotos {
         }
     }
 
+    /// Writes an imported photo's file, for a memory not saved yet. Nil when it is too
+    /// heavy or cannot be written; the memory is then imported without it.
+    package func store(_ photo: EncodedPhoto) -> MemoryPhoto? {
+        guard let record = photo.photo(), (try? store.write(photo.data, for: record.id)) != nil else { return nil }
+        return record
+    }
+
     /// Takes the photo off the memory and deletes its file.
     public func remove(from memory: Memory) throws {
         guard let old = repository.memory(id: memory.id)?.photo else { return }
