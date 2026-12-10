@@ -719,11 +719,11 @@ once it passes). Tapping it opens the memory. One at a time: a new one replaces 
   comes forward, the soonest starts then. Each memory only once, so one closed from the
   Lock Screen stays closed. If it starts beside one shown by hand, the older one ends when
   Mindrop next opens.
-- **By hand**: the Lock Screen button beside Copy and Share on the detail screen (an iPhone
-  with a card at its bottom), for any memory; filled in the category's colour while it is
-  on show, tapped again to take it off. A short message drops from the top: "Added to the
-  Lock Screen" with where to see it, or "Removed from the Lock Screen"; VoiceOver reads the
-  same. The Actions menu has the same, as Show on Lock Screen and Remove from Lock Screen.
+- **By hand**: the Show as Live Activity switch below Show in Stack on the detail screen,
+  for any memory; on while it is showing, switched off to take it off. A short message drops
+  from the top: "Added as a Live Activity" with where to see it, or "Live Activity removed";
+  VoiceOver reads the same. The Actions menu has the same, as Show as Live Activity and
+  Remove Live Activity.
 - **Never a sensitive memory**: the action is not offered, and one made sensitive while on
   show is taken off.
 - **It follows the memory**: an edit updates it; deleting, expiring or making it sensitive

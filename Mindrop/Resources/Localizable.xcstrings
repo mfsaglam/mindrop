@@ -25753,282 +25753,269 @@
         }
       }
     },
-    "Show on Lock Screen" : {
+    "Show as Live Activity" : {
       "comment" : "Detail screen action: shows the memory as a Live Activity on the Lock Screen and in the Dynamic Island.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إظهار على شاشة القفل"
+            "value" : "إظهار كنشاط مباشر"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf Sperrbildschirm zeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show on Lock Screen"
+            "value" : "Als Live-Aktivität zeigen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar en la pantalla bloqueada"
+            "value" : "Mostrar como Actividad en vivo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher sur l’écran verrouillé"
+            "value" : "Afficher en Activité en direct"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "लॉक स्क्रीन पर दिखाएं"
+            "value" : "लाइव ऐक्टिविटी के रूप में दिखाएँ"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra su schermata di blocco"
+            "value" : "Mostra come Attività Live"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ロック画面に表示"
+            "value" : "ライブアクティビティで表示"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "잠금 화면에 표시"
+            "value" : "실시간 현황으로 표시"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toon op toegangsscherm"
+            "value" : "Toon als live-activiteit"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar na Tela Bloqueada"
+            "value" : "Mostrar como Atividade ao Vivo"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показать на экране блокировки"
+            "value" : "Показать как Live Activity"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilit Ekranında Göster"
+            "value" : "Canlı Etkinlik Olarak Göster"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在锁定屏幕上显示"
+            "value" : "显示为实时活动"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在鎖定畫面上顯示"
+            "value" : "顯示為即時動態"
           }
         }
       }
     },
-    "Remove from Lock Screen" : {
+    "Remove Live Activity" : {
       "comment" : "Detail screen action: ends the memory's Live Activity.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "إزالة من شاشة القفل"
+            "value" : "إزالة النشاط المباشر"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vom Sperrbildschirm entfernen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove from Lock Screen"
+            "value" : "Live-Aktivität entfernen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quitar de la pantalla bloqueada"
+            "value" : "Quitar Actividad en vivo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retirer de l’écran verrouillé"
+            "value" : "Retirer l’Activité en direct"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "लॉक स्क्रीन से हटाएं"
+            "value" : "लाइव ऐक्टिविटी हटाएँ"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rimuovi da schermata di blocco"
+            "value" : "Rimuovi Attività Live"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ロック画面から削除"
+            "value" : "ライブアクティビティを削除"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "잠금 화면에서 제거"
+            "value" : "실시간 현황 제거"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwijder van toegangsscherm"
+            "value" : "Verwijder live-activiteit"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remover da Tela Bloqueada"
+            "value" : "Remover Atividade ao Vivo"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Убрать с экрана блокировки"
+            "value" : "Удалить Live Activity"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilit Ekranından Kaldır"
+            "value" : "Canlı Etkinliği Kaldır"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从锁定屏幕移除"
+            "value" : "移除实时活动"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "從鎖定畫面移除"
+            "value" : "移除即時動態"
           }
         }
       }
     },
-    "Added to the Lock Screen" : {
+    "Added as a Live Activity" : {
       "comment" : "Toast after showing a memory as a Live Activity.",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أُضيفت إلى شاشة القفل"
+            "value" : "أُضيفت كنشاط مباشر"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zum Sperrbildschirm hinzugefügt"
+            "value" : "Als Live-Aktivität hinzugefügt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añadido a la pantalla de bloqueo"
+            "value" : "Añadido como Actividad en vivo"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouté à l’écran verrouillé"
+            "value" : "Ajouté en Activité en direct"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "लॉक स्क्रीन पर जोड़ा गया"
+            "value" : "लाइव ऐक्टिविटी के रूप में जोड़ा गया"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiunto alla schermata di blocco"
+            "value" : "Aggiunto come Attività Live"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ロック画面に追加しました"
+            "value" : "ライブアクティビティに追加しました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "잠금 화면에 추가됨"
+            "value" : "실시간 현황에 추가됨"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toegevoegd aan toegangsscherm"
+            "value" : "Toegevoegd als live-activiteit"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicionado à Tela Bloqueada"
+            "value" : "Adicionado como Atividade ao Vivo"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавлено на экран блокировки"
+            "value" : "Добавлено как Live Activity"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilit Ekranına eklendi"
+            "value" : "Canlı Etkinlik olarak eklendi"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已添加到锁定屏幕"
+            "value" : "已添加为实时活动"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已加入鎖定畫面"
+            "value" : "已加入為即時動態"
           }
         }
       }
@@ -26123,182 +26110,180 @@
         }
       }
     },
-    "Removed from the Lock Screen" : {
-      "comment" : "Toast after taking a memory's Live Activity off the Lock Screen.",
-      "extractionState" : "manual",
+    "Live Activity removed" : {
+      "comment" : "Toast after ending a memory's Live Activity.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أُزيلت من شاشة القفل"
+            "value" : "أُزيل النشاط المباشر"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vom Sperrbildschirm entfernt"
+            "value" : "Live-Aktivität entfernt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminado de la pantalla de bloqueo"
+            "value" : "Actividad en vivo eliminada"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retiré de l’écran verrouillé"
+            "value" : "Activité en direct retirée"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "लॉक स्क्रीन से हटाया गया"
+            "value" : "लाइव ऐक्टिविटी हटाई गई"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rimosso dalla schermata di blocco"
+            "value" : "Attività Live rimossa"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ロック画面から削除しました"
+            "value" : "ライブアクティビティを削除しました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "잠금 화면에서 제거됨"
+            "value" : "실시간 현황 제거됨"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verwijderd van toegangsscherm"
+            "value" : "Live-activiteit verwijderd"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removido da Tela Bloqueada"
+            "value" : "Atividade ao Vivo removida"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалено с экрана блокировки"
+            "value" : "Live Activity удалена"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilit Ekranından kaldırıldı"
+            "value" : "Canlı Etkinlik kaldırıldı"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已从锁定屏幕移除"
+            "value" : "已移除实时活动"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已從鎖定畫面移除"
+            "value" : "已移除即時動態"
           }
         }
       }
     },
-    "Added to the Lock Screen. See it on the Lock Screen and in the Dynamic Island." : {
+    "Added as a Live Activity. See it on the Lock Screen and in the Dynamic Island." : {
       "comment" : "VoiceOver announcement after showing a memory as a Live Activity.",
-      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أُضيفت إلى شاشة القفل. يمكنك رؤيتها على شاشة القفل وفي Dynamic Island."
+            "value" : "أُضيفت كنشاط مباشر. يمكنك رؤيتها على شاشة القفل وفي Dynamic Island."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zum Sperrbildschirm hinzugefügt. Du siehst es auf dem Sperrbildschirm und in der Dynamic Island."
+            "value" : "Als Live-Aktivität hinzugefügt. Du siehst es auf dem Sperrbildschirm und in der Dynamic Island."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añadido a la pantalla de bloqueo. Puedes verlo en la pantalla de bloqueo y en la Dynamic Island."
+            "value" : "Añadido como Actividad en vivo. Puedes verlo en la pantalla de bloqueo y en la Dynamic Island."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouté à l’écran verrouillé. Visible sur l’écran verrouillé et dans la Dynamic Island."
+            "value" : "Ajouté en Activité en direct. Visible sur l’écran verrouillé et dans la Dynamic Island."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "लॉक स्क्रीन पर जोड़ा गया. इसे लॉक स्क्रीन और Dynamic Island में देखें।"
+            "value" : "लाइव ऐक्टिविटी के रूप में जोड़ा गया. इसे लॉक स्क्रीन और Dynamic Island में देखें।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiunto alla schermata di blocco. Lo vedi nella schermata di blocco e nella Dynamic Island."
+            "value" : "Aggiunto come Attività Live. Lo vedi nella schermata di blocco e nella Dynamic Island."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ロック画面に追加しました。ロック画面とDynamic Islandで確認できます。"
+            "value" : "ライブアクティビティに追加しました。ロック画面とDynamic Islandで確認できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "잠금 화면에 추가됨. 잠금 화면과 Dynamic Island에서 볼 수 있습니다."
+            "value" : "실시간 현황에 추가됨. 잠금 화면과 Dynamic Island에서 볼 수 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toegevoegd aan toegangsscherm. Je ziet het op het toegangsscherm en in het Dynamic Island."
+            "value" : "Toegevoegd als live-activiteit. Je ziet het op het toegangsscherm en in het Dynamic Island."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicionado à Tela Bloqueada. Veja na Tela Bloqueada e na Dynamic Island."
+            "value" : "Adicionado como Atividade ao Vivo. Veja na Tela Bloqueada e na Dynamic Island."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавлено на экран блокировки. Его видно на экране блокировки и в Dynamic Island."
+            "value" : "Добавлено как Live Activity. Его видно на экране блокировки и в Dynamic Island."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kilit Ekranına eklendi. Kilit Ekranında ve Dynamic Island'da görebilirsin."
+            "value" : "Canlı Etkinlik olarak eklendi. Kilit Ekranında ve Dynamic Island'da görebilirsin."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已添加到锁定屏幕。可在锁定屏幕和灵动岛中查看。"
+            "value" : "已添加为实时活动。可在锁定屏幕和灵动岛中查看。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已加入鎖定畫面。可在鎖定畫面和動態島中查看。"
+            "value" : "已加入為即時動態。可在鎖定畫面和動態島中查看。"
           }
         }
       }

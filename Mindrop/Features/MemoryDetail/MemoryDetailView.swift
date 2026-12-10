@@ -332,9 +332,9 @@ struct MemoryDetailView: View {
             // A Live Activity: never for a sensitive memory, the Lock Screen being anyone's.
             if let liveMemory {
                 if liveMemory.isShown(memory) {
-                    Button("Remove from Lock Screen", systemImage: Self.liveActivitySymbol) { removeFromLockScreen(liveMemory) }
+                    Button("Remove Live Activity", systemImage: Self.liveActivitySymbol) { removeFromLockScreen(liveMemory) }
                 } else if liveMemory.canShow(memory) {
-                    Button("Show on Lock Screen", systemImage: Self.liveActivitySymbol) { showOnLockScreen(memory, liveMemory) }
+                    Button("Show as Live Activity", systemImage: Self.liveActivitySymbol) { showOnLockScreen(memory, liveMemory) }
                 }
             }
 
@@ -414,13 +414,18 @@ struct MemoryDetailView: View {
         }
     }
 
+    /// Show in Stack, and below it Show as Live Activity where it is offered.
     private func stackToggle(for memory: Memory) -> some View {
-        Toggle("Show in Stack", isOn: Binding(
-            get: { model.isInStack(memory) },
-            set: { model.setInStack($0, for: memory) }
-        ))
-        .toggleStyle(.switch)
-        .themeTint()
+        VStack(alignment: .leading, spacing: 14) {
+            Toggle("Show in Stack", isOn: Binding(
+                get: { model.isInStack(memory) },
+                set: { model.setInStack($0, for: memory) }
+            ))
+            .toggleStyle(.switch)
+            .themeTint()
+
+            liveActivityToggle(for: memory)
+        }
     }
 
     private func mediaActionFirst(
@@ -941,8 +946,6 @@ struct MemoryDetailView: View {
                 }
                 .buttonStyle(.glass)
 
-                liveActivityButton(for: memory)
-
                 if let action = MemoryAction(memory: memory) {
                     Link(destination: action.url) {
                         Label { Text(action.title) } icon: { Image(systemName: action.symbolName) }
@@ -978,30 +981,17 @@ struct MemoryDetailView: View {
     /// An iPhone with a card at the bottom of its screen: the Lock Screen's Live Activity.
     static let liveActivitySymbol = "platter.filled.bottom.iphone"
 
-    /// Shows the memory on the Lock Screen, or takes it off: filled in the category's
-    /// colour while it is there. Not offered for a sensitive memory.
+    /// Shows the memory as a Live Activity, or takes it off. Not offered for a sensitive
+    /// memory: the Lock Screen is anyone's.
     @ViewBuilder
-    private func liveActivityButton(for memory: Memory) -> some View {
+    private func liveActivityToggle(for memory: Memory) -> some View {
         if let liveMemory, liveMemory.isShown(memory) || liveMemory.canShow(memory) {
-            let isShown = liveMemory.isShown(memory)
-            let tint = memory.category?.category.tint ?? .accentColor
-            let label = Label(
-                isShown ? "Remove from Lock Screen" : "Show on Lock Screen",
-                systemImage: Self.liveActivitySymbol
-            )
-            .labelStyle(.iconOnly)
-            .font(.headline)
-            .padding(6)
-            if isShown {
-                Button { removeFromLockScreen(liveMemory) } label: {
-                    label.foregroundStyle(tint.contrastingForeground(in: environment))
-                }
-                .buttonStyle(.glassProminent)
-                .tint(tint)
-            } else {
-                Button { showOnLockScreen(memory, liveMemory) } label: { label }
-                    .buttonStyle(.glass)
-            }
+            Toggle("Show as Live Activity", isOn: Binding(
+                get: { liveMemory.isShown(memory) },
+                set: { $0 ? showOnLockScreen(memory, liveMemory) : removeFromLockScreen(liveMemory) }
+            ))
+            .toggleStyle(.switch)
+            .themeTint()
         }
     }
 

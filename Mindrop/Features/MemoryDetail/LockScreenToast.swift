@@ -8,8 +8,8 @@ enum LockScreenToast: Equatable {
 
     var title: LocalizedStringKey {
         switch self {
-        case .added: "Added to the Lock Screen"
-        case .removed: "Removed from the Lock Screen"
+        case .added: "Added as a Live Activity"
+        case .removed: "Live Activity removed"
         }
     }
 
@@ -23,8 +23,8 @@ enum LockScreenToast: Equatable {
     /// What VoiceOver reads, since the toast itself is not focusable.
     var announcement: String {
         switch self {
-        case .added: String(localized: "Added to the Lock Screen. See it on the Lock Screen and in the Dynamic Island.")
-        case .removed: String(localized: "Removed from the Lock Screen")
+        case .added: String(localized: "Added as a Live Activity. See it on the Lock Screen and in the Dynamic Island.")
+        case .removed: String(localized: "Live Activity removed")
         }
     }
 }
