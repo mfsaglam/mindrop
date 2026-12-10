@@ -301,15 +301,6 @@ struct MemoryDetailView: View {
                 Button("Not This Title", systemImage: "rectangle.badge.xmark") { isConfirmingMatchRemoval = true }
             }
 
-            // A Live Activity: never for a sensitive memory, the Lock Screen being anyone's.
-            if let liveMemory {
-                if liveMemory.isShown(memory) {
-                    Button("Remove Live Activity", systemImage: Toast.liveActivitySymbol) { removeFromLockScreen(liveMemory) }
-                } else if liveMemory.canShow(memory) {
-                    Button("Show as Live Activity", systemImage: Toast.liveActivitySymbol) { showOnLockScreen(memory, liveMemory) }
-                }
-            }
-
             Divider()
 
             Button("Delete", systemImage: "trash", role: .destructive) { pendingDeletion = [memory] }

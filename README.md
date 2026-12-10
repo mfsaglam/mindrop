@@ -791,8 +791,8 @@ once it passes). Tapping it opens the memory. One at a time: a new one replaces 
   Mindrop next opens.
 - **By hand**: the Show as Live Activity switch below Show in Stack on the detail screen,
   for any memory; on while it is showing, switched off to take it off. A toast says
-  "Added as a Live Activity" with where to see it, or "Live Activity removed". The Actions menu has the same, as Show as Live Activity and
-  Remove Live Activity.
+  "Added as a Live Activity" with where to see it, or "Live Activity removed". The switch is
+  the only place for it; the Actions menu no longer repeats it.
 - **Never a sensitive memory**: the action is not offered, and one made sensitive while on
   show is taken off.
 - **It follows the memory**: an edit updates it; deleting, expiring or making it sensitive
