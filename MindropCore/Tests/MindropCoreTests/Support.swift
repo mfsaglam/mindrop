@@ -281,7 +281,9 @@ final class ExpiryReminderSchedulerSpy: ExpiryReminderScheduling {
 final class LiveMemoryPresenterSpy: LiveMemoryPresenting {
     var isAvailable = true
     var shown: LiveMemoryContent?
+    var scheduled: LiveMemoryContent?
     private(set) var started: [LiveMemoryContent] = []
+    private(set) var scheduleCalls = 0
 
     func show(_ content: LiveMemoryContent) async {
         shown = content
@@ -289,4 +291,14 @@ final class LiveMemoryPresenterSpy: LiveMemoryPresenting {
     }
     func update(_ content: LiveMemoryContent) async { shown = content }
     func end() async { shown = nil }
+    func schedule(_ content: LiveMemoryContent?) async {
+        scheduled = content
+        scheduleCalls += 1
+    }
+
+    /// The system starting the scheduled one while Mindrop is closed.
+    func startScheduled() {
+        shown = scheduled
+        scheduled = nil
+    }
 }

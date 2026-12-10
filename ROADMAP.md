@@ -131,11 +131,11 @@ yere geliyor mu). Sonuç README'nin Spotlight bölümüne, ölçüldüğü gibi 
    `MindropNotifications` adaptörü `ExpiryReminderScheduling` portunun arkasında. README
    "Temporary memories". Konum hatırlatması gizlilik duruşuyla çelişir, yapılmadı.
 6. ~~**Live Activity.**~~ Yapıldı (10 Aralık 2026): bir kayıt kilit ekranında ve Dynamic
-   Island'da, geçicide geri sayımla. Mindrop açılınca son 8 saatine girmiş geçici kayıt
-   kendiliğinden başlar (her kayıt bir kez); her hassas olmayan kayıtta detay ekranından
-   Show on Lock Screen. Aynı anda tek tane. Kurallar `LiveMemory`'de, ActivityKit
-   `MindropLiveActivity` adaptöründe. README "Live Activity". iOS'un 8 saat sınırı ve
-   yalnız ekrandayken başlatma izni yüzünden "süresi dolana kadar" her zaman mümkün değil.
+   Island'da, geçicide geri sayımla. Sıradaki geçici kayıt, süresi dolmadan 8 saat önce
+   uygulama kapalıyken de kendiliğinden başlar (iOS 26 zamanlanmış Live Activity, sunucusuz);
+   her hassas olmayan kayıtta detay ekranından Show on Lock Screen. Aynı anda tek tane.
+   Kurallar `LiveMemory`'de, ActivityKit `MindropLiveActivity` adaptöründe. README
+   "Live Activity".
 7. **Konum değer olarak.** `parking` kaydına mevcut konumu bir satır olarak eklemek;
    `MapLink` zaten adresten harita açıyor. CoreLocation portu, izin yalnız o anda.
 8. **Görseli saklamak.** Paylaşım sayfası görseli okuyup atıyor; otopark tabelasının

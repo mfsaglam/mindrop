@@ -44,6 +44,19 @@ public enum LiveMemory {
             .min { ($0.expiresAt ?? .distantFuture) < ($1.expiresAt ?? .distantFuture) }
     }
 
+    /// The temporary memory to schedule now, so it starts by itself 8 hours before it
+    /// expires, even with Mindrop closed: further off than 8 hours, soonest expiry first.
+    /// Nearer ones are `automatic`'s.
+    public static func scheduled(in memories: [Memory], now: Date, excluding shownBefore: Set<UUID>) -> LiveMemoryContent? {
+        memories
+            .filter { memory in
+                guard let expiresAt = memory.expiresAt, canShow(memory, now: now) else { return false }
+                return expiresAt.timeIntervalSince(now) > maxDuration && !shownBefore.contains(memory.id)
+            }
+            .min { ($0.expiresAt ?? .distantFuture) < ($1.expiresAt ?? .distantFuture) }
+            .map { content(for: $0, startedAt: $0.expiresAt!.addingTimeInterval(-maxDuration)) }
+    }
+
     public static func content(for memory: Memory, startedAt: Date) -> LiveMemoryContent {
         let limit = startedAt.addingTimeInterval(maxDuration)
         return LiveMemoryContent(
@@ -65,13 +78,22 @@ public protocol LiveMemoryPresenting: AnyObject {
     var isAvailable: Bool { get }
     /// What is on show now, as the system has it: nil once the person closed it.
     var shown: LiveMemoryContent? { get }
+    /// The one waiting to start at its `startedAt`, if any.
+    var scheduled: LiveMemoryContent? { get }
+    /// Shows it now, ending what is on show; one waiting to start is left alone.
     func show(_ content: LiveMemoryContent) async
+    /// Updates what is on show and ends any other: a scheduled one may have started
+    /// beside it while Mindrop was closed.
     func update(_ content: LiveMemoryContent) async
+    /// Ends what is on show; one waiting to start is left alone.
     func end() async
+    /// Replaces the one waiting to start; nil cancels it.
+    func schedule(_ content: LiveMemoryContent?) async
 }
 
-/// Keeps the Live Activity in step with the library: starts one by itself when Mindrop
-/// comes forward and a temporary memory is in its last 8 hours, shows any memory on
+/// Keeps the Live Activity in step with the library: schedules the next temporary memory
+/// to start by itself 8 hours before it expires, starts one when Mindrop comes forward and
+/// a temporary memory is already in its last 8 hours, shows any memory on
 /// request, updates it when the memory is edited, and ends it once the memory is deleted,
 /// made sensitive or expired.
 @available(watchOS 10.0, *)
@@ -90,6 +112,8 @@ public final class LiveMemoryCoordinator {
     @ObservationIgnored public private(set) var task: Task<Void, Never>?
 
     static let automaticKey = "liveMemoryShownAutomatically"
+    /// The scheduled memory and its start time, so once it has started it counts as shown.
+    static let scheduledKey = "liveMemoryScheduled"
 
     public init(
         repository: MemoryRepository,
@@ -132,26 +156,63 @@ public final class LiveMemoryCoordinator {
         enqueue { presenter in await presenter.end() }
     }
 
+    private var shownBefore: Set<UUID> {
+        get { Set((defaults.stringArray(forKey: Self.automaticKey) ?? []).compactMap(UUID.init)) }
+        set { defaults.set(newValue.map(\.uuidString), forKey: Self.automaticKey) }
+    }
+
     /// Mindrop came forward: the only moment the system lets an app start a Live Activity.
     public func appBecameActive() {
         enqueue { [weak self] presenter in
             guard let self else { return }
             await self.refresh()
-            guard presenter.shown == nil, presenter.isAvailable else { return }
-            var shownBefore = Set((self.defaults.stringArray(forKey: Self.automaticKey) ?? []).compactMap(UUID.init))
-            let memories = self.repository.memories
-            guard let memory = LiveMemory.automatic(in: memories, now: self.now(), excluding: shownBefore) else { return }
-            let ids = Set(memories.map(\.id))
-            shownBefore = shownBefore.filter(ids.contains)
-            shownBefore.insert(memory.id)
-            self.defaults.set(shownBefore.map(\.uuidString), forKey: Self.automaticKey)
-            self.shownMemoryID = memory.id
-            await presenter.show(LiveMemory.content(for: memory, startedAt: self.now()))
+            await self.startAutomatic(presenter)
+            await self.plan(presenter)
         }
     }
 
+    /// The scheduled one has started by now: it counts as shown, so once closed it is not
+    /// started again.
+    private func noteScheduledStart() {
+        guard let stored = defaults.dictionary(forKey: Self.scheduledKey),
+              let id = (stored["id"] as? String).flatMap(UUID.init),
+              let start = stored["start"] as? Date, start <= now() else { return }
+        shownBefore.insert(id)
+        defaults.removeObject(forKey: Self.scheduledKey)
+    }
+
+    private func startAutomatic(_ presenter: any LiveMemoryPresenting) async {
+        noteScheduledStart()
+        guard presenter.shown == nil, presenter.isAvailable else { return }
+        let memories = repository.memories
+        guard let memory = LiveMemory.automatic(in: memories, now: now(), excluding: shownBefore) else { return }
+        let ids = Set(memories.map(\.id))
+        shownBefore = shownBefore.filter(ids.contains).union([memory.id])
+        shownMemoryID = memory.id
+        await presenter.show(LiveMemory.content(for: memory, startedAt: now()))
+    }
+
+    /// Schedules the next temporary memory to start by itself, replacing the one waiting
+    /// if the library changed. One that already started counts as shown, so closing it
+    /// keeps it closed.
+    private func plan(_ presenter: any LiveMemoryPresenting) async {
+        noteScheduledStart()
+        let next = presenter.isAvailable
+            ? LiveMemory.scheduled(in: repository.memories, now: now(), excluding: shownBefore)
+            : nil
+        if let next {
+            defaults.set(["id": next.memoryID.uuidString, "start": next.startedAt], forKey: Self.scheduledKey)
+        } else {
+            defaults.removeObject(forKey: Self.scheduledKey)
+        }
+        if next != presenter.scheduled { await presenter.schedule(next) }
+    }
+
     private func follow() {
-        enqueue { [weak self] _ in await self?.refresh() }
+        enqueue { [weak self] presenter in
+            await self?.refresh()
+            await self?.plan(presenter)
+        }
     }
 
     /// Updates or ends what is on show after a change.
@@ -166,8 +227,7 @@ public final class LiveMemoryCoordinator {
             await presenter.end()
             return
         }
-        let content = LiveMemory.content(for: memory, startedAt: shown.startedAt)
-        if content != shown { await presenter.update(content) }
+        await presenter.update(LiveMemory.content(for: memory, startedAt: shown.startedAt))
     }
 
     private func enqueue(_ work: @escaping @MainActor (any LiveMemoryPresenting) async -> Void) {

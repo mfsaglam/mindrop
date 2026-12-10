@@ -10,14 +10,28 @@ import MindropWidgetData
 public final class ActivityKitLiveMemory: LiveMemoryPresenting {
     public init() {}
 
+    /// On show, newest first: a scheduled one may have started beside one shown by hand.
     private var activities: [Activity<MemoryActivityAttributes>] {
-        Activity<MemoryActivityAttributes>.activities.filter { $0.activityState == .active || $0.activityState == .stale }
+        Activity<MemoryActivityAttributes>.activities
+            .filter { Self.isOnShow($0.activityState) }
+            .sorted { $0.attributes.startedAt > $1.attributes.startedAt }
+    }
+
+    private nonisolated static func isOnShow(_ state: ActivityState) -> Bool {
+        state == .active || state == .stale
     }
 
     public var isAvailable: Bool { ActivityAuthorizationInfo().areActivitiesEnabled }
 
     public var shown: LiveMemoryContent? {
-        guard let activity = activities.first else { return nil }
+        activities.first.map(Self.content(of:))
+    }
+
+    public var scheduled: LiveMemoryContent? {
+        Activity<MemoryActivityAttributes>.activities.first { $0.activityState == .pending }.map(Self.content(of:))
+    }
+
+    private static func content(of activity: Activity<MemoryActivityAttributes>) -> LiveMemoryContent {
         let state = activity.content.state
         return LiveMemoryContent(
             memoryID: activity.attributes.memoryID,
@@ -39,23 +53,48 @@ public final class ActivityKitLiveMemory: LiveMemoryPresenting {
     }
 
     public func update(_ content: LiveMemoryContent) async {
-        await Self.updateCurrent(Self.activityContent(content))
+        await Self.updateCurrent(Self.activityContent(content), startedAt: content.startedAt)
     }
 
     public func end() async {
-        await Self.endAll()
+        await Self.end { Self.isOnShow($0) }
+    }
+
+    /// Starts by itself at `startedAt`, even with Mindrop closed (iOS 26), with an alert:
+    /// the keyword and its value.
+    public func schedule(_ content: LiveMemoryContent?) async {
+        await Self.end { $0 == .pending }
+        guard let content else { return }
+        _ = try? Activity.request(
+            attributes: MemoryActivityAttributes(memoryID: content.memoryID, startedAt: content.startedAt),
+            content: Self.activityContent(content),
+            pushType: nil,
+            style: .standard,
+            alertConfiguration: AlertConfiguration(
+                title: LocalizedStringResource(stringLiteral: content.keyword),
+                body: LocalizedStringResource(stringLiteral: content.value),
+                sound: .default
+            ),
+            start: content.startedAt
+        )
     }
 
     // `Activity` is not Sendable: it is looked up and used off the main actor.
-    private nonisolated static func updateCurrent(_ content: ActivityContent<MemoryActivityAttributes.ContentState>) async {
-        let current = Activity<MemoryActivityAttributes>.activities.first {
-            $0.activityState == .active || $0.activityState == .stale
+    /// Updates the one started at `startedAt` and ends any other on show.
+    private nonisolated static func updateCurrent(
+        _ content: ActivityContent<MemoryActivityAttributes.ContentState>, startedAt: Date
+    ) async {
+        for activity in Activity<MemoryActivityAttributes>.activities where isOnShow(activity.activityState) {
+            if activity.attributes.startedAt == startedAt {
+                await activity.update(content)
+            } else {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
         }
-        await current?.update(content)
     }
 
-    private nonisolated static func endAll() async {
-        for activity in Activity<MemoryActivityAttributes>.activities {
+    private nonisolated static func end(where matches: @Sendable (ActivityState) -> Bool) async {
+        for activity in Activity<MemoryActivityAttributes>.activities where matches(activity.activityState) {
             await activity.end(nil, dismissalPolicy: .immediate)
         }
     }

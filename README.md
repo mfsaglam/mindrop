@@ -710,11 +710,15 @@ One memory on the Lock Screen and in the Dynamic Island, on the iPhone: the valu
 the keyword above it, and for a temporary memory a countdown to its expiry ("Expired"
 once it passes). Tapping it opens the memory. One at a time: a new one replaces the last.
 
-- **By itself**: when Mindrop comes forward and a temporary memory expires within 8 hours,
-  the soonest of them goes on the Lock Screen. Each memory only once, so one closed from
-  the Lock Screen stays closed. iOS lets an app start a Live Activity only while it is on
-  screen, and we have no server to push one, so it starts when Mindrop is next opened, not
-  at the 8-hour mark.
+- **By itself, 8 hours before it expires**: the next temporary memory is scheduled to start
+  8 hours before its expiry, even with Mindrop closed (iOS 26's scheduled Live Activities,
+  no server), with an alert showing its keyword and value. Only the soonest is scheduled,
+  and it is planned again on every change, so an edit, One More Day or a delete moves or
+  cancels it. One saved from the share extension or Save to Mindrop is scheduled the next
+  time Mindrop opens. If a temporary memory is already in its last 8 hours when Mindrop
+  comes forward, the soonest starts then. Each memory only once, so one closed from the
+  Lock Screen stays closed. If it starts beside one shown by hand, the older one ends when
+  Mindrop next opens.
 - **By hand**: Show on Lock Screen in the detail screen's Actions menu, for any memory;
   Remove from Lock Screen takes it off.
 - **Never a sensitive memory**: the action is not offered, and one made sensitive while on
@@ -728,7 +732,8 @@ once it passes). Tapping it opens the memory. One at a time: a new one replaces 
   `NSSupportsLiveActivities`.
 - Verified on the simulator (iPhone 17): Show on Lock Screen, the compact and expanded
   Dynamic Island, the Lock Screen card, Remove from Lock Screen recognised after a relaunch,
-  and the automatic start for a memory expiring in 3 hours, counting down.
+  the automatic start for a memory expiring in 3 hours, counting down, and a scheduled one
+  starting on time with Mindrop closed.
 
 ## Sensitive memories
 
