@@ -112,6 +112,12 @@ yere geliyor mu). Sonuç README'nin Spotlight bölümüne, ölçüldüğü gibi 
    Actions) ve Spotlight'ın semantik eşlemesi. `displayName` dışındaki alanların eşlenmediği
    bulguyu değiştirebilir; önce Debug'da Spotlight Experiments altında doğrulanmalı.
    `MindropIntents` hedefine girer.
+
+   Sesle okuma yapıldı (10 Aralık 2026): "What's my ‹gate› in Mindrop" ve Shortcuts'ta
+   Get Memory (`ReadMemoryIntent`, `MindropEntities`). Entity keyword'le adlanıyor, alias'lar
+   eşanlamlı; keyword'lü son 100 kayıt ifadelere giriyor. Hassas kayıt sesli okunmuyor,
+   Mindrop o kayıtta açılıyor. Cihazda denenmedi. Kalan: Spotlight'ta uygulama açmadan
+   Copy (kısa basış menüsünde; satır butonu prototipi reddedildi) ve semantik eşleme.
 4. ~~**CI.**~~ Yapıldı (9 Aralık 2026): `.github/workflows/tests.yml` paket testlerini
    `main` ve `develop` push'larında ve PR'larda macOS'ta koşturur. Uygulama hedeflerinin
    build'i henüz CI'da yok.
@@ -132,9 +138,41 @@ yere geliyor mu). Sonuç README'nin Spotlight bölümüne, ölçüldüğü gibi 
 10. **Düz dışa/içe aktarma.** JSON/CSV dışa, Apple Notes ve Keep'ten içe. Drive yedeği
     (şifreli, Mindrop'a özel) bunu karşılamıyor.
 
+## Widget'lar
+
+10 Aralık 2026'daki kod incelemesinden. Bugün bütün widget'lar Stack'in en üstünü
+gösterir ve dokununca Stack ekranını açar: ana ekran (small, medium, large, extraLarge;
+ayarsız), kilit ekranı (yalnız rectangular; altı yerleşim), Control Center (New Memory,
+Scan) ve saat (yalnız rectangular). Uygulama Stack değiştikçe App Group'a bir anlık
+görüntü yazar (`StackWidgetSnapshot`), widget'lar yalnız onu okur. Öncelik sırasıyla:
+
+1. **Tek kayda dokununca o kaydı aç.** `StackWidgetSnapshot.Record` kimlik taşımıyor,
+   bütün widget `mindrop://stack`'e gidiyor. Kimlik eklenince medium ve large'da her hücre
+   kendi kaydını açar. Aşağıdaki 5 ve 6'nın da önkoşulu.
+2. **Kilit ekranına inline ve circular aileleri.** Saatin üstündeki tek satır
+   (`C24 · gate`) "bir bakışta değer" vaadinin en yalın hali; circular tek kısa değer ya
+   da yeni kayıt düğmesi. Saatte de inline, circular ve corner yok.
+3. **Geçici kayıtlarda geri sayım.** Kayıt `expiresAt`'i taşıyor ama yalnız filtre için.
+   Sistem zamanlayıcı metni, zaman çizelgesi yenilenmeden kendi akar.
+4. **Akıllı Yığın için önem sinyali.** Sağlayıcılar relevance vermiyor; süresi yaklaşan
+   kayıt varken yüksek puan, iPhone widget yığınında ve saatin Smart Stack'inde öne çıkarır.
+5. **Widget'tan kopyalama.** Hücrede kopyala düğmesi. Widget'tan çalışan bir intent'in
+   panoya yazmasına sistem izin vermeyebilir; önce küçük bir deneyle doğrulanır.
+6. **Klasör ya da sabit kayıt widget'ı.** Ana ekran widget'ı ayarsız, kilit ekranındaki
+   yalnız yerleşim soruyor. Uzantı kütüphaneyi görmediği için klasörlerin de anlık
+   görüntüye yazılması gerekir.
+7. **Kilit ekranı yerleşim kuralını pakete taşı.** Yerleşim başına kapasite ve yazı
+   boyutu `MindropControls/LockScreenStackContent.swift` içinde, testsiz (CLAUDE.md kural
+   3). Anlık görüntüyü okuyan kod da üç sağlayıcıda tekrarlanıyor.
+
+Bilinen sınırlar, iş değil: anlık görüntüyü yalnız ana uygulama yazar, başka cihazdaki
+Stack değişikliği uygulama push ile uyanana ya da açılana kadar widget'a yansımaz; kilit
+ekranında anahtar kelime bilerek gösterilmez (Single Focus'ta küçük bir satıra yer var);
+Mac'te ayrı widget uzantısı yok, iPhone widget'ları masaüstünde sistem üzerinden görünür.
+
 ## P2: yüzeyler
 
-11. Klasör widget'ı (seyahat boyunca "Paris trip" ana ekranda); Watch'ta arama ve okuma
+11. Klasör widget'ı (yukarıda, Widget'lar 6); Watch'ta arama ve okuma
     (bugün yalnız kayıt ve Stack); Mac panelinde arama ve temalar; Mac'te pano öğesini
     kalıcı kayda çevirme (macOS 26 pano geçmişi en çok 7 gün tutuyor).
 12. Özel klavye ile her uygulamada yapıştırma. Hassas değerler için uygun değil ve Full

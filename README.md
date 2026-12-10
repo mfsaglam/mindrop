@@ -926,6 +926,28 @@ its options and Spotlight preview, and a copied row. A signed build could not be
 the development Mac, so the global shortcut, Settings opening from the panel, Open at
 Login and a Spotlight result opening the panel still need checking on a signed build.
 
+## Siri: "What's my gate in Mindrop"
+
+Siri reads a memory aloud, and Shortcuts gets it as text: the Get Memory action
+(`ReadMemoryIntent` in `MindropEntities`), offered with no setup as an App Shortcut.
+
+- **Phrases**: "What's my ‹memory› in Mindrop", "Read ‹memory› from Mindrop", and "Get a
+  memory from Mindrop", where Siri asks which. Translated in `AppShortcuts.xcstrings`.
+- **Names.** `MemoryEntity` is named by the keyword (a quick memory by its first line,
+  never by its value) with the aliases as synonyms. The phrases know the named memories:
+  `SiriMemoryLookup.named`, live memories with a keyword, the 100 most recently touched.
+  The app calls `updateAppShortcutParameters()` after loading and after every change.
+  Typed or spoken names resolve through `SiriMemoryLookup.memories(named:)`: a keyword or
+  alias first, ignoring case and diacritics, with `kapi` matching `kapı`; then keywords
+  that contain it; then the in-app search.
+- **What Siri says** is the value, and the action returns it for the next step. Runs in the
+  background (`supportedModes` `[.background, .foreground(.dynamic)]`): the app does not
+  open.
+- **A sensitive memory is never said aloud.** Where the app can come forward, Siri asks
+  to open it and Mindrop opens on the memory, to unlock; elsewhere (CarPlay, a HomePod)
+  Siri says it is sensitive. The action returns nothing for it.
+- **Not tried on a device yet**: how Siri matches the spoken names, CarPlay and the watch.
+
 ## Save to Mindrop in Shortcuts
 
 `SaveMemoryIntent` is a Shortcuts action that saves a memory without opening Mindrop:

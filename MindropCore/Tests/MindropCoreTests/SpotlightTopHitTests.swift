@@ -254,8 +254,9 @@ struct MemoryEntityTests {
             now: Date(timeIntervalSince1970: 1_000)
         )
         #expect(found.map(\.id) == [other.id, kept.id])
-        #expect(found.last?.title == "C24")
-        #expect(found.last?.subtitle == "gate")
+        // Named for Siri by the keyword; the value is never the entity's name.
+        #expect(found.last?.title == "gate")
+        #expect(found.last?.subtitle == nil)
     }
 
     @Test("An open request waits for the app, then goes straight through")

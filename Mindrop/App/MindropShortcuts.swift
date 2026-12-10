@@ -22,6 +22,18 @@ struct MindropShortcuts: AppShortcutsProvider {
             shortTitle: "New Memory",
             systemImageName: "plus"
         )
+        // The memory is named by its keyword or an alias: the named memories are refreshed
+        // into these phrases whenever the library changes (`updateAppShortcutParameters`).
+        AppShortcut(
+            intent: ReadMemoryIntent(),
+            phrases: [
+                "What's my \(\.$memory) in \(.applicationName)",
+                "Read \(\.$memory) from \(.applicationName)",
+                "Get a memory from \(.applicationName)",
+            ],
+            shortTitle: "Get Memory",
+            systemImageName: "text.bubble"
+        )
         #if os(iOS)
         AppShortcut(
             intent: ScanValueIntent(),

@@ -1,3 +1,4 @@
+import AppIntents
 import CloudKit
 import MindropBackup
 import MindropCloud
@@ -275,6 +276,13 @@ final class MindropSession {
             phase = .ready(repository)
             // App Intents can now find memories: a tapped Spotlight result's entity among them.
             MemoryEntityLibrary.shared.connect(repository)
+            // Siri's "What's my ‹gate› in Mindrop" knows the memories by name: tell it when
+            // they change.
+            MindropShortcuts.updateAppShortcutParameters()
+            repository.observe { event in
+                guard case .changed = event else { return }
+                MindropShortcuts.updateAppShortcutParameters()
+            }
             preparePreviews(in: repository)
             startCloudSync(for: repository)
             // Registered only now: what loading and purging changed is sent once sync starts.

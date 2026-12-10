@@ -2,6 +2,7 @@
 import AppIntents
 import Foundation
 import MindropCore
+import MindropDomain
 import Observation
 
 /// Opens a memory: the entity path for a tapped Spotlight result, beside the
@@ -111,6 +112,20 @@ public final class MemoryEntityLibrary {
 
     public func connect(_ repository: MemoryRepository) {
         self.repository = repository
+    }
+
+    /// The memories, from the library if the app has loaded it, otherwise from the file,
+    /// and which it was, for the log.
+    nonisolated func memories() async -> (memories: [Memory], source: String) {
+        if let memories = await MainActor.run(body: { repository?.memories }) {
+            return (memories, "library")
+        }
+        return ((try? FileMemoryStore.shared().load()) ?? [], "memories file, app not loaded yet")
+    }
+
+    /// One memory as it is now.
+    nonisolated func memory(id: UUID) async -> Memory? {
+        await memories().memories.first { $0.id == id }
     }
 }
 
