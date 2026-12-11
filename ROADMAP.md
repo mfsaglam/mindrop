@@ -316,6 +316,112 @@ pakette, testli; ActivityKit yine `MindropLiveActivity` adaptöründe.
 
 **Açık karar.** Önce yalnız Stack mi, yoksa Stack ve klasör birlikte mi.
 
+## Animasyonlar (Lottie)
+
+11 Aralık 2026'daki kod incelemesinden. Amaç: boş ekranlara, hata ekranlarına ve birkaç
+özel ana kısa, sakin animasyonlar koymak. Animasyonların ne olacağına biz karar veririz ve
+SVG'lerden kendimiz üretiriz; hazır paket kullanılmaz.
+
+**Bugün.** Projede tek bir üçüncü parti paket yok; Lottie ilk olur. Uygulama hareketini
+SwiftUI ile çiziyor ve on bir dosyada Hareketi Azalt ayarına uyuyor. Boş ve hata
+ekranlarının hemen hepsi sistem simgeli `ContentUnavailableView`. "Mindrop can't open your
+memories" ekranı üç yerde kopya (`RootView`, `MindropApp`, `MenuBarPanelView`). Uygulama
+hep koyu görünümde çizilir ve beş tema vardır: animasyon koyu zemine göre tasarlanır,
+rengini temadan alır.
+
+**Nereye konur.** Öncelik sırasıyla:
+
+| # | Yer | Bugün | Öncelik |
+|---|---|---|---|
+| 1 | Boş klasör ve boş kategori (`MemoryListView.emptyState`) | "No Memories", klasör simgesi | Yüksek |
+| 2 | Sonuçsuz arama | Sistemin hazır arama ekranı | Yüksek |
+| 3 | Boş Son Silinenler (`EmptyRecentlyDeleted`) | 96 pt cam daire içinde çöp simgesi | Yüksek |
+| 4 | Boş Stack (ana liste, Mac paneli) | Metin ve simge | Orta |
+| 5 | Kayıtlar açılamadı (üç kopya) | Uyarı üçgeni | Orta |
+| 6 | Klasör paylaşılamadı (`FolderSharing`) | `icloud.slash` simgesi | Orta |
+| 7 | Kamera izni kapalı (`ValueScanner`) | Vizör simgesi | Orta |
+| 8 | Kayıt bulunamadı (silinmiş Spotlight sonucu) | Bilgi simgesi | Orta |
+| 9 | Destekçi teşekkürü (`SupportView`) | Başlık ve metin | Orta |
+| 10 | Yedekleme ve geri yükleme beklemesi | `ProgressView` | Düşük |
+| 11 | Klasör paylaşımı hazırlanırken | `ProgressView` | Düşük |
+| 12 | Yedek yok, içe aktarılacak bir şey yok | Tek satır metin | Düşük |
+
+**Nereye konmaz.**
+
+- Widget, Live Activity ve Control Center: sistem bu yüzeylerde Lottie oynatmaz.
+- Saat: lottie-ios'un watchOS desteği yok gibi görünüyor; eklemeden önce doğrulanır.
+- "Couldn't save" uyarıları: yedisi de sistem uyarısı, içine görsel girmez.
+- Toast'lar ve liste satırları: alan küçük, kaydırma performansı önemli; simge yeter.
+- İlk açılış rehberi: `SpotlightGuide` canlı bir Spotlight araması çiziyor ve kullanıcının
+  kendi kayıtlarını oynatabiliyor. Lottie bunu yapamaz, dokunulmaz.
+- Paylaşım ve eylem uzantıları: bellek sınırı dar, hafif kalır.
+
+**Animasyonlar.** Markanın iki öğesi var: büyüteç ve yanıp sönen imleç. Hepsi bu ikisi ve
+"kart" üzerine kurulur; karakter yoktur (aşağıda, Bilerek dışarıda bırakılanlar).
+
+1. **Boş klasör.** Kesik çizgili üç boş kart. Büyüteç üstlerinden sırayla geçer, bir şey
+   bulamaz, boş hücreye oturur; imleç yanıp sönerek bekler. *Üretildi.*
+2. **Sonuçsuz arama.** Büyüteç sola ve sağa gider, ortaya oturur; camın içinde küçük bir
+   soru işareti belirir ve kalır (Hareketi Azalt açıkken yalnız son kare görünür, boş
+   büyüteç "sonuç yok" demez). *Üretildi.*
+3. **Boş Son Silinenler.** Çöp kutusunun kapağı hafifçe kalkar, içinden bir kart yükselir,
+   kapak kartın üstüne oturur; son karede kart görünür kalır. "Hata geri alınabilir"
+   mesajını taşır. *Üretildi* (pilot).
+4. **Boş Stack.** Üç kart yukarıdan düşüp üst üste dizilir; en üstteki kesik çizgili kalır
+   ve davet eder.
+5. **Kayıtlar açılamadı.** Bir çekmece açılmaya çalışır, takılır, hafifçe sallanıp durur.
+   Kırmızı alarm yok, sakin bir ton.
+6. **Klasör paylaşılamadı.** İki kişi arasındaki çizgi buluta doğru uzanır, yetişemez,
+   geri çekilir.
+7. **Kamera izni kapalı.** Vizör köşeleri odaklanmaya çalışır, mercek bir göz kapağı gibi
+   kapanır.
+8. **Kayıt bulunamadı.** Bir Spotlight satırı kesik çizgili bir hatta dönüşüp solar.
+9. **Destekçi teşekkürü.** İmleç bir kalbe dönüşür, tema renklerinde birkaç parça saçılır.
+   Tek sefer oynar.
+10. **Yedekleme beklemesi.** Kartlar sırayla bir kutuya akar. Döngülü tek animasyon;
+    11. yerde de kullanılır.
+
+12. yer (tek satır metinler) animasyon almaz; oraya en fazla 1. animasyonun durağan son
+karesi konur.
+
+**Ortak kurallar.**
+
+- *Süre:* iki üç saniye. Bir kez oynar, son karede durur. Yalnız bekleme animasyonu döner.
+- *Renk:* iki ton, temanın açık vurgusu (`keyword` rengi, Cobalt'ta `#B9CAFF`) ve nötr
+  gri. Temanın koyu `accent` rengi koyu zeminde çizgi olarak kaybolur (2,95:1). Çizgi ve
+  dolgu öğeleri `accent` ya da `neutral` diye adlandırılır, renk çalışma anında temadan
+  verilir; tema başına ayrı dosya tutulmaz.
+- *Çizgi:* SF Symbols kalınlığına yakın, dolgusuz ya da hafif dolgulu.
+- *Teknik sınır:* yalnız şekil, yol kırpma ve dönüşüm. Maske, efekt ve ifade yok. Dosya
+  başına 50 KB altı hedeflenir.
+- *Hareketi Azalt:* açıkken son kare durağan gösterilir.
+- *Erişilebilirlik:* animasyon VoiceOver'dan gizlenir; başlık ve açıklama metni aynı kalır.
+
+**Mimari.** Lottie yalnız uygulama hedefine bağlanır; `MindropCore` paketine girmez, katman
+kuralları bozulmaz. Uygulamada tek bir sarmalayıcı görünüm yeter; mantık taşımadığı için
+model gerekmez (CLAUDE.md kural 6). Ortak bir boş durum görünümü yazılır; üç kopya hata
+ekranı da onunla tek yere iner.
+
+**Üretim.** Animasyonlar kodla üretilir; hazır "metinden Lottie" araçları ve videodan
+çevirme kullanılmaz. `Design/lottie/` altında (git'e girmez): `STYLE.md` kuralları tutar
+(240×240 tuval, 10 birim çizgi, iki ton, dört yumuşatma eğrisi), `tools/` altındaki Python
+üretici pozları, zaman çizelgesini ve Lottie JSON'u tek kaynaktan yazar ve denetler,
+`index.html` hepsini tarayıcıda oynatan galeridir. Büyüteç, imleç ve kart tek yerde
+tanımlıdır. Her animasyon önce durağan pozlarla, sonra hareketiyle onaylanır; hareketin
+hissine izleyerek karar verilir. 11 Aralık 2026'da 1, 2 ve 3 üretildi (3 ila 7 KB).
+Hiçbiri henüz uygulamadaki oynatıcıda (lottie-ios) denenmedi; tema rengi değiştirme de
+yalnız tarayıcıda görüldü.
+
+**Açık soru.** Bu ölçekte animasyonlar SwiftUI ile de çizilebilir ve bağımlılık hiç
+eklenmez. Lottie'nin artısı, aynı dosyaların sitede ve App Store görsellerinde de
+kullanılabilmesi. İlk adımda bağımlılık eklenmeden önce bu bir kez daha tartılır.
+
+**Sıra.**
+
+1. Sarmalayıcı, ortak boş durum görünümü ve ilk üç animasyon (1, 2, 3).
+2. Hata ekranları (5, 6, 7, 8).
+3. Boş Stack, destekçi teşekkürü ve bekleme (4, 9, 10).
+
 ## P2: yüzeyler
 
 11. Klasör widget'ı (yukarıda, Widget'lar 6); Watch'ta arama ve okuma
@@ -329,6 +435,10 @@ pakette, testli; ActivityKit yine `MindropLiveActivity` adaptöründe.
 Android/web (Anybox da Apple-only), parola yöneticisi özellikleri (DESIGN.md reddediyor),
 zengin metin ve checklist (bu bir not uygulaması değil), keyword önerme (ürün ilkesi:
 keyword'ü hep kullanıcı yazar), film ve dizi araması (beklemede, CLAUDE.md).
+
+Maskot ya da karakter (11 Aralık 2026). Animasyonlar için bir karakter düşünüldü (canlanan
+büyüteç, hafıza balığı, düğümlü ip, sincap) ve vazgeçildi: Mindrop sakin bir araç,
+animasyonlar nesnelerle (büyüteç, imleç, kart) anlatır.
 
 ## Kaynaklar
 
