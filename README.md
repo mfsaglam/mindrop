@@ -1671,6 +1671,11 @@ iPhone/iPad and Mac apps, never by `MindropCore`, the extensions, the watch or w
   last frame matches the design's last pose, and Reduce Motion shows that frame at once.
   Not yet checked: another theme's colour at run time (themes are off), a real device's
   smoothness, the Mac.
+- **An empty folder or category** (`MemoryListView`'s `emptyState`): a magnifier looks over
+  three empty cards in reading order and settles on the free slot, where a text cursor
+  blinks twice; 2.9 seconds, once. It takes the place of the folder symbol in
+  `ContentUnavailableView`. Seen on the simulator in an empty folder; an empty category
+  shows only when the selected category loses its last memory, since its chip goes with it.
 - **Cost:** the Release app's binary grows by about 4.2 MB (14.7 to 18.8 MB, uncompressed).
 
 ## Mindrop Supporter purchase

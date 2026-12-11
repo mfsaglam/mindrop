@@ -262,7 +262,7 @@ private struct EmptyRecentlyDeleted: View {
     var body: some View {
         VStack(spacing: 28) {
             // A card lifts out of the box and settles, ready to come back (Lottie pilot).
-            MindropAnimation(name: "recently-deleted", stillFrame: 164)
+            MindropAnimation(name: "recently-deleted", stillFrame: 167)
                 .padding(.top, 24)
 
             VStack(spacing: 8) {

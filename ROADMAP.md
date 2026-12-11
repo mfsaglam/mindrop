@@ -485,7 +485,11 @@ yeniden çizmek yedek yoldur: yalnız 1. adımdaki deneme başarısız olursa d�
 3. **Sarmalayıcı ve ortak boş durum görünümü.** Tek bir animasyon görünümü (ad, döngü,
    Hareketi Azalt karesi, tema rengi) ve başlık, açıklama, düğme taşıyan ortak boş durum
    görünümü. Üç kopya "kayıtlar açılamadı" ekranı bununla tek yere iner.
-4. **Boş durumlar:** boş klasör, sonuçsuz arama, boş Son Silinenler (1, 2, 3).
+4. **Boş durumlar:** boş klasör, sonuçsuz arama, boş Son Silinenler (1, 2, 3). Boş Son
+   Silinenler (deneme) ve boş klasör ile kategori (11 Aralık 2026, `MemoryListView`
+   `emptyState`) yapıldı; boş klasör simülatörde görüldü. Kalan: sonuçsuz arama. 2. ve 3.
+   adımlar daha yapılmadı: dosyalar şimdilik elle `Mindrop/Resources/Animations` altına
+   kopyalanıyor, ortak boş durum görünümü yok.
 5. **Hata ekranları:** kayıtlar açılamadı, klasör paylaşılamadı, kamera izni kapalı, kayıt
    bulunamadı (5, 6, 7, 8). 5 uygulamada da zayıf kalırsa yeniden çizilir.
 6. **Kalanlar:** boş Stack, destekçi teşekkürü, yedekleme beklemesi (4, 9, 10).

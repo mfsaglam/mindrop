@@ -548,7 +548,7 @@ struct MemoryListView: View {
     private var emptyState: some View {
         if let activeCategory, query.isEmpty {
             ContentUnavailableView {
-                activeCategory.label
+                Label { Text(activeCategory.title) } icon: { emptyAnimation }
             } description: {
                 Text("Nothing in this category.")
             }
@@ -556,8 +556,15 @@ struct MemoryListView: View {
             ContentUnavailableView.search(text: query)
         } else if folderID != MemoryFolders.generalID
                     || !model.libraryIsEmpty {
-            ContentUnavailableView("No Memories", systemImage: "folder")
+            ContentUnavailableView {
+                Label { Text("No Memories") } icon: { emptyAnimation }
+            }
         }
+    }
+
+    /// A magnifier looks over three empty cards and settles on the free slot.
+    private var emptyAnimation: some View {
+        MindropAnimation(name: "empty-folder", stillFrame: 171)
     }
 
     /// A tap opens the memory; a long press opens its actions. While choosing, a tap picks it.
