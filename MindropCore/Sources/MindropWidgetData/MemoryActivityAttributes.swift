@@ -10,6 +10,16 @@ public enum MemoryWidgetURL {
         guard url.scheme == "mindrop", url.host() == "memory" else { return nil }
         return UUID(uuidString: url.lastPathComponent)
     }
+
+    /// A folder, from a widget set to show it.
+    public static func folder(_ id: UUID) -> URL {
+        URL(string: "mindrop://folder/\(id.uuidString)")!
+    }
+
+    public static func folderID(from url: URL) -> UUID? {
+        guard url.scheme == "mindrop", url.host() == "folder" else { return nil }
+        return UUID(uuidString: url.lastPathComponent)
+    }
 }
 
 #if os(iOS) && canImport(ActivityKit)

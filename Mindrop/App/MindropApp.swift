@@ -271,15 +271,23 @@ final class MindropSession {
             )
             #if os(iOS)
             repository.observe { [weak repository, stackWidgetPublisher, watchLink] event in
-                guard case .stackContentChanged = event, let repository else { return }
-                let snapshot = StackWidgetSnapshot(
-                    records: repository.stackMemories.map(StackWidgetSnapshot.Record.init(memory:))
-                )
-                stackWidgetPublisher.publish(snapshot)
-                watchLink.setStackSnapshot(snapshot)
+                guard let repository else { return }
+                switch event {
+                case .stackContentChanged:
+                    let snapshot = StackWidgetSnapshot(
+                        records: repository.stackMemories.map(StackWidgetSnapshot.Record.init(memory:))
+                    )
+                    stackWidgetPublisher.publish(snapshot)
+                    watchLink.setStackSnapshot(snapshot)
+                case .changed:
+                    stackWidgetPublisher.publish(WidgetFolders.folders(in: repository))
+                }
             }
             #endif
             try repository.load()
+            #if os(iOS)
+            stackWidgetPublisher.publish(WidgetFolders.folders(in: repository))
+            #endif
             #if os(macOS)
             try? repository.importMacShares()
             #endif

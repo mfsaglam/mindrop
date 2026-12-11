@@ -570,6 +570,17 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   neither. Copying from the widget does not count as a use for Spotlight ranking. In the
   simulator the copy worked, but the checkmark did not appear: after a tap the system
   built the marked timeline yet kept drawing the old one. To be checked on a device.
+- **A folder on the Home Screen.** Edit Widget › Show picks the Stack (the default, so
+  widgets placed earlier keep showing it), General or a folder. A folder widget lays out,
+  counts down and copies like the Stack's, has no New Memory button (it would add to the
+  Stack), and its background opens the folder (`mindrop://folder/<id>`); a lone memory
+  opens that memory. An empty folder says so; a deleted one says Folder Not Found. The
+  extension cannot read the library, so on every library change Mindrop writes each
+  folder's newest memories, at most 16, to `widget-folders.json` in the App Group
+  (`WidgetFolders` in MindropCore picks them; `FolderWidgetSnapshot` in
+  MindropWidgetData; both with tests). Sensitive memories are never written, as for the
+  Stack. The choices in the picker are the folders from that file. Only the Home Screen
+  widget has the setting; Lock Screen and watch widgets show the Stack.
 - **Stack at a Glance** is the Lock Screen's smallest Stack widget, apart from the
   rectangular one so it has no Layout setting. Inline, above the clock, it shows the first
   memory's value then its keyword ("C24 · gate"), the value's first line only. Circular

@@ -78,6 +78,9 @@ struct RootView: View {
         .onOpenURL { url in
             if url == StackWidgetSnapshot.stackURL {
                 session.path = [.stack]
+            } else if let id = MemoryWidgetURL.folderID(from: url) {
+                // A folder widget's background.
+                session.path = [.folder(id)]
             } else if let id = MemoryWidgetURL.memoryID(from: url) {
                 // A tapped Live Activity, or a memory in a Stack widget.
                 MemoryOpenRequest.shared.request(.memory(id))

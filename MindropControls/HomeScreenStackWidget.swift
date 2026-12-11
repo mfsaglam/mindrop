@@ -8,63 +8,94 @@ import WidgetKit
 
 struct HomeScreenStackWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: StackWidgetSnapshot.homeScreenKind, provider: HomeScreenStackProvider()) { entry in
-            HomeScreenStackContent(records: entry.records)
-                .widgetURL(StackWidgetSnapshot.widgetURL(for: entry.records))
+        AppIntentConfiguration(
+            kind: StackWidgetSnapshot.homeScreenKind,
+            intent: ConfigureHomeScreenWidget.self,
+            provider: HomeScreenStackProvider()
+        ) { entry in
+            HomeScreenStackContent(records: entry.records, folder: entry.folder)
+                .widgetURL(entry.widgetURL)
                 .containerBackground(for: .widget) { HomeScreenStackBackground(theme: entry.theme) }
                 .environment(\.mindropTheme, entry.theme)
                 .environment(\.stackWidgetDate, entry.date)
                 .environment(\.stackWidgetCopiedID, entry.copiedID)
         }
         .configurationDisplayName("Stack")
-        .description("Keep memories from your Stack on the Home Screen.")
+        .description("Keep memories from your Stack or a folder on the Home Screen.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge])
         .contentMarginsDisabled()
     }
 }
 
+/// What a folder widget shows besides its records.
+private enum ShownFolder {
+    case folder(FolderWidgetSnapshot.Folder)
+    /// The folder chosen was deleted, or Mindrop has not written the folders yet.
+    case missing
+}
+
 private struct HomeScreenStackEntry: TimelineEntry {
     let date: Date
     let records: [StackWidgetSnapshot.Record]
+    /// Nil when the widget shows the Stack.
+    var folder: ShownFolder? = nil
     /// Raises the widget in a Smart Stack while a memory it shows is about to expire.
     var relevance: TimelineEntryRelevance?
     /// The memory just copied from this widget (`StackWidgetCopyMark`).
     var copiedID: UUID?
     /// Read with the records, so a theme chosen in Mindrop shows at the next reload.
     var theme = ThemeSetting.current
+
+    var widgetURL: URL {
+        switch folder {
+        case nil: StackWidgetSnapshot.widgetURL(for: records)
+        case .folder(let folder): folder.widgetURL(for: records)
+        case .missing: StackWidgetSnapshot.stackURL
+        }
+    }
 }
 
-private struct HomeScreenStackProvider: TimelineProvider {
+private struct HomeScreenStackProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> HomeScreenStackEntry {
         HomeScreenStackEntry(date: .now, records: examples(for: StackWidgetSize(context.family)))
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (HomeScreenStackEntry) -> Void) {
+    func snapshot(for configuration: ConfigureHomeScreenWidget, in context: Context) async -> HomeScreenStackEntry {
         recordDisplaySize(context)
         let now = Date.now
         let layout = StackWidgetSize(context.family)
-        let records = context.isPreview
-            ? examples(for: layout)
-            : storedSnapshot().visibleRecords(at: now, capacity: layout.capacity)
-        completion(HomeScreenStackEntry(date: now, records: records))
+        if context.isPreview { return HomeScreenStackEntry(date: now, records: examples(for: layout)) }
+        let (stack, folder) = shown(configuration)
+        return HomeScreenStackEntry(date: now, records: stack.visibleRecords(at: now, capacity: layout.capacity), folder: folder)
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<HomeScreenStackEntry>) -> Void) {
+    func timeline(for configuration: ConfigureHomeScreenWidget, in context: Context) async -> Timeline<HomeScreenStackEntry> {
         recordDisplaySize(context)
         let layout = StackWidgetSize(context.family)
-        let timeline = storedSnapshot().displayTimeline(
+        let (stack, folder) = shown(configuration)
+        let timeline = stack.displayTimeline(
             startingAt: .now, capacity: layout.capacity,
             copied: StackWidgetCopyMark.read(from: StackWidgetCopyMark.fileURL)
         )
-        completion(Timeline(
+        return Timeline(
             entries: timeline.frames.map {
                 HomeScreenStackEntry(
-                    date: $0.date, records: $0.records,
+                    date: $0.date, records: $0.records, folder: folder,
                     relevance: .init(score: $0.relevance), copiedID: $0.copiedID
                 )
             },
             policy: timeline.refreshAt.map { .after($0) } ?? .never
-        ))
+        )
+    }
+
+    /// The records the configuration asks for, laid out as a Stack, and the folder they
+    /// come from, if any.
+    private func shown(_ configuration: ConfigureHomeScreenWidget) -> (StackWidgetSnapshot, ShownFolder?) {
+        guard let folderID = configuration.source?.folderID else { return (storedSnapshot(), nil) }
+        guard let folder = FolderWidgetSnapshot.read(from: FolderWidgetSnapshot.fileURL)?.folder(folderID) else {
+            return (StackWidgetSnapshot(records: []), .missing)
+        }
+        return (folder.stack, .folder(folder))
     }
 
     /// Tells Mindrop this device's real size for the family, so the Stack's preview is drawn
@@ -112,6 +143,9 @@ private struct HomeScreenStackProvider: TimelineProvider {
 
 private struct HomeScreenStackContent: View {
     let records: [StackWidgetSnapshot.Record]
+    /// Nil for the Stack. A folder widget has no New Memory button: it would add to the
+    /// Stack, not to the folder.
+    let folder: ShownFolder?
 
     @Environment(\.widgetFamily) private var family
     @Environment(\.widgetContentMargins) private var contentMargins
@@ -120,14 +154,31 @@ private struct HomeScreenStackContent: View {
         if let first = records.first {
             populatedLayout(StackWidgetSize(family), first: first)
                 .privacySensitive()
-                .overlay(alignment: .topTrailing) { NewMemoryButton() }
+                .overlay(alignment: .topTrailing) {
+                    if folder == nil { NewMemoryButton() }
+                }
         } else {
             VStack(alignment: .leading, spacing: 5) {
-                Label("Stack is Empty", systemImage: "square.stack")
-                    .font(.headline)
-                Text("Choose Memories")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                switch folder {
+                case nil:
+                    Label("Stack is Empty", systemImage: "square.stack")
+                        .font(.headline)
+                    Text("Choose Memories")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                case .folder(let folder):
+                    Label(folder.name, systemImage: "folder")
+                        .font(.headline)
+                    Text("No Memories")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                case .missing:
+                    Label("Folder Not Found", systemImage: "folder")
+                        .font(.headline)
+                    Text("Edit the widget to choose another.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
             }
             .lineLimit(2)
             .accessibilityElement(children: .combine)
@@ -140,7 +191,7 @@ private struct HomeScreenStackContent: View {
     private func populatedLayout(_ layout: StackWidgetSize, first: StackWidgetSnapshot.Record) -> some View {
         if layout == .small {
             StackWidgetSingleRecord(
-                record: first, reservesTopTrailingCorner: true, reservesCopyButton: first.id != nil
+                record: first, reservesTopTrailingCorner: folder == nil, reservesCopyButton: first.id != nil
             )
             .padding(contentMargins)
             .overlay(alignment: .bottomTrailing) {
@@ -152,7 +203,7 @@ private struct HomeScreenStackContent: View {
                 fillsAvailableHeight: true,
                 rowCount: layout.rowCount,
                 columnCount: layout.columnCount,
-                reservesTopTrailingCorner: true,
+                reservesTopTrailingCorner: folder == nil,
                 linksRecords: true
             )
         }

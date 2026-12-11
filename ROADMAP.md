@@ -197,9 +197,13 @@ görüntü yazar (`StackWidgetSnapshot`), widget'lar yalnız onu okur. Öncelik 
    saniye onay işareti çıkması kodlandı ve kuralı testli, ama simülatörde görünmedi
    (dokunuştan sonra sistem işaretli zaman çizelgesini aldı, eskisini çizmeye devam etti);
    cihazda denenecek. Kilit ekranı ve saatte düğme yok.
-6. **Klasör ya da sabit kayıt widget'ı.** Ana ekran widget'ı ayarsız, kilit ekranındaki
-   yalnız yerleşim soruyor. Uzantı kütüphaneyi görmediği için klasörlerin de anlık
-   görüntüye yazılması gerekir.
+6. ~~**Klasör widget'ı.**~~ Yapıldı (11 Aralık 2026): ana ekran widget'ının Edit Widget
+   ekranında "Show" ayarı: Stack (varsayılan, eski widget'lar değişmez), General ya da bir
+   klasör. Uygulama her değişiklikte klasörlerin en yeni 16 kaydını (hassaslar hariç)
+   App Group'a yazar; kural `WidgetFolders` ve `FolderWidgetSnapshot`, testli. Klasör
+   widget'ında artı düğmesi yok, arka planı klasörü açar. Simülatörde Ev, Seyahat (boş)
+   ve Stack arasında geçilerek görüldü. Tek bir kaydı sabitleyen widget yapılmadı; tek
+   kayıtlı bir klasör bugün aynı işi görür.
 7. **Kilit ekranı yerleşim kuralını pakete taşı.** Yerleşim başına kapasite ve yazı
    boyutu `MindropControls/LockScreenStackContent.swift` içinde, testsiz (CLAUDE.md kural
    3). Anlık görüntüyü okuyan kod da üç sağlayıcıda tekrarlanıyor.
