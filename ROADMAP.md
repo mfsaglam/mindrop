@@ -454,15 +454,72 @@ ve uygulamadaki yerleri `Design/lottie/README.md` içinde.
 Hiçbiri henüz uygulamadaki oynatıcıda (lottie-ios) denenmedi; tema rengi değiştirme de
 yalnız tarayıcıda görüldü.
 
-**Açık soru.** Bu ölçekte animasyonlar SwiftUI ile de çizilebilir ve bağımlılık hiç
-eklenmez. Lottie'nin artısı, aynı dosyaların sitede ve App Store görsellerinde de
-kullanılabilmesi. İlk adımda bağımlılık eklenmeden önce bu bir kez daha tartılır.
+**Uygulamaya alma planı.** On dosya hazır, uygulamada henüz hiçbir şey yok. Lottie ile
+ilerlenir; aynı dosyalar sitede ve App Store görsellerinde de kullanılabilir. SwiftUI ile
+yeniden çizmek yedek yoldur: yalnız 1. adımdaki deneme başarısız olursa dönülür.
 
-**Sıra.**
+1. **Deneme.** lottie-ios yalnız uygulama hedefine eklenir (projedeki ilk üçüncü taraf
+   paket). Pilot animasyon (Boş Son Silinenler) gerçek ekranında oynatılır. Bakılacaklar:
+   tarayıcıdaki görüntüyle aynı mı, tema rengi çalışma anında değişiyor mu
+   (`**.accent.Color`), Hareketi Azalt son kareyi gösteriyor mu, beş temada okunuyor mu,
+   uygulamanın boyutu ne kadar büyüyor. Mac hedefinde derleniyor mu, ona da bakılır. Saat
+   uygulaması kapsam dışı: lottie-ios'un watchOS desteği doğrulanmadı ve oradaki boş
+   durumlar tek satır metin.
+2. **Dosyaların yeri.** Uygulamaya giren JSON'lar `Mindrop/Resources` altına, git'e alınır.
+   Üretici (`Design/lottie/tools`) da izlenen bir klasöre taşınır ki dosyalar yeniden
+   üretilebilsin; bugün `Design/` git dışında.
+3. **Sarmalayıcı ve ortak boş durum görünümü.** Tek bir animasyon görünümü (ad, döngü,
+   Hareketi Azalt karesi, tema rengi) ve başlık, açıklama, düğme taşıyan ortak boş durum
+   görünümü. Üç kopya "kayıtlar açılamadı" ekranı bununla tek yere iner.
+4. **Boş durumlar:** boş klasör, sonuçsuz arama, boş Son Silinenler (1, 2, 3).
+5. **Hata ekranları:** kayıtlar açılamadı, klasör paylaşılamadı, kamera izni kapalı, kayıt
+   bulunamadı (5, 6, 7, 8). 5 uygulamada da zayıf kalırsa yeniden çizilir.
+6. **Kalanlar:** boş Stack, destekçi teşekkürü, yedekleme beklemesi (4, 9, 10).
 
-1. Sarmalayıcı, ortak boş durum görünümü ve ilk üç animasyon (1, 2, 3).
-2. Hata ekranları (5, 6, 7, 8).
-3. Boş Stack, destekçi teşekkürü ve bekleme (4, 9, 10).
+Her adımdan sonra simülatörde ekran ekran bakılır; 4. adımdan önce bir gerçek cihazda
+akıcılık denenir.
+
+## Hızlı geçici kayıt
+
+Planlandı (11 Aralık 2026), tasarım kararı bilerek ertelendi.
+
+**Bugün olan.** Geçici kayıt var: editörde ve paylaşım formunda Keep satırı (Forever,
+1 Day, 1 Week, 1 Month, Until a Date), Save Memory kestirmesinde Keep parametresi. Süre
+dolunca kayıt Spotlight'tan düşer, Expired bölümüne iner, 7 gün sonra silinir; bir saat
+önce bildirim gelir (P1, 5).
+
+**Eksik olan.** Bir günlüğüne bir şey kaydetmek yavaş:
+
+- Keep satırı formun seçenekler bölümünde ve her seferinde Forever ile açılır.
+- Seçilen süre hatırlanmaz; hep geçici kayıt giren biri her seferinde yeniden seçer.
+- En kısa adım 1 gün. Otopark, kargo kodu ya da vestiyer numarası için saatlik süre ya da
+  "bu gece" yok.
+- Saat uygulamasının yeni kayıt ekranında süre seçilemez.
+
+**Hedef.** Süresi belli bir kayıt, normal bir kayıt kadar hızlı girilsin; kullanıcının
+alıştığı süre hatırlansın.
+
+**Karar verilmedi: bunun nasıl sunulacağı.** İşe başlanırken düşünülecek. Masadaki
+seçenekler, biri seçilmiş değil:
+
+- Süresi önceden seçili ayrı bir "geçici kayıt" girişi (artıya uzun basış, Kontrol
+  Merkezi denetimi, Eylem düğmesi).
+- Editörde değerin altında tek dokunuşluk süre çipleri.
+- Ayarlar'da varsayılan geçici süre.
+- Gün içi adımlar (`MemoryLifetime`'a saat ve "bu gece").
+
+**O gün yanıtlanacak sorular.**
+
+- Hız hangi yüzeyde gerekiyor: uygulama, Kontrol Merkezi, widget, saat?
+- Hatırlanan şey ne: son seçilen süre mi, ayarlanan bir varsayılan mı?
+- Saatlik süre gerekli mi?
+- Süre dolunca bugünkü gibi 7 gün Expired'da mı bekler, yoksa bu kayıtlar hemen mi
+  silinir?
+
+**Şimdiden belli olan sınırlar.** Normal editör kendiliğinden geçici açılmaz: dün seçilen
+"1 Day" yüzünden bugünkü IBAN'ın sessizce bir günlük olması kabul edilemez. Süre kuralları
+`MindropDomain`'de kalır ve test edilir; hatırlanan tercih pakette küçük bir türde durur,
+görünümde değil.
 
 ## P2: yüzeyler
 
