@@ -187,8 +187,10 @@ görüntü yazar (`StackWidgetSnapshot`), widget'lar yalnız onu okur. Öncelik 
    altında, saatte keyword'ün yanında. Zaman çizelgesi geri sayımın başladığı ana bir
    giriş ekler. Kural `Record.countdown(at:)`, testli. Stack ekranının önizlemesinde
    görüldü; gerçek widget'ta ve saatte görülmedi.
-4. **Akıllı Yığın için önem sinyali.** Sağlayıcılar relevance vermiyor; süresi yaklaşan
-   kayıt varken yüksek puan, iPhone widget yığınında ve saatin Smart Stack'inde öne çıkarır.
+4. ~~**Akıllı Yığın için önem sinyali.**~~ Yapıldı (11 Aralık 2026): dört widget'ın her
+   girişi puan taşır; gösterdiği bir kayıt son gününde 50, son saatinde 100, yoksa 0.
+   Zaman çizelgesi son saatin başında bir giriş ekler. Kural `StackWidgetRelevance`,
+   testli. Yığının widget'ı gerçekten öne çevirdiği cihazda gözlenmedi.
 5. **Widget'tan kopyalama.** Hücrede kopyala düğmesi. Widget'tan çalışan bir intent'in
    panoya yazmasına sistem izin vermeyebilir; önce küçük bir deneyle doğrulanır.
 6. **Klasör ya da sabit kayıt widget'ı.** Ana ekran widget'ı ayarsız, kilit ekranındaki

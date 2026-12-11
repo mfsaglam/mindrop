@@ -22,6 +22,8 @@ struct LockScreenGlanceWidget: Widget {
 private struct GlanceEntry: TimelineEntry {
     let date: Date
     let records: [StackWidgetSnapshot.Record]
+    /// Raises the widget in a Smart Stack while a memory it shows is about to expire.
+    var relevance: TimelineEntryRelevance?
 }
 
 private struct GlanceProvider: TimelineProvider {
@@ -38,7 +40,7 @@ private struct GlanceProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<GlanceEntry>) -> Void) {
         let timeline = snapshot.displayTimeline(startingAt: .now, capacity: capacity(context.family))
         completion(Timeline(
-            entries: timeline.frames.map { GlanceEntry(date: $0.date, records: $0.records) },
+            entries: timeline.frames.map { GlanceEntry(date: $0.date, records: $0.records, relevance: .init(score: $0.relevance)) },
             policy: timeline.refreshAt.map { .after($0) } ?? .never
         ))
     }

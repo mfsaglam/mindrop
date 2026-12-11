@@ -117,7 +117,53 @@ struct StackWidgetCountdownTests {
         let snapshot = StackWidgetSnapshot(records: [.init(keyword: "trip", value: "PNR", expiresAt: expiry)])
 
         let timeline = snapshot.displayTimeline(startingAt: now, capacity: 1)
-        #expect(timeline.frames.map(\.date) == [now, start, expiry])
+        let lastHour = expiry.addingTimeInterval(-StackWidgetRelevance.finalWindow)
+        #expect(timeline.frames.map(\.date) == [now, start, lastHour, expiry])
         #expect(timeline.frames[1].records.first?.countdown(at: start) == start...expiry)
+    }
+}
+
+@Suite("Stack widget: Smart Stack relevance")
+struct StackWidgetRelevanceTests {
+    typealias Record = StackWidgetSnapshot.Record
+
+    @Test("Nothing urgent scores 0; a shown memory's last day 50, its last hour 100")
+    func scores() {
+        let now = Date(timeIntervalSinceReferenceDate: 10_000)
+        let room = Record(keyword: "room", value: "412")
+        let trip = Record(keyword: "trip", value: "PNR", expiresAt: now.addingTimeInterval(3 * 86_400))
+        let gate = Record(keyword: "gate", value: "C24", expiresAt: now.addingTimeInterval(5 * 3600))
+        let locker = Record(keyword: "locker", value: "B17", expiresAt: now.addingTimeInterval(30 * 60))
+
+        #expect(StackWidgetRelevance.score(for: [], at: now) == 0)
+        #expect(StackWidgetRelevance.score(for: [room, trip], at: now) == 0)
+        #expect(StackWidgetRelevance.score(for: [room, gate], at: now) == 50)
+        #expect(StackWidgetRelevance.score(for: [gate, locker], at: now) == 100)
+        #expect(StackWidgetRelevance.score(for: [locker], at: now.addingTimeInterval(30 * 60)) == 0)
+    }
+
+    @Test("Each frame scores what it shows: rising through the last day and hour, back to 0 once gone")
+    func timeline() {
+        let now = Date(timeIntervalSinceReferenceDate: 10_000)
+        let expiry = now.addingTimeInterval(2 * 86_400)
+        let snapshot = StackWidgetSnapshot(records: [
+            .init(keyword: "trip", value: "PNR", expiresAt: expiry),
+            .init(keyword: "room", value: "412"),
+        ])
+
+        let frames = snapshot.displayTimeline(startingAt: now, capacity: 2).frames
+        #expect(frames.map(\.relevance) == [0, 50, 100, 0])
+        #expect(frames.last?.records.map(\.value) == ["412"])
+    }
+
+    @Test("A memory the widget has no room for does not raise it")
+    func hiddenRecord() {
+        let now = Date(timeIntervalSinceReferenceDate: 10_000)
+        let snapshot = StackWidgetSnapshot(records: [
+            .init(keyword: "room", value: "412"),
+            .init(keyword: "gate", value: "C24", expiresAt: now.addingTimeInterval(1800)),
+        ])
+        #expect(snapshot.displayTimeline(startingAt: now, capacity: 1).frames.map(\.relevance) == [0])
+        #expect(snapshot.displayTimeline(startingAt: now, capacity: 2).frames.first?.relevance == 100)
     }
 }

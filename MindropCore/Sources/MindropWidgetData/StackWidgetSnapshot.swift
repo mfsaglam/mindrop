@@ -28,15 +28,22 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
             expiresAt.flatMap { ExpiryCountdown.interval(until: $0, at: date) }
         }
 
-        /// When the countdown starts: a moment the widget must be drawn again.
-        var countdownStart: Date? {
-            expiresAt.map(ExpiryCountdown.start(for:))
+        /// Moments the widget must be drawn again besides the expiry: its countdown
+        /// starts, and its Smart Stack score rises for the last hour.
+        var redrawDates: [Date] {
+            guard let expiresAt else { return [] }
+            return [expiresAt, ExpiryCountdown.start(for: expiresAt), StackWidgetRelevance.finalStart(for: expiresAt)]
         }
     }
 
     public struct Frame: Sendable {
         public let date: Date
         public let records: [Record]
+
+        /// The Smart Stack score for this moment (`StackWidgetRelevance`).
+        public var relevance: Float {
+            StackWidgetRelevance.score(for: records, at: date)
+        }
     }
 
     public static let lockScreenKind = "mfsaglam.Mindrop.Stack.LockScreen"
@@ -80,8 +87,8 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
         }.prefix(capacity))
     }
 
-    /// Only an on-screen record can change the widget: when it expires, and when its
-    /// countdown starts. Prepare the next states now so that a replacement already exists
+    /// Only an on-screen record can change the widget: when it expires, when its
+    /// countdown starts and when its last hour starts. Prepare the next states now so that a replacement already exists
     /// when the record expires.
     public func displayTimeline(startingAt date: Date, capacity: Int) -> (frames: [Frame], refreshAt: Date?) {
         var date = date
@@ -89,7 +96,7 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
         for _ in 0..<24 {
             let visible = visibleRecords(at: date, capacity: capacity)
             frames.append(Frame(date: date, records: visible))
-            let changes = visible.flatMap { [$0.expiresAt, $0.countdownStart] }.compactMap { $0 }
+            let changes = visible.flatMap(\.redrawDates)
             guard let next = changes.filter({ $0 > date }).min() else { return (frames, nil) }
             date = next
         }

@@ -59,6 +59,8 @@ private struct LockScreenStackEntry: TimelineEntry {
     let date: Date
     let layout: LockScreenStackLayout
     let records: [StackWidgetSnapshot.Record]
+    /// Raises the widget in a Smart Stack while a memory it shows is about to expire.
+    var relevance: TimelineEntryRelevance?
 }
 
 private struct LockScreenStackProvider: AppIntentTimelineProvider {
@@ -79,7 +81,7 @@ private struct LockScreenStackProvider: AppIntentTimelineProvider {
         let layout = configuration.layout
         let timeline = storedSnapshot().displayTimeline(startingAt: .now, capacity: layout.capacity)
         return Timeline(
-            entries: timeline.frames.map { LockScreenStackEntry(date: $0.date, layout: layout, records: $0.records) },
+            entries: timeline.frames.map { LockScreenStackEntry(date: $0.date, layout: layout, records: $0.records, relevance: .init(score: $0.relevance)) },
             policy: timeline.refreshAt.map { .after($0) } ?? .never
         )
     }

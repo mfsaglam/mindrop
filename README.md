@@ -550,6 +550,14 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   timeline only adds an entry when a countdown starts (`Record.countdown(at:)`, through
   `ExpiryCountdown`'s 24 hours, in `MindropWidgetData`, with tests). The Stack screen's
   preview counts down too. A memory further from its expiry shows no countdown.
+- **Smart Stacks bring it up when something is about to expire.** Every widget entry
+  carries a relevance score (`TimelineEntryRelevance`): 0 when nothing it shows counts
+  down, 50 while a memory it shows is in its last day, 100 in its last hour, when the
+  expiry reminder has fired. So in a Smart Stack on the iPhone, and in the watch's Smart
+  Stack, the Mindrop widget can rotate to the top before a gate or a parking spot
+  expires. Only memories the widget has room to show count; the timeline adds an entry
+  when the last hour starts. The rule is `StackWidgetRelevance`, with tests. The system
+  decides whether to rotate; this was not observed on a device.
 - **Stack at a Glance** is the Lock Screen's smallest Stack widget, apart from the
   rectangular one so it has no Layout setting. Inline, above the clock, it shows the first
   memory's value then its keyword ("C24 · gate"), the value's first line only. Circular

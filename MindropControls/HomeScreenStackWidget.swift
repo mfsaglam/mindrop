@@ -25,6 +25,8 @@ struct HomeScreenStackWidget: Widget {
 private struct HomeScreenStackEntry: TimelineEntry {
     let date: Date
     let records: [StackWidgetSnapshot.Record]
+    /// Raises the widget in a Smart Stack while a memory it shows is about to expire.
+    var relevance: TimelineEntryRelevance?
     /// Read with the records, so a theme chosen in Mindrop shows at the next reload.
     var theme = ThemeSetting.current
 }
@@ -49,7 +51,7 @@ private struct HomeScreenStackProvider: TimelineProvider {
         let layout = StackWidgetSize(context.family)
         let timeline = storedSnapshot().displayTimeline(startingAt: .now, capacity: layout.capacity)
         completion(Timeline(
-            entries: timeline.frames.map { HomeScreenStackEntry(date: $0.date, records: $0.records) },
+            entries: timeline.frames.map { HomeScreenStackEntry(date: $0.date, records: $0.records, relevance: .init(score: $0.relevance)) },
             policy: timeline.refreshAt.map { .after($0) } ?? .never
         ))
     }
