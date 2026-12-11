@@ -1654,6 +1654,25 @@ system's appearance, so each theme also has a light widget background.
   every one has its package and is listed in the project. The theme and the icon are chosen
   apart: iOS shows an alert whenever the icon changes, so a theme must not change it.
 
+## Animations
+
+Empty and error screens get short, quiet Lottie animations, made from SVG poses by a
+generator in `Design/lottie` (outside git) rather than taken from a library. Lottie
+(lottie-ios 4.6, from source, Mindrop's first third-party package) is linked only by the
+iPhone/iPad and Mac apps, never by `MindropCore`, the extensions, the watch or widgets.
+
+- **`MindropAnimation`** (`Mindrop/Features/Animation`) plays one of the files in
+  `Mindrop/Resources/Animations` once, with the Core Animation engine. Its strokes and fills
+  are named `accent` or `neutral` and painted at run time: `accent` is the theme's keyword
+  colour (Cobalt `#B9CAFF`), `neutral` the system's dark grey `#8E8E93`, so one file serves
+  every theme. With Reduce Motion it shows only the settled last frame.
+- **The pilot is the empty Recently Deleted screen**: a card lifts out of the bin and the
+  lid settles above it, 2.8 seconds, once. Checked on the iPhone simulator: it plays, its
+  last frame matches the design's last pose, and Reduce Motion shows that frame at once.
+  Not yet checked: another theme's colour at run time (themes are off), a real device's
+  smoothness, the Mac.
+- **Cost:** the Release app's binary grows by about 4.2 MB (14.7 to 18.8 MB, uncompressed).
+
 ## Mindrop Supporter purchase
 
 The purchase behind the themes and icons: one non-consumable,

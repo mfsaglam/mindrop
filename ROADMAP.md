@@ -465,7 +465,14 @@ yalnız tarayıcıda görüldü.
 ilerlenir; aynı dosyalar sitede ve App Store görsellerinde de kullanılabilir. SwiftUI ile
 yeniden çizmek yedek yoldur: yalnız 1. adımdaki deneme başarısız olursa dönülür.
 
-1. **Deneme.** lottie-ios yalnız uygulama hedefine eklenir (projedeki ilk üçüncü taraf
+1. ~~**Deneme.**~~ Yapıldı (11 Aralık 2026): lottie-ios 4.6.1 (kaynaktan; lottie-spm hazır
+   ikili indirdiği için bırakıldı) iPhone/iPad ve Mac uygulamalarına bağlandı.
+   `MindropAnimation` boş Son Silinenler'de oynuyor: Core Animation motoru dosyayı doğru
+   çiziyor, son kare tasarımdaki 4. pozla aynı, tema rengi çalışma anında veriliyor
+   (Kobalt'ta görüldü; temalar kapalı olduğu için öbürleri görülmedi), Hareketi Azalt son
+   kareyi hemen gösteriyor. Mac derleniyor. Release ikilisi yaklaşık 4,2 MB büyüdü.
+   Görülmedi: gerçek cihazda akıcılık, Mac'te ekran. Plan:
+   lottie-ios yalnız uygulama hedefine eklenir (projedeki ilk üçüncü taraf
    paket). Pilot animasyon (Boş Son Silinenler) gerçek ekranında oynatılır. Bakılacaklar:
    tarayıcıdaki görüntüyle aynı mı, tema rengi çalışma anında değişiyor mu
    (`**.accent.Color`), Hareketi Azalt son kareyi gösteriyor mu, beş temada okunuyor mu,

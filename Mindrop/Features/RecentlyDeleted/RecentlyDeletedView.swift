@@ -261,14 +261,9 @@ private struct DeletedMemoryCountdown: View {
 private struct EmptyRecentlyDeleted: View {
     var body: some View {
         VStack(spacing: 28) {
-            Image(systemName: "trash.fill")
-                .symbolRenderingMode(.hierarchical)
-                .font(.system(size: 40))
-                .foregroundStyle(.secondary)
-                .frame(width: 96, height: 96)
-                .glassEffect(.regular, in: .circle)
-                .padding(.top, 40)
-                .accessibilityHidden(true)
+            // A card lifts out of the box and settles, ready to come back (Lottie pilot).
+            MindropAnimation(name: "recently-deleted", stillFrame: 164)
+                .padding(.top, 24)
 
             VStack(spacing: 8) {
                 Text("Nothing Deleted")

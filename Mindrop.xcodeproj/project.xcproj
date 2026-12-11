@@ -28,6 +28,10 @@
     {
       "kind": "local",
       "path": "MindropCore",
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/airbnb/lottie-ios.git",
+      "version": { "up-to-next-major-version": "4.6.1" },
     },
   ],
   "files": [
@@ -230,6 +234,10 @@
           "product-name": "MindropSaveUI",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "package": "lottie-ios",
+          "product-name": "Lottie",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "MindropStore",
           "build-phase": { "build-phase": "frameworks" },
         }, {
@@ -295,6 +303,10 @@
       ],
       "package-product-members": [
         {
+          "package": "lottie-ios",
+          "product-name": "Lottie",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "MindropCore",
           "build-phase": { "build-phase": "frameworks" },
         }, {
