@@ -554,7 +554,7 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   Mindrop writes it again. The watch's widget still opens the Stack.
 - **A temporary memory counts down in its last day.** On the Home Screen widget its
   tile shows the time left opposite the keyword ("5:42:10"); on the Lock Screen, a memory
-  shown alone has it under the value; on the watch, beside the keyword. The system draws
+  shown alone has it on the right of the value; on the watch, beside the keyword. The system draws
   the timer (`Text(timerInterval:countsDown:)`), so it runs without new entries; the
   timeline only adds an entry when a countdown starts (`Record.countdown(at:)`, through
   `ExpiryCountdown`'s 24 hours, in `MindropWidgetData`, with tests). The Stack screen's
@@ -569,7 +569,7 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   decides whether to rotate; this was not observed on a device.
 - **The Lock Screen layouts are a rule in the package.** What the rectangular Lock Screen
   widget draws for each Layout (how many records it reads, their rows, value sizes,
-  separators, the countdown under a memory shown alone) is `LockScreenStackPlan` in
+  separators, the countdown beside a memory shown alone) is `LockScreenStackPlan` in
   MindropWidgetData, with tests; the widget only draws the plan. `LockScreenLayout` holds
   the raw values placed widgets store, which the widget's setting shares. Every widget
   reads the snapshot through `StackWidgetSnapshot.stored()`.
@@ -591,6 +591,25 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   alone. VoiceOver reads the keyword either way. The rule is in `LockScreenStackPlan`
   (`showsKeywords`), with tests; drawn at the widget's real size on the Mac to check it,
   not yet seen on a Lock Screen.
+- **Single Focus fills the widget.** A short value alone is drawn as large as its width
+  allows, from 20 up to 52 points ("C24" at 52), less when a countdown takes the right of
+  it (44) or Show Keywords puts the keyword above it (40, the keyword at 13 points). A
+  long value takes two lines at 20. `LockScreenStackPlan`, with tests; drawn on the Mac
+  at the widget's size.
+- **A widget says how many memories it leaves out.** When the Stack (or a folder) has more
+  live memories than a widget shows, a faded "+N" ends it: on the Lock Screen at the end
+  of the last row, whose values leave it room; on the Home Screen left of the last
+  memory's copy button, whose tile leaves it room too (`StackWidgetTypeScale`'s
+  `endReserve`). Single Focus shows one memory by choice and has none. The count is the
+  frame's `liveCount` (unexpired records at its date) less what the layout shows
+  (`StackWidgetSize.hiddenCount`, `LockScreenStackPlan.hiddenCount`); a folder adds the
+  memories past its 16 in the widget file (`FolderWidgetSnapshot.Folder.moreCount`). An
+  off-screen memory's expiry adds a timeline entry, so the count drops on time. Sensitive
+  memories are left out of the files and are not counted. VoiceOver reads "Not shown: N".
+- **The Home Screen widget's New Memory button is quiet**: a cobalt plus in a faded cobalt
+  circle of 26 points, where a solid 30-point disc was the loudest thing on it. The first
+  row's last tile leaves it room (`cornerReserve`). Columns are parted by space alone;
+  only rows keep a line, since vertical lines shifted from row to row into a brick pattern.
 - **Copy from the Home Screen widget.** Each memory in the Home Screen widget has a copy
   button in its bottom corner; tapping it puts the value on the clipboard without opening
   Mindrop (`CopyStackMemoryIntent`, in `MindropIntents`, kept out of Shortcuts). The

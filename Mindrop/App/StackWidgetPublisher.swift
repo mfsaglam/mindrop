@@ -51,7 +51,8 @@ final class StackWidgetPublisher {
             FolderWidgetSnapshot.Folder(
                 id: folder.id,
                 name: folder.name ?? String(localized: "General"),
-                records: folder.memories.map(StackWidgetSnapshot.Record.init(memory:))
+                records: folder.memories.map(StackWidgetSnapshot.Record.init(memory:)),
+                moreCount: folder.moreCount
             )
         })
         guard let url = FolderWidgetSnapshot.fileURL else { return }

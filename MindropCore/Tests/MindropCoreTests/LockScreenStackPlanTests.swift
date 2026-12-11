@@ -34,7 +34,7 @@ struct LockScreenStackPlanTests {
         for layout in LockScreenLayout.allCases {
             let plan = LockScreenStackPlan(records: [gate], layout: layout, at: now)
             #expect(shape(plan) == [["C24"]])
-            #expect(sizes(plan) == [[40]])
+            #expect(sizes(plan) == [[52]])
         }
     }
 
@@ -46,7 +46,7 @@ struct LockScreenStackPlanTests {
         let expiry = now.addingTimeInterval(3600)
         let soon = Record(keyword: "gate", value: "C24", expiresAt: expiry)
         let plan = LockScreenStackPlan(records: [soon], layout: .focus, at: now)
-        #expect(sizes(plan) == [[34]])
+        #expect(sizes(plan) == [[44]])
         #expect(plan.countdown == now...expiry)
         #expect(LockScreenStackPlan(records: [gate, seat], layout: .stacked, at: now).countdown == nil)
     }
@@ -151,8 +151,9 @@ struct LockScreenStackPlanTests {
         #expect(priority.rows.map(\.separated) == [false, true])
 
         let alone = LockScreenStackPlan(records: [gate], layout: .automatic, showsKeywords: true, at: now)
-        #expect(sizes(alone) == [[34]])
-        #expect(keywords(alone) == [[17]])
+        #expect(sizes(alone) == [[40]])
+        #expect(keywords(alone) == [[LockScreenStackPlan.aboveKeywordSize]])
+        #expect(alone.rows[0].cells[0].keywordAbove)
     }
 
     @Test("With keywords Automatic gives each record a line; the Grid keeps values only")
@@ -190,5 +191,28 @@ struct LockScreenStackPlanTests {
         let side = LockScreenStackPlan(records: [gate, boarding], layout: .sideBySide, showsKeywords: true, at: now)
         #expect(side.rows[0].cells[1].keywordSize != nil)
         #expect(!side.rows[0].cells[1].keepsKeywordWhole)
+    }
+
+    @Test("Single Focus fills the widget: as large as the width allows, the time left beside it")
+    func focusFills() {
+        // A short value is drawn larger than a longer one, up to the height's limit.
+        let short = LockScreenStackPlan(records: [gate], layout: .focus, at: now)
+        let half = LockScreenStackPlan(records: [Record(keyword: "boarding", value: "EU 42.5")], layout: .focus, at: now)
+        #expect(sizes(short)[0][0] > sizes(half)[0][0])
+        #expect(sizes(half)[0][0] >= 30)
+        #expect(!short.rows[0].cells[0].keywordAbove)
+
+        // In its last day the time left takes the right of it, and the value keeps clear.
+        let expiry = now.addingTimeInterval(3600)
+        let timed = LockScreenStackPlan(
+            records: [Record(keyword: "boarding", value: "EU 42.5", expiresAt: expiry)], layout: .focus, at: now
+        )
+        #expect(timed.countdown != nil)
+        #expect(sizes(timed)[0][0] < sizes(half)[0][0])
+
+        // A keyword is a line of its own above the value; a long value keeps two lines.
+        let long = LockScreenStackPlan(records: [parking], layout: .focus, showsKeywords: true, at: now)
+        #expect(long.rows[0].cells[0].lines == 2)
+        #expect(long.rows[0].cells[0].keywordAbove)
     }
 }

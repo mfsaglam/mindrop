@@ -65,4 +65,14 @@ struct StackWidgetTypeScaleTests {
         #expect(plan.valueSizes == [Scale.steps[0]])
         #expect(Scale.plan(for: [], width: 300, height: 100).heights.isEmpty)
     }
+
+    @Test("The first row's corner tile leaves the New Memory button its room")
+    func cornerReserve() {
+        let tiles = rows("+90 212 555 01 47", "4471#")
+        let free = Scale.plan(for: tiles, width: medium.width, height: medium.height, trailingReserve: 22)
+        let corner = Scale.plan(for: tiles, width: medium.width, height: medium.height, trailingReserve: 22, cornerReserve: 60)
+        #expect(corner.valueSizes[0] <= free.valueSizes[0])
+        // A reserve smaller than the copy button's changes nothing.
+        #expect(Scale.plan(for: tiles, width: medium.width, height: medium.height, trailingReserve: 22, cornerReserve: 10) == free)
+    }
 }

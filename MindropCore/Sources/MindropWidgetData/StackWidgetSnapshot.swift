@@ -41,6 +41,8 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
         public let records: [Record]
         /// The shown memory just copied from the widget, which wears a checkmark.
         public var copiedID: UUID? = nil
+        /// Memories alive at `date`, shown or not, so a widget can say how many it leaves out.
+        public var liveCount: Int = 0
 
         /// The Smart Stack score for this moment (`StackWidgetRelevance`).
         public var relevance: Float {
@@ -89,6 +91,11 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
         records.first { $0.id == id && ($0.expiresAt.map { $0 > date } ?? true) }?.value
     }
 
+    /// The records not yet expired at `date`.
+    public func liveCount(at date: Date) -> Int {
+        records.count { record in record.expiresAt.map { $0 > date } ?? true }
+    }
+
     public func visibleRecords(at date: Date, capacity: Int) -> [Record] {
         Array(records.lazy.filter { record in
             record.expiresAt.map { $0 > date } ?? true
@@ -100,9 +107,11 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
     /// when the record expires.
     ///
     /// A memory just copied from the widget (`copied`) wears a checkmark until the mark
-    /// ends, when the widget is drawn again without it.
+    /// ends, when the widget is drawn again without it. An off-screen record's expiry draws
+    /// it again too, as the count of memories left out changes; `uncounted` are memories
+    /// left out of the snapshot itself (a folder's beyond its limit), counted as alive.
     public func displayTimeline(
-        startingAt date: Date, capacity: Int, copied: StackWidgetCopyMark? = nil
+        startingAt date: Date, capacity: Int, copied: StackWidgetCopyMark? = nil, uncounted: Int = 0
     ) -> (frames: [Frame], refreshAt: Date?) {
         var date = date
         var frames: [Frame] = []
@@ -111,8 +120,11 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
             let marked = copied.flatMap { mark in
                 mark.isShown(at: date) && visible.contains { $0.id == mark.id } ? mark : nil
             }
-            frames.append(Frame(date: date, records: visible, copiedID: marked?.id))
+            frames.append(Frame(
+                date: date, records: visible, copiedID: marked?.id, liveCount: liveCount(at: date) + uncounted
+            ))
             let changes = visible.flatMap(\.redrawDates) + [marked?.endsAt].compactMap { $0 }
+                + records.compactMap(\.expiresAt)
             guard let next = changes.filter({ $0 > date }).min() else { return (frames, nil) }
             date = next
         }

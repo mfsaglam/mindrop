@@ -31,15 +31,23 @@ struct StackWidgetGrid: View {
     var rowCount = StackWidgetGrid.mediumRowCount
     /// Columns of rows, read top to bottom, then left to right.
     var columnCount = 1
-    var inset: CGFloat = 4
+    var inset: CGFloat = StackWidgetGrid.inset
     /// Keeps the keyword under the widget's New Memory button clear of it.
     var reservesTopTrailingCorner = false
     /// Each tile opens its own memory: in the widget, not in the app's preview of it.
     var linksRecords = false
+    /// The last tile keeps clear of "+N" beside its copy button (`StackWidgetHiddenMark`).
+    var reservesHiddenMark = false
 
     static let mediumRowCount = 2
-    /// Room the New Memory button takes beside the keyword under it.
-    static let cornerButtonClearance: CGFloat = 34
+    /// Space around the grid, in which the copy buttons sit.
+    static let inset: CGFloat = 4
+    /// Room "+N" takes beside the last copy button.
+    static let hiddenMarkClearance: CGFloat = 26
+    /// Space between the extra large widget's two columns, besides the tiles' own padding.
+    static let columnSpacing: CGFloat = 8
+    /// Room the New Memory button takes in the first row's corner tile.
+    static let cornerButtonClearance: CGFloat = 32
 
     static func capacity(rowCount: Int, columnCount: Int = 1) -> Int {
         StackWidgetMosaic.capacity(rowCount: rowCount * columnCount)
@@ -68,7 +76,8 @@ struct StackWidgetGrid: View {
                     record: record,
                     reservesTopTrailingCorner: reservesTopTrailingCorner,
                     valueLineLimit: fillsAvailableHeight ? nil : 4,
-                    reservesCopyButton: copies(record)
+                    reservesCopyButton: copies(record),
+                    reservesHiddenMark: reservesHiddenMark
                 )
                 .padding(16)
             }
@@ -76,16 +85,16 @@ struct StackWidgetGrid: View {
             let columns = stride(from: 0, to: mosaic.rows.count, by: max(rowCount, 1)).map { start in
                 start..<min(start + rowCount, mosaic.rows.count)
             }
-            HStack(spacing: 0) {
+            // Only horizontal lines: columns and tiles are set apart by space, so lines that
+            // would shift from row to row don't draw a brick pattern.
+            HStack(spacing: Self.columnSpacing) {
                 ForEach(columns.indices, id: \.self) { column in
-                    if column > 0 {
-                        Self.divider.frame(width: 1)
-                    }
                     let range = columns[column]
                     self.column(
                         Array(mosaic.rows[range]),
-                        // The button sits over the last column's first row.
-                        reservesCorner: reservesTopTrailingCorner && column == columns.count - 1
+                        // The button sits over the last column's first row, "+N" by its last.
+                        reservesCorner: reservesTopTrailingCorner && column == columns.count - 1,
+                        reservesEnd: reservesHiddenMark && column == columns.count - 1
                     )
                 }
             }
@@ -97,18 +106,23 @@ struct StackWidgetGrid: View {
     /// `StackWidgetTypeScale`: short values as large as they all fit, long ones in the room
     /// left, never larger.
     @ViewBuilder
-    private func column(_ rows: [[StackWidgetMosaic.Tile]], reservesCorner: Bool) -> some View {
+    private func column(_ rows: [[StackWidgetMosaic.Tile]], reservesCorner: Bool, reservesEnd: Bool) -> some View {
         if fillsAvailableHeight {
             GeometryReader { proxy in
                 let plan = StackWidgetTypeScale.plan(
                     for: rows,
                     width: proxy.size.width,
                     height: proxy.size.height,
-                    trailingReserve: rows.joined().contains { copies($0.record) } ? StackWidgetCopyButton.clearance : 0
+                    trailingReserve: rows.joined().contains { copies($0.record) } ? StackWidgetCopyButton.clearance : 0,
+                    cornerReserve: reservesCorner ? Self.cornerButtonClearance : 0,
+                    endReserve: reservesEnd ? StackWidgetCopyButton.clearance + Self.hiddenMarkClearance : 0
                 )
                 WeightedRows(weights: plan.heights) {
                     ForEach(rows.indices, id: \.self) { index in
-                        row(rows[index], at: index, valueSize: plan.valueSizes[index], reservesCorner: reservesCorner)
+                        row(
+                            rows[index], at: index, valueSize: plan.valueSizes[index], reservesCorner: reservesCorner,
+                            reservesEnd: reservesEnd && index == rows.count - 1
+                        )
                     }
                 }
             }
@@ -116,7 +130,10 @@ struct StackWidgetGrid: View {
             VStack(spacing: 0) {
                 ForEach(rows.indices, id: \.self) { index in
                     let isLong = rows[index].contains { $0.width == .full }
-                    row(rows[index], at: index, valueSize: isLong ? 20 : 28, reservesCorner: reservesCorner)
+                    row(
+                        rows[index], at: index, valueSize: isLong ? 20 : 28, reservesCorner: reservesCorner,
+                        reservesEnd: reservesEnd && index == rows.count - 1
+                    )
                         .frame(minHeight: 64)
                 }
             }
@@ -124,7 +141,9 @@ struct StackWidgetGrid: View {
     }
 
     /// Every value of a row is drawn at one size, so the row reads evenly.
-    private func row(_ tiles: [StackWidgetMosaic.Tile], at index: Int, valueSize: Double, reservesCorner: Bool) -> some View {
+    private func row(
+        _ tiles: [StackWidgetMosaic.Tile], at index: Int, valueSize: Double, reservesCorner: Bool, reservesEnd: Bool
+    ) -> some View {
         ProportionalRow(fractions: tiles.map { StackWidgetMosaic.fraction(of: $0, in: tiles) }) {
             ForEach(tiles.indices, id: \.self) { offset in
                 linked(to: tiles[offset].record) {
@@ -133,13 +152,9 @@ struct StackWidgetGrid: View {
                         valueSize: valueSize,
                         reservesTopTrailingCorner: reservesCorner && index == 0 && offset == tiles.count - 1,
                         valueLineLimit: fillsAvailableHeight ? nil : 3,
-                        reservesCopyButton: copies(tiles[offset].record)
+                        reservesCopyButton: copies(tiles[offset].record),
+                        reservesHiddenMark: reservesEnd && offset == tiles.count - 1
                     )
-                }
-                .overlay(alignment: .leading) {
-                    if offset > 0 {
-                        Self.divider.frame(width: 1)
-                    }
                 }
             }
         }
@@ -208,16 +223,15 @@ struct StackWidgetKeywordLine<Keyword: View>: View {
 struct StackWidgetCountdown: View {
     let interval: ClosedRange<Date>
     let font: Font
-    var leading = false
 
     var body: some View {
         Text(timerInterval: interval, countsDown: true)
             .font(font)
             .monospacedDigit()
             .foregroundStyle(.secondary)
-            .multilineTextAlignment(leading ? .leading : .trailing)
+            .multilineTextAlignment(.trailing)
             .lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: leading ? .leading : .trailing)
+            .frame(maxWidth: .infinity, alignment: .trailing)
             .accessibilityLabel(Text("Expires in"))
             .accessibilityValue(Text(timerInterval: interval, countsDown: true))
     }
@@ -233,6 +247,8 @@ struct StackWidgetSingleRecord: View {
     var valueLineLimit: Int? = nil
     /// Keeps the value clear of the widget's copy button in the bottom corner.
     var reservesCopyButton = false
+    /// Keeps it clear of "+N" beside the copy button too.
+    var reservesHiddenMark = false
 
     @Environment(\.widgetRenderingMode) private var renderingMode
 
@@ -261,7 +277,8 @@ struct StackWidgetSingleRecord: View {
                     .minimumScaleFactor(0.85)
             }
         }
-        .padding(.trailing, reservesCopyButton ? StackWidgetCopyButton.clearance : 0)
+        .padding(.trailing, (reservesCopyButton ? StackWidgetCopyButton.clearance : 0)
+            + (reservesHiddenMark ? StackWidgetGrid.hiddenMarkClearance : 0))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
@@ -285,6 +302,8 @@ private struct StackWidgetTile: View {
     var valueLineLimit: Int?
     /// Keeps the value clear of the widget's copy button in the bottom corner.
     var reservesCopyButton = false
+    /// Keeps it clear of "+N" beside the copy button too.
+    var reservesHiddenMark = false
 
     @Environment(\.widgetRenderingMode) private var renderingMode
 
@@ -297,19 +316,44 @@ private struct StackWidgetTile: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
             }
-            .padding(.trailing, reservesTopTrailingCorner ? StackWidgetGrid.cornerButtonClearance : 0)
             Text(tile.record.value)
                 .font(.system(size: valueSize, weight: .bold))
                 .monospacedDigit()
                 .lineLimit(tile.width == .full ? valueLineLimit : 1)
                 .minimumScaleFactor(tile.width == .full ? 0.8 : 0.5)
-                .padding(.trailing, reservesCopyButton ? StackWidgetCopyButton.clearance : 0)
+                .padding(.trailing, valueReserve)
         }
+        // The block is centred, so the whole tile keeps clear of the corner button.
+        .padding(.trailing, reservesTopTrailingCorner ? StackWidgetGrid.cornerButtonClearance : 0)
         .multilineTextAlignment(.leading)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+
+    /// The room the value leaves on its right for the copy button and "+N", beyond what
+    /// the whole tile already leaves for the corner button.
+    private var valueReserve: CGFloat {
+        let needed = (reservesCopyButton ? StackWidgetCopyButton.clearance : 0)
+            + (reservesHiddenMark ? StackWidgetGrid.hiddenMarkClearance : 0)
+        return max(needed - (reservesTopTrailingCorner ? StackWidgetGrid.cornerButtonClearance : 0), 0)
+    }
+}
+
+/// "+N": memories alive but left out of a widget, faded, at the end of what it shows.
+struct StackWidgetHiddenMark: View {
+    let count: Int
+    let font: Font
+
+    var body: some View {
+        Text(verbatim: "+\(count)")
+            .font(font)
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .fixedSize()
+            .accessibilityLabel(Text("Not shown: \(count)"))
     }
 }
 
@@ -321,6 +365,8 @@ struct StackWidgetCopyButton: View {
 
     /// Room the value leaves for the button beside it.
     static let clearance: CGFloat = 22
+    /// The button's tap area, square.
+    static let size: CGFloat = 36
 
     @Environment(\.stackWidgetCopiedID) private var copiedID
 
@@ -331,7 +377,7 @@ struct StackWidgetCopyButton: View {
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .opacity(copied ? 0 : 1)
-                .frame(width: 36, height: 36)
+                .frame(width: Self.size, height: Self.size)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

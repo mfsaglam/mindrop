@@ -39,16 +39,23 @@ public enum StackWidgetTypeScale {
     static let lineHeight = 1.2
 
     /// The plan for `rows` drawn in `width` by `height` points; `trailingReserve` is room
-    /// each value leaves beside it (the copy button).
+    /// each value leaves beside it (the copy button), `cornerReserve` the room the first
+    /// row's last tile leaves (the New Memory button) and `endReserve` the last row's last
+    /// tile (the copy button and "+N" beside it), whichever is more.
     public static func plan(
         for rows: [[StackWidgetMosaic.Tile]],
         width: Double,
         height: Double,
         trailingReserve: Double = 0,
+        cornerReserve: Double = 0,
+        endReserve: Double = 0,
         metrics: TileMetrics = TileMetrics()
     ) -> Plan {
         guard !rows.isEmpty else { return Plan(valueSizes: [], heights: []) }
-        let room = Room(width: width, reserve: trailingReserve, metrics: metrics)
+        var reserves: [Int: Double] = [:]
+        if let corner = rows.first?.last { reserves[corner.index] = cornerReserve }
+        if let end = rows.last?.last { reserves[end.index] = max(reserves[end.index] ?? 0, endReserve) }
+        let room = Room(width: width, reserve: trailingReserve, reserves: reserves, metrics: metrics)
         let hasFull = rows.contains { $0.contains { $0.width == .full } }
         var fallback: (sizes: [Double], needed: [Double])?
         // The largest short size first; for it, the largest long size that still fits.
@@ -80,10 +87,13 @@ public enum StackWidgetTypeScale {
     struct Room {
         let width: Double
         let reserve: Double
+        /// Tiles that leave more room, by their index among the records.
+        let reserves: [Int: Double]
         let metrics: TileMetrics
 
         func textWidth(of tile: StackWidgetMosaic.Tile, in row: [StackWidgetMosaic.Tile]) -> Double {
-            width * StackWidgetMosaic.fraction(of: tile, in: row) - metrics.horizontalPadding - reserve
+            let reserve = max(reserve, reserves[tile.index] ?? 0)
+            return width * StackWidgetMosaic.fraction(of: tile, in: row) - metrics.horizontalPadding - reserve
         }
 
         /// A row of short values: `short`, or the largest step below it at which each fits on

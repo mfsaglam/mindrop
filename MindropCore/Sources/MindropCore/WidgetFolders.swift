@@ -8,6 +8,8 @@ public struct WidgetFolder: Equatable, Sendable {
     /// Nil for General, whose name the app writes in the person's language.
     public let name: String?
     public let memories: [Memory]
+    /// Memories past `WidgetFolders.memoryLimit`, sensitive ones not counted.
+    public let moreCount: Int
 }
 
 @available(watchOS 10.0, *)
@@ -21,13 +23,17 @@ public enum WidgetFolders {
     /// leave the app: the widget's file is readable without Face ID. Expired and deleted
     /// ones are already out of the list.
     public static func folders(in repository: MemoryRepository) -> [WidgetFolder] {
-        let general = WidgetFolder(id: MemoryFolders.generalID, name: nil, memories: memories(in: MemoryFolders.generalID, repository))
-        return [general] + repository.folders.custom.map { folder in
-            WidgetFolder(id: folder.id, name: folder.name, memories: memories(in: folder.id, repository))
+        [folder(MemoryFolders.generalID, name: nil, repository)] + repository.folders.custom.map { folder in
+            Self.folder(folder.id, name: folder.name, repository)
         }
     }
 
-    private static func memories(in folderID: UUID, _ repository: MemoryRepository) -> [Memory] {
-        Array(repository.results(for: "", folderID: folderID).lazy.filter { !$0.isSensitive }.prefix(memoryLimit))
+    private static func folder(_ id: UUID, name: String?, _ repository: MemoryRepository) -> WidgetFolder {
+        let shown = repository.results(for: "", folderID: id).filter { !$0.isSensitive }
+        return WidgetFolder(
+            id: id, name: name,
+            memories: Array(shown.prefix(memoryLimit)),
+            moreCount: max(shown.count - memoryLimit, 0)
+        )
     }
 }

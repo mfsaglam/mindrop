@@ -33,6 +33,8 @@ struct WidgetFolderTests {
         let general = try #require(WidgetFolders.folders(in: repository).first)
         #expect(general.memories.count == WidgetFolders.memoryLimit)
         #expect(!general.memories.contains { $0.id == pin.id })
+        // The three past the limit are counted, the sensitive one is not.
+        #expect(general.moreCount == 3)
     }
 
     @Test("Tapping a folder widget opens the memory it shows alone, else the folder")

@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Stack widget snapshot")
 struct StackWidgetSnapshotTests {
-    @Test("Only visible expiry dates produce timeline entries and promote the next eligible record")
+    @Test("Every expiry produces an entry: a shown one promotes the next record, a hidden one lowers the count")
     func expiryTimeline() {
         let now = Date(timeIntervalSinceReferenceDate: 10_000)
         let firstExpiry = now.addingTimeInterval(900)
@@ -16,11 +16,14 @@ struct StackWidgetSnapshotTests {
             .init(keyword: "Room", value: "412"),
         ])
 
+        let lockerExpiry = now.addingTimeInterval(600)
         let timeline = snapshot.displayTimeline(startingAt: now, capacity: 2)
-        #expect(timeline.frames.map(\.date) == [now, firstExpiry, secondExpiry])
+        #expect(timeline.frames.map(\.date) == [now, lockerExpiry, firstExpiry, secondExpiry])
         #expect(timeline.frames.map { $0.records.map(\.value) } == [
-            ["C24", "18A"], ["18A", "412"], ["412"],
+            ["C24", "18A"], ["C24", "18A"], ["18A", "412"], ["412"],
         ])
+        // B17, out of sight, expires first: two memories left out, then one.
+        #expect(timeline.frames.map(\.liveCount) == [4, 3, 2, 1])
         #expect(timeline.refreshAt == nil)
     }
 
@@ -163,8 +166,66 @@ struct StackWidgetRelevanceTests {
             .init(keyword: "room", value: "412"),
             .init(keyword: "gate", value: "C24", expiresAt: now.addingTimeInterval(1800)),
         ])
-        #expect(snapshot.displayTimeline(startingAt: now, capacity: 1).frames.map(\.relevance) == [0])
+        #expect(snapshot.displayTimeline(startingAt: now, capacity: 1).frames.map(\.relevance) == [0, 0])
         #expect(snapshot.displayTimeline(startingAt: now, capacity: 2).frames.first?.relevance == 100)
+    }
+}
+
+@Suite("Stack widget: memories left out")
+struct StackWidgetHiddenTests {
+    typealias Record = StackWidgetSnapshot.Record
+    let now = Date(timeIntervalSinceReferenceDate: 10_000)
+
+    @Test("A Home Screen size leaves out what is past its capacity and what the mosaic has no room for")
+    func homeScreen() {
+        let short = (1...8).map { Record(keyword: "k\($0)", value: "A\($0)") }
+        // The medium widget reads six and shows six short values: two of eight left out.
+        let read = Array(short.prefix(StackWidgetSize.medium.capacity))
+        #expect(StackWidgetSize.medium.hiddenCount(reading: read, liveCount: 8) == 2)
+        #expect(StackWidgetSize.small.hiddenCount(reading: [short[0]], liveCount: 8) == 7)
+        // A long value takes a row: the mosaic leaves some of the six out.
+        let long = [Record(keyword: "note", value: "Comandante C40, 22 clicks for V60")] + short.prefix(5)
+        #expect(StackWidgetSize.medium.hiddenCount(reading: long, liveCount: 6) > 0)
+        #expect(StackWidgetSize.medium.hiddenCount(reading: read, liveCount: 6) == 0)
+    }
+
+    @Test("The Lock Screen marks what it leaves out, except Single Focus")
+    func lockScreen() {
+        let records = ["C24", "18A", "412", "B17", "09:30", "4"].map { Record(keyword: "k", value: $0) }
+        let automatic = LockScreenStackPlan(records: records, layout: .automatic, liveCount: 9, at: now)
+        let shown = automatic.rows.reduce(0) { $0 + $1.cells.count }
+        #expect(automatic.hiddenCount == 9 - shown)
+
+        let side = LockScreenStackPlan(records: Array(records.prefix(2)), layout: .sideBySide, liveCount: 2, at: now)
+        #expect(side.hiddenCount == 0)
+        let focus = LockScreenStackPlan(records: [records[0]], layout: .focus, liveCount: 9, at: now)
+        #expect(focus.hiddenCount == 0)
+        #expect(LockScreenStackPlan(records: Array(records.prefix(2)), layout: .stacked, at: now).hiddenCount == 0)
+    }
+
+    @Test("The mark's room makes the last row's values no larger")
+    func lockScreenRoom() {
+        let records = [Record(keyword: "k", value: "EU 42.5"), Record(keyword: "k", value: "09:30")]
+        let free = LockScreenStackPlan(records: records, layout: .sideBySide, at: now)
+        let marked = LockScreenStackPlan(records: records, layout: .sideBySide, liveCount: 5, at: now)
+        #expect(marked.rows[0].cells[0].valueSize <= free.rows[0].cells[0].valueSize)
+    }
+
+    @Test("A folder counts its memories past the file's limit, and old files read as none")
+    func folderMore() throws {
+        let folder = FolderWidgetSnapshot.Folder(id: UUID(), name: "Home", records: [Record(keyword: "k", value: "1")], moreCount: 4)
+        #expect(folder.stack.displayTimeline(startingAt: now, capacity: 1, uncounted: folder.moreCount).frames[0].liveCount == 5)
+        let old = #"{"folders":[{"id":"\#(UUID().uuidString)","name":"Home","records":[]}]}"#
+        let decoded = try JSONDecoder().decode(FolderWidgetSnapshot.self, from: Data(old.utf8))
+        #expect(decoded.folders[0].moreCount == 0)
+    }
+
+    @Test("The type scale leaves the last tile room for the mark")
+    func homeScreenRoom() {
+        let rows = StackWidgetMosaic(records: [Record(keyword: "k", value: "+90 212 555 01 47")], rowCount: 1).rows
+        let free = StackWidgetTypeScale.plan(for: rows, width: 330, height: 150, trailingReserve: 22)
+        let marked = StackWidgetTypeScale.plan(for: rows, width: 330, height: 150, trailingReserve: 22, endReserve: 120)
+        #expect(marked.valueSizes[0] <= free.valueSizes[0])
     }
 }
 

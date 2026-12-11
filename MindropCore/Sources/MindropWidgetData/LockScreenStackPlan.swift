@@ -39,23 +39,30 @@ public struct LockScreenStackPlan: Equatable, Sendable {
         /// long keyword, or when even the smallest value would not fit beside it: then the
         /// keyword is cut short and the value stays whole.
         public let keepsKeywordWhole: Bool
+        /// The keyword sits on its own line above the value (Single Focus), not beside it.
+        public let keywordAbove: Bool
 
         init(
             record: StackWidgetSnapshot.Record, valueSize: Double, lines: Int = 1,
-            showsKeyword: Bool = false, keepsKeywordWhole: Bool = true
+            showsKeyword: Bool = false, keepsKeywordWhole: Bool = true, keywordAbove: Bool = false
         ) {
             self.record = record
             self.valueSize = valueSize
             self.lines = lines
             let shows = showsKeyword && !record.keyword.isEmpty
-            self.keywordSize = shows ? max(LockScreenStackPlan.smallestKeywordSize, (valueSize * 0.5).rounded()) : nil
-            self.keepsKeywordWhole = shows && keepsKeywordWhole
+            self.keywordAbove = shows && keywordAbove
+            self.keywordSize = !shows ? nil
+                : keywordAbove ? LockScreenStackPlan.aboveKeywordSize
+                : max(LockScreenStackPlan.smallestKeywordSize, (valueSize * 0.5).rounded())
+            self.keepsKeywordWhole = shows && !keywordAbove && keepsKeywordWhole
                 && record.keyword.count <= LockScreenStackPlan.wholeKeywordLength
         }
     }
 
     /// The smallest a keyword is drawn, in points.
     public static let smallestKeywordSize: Double = 11
+    /// A keyword on its own line above a value shown alone.
+    public static let aboveKeywordSize: Double = 13
 
     public struct Row: Equatable, Sendable {
         public let cells: [Cell]
@@ -72,7 +79,10 @@ public struct LockScreenStackPlan: Equatable, Sendable {
         case compact(spacing: Double)
     }
 
-    public let rows: [Row]
+    public private(set) var rows: [Row]
+    /// Memories alive but not shown, marked "+N" at the end of the last row. Zero for
+    /// Single Focus, where one memory is the choice.
+    public private(set) var hiddenCount = 0
     public let style: Style
     /// A line between the two values of a single row (Side by Side).
     public let separatesColumns: Bool
@@ -81,12 +91,33 @@ public struct LockScreenStackPlan: Equatable, Sendable {
 
     public var isEmpty: Bool { rows.isEmpty }
 
-    /// `records` are what the widget read for `layout` (`LockScreenLayout.capacity`); `date`
-    /// is the entry's.
+    /// `records` are what the widget read for `layout` (`LockScreenLayout.capacity`);
+    /// `liveCount` the memories alive in all, to count those left out; `date` the entry's.
     public init(
         records: [StackWidgetSnapshot.Record],
         layout: LockScreenLayout,
         showsKeywords: Bool = false,
+        liveCount: Int? = nil,
+        at date: Date
+    ) {
+        self.init(laying: records, layout: layout, showsKeywords: showsKeywords, at: date)
+        let focused = records.count == 1 || Self.fitting(layout, to: records) == .focus
+        let shown = rows.reduce(0) { $0 + $1.cells.count }
+        guard !focused, let liveCount, liveCount > shown, let last = rows.indices.last else { return }
+        hiddenCount = liveCount - shown
+        // The mark takes the end of the last row; a row the plan fits leaves it room.
+        if style != .fill || rows[last].columns == 1 {
+            rows[last] = Self.fitted(rows[last], reserve: Self.markWidth)
+        }
+    }
+
+    /// About how wide "+N" is drawn, with the gap before it.
+    static let markWidth: Double = 22
+
+    private init(
+        laying records: [StackWidgetSnapshot.Record],
+        layout: LockScreenLayout,
+        showsKeywords: Bool,
         at date: Date
     ) {
         let layout = Self.fitting(layout, to: records)
@@ -94,7 +125,7 @@ public struct LockScreenStackPlan: Equatable, Sendable {
             self.init(keywordedRecords: records, layout: layout, at: date)
             return
         }
-        var countdown: ClosedRange<Date>?
+        let countdown: ClosedRange<Date>? = nil
         var separatesColumns = false
         let rows: [Row]
         var style = Style.compact(spacing: 2)
@@ -105,11 +136,8 @@ public struct LockScreenStackPlan: Equatable, Sendable {
         }
         switch records.count == 1 ? .focus : layout {
         case .focus:
-            let isLong = StackWidgetMosaic.Width(value: first.value) == .full
-            countdown = first.countdown(at: date)
-            let size: Double = isLong ? 20 : (countdown == nil ? 40 : 34)
-            rows = [Row(cells: [Cell(record: first, valueSize: size, lines: isLong ? 2 : 1)], separated: false, columns: 1)]
-            style = .compact(spacing: 0)
+            self.init(focusing: first, showsKeyword: false, at: date)
+            return
         case .stacked:
             rows = records.map { Row(cells: [Cell(record: $0, valueSize: 24, lines: 1)], separated: false, columns: 1) }
         case .sideBySide:
@@ -151,13 +179,7 @@ public struct LockScreenStackPlan: Equatable, Sendable {
         let effective: LockScreenLayout = records.count == 1 ? .focus : layout
         switch effective {
         case .focus:
-            let isLong = StackWidgetMosaic.Width(value: first.value) == .full
-            let countdown = first.countdown(at: date)
-            let size: Double = isLong ? 18 : (countdown == nil ? 34 : 30)
-            self.init(
-                rows: [single(cell(first, size, lines: isLong ? 2 : 1))],
-                style: .compact(spacing: 0), separatesColumns: false, countdown: countdown
-            )
+            self.init(focusing: first, showsKeyword: true, at: date)
         case .sideBySide:
             let pair = records.prefix(2).map { cell($0, 18) }
             self.init(
@@ -179,6 +201,32 @@ public struct LockScreenStackPlan: Equatable, Sendable {
             )
         }
     }
+
+    /// Single Focus fills the widget: a short value as large as the width and height allow,
+    /// with the time left, in its last day, on the right of it. With Show Keywords the
+    /// keyword is a line above the value. A long value takes two smaller lines.
+    private init(focusing record: StackWidgetSnapshot.Record, showsKeyword: Bool, at date: Date) {
+        let isLong = StackWidgetMosaic.Width(value: record.value) == .full
+        let countdown = record.countdown(at: date)
+        let keyword = showsKeyword && !record.keyword.isEmpty
+        let size: Double
+        if isLong {
+            size = keyword ? 18 : 20
+        } else {
+            let room = Self.width - 2 * Self.inset - (countdown == nil ? 0 : Self.countdownWidth + Self.columnSpacing)
+            let tallest: Double = keyword ? (countdown == nil ? 40 : 36) : (countdown == nil ? 52 : 44)
+            let fitting = (room / (Double(max(record.value.count, 1)) * Self.characterWidth)).rounded(.down)
+            size = max(20, min(tallest, fitting))
+        }
+        let cell = Cell(record: record, valueSize: size, lines: isLong ? 2 : 1, showsKeyword: keyword, keywordAbove: true)
+        self.init(
+            rows: [Row(cells: [cell], separated: false, columns: 1)],
+            style: .compact(spacing: 0), separatesColumns: false, countdown: countdown
+        )
+    }
+
+    /// About how wide the time left is drawn beside a value ("23:59:59" at 13 points).
+    static let countdownWidth: Double = 60
 
     private init(rows: [Row], style: Style, separatesColumns: Bool, countdown: ClosedRange<Date>?) {
         // Automatic's short values are sized by its own width rule; a whole-row value, and
@@ -216,9 +264,9 @@ public struct LockScreenStackPlan: Equatable, Sendable {
     /// Every value of a row at one size: its own, or smaller where one of them would not
     /// fit its cell on a line beside its keyword, so the cells of a row match and sit on one
     /// baseline.
-    static func fitted(_ row: Row) -> Row {
+    static func fitted(_ row: Row, reserve: Double = 0) -> Row {
         guard row.cells.allSatisfy({ $0.lines == 1 }), let base = row.cells.map(\.valueSize).min() else { return row }
-        let full = width - 2 * inset
+        let full = width - 2 * inset - reserve
         let cellWidth = row.columns > 1 ? (full - columnSpacing) / 2 : full
         func fits(_ size: Double) -> Bool {
             row.cells.allSatisfy { Self.width(of: $0, at: size) <= cellWidth }
@@ -233,18 +281,20 @@ public struct LockScreenStackPlan: Equatable, Sendable {
                     record: $0.record, valueSize: shared, lines: 1,
                     showsKeyword: $0.keywordSize != nil
                         && (fitting != nil || StackWidgetMosaic.Width(value: $0.record.value) != .full),
-                    keepsKeywordWhole: fitting != nil
+                    keepsKeywordWhole: fitting != nil, keywordAbove: $0.keywordAbove
                 )
             },
             separated: row.separated, columns: row.columns
         )
     }
 
-    /// About how wide a cell draws at `size`: its value, and its keyword (up to
+    /// About how wide a cell draws at `size`: its value, and a keyword beside it (up to
     /// `wholeKeywordLength` characters) at the keyword's size, light, with the gap between.
+    /// Counted whether or not an earlier fitting had to cut it, so fitting a row again
+    /// gives the same answer.
     static func width(of cell: Cell, at size: Double) -> Double {
         let value = Double(max(cell.record.value.count, 1)) * characterWidth * size
-        guard cell.keepsKeywordWhole else { return value }
+        guard cell.keywordSize != nil, !cell.keywordAbove else { return value }
         let keywordSize = max(smallestKeywordSize, (size * 0.5).rounded())
         let keyword = Double(min(cell.record.keyword.count, wholeKeywordLength)) * 0.5 * keywordSize
         return value + keyword + 4

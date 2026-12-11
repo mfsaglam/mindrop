@@ -42,7 +42,10 @@ struct LockScreenStackWidget: Widget {
             intent: ConfigureLockScreenStack.self,
             provider: LockScreenStackProvider()
         ) { entry in
-            LockScreenStackContent(records: entry.records, layout: entry.layout, showsKeywords: entry.showsKeywords)
+            LockScreenStackContent(
+                records: entry.records, layout: entry.layout,
+                showsKeywords: entry.showsKeywords, liveCount: entry.liveCount
+            )
                 .widgetURL(StackWidgetSnapshot.widgetURL(for: entry.records))
                 .environment(\.stackWidgetDate, entry.date)
                 .containerBackground(.clear, for: .widget)
@@ -59,6 +62,8 @@ private struct LockScreenStackEntry: TimelineEntry {
     let layout: LockScreenStackLayout
     var showsKeywords = false
     let records: [StackWidgetSnapshot.Record]
+    /// Memories alive in all, to mark those left out; nil in the gallery's examples.
+    var liveCount: Int?
     /// Raises the widget in a Smart Stack while a memory it shows is about to expire.
     var relevance: TimelineEntryRelevance?
 }
@@ -74,9 +79,10 @@ private struct LockScreenStackProvider: AppIntentTimelineProvider {
         if context.isPreview { return sampleEntry(layout: layout, showsKeywords: keywords) }
         let now = Date.now
         let capacity = layout.planLayout.capacity(showingKeywords: keywords)
+        let stack = StackWidgetSnapshot.stored()
         return LockScreenStackEntry(
             date: now, layout: layout, showsKeywords: keywords,
-            records: StackWidgetSnapshot.stored().visibleRecords(at: now, capacity: capacity)
+            records: stack.visibleRecords(at: now, capacity: capacity), liveCount: stack.liveCount(at: now)
         )
     }
 
@@ -89,7 +95,7 @@ private struct LockScreenStackProvider: AppIntentTimelineProvider {
             entries: timeline.frames.map {
                 LockScreenStackEntry(
                     date: $0.date, layout: layout, showsKeywords: keywords, records: $0.records,
-                    relevance: .init(score: $0.relevance)
+                    liveCount: $0.liveCount, relevance: .init(score: $0.relevance)
                 )
             },
             policy: timeline.refreshAt.map { .after($0) } ?? .never

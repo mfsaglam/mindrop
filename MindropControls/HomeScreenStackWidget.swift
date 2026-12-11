@@ -13,7 +13,7 @@ struct HomeScreenStackWidget: Widget {
             intent: ConfigureHomeScreenWidget.self,
             provider: HomeScreenStackProvider()
         ) { entry in
-            HomeScreenStackContent(records: entry.records, folder: entry.folder)
+            HomeScreenStackContent(records: entry.records, folder: entry.folder, liveCount: entry.liveCount)
                 .widgetURL(entry.widgetURL)
                 .containerBackground(for: .widget) { HomeScreenStackBackground(theme: entry.theme) }
                 .environment(\.mindropTheme, entry.theme)
@@ -34,11 +34,20 @@ private enum ShownFolder {
     case missing
 }
 
+extension Optional<ShownFolder> {
+    /// Memories of the folder past the snapshot's limit; none for the Stack.
+    var moreCount: Int {
+        if case .folder(let folder) = self { folder.moreCount } else { 0 }
+    }
+}
+
 private struct HomeScreenStackEntry: TimelineEntry {
     let date: Date
     let records: [StackWidgetSnapshot.Record]
     /// Nil when the widget shows the Stack.
     var folder: ShownFolder? = nil
+    /// Memories alive in all, to mark those left out; nil in the gallery's examples.
+    var liveCount: Int?
     /// Raises the widget in a Smart Stack while a memory it shows is about to expire.
     var relevance: TimelineEntryRelevance?
     /// The memory just copied from this widget (`StackWidgetCopyMark`).
@@ -66,7 +75,10 @@ private struct HomeScreenStackProvider: AppIntentTimelineProvider {
         let layout = StackWidgetSize(context.family)
         if context.isPreview { return HomeScreenStackEntry(date: now, records: examples(for: layout)) }
         let (stack, folder) = shown(configuration)
-        return HomeScreenStackEntry(date: now, records: stack.visibleRecords(at: now, capacity: layout.capacity), folder: folder)
+        return HomeScreenStackEntry(
+            date: now, records: stack.visibleRecords(at: now, capacity: layout.capacity), folder: folder,
+            liveCount: stack.liveCount(at: now) + folder.moreCount
+        )
     }
 
     func timeline(for configuration: ConfigureHomeScreenWidget, in context: Context) async -> Timeline<HomeScreenStackEntry> {
@@ -75,12 +87,13 @@ private struct HomeScreenStackProvider: AppIntentTimelineProvider {
         let (stack, folder) = shown(configuration)
         let timeline = stack.displayTimeline(
             startingAt: .now, capacity: layout.capacity,
-            copied: StackWidgetCopyMark.read(from: StackWidgetCopyMark.fileURL)
+            copied: StackWidgetCopyMark.read(from: StackWidgetCopyMark.fileURL),
+            uncounted: folder.moreCount
         )
         return Timeline(
             entries: timeline.frames.map {
                 HomeScreenStackEntry(
-                    date: $0.date, records: $0.records, folder: folder,
+                    date: $0.date, records: $0.records, folder: folder, liveCount: $0.liveCount,
                     relevance: .init(score: $0.relevance), copiedID: $0.copiedID
                 )
             },
@@ -143,16 +156,28 @@ private struct HomeScreenStackContent: View {
     /// Nil for the Stack. A folder widget has no New Memory button: it would add to the
     /// Stack, not to the folder.
     let folder: ShownFolder?
+    let liveCount: Int?
 
     @Environment(\.widgetFamily) private var family
     @Environment(\.widgetContentMargins) private var contentMargins
 
     var body: some View {
         if let first = records.first {
-            populatedLayout(StackWidgetSize(family), first: first)
+            let layout = StackWidgetSize(family)
+            let hidden = liveCount.map { layout.hiddenCount(reading: records, liveCount: $0) } ?? 0
+            populatedLayout(layout, first: first, hiddenCount: hidden)
                 .privacySensitive()
                 .overlay(alignment: .topTrailing) {
                     if folder == nil { NewMemoryButton() }
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    // Left of the last memory's copy button, on its centre line.
+                    if hidden > 0 {
+                        StackWidgetHiddenMark(count: hidden, font: .system(size: 12, weight: .semibold))
+                            .frame(height: StackWidgetCopyButton.size)
+                            .padding(.trailing, StackWidgetGrid.inset + StackWidgetCopyButton.size)
+                            .padding(.bottom, StackWidgetGrid.inset)
+                    }
                 }
         } else {
             VStack(alignment: .leading, spacing: 5) {
@@ -185,14 +210,15 @@ private struct HomeScreenStackContent: View {
     }
 
     @ViewBuilder
-    private func populatedLayout(_ layout: StackWidgetSize, first: StackWidgetSnapshot.Record) -> some View {
+    private func populatedLayout(_ layout: StackWidgetSize, first: StackWidgetSnapshot.Record, hiddenCount: Int) -> some View {
         if layout == .small {
             StackWidgetSingleRecord(
-                record: first, reservesTopTrailingCorner: folder == nil, reservesCopyButton: first.id != nil
+                record: first, reservesTopTrailingCorner: folder == nil, reservesCopyButton: first.id != nil,
+                reservesHiddenMark: hiddenCount > 0
             )
             .padding(contentMargins)
             .overlay(alignment: .bottomTrailing) {
-                if let id = first.id { StackWidgetCopyButton(id: id).padding(4) }
+                if let id = first.id { StackWidgetCopyButton(id: id).padding(StackWidgetGrid.inset) }
             }
         } else {
             StackWidgetGrid(
@@ -201,7 +227,8 @@ private struct HomeScreenStackContent: View {
                 rowCount: layout.rowCount,
                 columnCount: layout.columnCount,
                 reservesTopTrailingCorner: folder == nil,
-                linksRecords: true
+                linksRecords: true,
+                reservesHiddenMark: hiddenCount > 0
             )
         }
     }
@@ -218,23 +245,23 @@ private struct HomeScreenStackBackground: View {
 }
 
 /// The plus in the widget's top-right corner: it opens Mindrop on a blank editor with Show
-/// in Stack on (`NewStackMemoryIntent`), while the rest of the widget opens the Stack. It
-/// sits over the corner of the first row, whose keyword stops short of it
-/// (`reservesTopTrailingCorner`).
+/// in Stack on (`NewStackMemoryIntent`), while the rest of the widget opens the Stack. Quiet,
+/// so the values are seen first: the accent's symbol on a faint disc of it. The first
+/// row's corner tile keeps clear of it (`reservesTopTrailingCorner`).
 private struct NewMemoryButton: View {
     @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
         Button(intent: NewStackMemoryIntent()) {
             Image(systemName: "plus")
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(renderingMode == .fullColor ? Color.white : Color.primary)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(renderingMode == .fullColor ? AnyShapeStyle(.themeAccent) : AnyShapeStyle(.primary))
                 .widgetAccentable()
-                .frame(width: 30, height: 30)
+                .frame(width: 26, height: 26)
                 .background {
                     Circle().fill(renderingMode == .fullColor
-                        ? AnyShapeStyle(.themeAccent)
-                        : AnyShapeStyle(.primary.opacity(0.2)))
+                        ? AnyShapeStyle(.themeAccent.opacity(0.18))
+                        : AnyShapeStyle(.primary.opacity(0.14)))
                 }
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)

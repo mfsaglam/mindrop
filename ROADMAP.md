@@ -247,12 +247,14 @@ geri kalan her şey (düğme, ayraç, boşluk) ondan daha sessizdir.
    seçilir, satırdaki bütün hücreler onu kullanır. Hücre başına küçültme yalnız son çare
    olarak kalır. 1 ile aynı kural: `StackWidgetMosaic`'in yanında, pakette, testli tek bir
    "yazı kademesi" hesabı ikisini de çözer.
-3. **Artı düğmesi sessizleşsin.**
+3. ~~**Artı düğmesi sessizleşsin.**~~ Yapıldı (11 Aralık 2026): 26 pt soluk kobalt daire,
+   içinde 12 pt kobalt artı; ilk satırın son kutusu düğmeye yer bırakır.
    *Sorun:* 30 pt'lik opak kobalt daire widget'ın en yüksek sesli öğesi, değerlerden önce
    göze çarpıyor. Orta boyda komşu hücrenin köşesine biniyor.
    *Çözüm:* soluk kobalt zemin üstünde kobalt simge, biraz daha küçük. İlk satırın sağ
    kenarında düğmeye yer ayrılır, içerik altına girmez.
-4. **Dikey ayraçlar kalksın.**
+4. ~~**Dikey ayraçlar kalksın.**~~ Yapıldı (11 Aralık 2026): sütunlar arasında 8 pt boşluk,
+   yalnız satır çizgileri kaldı.
    *Sorun:* satırlar farklı sayıda hücreye bölündüğü için dikey çizgiler satırdan satıra
    kayıyor ve büyük boyda tuğla duvar deseni oluşuyor.
    *Çözüm:* yalnız yatay çizgiler kalır; sütunları boşluk ayırır.
@@ -289,11 +291,16 @@ geri kalan her şey (düğme, ayraç, boşluk) ondan daha sessizdir.
    *Sorun:* küçülen değer yukarıda kalıyor, yanındaki büyük değerle aynı çizgide durmuyor.
    *Çözüm:* iki hücre tek boyut kullanır ve taban çizgisine hizalanır (ana ekrandaki 2 ile
    aynı ilke).
-8. **Single Focus alanı doldursun.**
+8. ~~**Single Focus alanı doldursun.**~~ Yapıldı (11 Aralık 2026): ad kapalıyken kısa değer
+   genişliğin izin verdiği kadar büyür (52 pt'ye kadar), kalan süre sağda durur (değer
+   44 pt); ad açıkken ad değerin üstüne gelir (değer 40 pt). Mac'te gerçek boyutta çizdirildi.
    *Sorun:* tek değer solda duruyor, widget'ın sağ yarısı boş.
    *Çözüm:* değerin üstüne anahtar kelime gelir. Süreli kayıtta sağ tarafa kalan süre
    yazılır (yukarıdaki 3); süresiz kayıtta değer genişliği doldurur.
-9. **Sığmayan kayıt belli olsun.**
+9. ~~**Sığmayan kayıt belli olsun.**~~ Yapıldı (11 Aralık 2026): kilit ekranında son satırın
+   sonunda, ana ekranda son kopyala düğmesinin solunda soluk "+N"; değerler ona yer bırakır.
+   Klasörde 16'nın üstündekiler de sayılır. Ana ekran simülatörde, kilit ekranı Mac'te
+   çizdirilerek görüldü (`Design/widget-review/lock-screen-hidden-mark.png`).
    *Sorun:* Automatic altı kısa kayıttan beşini gösteriyor, altıncı sessizce düşüyor.
    *Çözüm:* son satırın sonuna soluk bir "+1". Ana ekranda da aynı işaret.
 
