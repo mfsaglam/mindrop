@@ -13590,98 +13590,98 @@
         }
       }
     },
-    "Get what a memory holds, or hear it from Siri." : {
+    "Get what a memory holds." : {
       "comment" : "Description of the Get Memory action.",
       "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "احصل على محتوى عنصر، أو اسمعه من Siri."
+            "value" : "احصل على محتوى عنصر."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ruft den Inhalt eines Eintrags ab oder lässt ihn Siri vorlesen."
+            "value" : "Ruft den Inhalt eines Eintrags ab."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get what a memory holds, or hear it from Siri."
+            "value" : "Get what a memory holds."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtén el contenido de una entrada o escúchalo con Siri."
+            "value" : "Obtén el contenido de una entrada."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtenez le contenu d’une entrée ou écoutez-le avec Siri."
+            "value" : "Obtenez le contenu d’une entrée."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "किसी एंट्री में सेव जानकारी पाएं या Siri से सुनें।"
+            "value" : "किसी एंट्री में सेव जानकारी पाएं।"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ottieni il contenuto di una voce o ascoltalo da Siri."
+            "value" : "Ottieni il contenuto di una voce."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存した内容を取得するか、Siriに読み上げてもらいます。"
+            "value" : "保存した内容を取得します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "저장한 내용을 가져오거나 Siri로 들어요."
+            "value" : "저장한 내용을 가져와요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haal de inhoud van een item op of laat Siri hem voorlezen."
+            "value" : "Haal de inhoud van een item op."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtenha o conteúdo de uma entrada ou ouça com a Siri."
+            "value" : "Obtenha o conteúdo de uma entrada."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Получите содержимое записи или послушайте его в исполнении Siri."
+            "value" : "Получите содержимое записи."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir kayıttaki bilgiyi al ya da Siri’den dinle."
+            "value" : "Bir kayıttaki bilgiyi al."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "获取条目中保存的内容，或让 Siri 读出来。"
+            "value" : "获取条目中保存的内容。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "取得項目中儲存的內容，或讓 Siri 讀出來。"
+            "value" : "取得項目中儲存的內容。"
           }
         }
       }
