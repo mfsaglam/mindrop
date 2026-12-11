@@ -34,7 +34,7 @@ struct FolderSharingView: View {
                     Button("OK") { dismiss() }
                 }
             } else {
-                ProgressView()
+                MindropAnimation(name: "backup-loader", stillFrame: 98, size: 120, loops: true)
             }
         }
         .task {

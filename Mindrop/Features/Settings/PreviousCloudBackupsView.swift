@@ -27,10 +27,8 @@ struct PreviousCloudBackupsView: View {
         MemorySheetForm {
             Section {
                 if isWorking || (cloud.backups == nil && cloud.isRefreshing) {
-                    ProgressView()
-                        #if os(macOS)
-                        .controlSize(.small)
-                        #endif
+                    MindropAnimation(name: "backup-loader", stillFrame: 98, size: 56, loops: true)
+                        .frame(maxWidth: .infinity)
                 }
                 if let backups = cloud.backups {
                     if backups.isEmpty {

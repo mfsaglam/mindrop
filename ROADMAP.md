@@ -498,7 +498,12 @@ yeniden çizmek yedek yoldur: yalnız 1. adımdaki deneme başarısız olursa d�
    görüldü: kayıt bulunamadı, klasör paylaşılamadı. Görülmedi: kamera (simülatörde tarayıcı
    yok) ve kayıtlar açılamadı (bozuk bir kitaplık dosyası ister); 5'in uygulamada zayıf
    kalıp kalmadığına bu yüzden bakılamadı.
-6. **Kalanlar:** boş Stack, destekçi teşekkürü, yedekleme beklemesi (4, 9, 10).
+6. ~~**Kalanlar:**~~ Yapıldı (11 Aralık 2026): boş Stack, destekçi teşekkürü, yedekleme
+   beklemesi (4, 9, 10). Bekleme animasyonu döner (`MindropAnimation` `loops`) ve yedek
+   ekranlarında ve klasör paylaşımı hazırlanırken dönen göstergenin yerini alır. Mac menü
+   çubuğundaki küçük "Stack is Empty" kutusu simgesini korudu. Üçü de simülatörde
+   görülmedi (Stack dolu, teşekkür satın alma ister, iCloud Drive yok); bir cihazda ya da
+   StoreKit deneme dosyasıyla bakılacak.
 
 Her adımdan sonra simülatörde ekran ekran bakılır; 4. adımdan önce bir gerçek cihazda
 akıcılık denenir.

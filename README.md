@@ -1692,6 +1692,17 @@ iPhone/iPad and Mac apps, never by `MindropCore`, the extensions, the watch or w
   Seen on the simulator: Memory Not Found (a `mindrop://memory/` link to a missing id) and
   Couldn't share the folder (no iCloud account). The simulator offers no scanner, and the
   can't-open screen needs a library file that fails to load, so those two were not seen.
+- **The rest:**
+  - *Stack is Empty* (`MemoryStackView`): two cards drop into place and the top one stays an
+    open, dashed slot. The Mac menu bar panel keeps its small symbol: the panel is compact.
+  - *You're a Mindrop Supporter* (`SupportView`): a cursor blinks, opens into a heart, and the
+    heart beats once. 56 points, in place of the heart symbol.
+  - *Waiting on a backup or a share* (`DriveBackupsView`, `PreviousCloudBackupsView`,
+    `FolderSharing` while the share is prepared): cards slide into a box, round and round,
+    in place of the spinner; with Reduce Motion one still pose.
+
+  None of these three was seen on the simulator: the Stack there is not empty, the thanks
+  needs a purchase, and with no iCloud Drive no backup or share starts.
 - **Cost:** the Release app's binary grows by about 4.2 MB (14.7 to 18.8 MB, uncompressed).
 
 ## Mindrop Supporter purchase

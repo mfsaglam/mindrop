@@ -116,10 +116,8 @@ struct SupportView: View {
 
     private var thanks: some View {
         HStack(spacing: 14) {
-            Image(systemName: "heart.fill")
-                .font(.title2)
-                .foregroundStyle(.themeKeyword)
-                .accessibilityHidden(true)
+            // A cursor blinks, opens into a heart, and the heart beats once.
+            MindropAnimation(name: "supporter-thanks", stillFrame: 149, size: 56)
             VStack(alignment: .leading, spacing: 3) {
                 Text("You’re a Mindrop Supporter").font(.headline)
                 Text("Thank you. It means a lot to us.")

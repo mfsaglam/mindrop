@@ -42,7 +42,12 @@ struct MemoryStackView: View {
             .overlay {
                 if memories.isEmpty {
                     let emptyState = ContentUnavailableView {
-                        Label("Stack is Empty", systemImage: "square.stack")
+                        Label {
+                            Text("Stack is Empty")
+                        } icon: {
+                            // Two cards drop into place; the top one stays open, a dashed slot.
+                            MindropAnimation(name: "empty-stack", stillFrame: 125)
+                        }
                     } description: {
                         Text("Choose memories from your folders to keep them together here.")
                     } actions: {

@@ -58,8 +58,8 @@ struct DriveBackupsView: View {
                 }
                 if isWorking || status?.uploadPending == true {
                     HStack {
-                        ProgressView()
-                            .controlSize(.small)
+                        // Cards slide into a box, round and round.
+                        MindropAnimation(name: "backup-loader", stillFrame: 98, size: 32, loops: true)
                         Text(isWorking ? "Preparing Backup or Restore…" : "Waiting for iCloud Drive to upload…")
                     }
                 }
