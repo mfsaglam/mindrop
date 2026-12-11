@@ -612,6 +612,12 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   dark cobalt on the dark widget was tried first and read as disabled. The first
   row's last tile leaves it room (`cornerReserve`). Columns are parted by space alone;
   only rows keep a line, since vertical lines shifted from row to row into a brick pattern.
+- **The Home Screen widget's background is one tone.** White in light mode in every theme,
+  and in dark a tone a little darker than the theme's cards (Cobalt `#172033`), where both
+  used to run a faint diagonal gradient. iOS lays its own sheen over a widget, so ours only
+  added noise; side by side on the Simulator the flat, darker surface made the values
+  stand out most. `ThemePalette.widgetLight`/`widgetDark`, contrast-checked by
+  `ThemeTests`. The Live Activity shares it; the watch's Smart Stack keeps its own.
 - **Copy from the Home Screen widget.** Each memory in the Home Screen widget has a copy
   button in its bottom corner; tapping it puts the value on the clipboard without opening
   Mindrop (`CopyStackMemoryIntent`, in `MindropIntents`, kept out of Shortcuts). The

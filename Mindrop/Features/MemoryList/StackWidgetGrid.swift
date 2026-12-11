@@ -53,12 +53,9 @@ struct StackWidgetGrid: View {
         StackWidgetMosaic.capacity(rowCount: rowCount * columnCount)
     }
 
-    /// The full-colour widget's background, in the theme's light or dark colours.
-    static func background(_ theme: Theme, in scheme: ColorScheme) -> LinearGradient {
-        LinearGradient(
-            colors: [theme.color(.widgetTop, in: scheme), theme.color(.widgetBottom, in: scheme)],
-            startPoint: .topLeading, endPoint: .bottomTrailing
-        )
+    /// The full-colour widget's background: one tone, white in light, the theme's dark tone in dark.
+    static func background(_ theme: Theme, in scheme: ColorScheme) -> Color {
+        theme.color(.widget, in: scheme)
     }
 
     static var divider: some View {
