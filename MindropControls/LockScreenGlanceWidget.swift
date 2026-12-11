@@ -49,9 +49,7 @@ private struct GlanceProvider: TimelineProvider {
         family == .accessoryInline ? 1 : StackWidgetGlance.circularCapacity
     }
 
-    private var snapshot: StackWidgetSnapshot {
-        StackWidgetSnapshot.read(from: StackWidgetSnapshot.fileURL) ?? StackWidgetSnapshot(records: [])
-    }
+    private var snapshot: StackWidgetSnapshot { .stored() }
 }
 
 private struct GlanceContent: View {

@@ -204,9 +204,11 @@ görüntü yazar (`StackWidgetSnapshot`), widget'lar yalnız onu okur. Öncelik 
    widget'ında artı düğmesi yok, arka planı klasörü açar. Simülatörde Ev, Seyahat (boş)
    ve Stack arasında geçilerek görüldü. Tek bir kaydı sabitleyen widget yapılmadı; tek
    kayıtlı bir klasör bugün aynı işi görür.
-7. **Kilit ekranı yerleşim kuralını pakete taşı.** Yerleşim başına kapasite ve yazı
-   boyutu `MindropControls/LockScreenStackContent.swift` içinde, testsiz (CLAUDE.md kural
-   3). Anlık görüntüyü okuyan kod da üç sağlayıcıda tekrarlanıyor.
+7. ~~**Kilit ekranı yerleşim kuralını pakete taşı.**~~ Yapıldı (11 Aralık 2026): kapasite,
+   satırlar, yazı boyutları, ayraçlar ve geri sayım `LockScreenStackPlan`'da
+   (MindropWidgetData), 6 testle; widget yalnız planı çizer, görünüm değişmedi. Anlık
+   görüntüyü dört sağlayıcı da `StackWidgetSnapshot.stored()` ile okur. Simülatörde kilit
+   ekranına widget eklenemedi; çizim eskisiyle satır satır karşılaştırıldı.
 
 Bilinen sınırlar, iş değil: anlık görüntüyü yalnız ana uygulama yazar, başka cihazdaki
 Stack değişikliği uygulama push ile uyanana ya da açılana kadar widget'a yansımaz;

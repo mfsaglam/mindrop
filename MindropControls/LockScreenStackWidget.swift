@@ -18,15 +18,10 @@ enum LockScreenStackLayout: String, AppEnum {
         .grid: "Four-Item Grid",
     ]
 
-    var capacity: Int {
-        switch self {
-        case .automatic: StackWidgetMosaic.capacity(rowCount: StackWidgetMosaic.lockScreenRowCount)
-        case .focus: 1
-        case .stacked, .sideBySide: 2
-        case .priority: 3
-        case .grid: 4
-        }
-    }
+    /// The same layout in the package, where its rules live (`LockScreenStackPlan`).
+    var planLayout: LockScreenLayout { LockScreenLayout(rawValue: rawValue) ?? .automatic }
+
+    var capacity: Int { planLayout.capacity }
 }
 
 struct ConfigureLockScreenStack: WidgetConfigurationIntent {
@@ -73,21 +68,17 @@ private struct LockScreenStackProvider: AppIntentTimelineProvider {
         if context.isPreview { return sampleEntry(layout: layout) }
         let now = Date.now
         return LockScreenStackEntry(
-            date: now, layout: layout, records: storedSnapshot().visibleRecords(at: now, capacity: layout.capacity)
+            date: now, layout: layout, records: StackWidgetSnapshot.stored().visibleRecords(at: now, capacity: layout.capacity)
         )
     }
 
     func timeline(for configuration: ConfigureLockScreenStack, in context: Context) async -> Timeline<LockScreenStackEntry> {
         let layout = configuration.layout
-        let timeline = storedSnapshot().displayTimeline(startingAt: .now, capacity: layout.capacity)
+        let timeline = StackWidgetSnapshot.stored().displayTimeline(startingAt: .now, capacity: layout.capacity)
         return Timeline(
             entries: timeline.frames.map { LockScreenStackEntry(date: $0.date, layout: layout, records: $0.records, relevance: .init(score: $0.relevance)) },
             policy: timeline.refreshAt.map { .after($0) } ?? .never
         )
-    }
-
-    private func storedSnapshot() -> StackWidgetSnapshot {
-        StackWidgetSnapshot.read(from: StackWidgetSnapshot.fileURL) ?? StackWidgetSnapshot(records: [])
     }
 
     private func sampleEntry(layout: LockScreenStackLayout) -> LockScreenStackEntry {

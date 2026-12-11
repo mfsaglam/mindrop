@@ -69,9 +69,7 @@ private struct WatchStackProvider: TimelineProvider {
         ))
     }
 
-    private var snapshot: StackWidgetSnapshot {
-        StackWidgetSnapshot.read(from: StackWidgetSnapshot.fileURL) ?? StackWidgetSnapshot(records: [])
-    }
+    private var snapshot: StackWidgetSnapshot { .stored() }
 }
 
 private struct WatchStackWidgetContent: View {

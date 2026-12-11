@@ -91,7 +91,7 @@ private struct HomeScreenStackProvider: AppIntentTimelineProvider {
     /// The records the configuration asks for, laid out as a Stack, and the folder they
     /// come from, if any.
     private func shown(_ configuration: ConfigureHomeScreenWidget) -> (StackWidgetSnapshot, ShownFolder?) {
-        guard let folderID = configuration.source?.folderID else { return (storedSnapshot(), nil) }
+        guard let folderID = configuration.source?.folderID else { return (StackWidgetSnapshot.stored(), nil) }
         guard let folder = FolderWidgetSnapshot.read(from: FolderWidgetSnapshot.fileURL)?.folder(folderID) else {
             return (StackWidgetSnapshot(records: []), .missing)
         }
@@ -110,9 +110,6 @@ private struct HomeScreenStackProvider: AppIntentTimelineProvider {
         if updated != sizes { try? updated.write(to: url) }
     }
 
-    private func storedSnapshot() -> StackWidgetSnapshot {
-        StackWidgetSnapshot.read(from: StackWidgetSnapshot.fileURL) ?? StackWidgetSnapshot(records: [])
-    }
 
     private func examples(for layout: StackWidgetSize) -> [StackWidgetSnapshot.Record] {
         typealias Record = StackWidgetSnapshot.Record

@@ -558,6 +558,12 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   expires. Only memories the widget has room to show count; the timeline adds an entry
   when the last hour starts. The rule is `StackWidgetRelevance`, with tests. The system
   decides whether to rotate; this was not observed on a device.
+- **The Lock Screen layouts are a rule in the package.** What the rectangular Lock Screen
+  widget draws for each Layout (how many records it reads, their rows, value sizes,
+  separators, the countdown under a memory shown alone) is `LockScreenStackPlan` in
+  MindropWidgetData, with tests; the widget only draws the plan. `LockScreenLayout` holds
+  the raw values placed widgets store, which the widget's setting shares. Every widget
+  reads the snapshot through `StackWidgetSnapshot.stored()`.
 - **Copy from the Home Screen widget.** Each memory in the Home Screen widget has a copy
   button in its bottom corner; tapping it puts the value on the clipboard without opening
   Mindrop (`CopyStackMemoryIntent`, in `MindropIntents`, kept out of Shortcuts). The
