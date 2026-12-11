@@ -39,6 +39,9 @@ public enum CloudRecord {
         static let isSensitive = "isSensitive"
         /// JSON of `[PreviousValue]`, encrypted like the value itself.
         static let previousValues = "previousValues"
+        /// JSON of `[MemoryEdit]`: keyword and expiry changes. Encrypted: old keywords
+        /// are as private as the keyword.
+        static let edits = "edits"
         /// The memory's aliases, encrypted like the keyword.
         static let aliases = "aliases"
         /// JSON of `MemoryPhoto`: which photo, and its size. Encrypted.
@@ -67,6 +70,9 @@ public enum CloudRecord {
         record.encryptedValues[Field.previousValues] = memory.previousValues.isEmpty
             ? nil
             : try? JSONEncoder.mindrop.encode(memory.previousValues)
+        record.encryptedValues[Field.edits] = memory.edits.isEmpty
+            ? nil
+            : try? JSONEncoder.mindrop.encode(memory.edits)
         record.encryptedValues[Field.aliases] = memory.aliases.isEmpty ? nil : memory.aliases
         let photoInfo: Data? = memory.photo.flatMap { try? JSONEncoder.mindrop.encode($0) }
         record.encryptedValues[Field.photo] = photoInfo
@@ -119,6 +125,9 @@ public enum CloudRecord {
         }
         if let data = record.encryptedValues[Field.previousValues] as? Data {
             memory.previousValues = (try? JSONDecoder.mindrop.decode([PreviousValue].self, from: data)) ?? []
+        }
+        if let data = record.encryptedValues[Field.edits] as? Data {
+            memory.edits = (try? JSONDecoder.mindrop.decode([MemoryEdit].self, from: data)) ?? []
         }
         return memory
     }

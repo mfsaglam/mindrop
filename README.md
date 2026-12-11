@@ -973,7 +973,7 @@ system screen invites people through Messages, Mail or a link. Later the same me
 
 - **Everyone reads and edits.** The people invited open the invitation, the folder appears in
   their Mindrop and their Spotlight, and they can edit, add and delete its memories. Two
-  edits of the same memory merge like any synced change (the later one wins, Previous keeps
+  edits of the same memory merge like any synced change (the later one wins, History keeps
   the other). The system screen offers only this: private, read and write.
 - **Sensitive memories stay out.** A sensitive memory cannot be moved into a shared folder,
   one cannot be created in it, and a memory in it cannot be made sensitive: the switch is
@@ -1251,7 +1251,7 @@ is made: the editor, the share sheet, the Mac panel, the watch and the Shortcuts
   the first line of its value, cut to 40 characters (`Memory.name`). The Spotlight guide
   takes its examples from memories with a keyword only, since it animates typing one.
 
-## Saving a keyword again, and Previous
+## Saving a keyword again, and History
 
 `gate`, `room` and `parking` are saved again and again. A second memory under the same
 keyword would put two lines in Spotlight, so saving one asks first.
@@ -1271,15 +1271,23 @@ keyword would put two lines in Spotlight, so saving one asks first.
   automatic one is worked out again for the new value, as after any edit. It stays sensitive if it was. The
   Stack switch adds it to the Stack. **Keep Both** saves a new memory. Cancel goes back to
   editing.
-- **Previous.** Every change of a memory's value, by Replace or by an edit, puts the old
+- **Previous values.** Every change of a memory's value, by Replace or by an edit, puts the old
   value on top of `Memory.previousValues`, newest first, at most 10. Restoring one takes it
-  out of the list, so it is never listed twice. The detail screen lists them under
-  Previous: tap one to copy it or bring it back. Hidden with the value while a sensitive
-  memory is locked, and not shown in Recently Deleted.
-- **Stored with the memory.** In the memories file and in backups as a field older files
-  simply lack; in iCloud as the encrypted `previousValues` field (JSON), so it is end to
-  end encrypted like the value. Older app versions ignore the field. When two devices
-  merge, the history goes with the newer text. Never in Spotlight.
+  out of the list, so it is never listed twice.
+- **Other changes.** A new keyword ("Keyword: gate → my gate", or added or removed for a
+  quick memory) and a new expiry ("Expiry: Forever → Dec 18, 2026") are kept in
+  `Memory.edits` (`MemoryEdit`), newest first, at most 20. They only say what happened:
+  nothing to copy or restore. Folder moves are not kept: a memory moved into a shared
+  folder would carry its old folder's name to everyone in it.
+- **History on the detail screen.** Both lists as one, newest first
+  (`MemoryDetailModel.history(of:)`, with tests): a value row copies or restores, an edit
+  row only tells. The newest 3 show, then Show All (n), and Show Less after. Hidden with
+  the value while a sensitive memory is locked, and not shown in Recently Deleted.
+- **Stored with the memory.** In the memories file and in backups as fields older files
+  simply lack; in iCloud as the encrypted `previousValues` and `edits` fields (JSON), end
+  to end encrypted like the value, since an old keyword is as private as the keyword.
+  Older app versions ignore them. When two devices merge, previous values go with the
+  newer text and edits are joined, each once (by id). Never in Spotlight.
 
 ## More keywords (aliases)
 

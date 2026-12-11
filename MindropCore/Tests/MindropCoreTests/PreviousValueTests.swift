@@ -162,7 +162,9 @@ struct PreviousOnDetailTests {
         let edited = try repository.update(created, keyword: "gate", value: "C24")
         let model = MemoryDetailModel(repository: repository)
 
-        let old = try #require(model.previousValues(of: edited).first)
+        guard case .value(let old) = try #require(model.history(of: edited).first) else {
+            Issue.record("Expected a previous value first"); return
+        }
         model.restore(old, for: edited)
 
         let restored = try #require(repository.memory(id: created.id))
@@ -177,6 +179,37 @@ struct PreviousOnDetailTests {
         let created = try repository.create(keyword: "gate", value: "B12")
         var edited = try repository.update(created, keyword: "gate", value: "C24")
         edited.deletedAt = Date(timeIntervalSince1970: 1_000)
-        #expect(MemoryDetailModel(repository: repository).previousValues(of: edited).isEmpty)
+        #expect(MemoryDetailModel(repository: repository).history(of: edited).isEmpty)
+    }
+
+    @available(iOS 26.0, macOS 26.0, *)
+    @Test func historyListsValuesAndEditsNewestFirstAndShowsThreeUntilShowAll() throws {
+        let clock = TestClock()
+        let (repository, _, _) = try makeRepository(now: clock.reading)
+        var memory = try repository.create(keyword: "gate", value: "B12")
+        clock.now += 60
+        memory = try repository.update(memory, keyword: "my gate", value: "C24")
+        clock.now += 60
+        memory = try repository.update(memory, keyword: "my gate", value: "D7")
+        clock.now += 60
+        try repository.setExpiry(clock.now.addingTimeInterval(3_600), for: memory)
+        memory = try #require(repository.memory(id: memory.id))
+
+        let model = MemoryDetailModel(repository: repository)
+        let history = model.history(of: memory)
+        #expect(history.count == 4)
+        guard case .edit(let expiry) = history[0], case .expiry = expiry.kind else {
+            Issue.record("Expected the expiry change first"); return
+        }
+        guard case .value(let c24) = history[1], c24.value == "C24" else {
+            Issue.record("Expected C24 second"); return
+        }
+        // One save changed the keyword and the value: the value comes first.
+        guard case .value(let b12) = history[2], b12.value == "B12",
+              case .edit(let keyword) = history[3], keyword.kind == .keyword(from: "gate", to: "my gate") else {
+            Issue.record("Expected B12, then the keyword change"); return
+        }
+        #expect(model.visibleHistory(history, showsAll: false).count == MemoryDetailModel.historyPreviewCount)
+        #expect(model.visibleHistory(history, showsAll: true).count == 4)
     }
 }

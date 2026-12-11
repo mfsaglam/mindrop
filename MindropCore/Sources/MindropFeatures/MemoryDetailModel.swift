@@ -66,10 +66,42 @@ public final class MemoryDetailModel {
         perform { try repository.setStackMembership([memory.id], included: included) }
     }
 
-    /// The values the memory held before, shown under Previous: none while it is in
-    /// Recently Deleted.
-    public func previousValues(of memory: Memory) -> [PreviousValue] {
-        memory.isDeleted ? [] : memory.previousValues
+    /// One line of the memory's history: a value it held, or another change.
+    public enum HistoryEntry: Hashable, Sendable, Identifiable {
+        case value(PreviousValue)
+        case edit(MemoryEdit)
+
+        public var date: Date {
+            switch self {
+            case .value(let previous): previous.replacedAt
+            case .edit(let edit): edit.changedAt
+            }
+        }
+
+        public var id: String {
+            switch self {
+            case .value(let previous): "value-\(previous.replacedAt.timeIntervalSinceReferenceDate)-\(previous.value)"
+            case .edit(let edit): "edit-\(edit.id)"
+            }
+        }
+    }
+
+    /// History lines shown before Show All.
+    public static let historyPreviewCount = 3
+
+    /// The values the memory held and its other changes, newest first: none while it is
+    /// in Recently Deleted. A value and an edit made in one save keep the value first.
+    public func history(of memory: Memory) -> [HistoryEntry] {
+        guard !memory.isDeleted else { return [] }
+        let entries = memory.previousValues.map(HistoryEntry.value) + memory.edits.map(HistoryEntry.edit)
+        return entries.enumerated()
+            .sorted { $0.element.date != $1.element.date ? $0.element.date > $1.element.date : $0.offset < $1.offset }
+            .map(\.element)
+    }
+
+    /// What the history shows: the newest `historyPreviewCount` until Show All.
+    public func visibleHistory(_ history: [HistoryEntry], showsAll: Bool) -> [HistoryEntry] {
+        showsAll ? history : Array(history.prefix(Self.historyPreviewCount))
     }
 
     /// Makes an old value the memory's value again; the current one goes to Previous.

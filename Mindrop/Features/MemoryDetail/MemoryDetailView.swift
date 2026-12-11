@@ -18,6 +18,7 @@ struct MemoryDetailView: View {
     @State private var copied: CopiedPart?
     @State private var copyCount = 0
     @State private var contentWidth: CGFloat = 0
+    @State private var showsAllHistory = false
     @State private var unsavedPreview: (request: LinkPreview.Request, metadata: MemoryLinkPreview)?
     /// The memory Delete asks about; empty while no alert is up.
     @State private var pendingDeletion: [Memory] = []
@@ -160,7 +161,7 @@ struct MemoryDetailView: View {
 
                         // Hidden with the value while a sensitive memory is locked.
                         if canShow {
-                            previousValues(for: memory)
+                            history(for: memory)
                         }
 
                         info(for: memory)
@@ -340,43 +341,63 @@ struct MemoryDetailView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The values this memory held before, newest first. Tap to copy one; the menu also
-    /// brings it back.
+    /// Under History: the values it held, which can be copied or restored, and its other
+    /// changes (keyword, expiry), newest first; the newest few until Show All.
     @ViewBuilder
-    private func previousValues(for memory: Memory) -> some View {
-        let previous = model.previousValues(of: memory)
-        if !previous.isEmpty {
+    private func history(for memory: Memory) -> some View {
+        let history = model.history(of: memory)
+        if !history.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Previous")
+                Text("History")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
-                ForEach(previous, id: \.self) { old in
-                    Menu {
-                        Button("Copy", systemImage: "document.on.document") {
-                            Clipboard.copy(old.value, from: memory)
-                            confirmCopy(.previousValue)
-                        }
-                        Button("Restore", systemImage: "arrow.uturn.backward") {
-                            if model.restore(old, for: memory) { toasts.show(.previousValueRestored) }
-                        }
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(old.value)
-                                .lineLimit(2)
-                                .foregroundStyle(.primary)
-                            Text("Replaced \(old.replacedAt, format: .relative(presentation: .named))")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(.rect)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(model.visibleHistory(history, showsAll: showsAllHistory)) { entry in
+                    switch entry {
+                    case .value(let old):
+                        previousValueRow(old, for: memory)
+                    case .edit(let edit):
+                        HistoryEditRow(edit: edit)
                     }
-                    .menuStyle(.button)
+                }
+                if history.count > MemoryDetailModel.historyPreviewCount {
+                    Button {
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) { showsAllHistory.toggle() }
+                    } label: {
+                        Text(showsAllHistory ? "Show Less" : "Show All (\(history.count))")
+                            .font(.subheadline.weight(.medium))
+                    }
                     .buttonStyle(.plain)
+                    .foregroundStyle(.tint)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private func previousValueRow(_ old: PreviousValue, for memory: Memory) -> some View {
+        Menu {
+            Button("Copy", systemImage: "document.on.document") {
+                Clipboard.copy(old.value, from: memory)
+                confirmCopy(.previousValue)
+            }
+            Button("Restore", systemImage: "arrow.uturn.backward") {
+                if model.restore(old, for: memory) { toasts.show(.previousValueRestored) }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(old.value)
+                    .lineLimit(2)
+                    .foregroundStyle(.primary)
+                Text("Replaced \(old.replacedAt, format: .relative(presentation: .named))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
     }
 
     /// Show in Stack, and below it Show as Live Activity where it is offered.

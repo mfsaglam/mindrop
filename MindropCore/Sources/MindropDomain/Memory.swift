@@ -44,6 +44,9 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
     /// The values it held before, newest first, at most `previousValueLimit`. Hidden like
     /// the value itself while a sensitive memory is locked.
     public package(set) var previousValues: [PreviousValue] = []
+    /// Its other changes, newest first, at most `editLimit`: keyword and expiry
+    /// (`MemoryEdit`). Hidden with `previousValues` while a sensitive memory is locked.
+    public package(set) var edits: [MemoryEdit] = []
     /// More keywords that find the memory, drawn after the keyword in Spotlight. Empty
     /// for a quick memory. See `MemoryAliases`.
     public package(set) var aliases: [String] = []
@@ -95,6 +98,7 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
         modifiedAt = try container.decodeIfPresent(Date.self, forKey: .modifiedAt) ?? updatedAt
         deletedAt = try container.decodeIfPresent(Date.self, forKey: .deletedAt)
         previousValues = (try? container.decodeIfPresent([PreviousValue].self, forKey: .previousValues)) ?? []
+        edits = (try? container.decodeIfPresent([MemoryEdit].self, forKey: .edits)) ?? []
         aliases = (try? container.decodeIfPresent([String].self, forKey: .aliases)) ?? []
         photo = try? container.decodeIfPresent(MemoryPhoto.self, forKey: .photo)
     }
@@ -188,6 +192,14 @@ public extension Memory {
         let fields = try MemoryNormalizer.validate(keyword: keyword, value: value, isSensitive: isSensitive)
         let newAliases = fields.keyword.isEmpty ? [] : try MemoryAliases.validate(aliases ?? self.aliases, keyword: fields.keyword)
         var copy = self
+        var made: [MemoryEdit] = []
+        if fields.keyword != self.keyword {
+            made.append(MemoryEdit(kind: .keyword(from: self.keyword, to: fields.keyword), changedAt: now))
+        }
+        if expiresAt != self.expiresAt {
+            made.append(MemoryEdit(kind: .expiry(from: self.expiresAt, to: expiresAt), changedAt: now))
+        }
+        if !made.isEmpty { copy.edits = Self.edits(edits, adding: made) }
         copy.expiresAt = expiresAt
         copy.isSensitive = isSensitive
         if newAliases != self.aliases {
@@ -272,6 +284,7 @@ public extension Memory {
             winner.updatedAt = other.updatedAt
             if winner.category?.source != .manual { winner.category = other.category }
         }
+        winner.edits = mergedEdits(local.edits, remote.edits)
         winner.createdAt = min(local.createdAt, remote.createdAt)
         winner.linkPreview = !winner.isSensitive && winner.value == local.value ? local.linkPreview : nil
         winner.media = nil
