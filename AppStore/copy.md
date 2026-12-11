@@ -94,21 +94,21 @@ WHAT IT IS NOT
 Mindrop is not a password manager or a vault. An ordinary memory's value shows in Spotlight results, so anyone using your unlocked iPhone can read it. Mark a memory Sensitive, or leave it out of Mindrop, if it shouldn't be read over your shoulder.
 ```
 
-**What's New in This Version** — 1.3 [670]. The list assumes 1.2 shipped from the commit
-that set its version (2 December 2026); drop any line the 1.2 build already had. The Supporter
-line comes last, in the approved words.
+**What's New in This Version** — 1.4 [928]. The list assumes 1.3 shipped from the commit
+that set its version; drop any line the 1.3 build already had.
 
 ```
-• A new home: your Stack, Recently Saved and Folders on one screen.
-• Quick notes: save a thought without a keyword and find it by its own words.
-• A new Ideas category for your own thoughts and plans.
-• Drag folders and Stack memories into the order you like.
-• Copy just the password of a saved Wi-Fi network.
-• The Home Screen widget fills its space with your values and has a New Memory button.
-• iPad layout improvements.
-• The Support link in Settings is now called Help.
-
-Mindrop stays free, with every feature. If you'd like to support it, you can now become a Mindrop Supporter in Settings with a one-time purchase, and choose a theme and an app icon as thanks.
+• Shared folders: share a folder over iCloud and keep its memories together with other people.
+• Photos: keep a photo with a memory. It syncs and is backed up with it.
+• More keywords: give a memory extra keywords and find it by any of them.
+• Save a keyword again and choose Replace or Keep Both. Earlier values stay in the memory's History.
+• Add Current Location puts the address and the exact point under a value, such as where you parked.
+• Show a memory as a Live Activity on the Lock Screen and in the Dynamic Island.
+• Get a reminder an hour before a temporary memory expires.
+• Ask Siri: "What's my gate in Mindrop?"
+• Widgets: show a folder instead of the Stack, copy a value from the Home Screen, tap a memory to open it, and add the Stack to the Lock Screen and your watch face.
+• Export your memories as plain files and import them again.
+• Short animations on empty screens, and clearer messages after each action.
 ```
 
 ---
@@ -184,19 +184,20 @@ NE DEĞİLDİR
 Mindrop bir parola yöneticisi ya da kasa değildir. Sıradan bir kaydın değeri Spotlight sonuçlarında görünür; kilidi açık iPhone'unu kullanan herkes onu okuyabilir. Omzunun üstünden okunmasını istemediğin bir şeyi Hassas olarak işaretle ya da Mindrop'a koyma.
 ```
 
-**What's New in This Version** — 1.3 [715]. The same assumption as the English text.
+**What's New in This Version** — 1.4 [1020]. The same assumption as the English text.
 
 ```
-• Yeni ana ekran: Yığın, Son Kaydedilenler ve Klasörler tek ekranda.
-• Hızlı notlar: bir düşünceyi anahtar kelimesiz kaydet, kendi kelimeleriyle bul.
-• Kendi düşüncelerin ve planların için yeni Fikirler kategorisi.
-• Klasörleri ve Yığındaki kayıtları sürükleyerek istediğin sıraya koy.
-• Kayıtlı bir Wi-Fi ağının yalnızca şifresini kopyala.
-• Ana Ekran widget'ı alanını değerlerinle doldurur ve bir Yeni kayıt düğmesi var.
-• iPad düzeninde iyileştirmeler.
-• Ayarlar'daki Destek bağlantısının adı artık Yardım.
-
-Mindrop tüm özellikleriyle ücretsiz kalıyor. Desteklemek istersen artık Ayarlar'dan tek seferlik bir satın almayla Mindrop Destekçisi olabilir, teşekkür olarak bir tema ve bir uygulama ikonu seçebilirsin.
+• Ortak klasörler: bir klasörü iCloud üzerinden paylaş, içindeki kayıtları başkalarıyla birlikte tut.
+• Fotoğraflar: bir kayıtla birlikte fotoğraf sakla. Kayıtla beraber eşzamanlanır ve yedeklenir.
+• Daha fazla anahtar kelime: bir kayda ek anahtar kelimeler ver, hangisini yazarsan yaz bul.
+• Bir anahtar kelimeyi yeniden kaydederken Değiştir ya da İkisini de Tut seçeneğini seç. Önceki değerler kaydın Geçmiş bölümünde kalır.
+• Mevcut Konumu Ekle, adresi ve tam noktayı değerin altına koyar; örneğin arabayı nereye park ettiğini.
+• Bir kaydı Kilit Ekranı'nda ve Dynamic Island'da Canlı Etkinlik olarak göster.
+• Geçici bir kaydın süresi dolmadan bir saat önce hatırlatma al.
+• Siri'ye sor: "What's my gate in Mindrop?"
+• Widget'lar: Yığın yerine bir klasörü göster, değeri Ana Ekran'dan kopyala, bir kayda dokunarak aç, Yığını Kilit Ekranı'na ve saat kadranına ekle.
+• Kayıtlarını düz dosyalar olarak dışa aktar, sonra yeniden içe aktar.
+• Boş ekranlarda kısa animasyonlar ve her işlemden sonra daha anlaşılır mesajlar.
 ```
 
 The app's own term is "quick memory / hızlı kayıt". The store says "quick note / hızlı not"
