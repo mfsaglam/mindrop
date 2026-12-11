@@ -138,8 +138,10 @@ struct MemoryDetailView: View {
 
                         valueCard(for: memory, url: url, preview: preview?.card)
 
+                        // A link or a film card has a picture of its own: the photo follows
+                        // the card. Otherwise it is the card's picture (`valueCard`).
                         // Hidden with the value while a sensitive memory is locked.
-                        if canShow, let photo = memory.photo {
+                        if canShow, let photo = memory.photo, hasCardPicture(memory, url: url, preview: preview?.card) {
                             MemoryPhotoView(memory: memory, photo: photo)
                         }
 
@@ -673,6 +675,13 @@ struct MemoryDetailView: View {
             .transition(.opacity)
     }
 
+    /// Whether the value card draws a picture of its own (a film, a link preview), so a
+    /// photo goes under the card rather than at its top.
+    private func hasCardPicture(_ memory: Memory, url: URL?, preview: LinkPreview.Card?) -> Bool {
+        if case .matched = memory.media { return true }
+        return preview != nil && url != nil
+    }
+
     private func valueCard(for memory: Memory, url: URL?, preview: LinkPreview.Card?) -> some View {
         let category = memory.category?.category
         return Group {
@@ -702,6 +711,12 @@ struct MemoryDetailView: View {
                     .accessibilityHint("Double tap to copy to the clipboard")
                 } else {
                     VStack(alignment: .leading, spacing: 18) {
+                        // On top, as a link's picture is; the value under it.
+                        if let photo = memory.photo {
+                            MemoryPhotoView(memory: memory, photo: photo)
+                                .padding(.bottom, -6)
+                        }
+
                         // Shown laid out, copied exactly as saved.
                         Button {
                             copy(memory)

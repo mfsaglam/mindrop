@@ -779,8 +779,12 @@ keep **one photo**:
   replaces and removes them, and clears out files no memory names (an hour after they were
   written, so a save in progress in the share extension keeps its file). A memory in Recently
   Deleted keeps its photo until it is deleted for good.
-- The detail screen shows it under the value; tapping it shows it full screen, pinched or
-  double-tapped to zoom. Hidden with the value while a sensitive memory is locked.
+- The detail screen shows it as a link shows its picture: at the top of the value card,
+  in the same 16:9 frame (`DetailHero`, shared with `LinkPreviewView`), the value under
+  it. The frame crops it, so a corner mark says there is more; tapping it shows all of it
+  full screen, pinched or double-tapped to zoom. A memory whose card already has a picture
+  (a link preview, a film) keeps the photo under the card. Hidden with the value while a
+  sensitive memory is locked.
 - Spotlight shows a small copy as the result's thumbnail instead of the category icon. Never
   for a sensitive memory.
 - **iCloud sync:** the bytes travel inside the memory's record, in an encrypted field, so they

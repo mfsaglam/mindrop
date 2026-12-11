@@ -119,11 +119,9 @@ struct LinkPreviewView: View {
     }
 
     private func hero(_ phase: ArtworkPhase) -> some View {
-        Color.clear
-            .aspectRatio(16.0 / 9, contentMode: .fit)
-            .overlay {
-                artworkContents(phase, contentMode: card.layout == .map ? .fit : .fill)
-            }
+        DetailHero {
+            artworkContents(phase, contentMode: card.layout == .map ? .fit : .fill)
+        }
             .overlay {
                 if case .ready = phase, card.artwork?.showsMapPin == true {
                     Image(systemName: "mappin")
@@ -136,17 +134,9 @@ struct LinkPreviewView: View {
             }
             .overlay(alignment: .bottomTrailing) {
                 if let duration = card.duration {
-                    Text(verbatim: MemoryLink.clockTime(duration))
-                        .font(.caption.monospacedDigit().weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 3)
-                        .background(.black.opacity(0.8), in: .rect(cornerRadius: CornerRadius.small))
-                        .padding(8)
+                    DetailHeroBadge { Text(verbatim: MemoryLink.clockTime(duration)) }
                 }
             }
-            .clipShape(.rect(cornerRadius: CornerRadius.inset))
-            .frame(maxWidth: 680)
             .accessibilityHidden(card.duration == nil)
     }
 
