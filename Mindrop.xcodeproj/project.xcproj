@@ -70,16 +70,19 @@
         }, {
           "target": "MindropMacShare",
           "inclusions": [
+            "Resources/PrivacyInfo.xcprivacy",
             "Resources/mindrop_icon.icon",
           ],
         }, {
           "target": "MindropShare",
           "inclusions": [
+            "Resources/PrivacyInfo.xcprivacy",
             "Resources/mindrop_icon.icon",
           ],
         }, {
           "target": "MindropAction",
           "inclusions": [
+            "Resources/PrivacyInfo.xcprivacy",
             "Resources/mindrop_icon.icon",
           ],
         }, {
@@ -88,16 +91,19 @@
             "Features/MemoryList/StackWidgetGrid.swift",
             "Features/Themes/ThemeStyle.swift",
             "Resources/StackWidgetColors.xcassets",
+            "Resources/PrivacyInfo.xcprivacy",
             "Resources/mindrop_icon.icon",
           ],
         }, {
           "target": "MindropWatch",
           "inclusions": [
+            "Resources/PrivacyInfo.xcprivacy",
             "Resources/mindrop_icon.icon",
           ],
         }, {
           "target": "MindropWatchWidgets",
           "inclusions": [
+            "Resources/PrivacyInfo.xcprivacy",
             "Resources/StackWidgetColors.xcassets",
           ],
         },
