@@ -107,7 +107,9 @@ public enum StackWidgetTypeScale {
             }.min() ?? short
         }
 
-        /// The height a row needs at `size`: its padding, keyword and value lines.
+        /// The height a row needs at `size`: its padding, keyword and value lines. The keyword
+        /// line is drawn only for a keyword or a countdown, so a row whose records have
+        /// neither (no keyword, no expiry) gives that room to its values.
         func height(of row: [StackWidgetMosaic.Tile], at size: Double) -> Double {
             // A short value takes one line; one too wide for it is scaled down, not wrapped.
             let lines = row.map { tile -> Double in
@@ -115,7 +117,8 @@ public enum StackWidgetTypeScale {
                 let lines = StackWidgetTypeScale.lines(of: tile, at: size, width: textWidth(of: tile, in: row))
                 return lines.isFinite ? lines : 1
             }.max() ?? 1
-            return metrics.verticalPadding + metrics.keywordHeight + lines * size * lineHeight
+            let hasKeywordLine = row.contains { !$0.record.keyword.isEmpty || $0.record.expiresAt != nil }
+            return metrics.verticalPadding + (hasKeywordLine ? metrics.keywordHeight : 0) + lines * size * lineHeight
         }
     }
 

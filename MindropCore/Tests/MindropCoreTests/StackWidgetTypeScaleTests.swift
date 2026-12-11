@@ -75,4 +75,24 @@ struct StackWidgetTypeScaleTests {
         // A reserve smaller than the copy button's changes nothing.
         #expect(Scale.plan(for: tiles, width: medium.width, height: medium.height, trailingReserve: 22, cornerReserve: 10) == free)
     }
+
+    @Test("Records without a keyword give the keyword's line to their values")
+    func noKeywordLine() {
+        let long = "jhjhgjhgjhgjhgjghg-ghghghghjghgjhgjhgjhgjhgjhgjghgjgjgjhg-ghjj"
+        func plan(keyword: String) -> StackWidgetTypeScale.Plan {
+            let records: [StackWidgetSnapshot.Record] = [
+                .init(keyword: keyword, value: "nnnnnnnn"), .init(keyword: keyword, value: long),
+            ]
+            let rows = StackWidgetMosaic(records: records, rowCount: 2).rows
+            return StackWidgetTypeScale.plan(for: rows, width: 330, height: 150)
+        }
+        let bare = plan(keyword: ""), keyworded = plan(keyword: "note")
+        #expect(bare.valueSizes[0] > keyworded.valueSizes[0])
+        // An expiry keeps the line: its countdown is drawn there in the last day.
+        let expiring: [StackWidgetSnapshot.Record] = [.init(keyword: "", value: "nnnnnnnn", expiresAt: .distantFuture)]
+        let alone: [StackWidgetSnapshot.Record] = [.init(keyword: "", value: "nnnnnnnn")]
+        let tall = StackWidgetTypeScale.plan(for: StackWidgetMosaic(records: expiring, rowCount: 1).rows, width: 330, height: 50)
+        let roomy = StackWidgetTypeScale.plan(for: StackWidgetMosaic(records: alone, rowCount: 1).rows, width: 330, height: 50)
+        #expect(roomy.valueSizes[0] > tall.valueSizes[0])
+    }
 }

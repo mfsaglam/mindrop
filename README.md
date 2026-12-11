@@ -517,8 +517,10 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   points, and long ones the room left, at most 34 points, never larger than the short
   ones and at least 55% of them. Every value of a row shares one size, so "B17" and "09:30"
   side by side read evenly. A large widget with two short records draws them at 56 to 64
-  points, where they used to be 34. The estimate counts characters; a value it misjudges
-  still shrinks to fit (`minimumScaleFactor`).
+  points, where they used to be 34. A row whose records have no keyword and no expiry
+  draws no keyword line, so its height goes to the values (on the Duo's Stack preview a
+  keywordless pair went from 17 and 17 points to 34 and 20). The estimate counts
+  characters; a value it misjudges still shrinks to fit (`minimumScaleFactor`).
 - **The widget records its own size** (`StackWidgetDisplaySizes`, in `MindropWidgetData`,
   with tests): each time WidgetKit draws it, the gallery's previews included, it writes
   `context.displaySize` for that family to the App Group, and the preview reads it when
