@@ -23,7 +23,11 @@ struct FolderSharingView: View {
                     .ignoresSafeArea()
             } else if failed {
                 ContentUnavailableView {
-                    Label("Couldn’t share the folder", systemImage: "icloud.slash")
+                    Label {
+                        Text("Couldn’t share the folder")
+                    } icon: {
+                        MindropAnimation(name: "share-failed", stillFrame: 131)
+                    }
                 } description: {
                     Text("Sharing needs iCloud Sync. Check that it’s on in Settings and that you’re signed in to iCloud.")
                 } actions: {

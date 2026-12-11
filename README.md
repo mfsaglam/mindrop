@@ -1680,6 +1680,18 @@ iPhone/iPad and Mac apps, never by `MindropCore`, the extensions, the watch or w
   "Choose Memories" sheet): the magnifier looks left and right, then a question mark shows in
   its lens; 2.2 seconds, once. `ContentUnavailableView.search` takes no other image, so the
   view repeats its title and description as Mindrop's own strings, in every language.
+- **Error screens**, each in place of its symbol:
+  - *Mindrop can't open your memories* (`CantOpenMemories`, one view for the app, the Mac
+    settings window and the menu bar panel, which adds Quit): a cabinet's memories drawer is
+    pulled, sticks and stays askew.
+  - *Couldn't share the folder* (`FolderSharing`): the folder can't reach the cloud above it.
+  - *Camera Access Is Off* (`ValueScanner`): the scanner's viewfinder can't lock on and the
+    camera is struck through.
+  - *Memory Not Found* (`MemoryDetailView`): a card loses its value and leaves a dashed frame.
+
+  Seen on the simulator: Memory Not Found (a `mindrop://memory/` link to a missing id) and
+  Couldn't share the folder (no iCloud account). The simulator offers no scanner, and the
+  can't-open screen needs a library file that fails to load, so those two were not seen.
 - **Cost:** the Release app's binary grows by about 4.2 MB (14.7 to 18.8 MB, uncompressed).
 
 ## Mindrop Supporter purchase

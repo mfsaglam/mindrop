@@ -28,16 +28,8 @@ struct MenuBarPanelView: View {
                 }
                 .onAppear { presentation.connect(to: repository) }
             case .failed:
-                ContentUnavailableView {
-                    Label("Mindrop can’t open your memories", systemImage: "exclamationmark.triangle")
-                } description: {
-                    Text("Try closing Mindrop and opening it again.")
-                } actions: {
-                    // The panel is the whole Mac app: without this there is no way to close it.
-                    Button("Quit Mindrop") { NSApp.terminate(nil) }
-                        .keyboardShortcut("q", modifiers: .command)
-                }
-                .padding()
+                CantOpenMemories(offersQuit: true)
+                    .padding()
             }
         }
         .frame(width: MenuBarMetrics.width)

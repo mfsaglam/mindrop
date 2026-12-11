@@ -492,8 +492,12 @@ yeniden çizmek yedek yoldur: yalnız 1. adımdaki deneme başarısız olursa d�
    klasör ve sonuçsuz arama simülatörde görüldü. 4. adım tamam. 2. ve 3.
    adımlar daha yapılmadı: dosyalar şimdilik elle `Mindrop/Resources/Animations` altına
    kopyalanıyor, ortak boş durum görünümü yok.
-5. **Hata ekranları:** kayıtlar açılamadı, klasör paylaşılamadı, kamera izni kapalı, kayıt
-   bulunamadı (5, 6, 7, 8). 5 uygulamada da zayıf kalırsa yeniden çizilir.
+5. ~~**Hata ekranları:**~~ Yapıldı (11 Aralık 2026): kayıtlar açılamadı, klasör
+   paylaşılamadı, kamera izni kapalı, kayıt bulunamadı (5, 6, 7, 8). Üç kopya "kayıtlar
+   açılamadı" ekranı `CantOpenMemories` ile tek yere indi (3. adımın o parçası). Simülatörde
+   görüldü: kayıt bulunamadı, klasör paylaşılamadı. Görülmedi: kamera (simülatörde tarayıcı
+   yok) ve kayıtlar açılamadı (bozuk bir kitaplık dosyası ister); 5'in uygulamada zayıf
+   kalıp kalmadığına bu yüzden bakılamadı.
 6. **Kalanlar:** boş Stack, destekçi teşekkürü, yedekleme beklemesi (4, 9, 10).
 
 Her adımdan sonra simülatörde ekran ekran bakılır; 4. adımdan önce bir gerçek cihazda

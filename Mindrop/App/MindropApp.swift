@@ -116,11 +116,7 @@ struct MindropApp: App {
                 case .ready(let repository):
                     SettingsView(repository: repository, session: session)
                 case .failed:
-                    ContentUnavailableView {
-                        Label("Mindrop can’t open your memories", systemImage: "exclamationmark.triangle")
-                    } description: {
-                        Text("Try closing Mindrop and opening it again.")
-                    }
+                    CantOpenMemories()
                 }
             }
             .frame(minWidth: 480, idealWidth: 540, minHeight: 420, idealHeight: 520)

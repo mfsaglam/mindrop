@@ -79,7 +79,11 @@ struct MemoryDetailView: View {
             } else {
                 // Reachable from a Spotlight result whose memory has since been deleted.
                 ContentUnavailableView {
-                    Label("Memory Not Found", systemImage: "info.circle")
+                    Label {
+                        Text("Memory Not Found")
+                    } icon: {
+                        MindropAnimation(name: "not-found", stillFrame: 119)
+                    }
                 } description: {
                     Text("This memory is no longer saved in Mindrop.")
                 }
