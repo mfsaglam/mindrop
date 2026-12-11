@@ -573,6 +573,15 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   MindropWidgetData, with tests; the widget only draws the plan. `LockScreenLayout` holds
   the raw values placed widgets store, which the widget's setting shares. Every widget
   reads the snapshot through `StackWidgetSnapshot.stored()`.
+- **Show Keywords on the Lock Screen, off by default.** The rectangular widget's Edit
+  Widget has a Show Keywords switch beside Layout. Off, it shows values only, as before:
+  the room goes to larger values. On, each value has its keyword before it on the same
+  line, half its size, light and faded, and cut short first ("gate C24"); values are a
+  step smaller to leave the room. Automatic then gives each record a line, three at most;
+  the Grid has no room and keeps values only. A memory without a keyword shows its value
+  alone. VoiceOver reads the keyword either way. The rule is in `LockScreenStackPlan`
+  (`showsKeywords`), with tests; drawn at the widget's real size on the Mac to check it,
+  not yet seen on a Lock Screen.
 - **Copy from the Home Screen widget.** Each memory in the Home Screen widget has a copy
   button in its bottom corner; tapping it puts the value on the clipboard without opening
   Mindrop (`CopyStackMemoryIntent`, in `MindropIntents`, kept out of Shortcuts). The

@@ -90,4 +90,56 @@ struct LockScreenStackPlanTests {
         #expect(two.rows.map(\.separated) == [false, true])
         #expect(two.rows.allSatisfy { row in row.cells.allSatisfy { $0.valueSize <= 24 } })
     }
+
+    private func keywords(_ plan: LockScreenStackPlan) -> [[Double?]] {
+        plan.rows.map { $0.cells.map(\.keywordSize) }
+    }
+
+    @Test("Values only unless keywords are asked for; with them Automatic reads three records")
+    func keywordsAreOptIn() {
+        #expect(keywords(LockScreenStackPlan(records: [gate, seat], layout: .stacked, at: now)) == [[nil], [nil]])
+        #expect(LockScreenLayout.automatic.capacity(showingKeywords: true) == 3)
+        #expect(LockScreenLayout.automatic.capacity(showingKeywords: false) == LockScreenLayout.automatic.capacity)
+        for layout in LockScreenLayout.allCases where layout != .automatic {
+            #expect(layout.capacity(showingKeywords: true) == layout.capacity)
+        }
+    }
+
+    @Test("With keywords every value has its keyword beside it, half its size, a step smaller")
+    func keywordsBesideValues() {
+        let stacked = LockScreenStackPlan(records: [gate, seat], layout: .stacked, showsKeywords: true, at: now)
+        #expect(sizes(stacked) == [[20], [20]])
+        #expect(keywords(stacked) == [[11], [11]])
+
+        let side = LockScreenStackPlan(records: [gate, seat], layout: .sideBySide, showsKeywords: true, at: now)
+        #expect(shape(side) == [["C24", "18A"]])
+        #expect(side.separatesColumns)
+        #expect(sizes(side) == [[18, 18]])
+
+        let priority = LockScreenStackPlan(records: [gate, seat, room], layout: .priority, showsKeywords: true, at: now)
+        #expect(sizes(priority) == [[22], [15, 15]])
+        #expect(priority.rows.map(\.separated) == [false, true])
+
+        let alone = LockScreenStackPlan(records: [gate], layout: .automatic, showsKeywords: true, at: now)
+        #expect(sizes(alone) == [[34]])
+        #expect(keywords(alone) == [[17]])
+    }
+
+    @Test("With keywords Automatic gives each record a line; the Grid keeps values only")
+    func automaticAndGrid() {
+        let automatic = LockScreenStackPlan(records: [gate, seat, room], layout: .automatic, showsKeywords: true, at: now)
+        #expect(shape(automatic) == [["C24"], ["18A"], ["412"]])
+        #expect(sizes(automatic) == [[16], [16], [16]])
+
+        let grid = LockScreenStackPlan(records: [gate, seat, room, locker], layout: .grid, showsKeywords: true, at: now)
+        #expect(keywords(grid).joined().allSatisfy { $0 == nil })
+        #expect(grid == LockScreenStackPlan(records: [gate, seat, room, locker], layout: .grid, at: now))
+    }
+
+    @Test("A memory without a keyword shows its value alone")
+    func noKeyword() {
+        let bare = Record(keyword: "", value: "C24")
+        let plan = LockScreenStackPlan(records: [bare, seat], layout: .stacked, showsKeywords: true, at: now)
+        #expect(keywords(plan) == [[nil], [11]])
+    }
 }

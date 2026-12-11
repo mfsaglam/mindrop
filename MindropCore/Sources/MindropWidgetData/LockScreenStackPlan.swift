@@ -6,8 +6,12 @@ public enum LockScreenLayout: String, CaseIterable, Sendable {
     case automatic, focus, stacked, sideBySide, priority, grid
 
     /// The records the layout reads from the top of the Stack.
-    public var capacity: Int {
+    public var capacity: Int { capacity(showingKeywords: false) }
+
+    /// With keywords, Automatic gives each record a line of its own: three at most.
+    public func capacity(showingKeywords: Bool) -> Int {
         switch self {
+        case .automatic where showingKeywords: 3
         case .automatic: StackWidgetMosaic.capacity(rowCount: StackWidgetMosaic.lockScreenRowCount)
         case .focus: 1
         case .stacked, .sideBySide: 2
@@ -18,16 +22,32 @@ public enum LockScreenLayout: String, CaseIterable, Sendable {
 }
 
 /// What the rectangular Lock Screen widget draws for some records in a layout: rows of
-/// values, each at a size, with separators. Values only: the person saved them and knows
-/// what they are, and the room a keyword would take goes to larger values. The widget
-/// draws the plan as it is; the choices are made, and tested, here.
+/// values, each at a size, with separators. By default values only: the person saved them
+/// and knows what they are, and the room a keyword would take goes to larger values. With
+/// Show Keywords on, each value has its keyword beside it on the same line, small and faded,
+/// except in the Grid, which has no room for them. The widget draws the plan as it is; the
+/// choices are made, and tested, here.
 public struct LockScreenStackPlan: Equatable, Sendable {
     public struct Cell: Equatable, Sendable {
         public let record: StackWidgetSnapshot.Record
         /// Points.
         public let valueSize: Double
         public let lines: Int
+        /// The keyword's size beside the value; none draws the value alone.
+        public let keywordSize: Double?
+
+        init(record: StackWidgetSnapshot.Record, valueSize: Double, lines: Int = 1, showsKeyword: Bool = false) {
+            self.record = record
+            self.valueSize = valueSize
+            self.lines = lines
+            self.keywordSize = showsKeyword && !record.keyword.isEmpty
+                ? max(LockScreenStackPlan.smallestKeywordSize, (valueSize * 0.5).rounded())
+                : nil
+        }
     }
+
+    /// The smallest a keyword is drawn, in points.
+    public static let smallestKeywordSize: Double = 11
 
     public struct Row: Equatable, Sendable {
         public let cells: [Cell]
@@ -55,7 +75,16 @@ public struct LockScreenStackPlan: Equatable, Sendable {
 
     /// `records` are what the widget read for `layout` (`LockScreenLayout.capacity`); `date`
     /// is the entry's.
-    public init(records: [StackWidgetSnapshot.Record], layout: LockScreenLayout, at date: Date) {
+    public init(
+        records: [StackWidgetSnapshot.Record],
+        layout: LockScreenLayout,
+        showsKeywords: Bool = false,
+        at date: Date
+    ) {
+        if showsKeywords, layout != .grid {
+            self.init(keywordedRecords: records, layout: layout, at: date)
+            return
+        }
         var countdown: ClosedRange<Date>?
         var separatesColumns = false
         let rows: [Row]
@@ -99,6 +128,51 @@ public struct LockScreenStackPlan: Equatable, Sendable {
             style = .fill
         }
         self.init(rows: rows, style: style, separatesColumns: separatesColumns, countdown: countdown)
+    }
+
+    /// Each value with its keyword beside it. Values are a step smaller than without, to
+    /// leave the keyword room; Automatic gives each record its own line.
+    private init(keywordedRecords records: [StackWidgetSnapshot.Record], layout: LockScreenLayout, at date: Date) {
+        func cell(_ record: StackWidgetSnapshot.Record, _ size: Double, lines: Int = 1) -> Cell {
+            Cell(record: record, valueSize: size, lines: lines, showsKeyword: true)
+        }
+        func single(_ cells: Cell..., separated: Bool = false) -> Row {
+            Row(cells: cells, separated: separated, columns: cells.count == 1 ? 1 : 2)
+        }
+        guard let first = records.first else {
+            self.init(rows: [], style: .compact(spacing: 2), separatesColumns: false, countdown: nil)
+            return
+        }
+        let effective: LockScreenLayout = records.count == 1 ? .focus : layout
+        switch effective {
+        case .focus:
+            let isLong = StackWidgetMosaic.Width(value: first.value) == .full
+            let countdown = first.countdown(at: date)
+            let size: Double = isLong ? 18 : (countdown == nil ? 34 : 30)
+            self.init(
+                rows: [single(cell(first, size, lines: isLong ? 2 : 1))],
+                style: .compact(spacing: 0), separatesColumns: false, countdown: countdown
+            )
+        case .sideBySide:
+            let pair = records.prefix(2).map { cell($0, 18) }
+            self.init(
+                rows: [Row(cells: pair, separated: false, columns: 2)],
+                style: .compact(spacing: 2), separatesColumns: true, countdown: nil
+            )
+        case .priority:
+            let rest = records.dropFirst().prefix(2).map { cell($0, 15) }
+            self.init(
+                rows: [single(cell(first, 22)), Row(cells: rest, separated: true, columns: 2)],
+                style: .compact(spacing: 2), separatesColumns: false, countdown: nil
+            )
+        case .stacked, .automatic, .grid:
+            // Two records a line each at 20 points; three at 16, which still fit the height.
+            let size: Double = records.count > 2 ? 16 : 20
+            self.init(
+                rows: records.prefix(3).map { single(cell($0, size)) },
+                style: .compact(spacing: records.count > 2 ? 0 : 2), separatesColumns: false, countdown: nil
+            )
+        }
     }
 
     private init(rows: [Row], style: Style, separatesColumns: Bool, countdown: ClosedRange<Date>?) {

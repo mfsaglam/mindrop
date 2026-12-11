@@ -21,7 +21,6 @@ enum LockScreenStackLayout: String, AppEnum {
     /// The same layout in the package, where its rules live (`LockScreenStackPlan`).
     var planLayout: LockScreenLayout { LockScreenLayout(rawValue: rawValue) ?? .automatic }
 
-    var capacity: Int { planLayout.capacity }
 }
 
 struct ConfigureLockScreenStack: WidgetConfigurationIntent {
@@ -29,6 +28,11 @@ struct ConfigureLockScreenStack: WidgetConfigurationIntent {
 
     @Parameter(title: "Layout", default: .automatic)
     var layout: LockScreenStackLayout
+
+    /// Off by default: values alone, as large as they fit. On, each value has its keyword
+    /// beside it, except in the Grid.
+    @Parameter(title: "Show Keywords", default: false)
+    var showsKeywords: Bool
 }
 
 struct LockScreenStackWidget: Widget {
@@ -38,7 +42,7 @@ struct LockScreenStackWidget: Widget {
             intent: ConfigureLockScreenStack.self,
             provider: LockScreenStackProvider()
         ) { entry in
-            LockScreenStackContent(records: entry.records, layout: entry.layout)
+            LockScreenStackContent(records: entry.records, layout: entry.layout, showsKeywords: entry.showsKeywords)
                 .widgetURL(StackWidgetSnapshot.widgetURL(for: entry.records))
                 .environment(\.stackWidgetDate, entry.date)
                 .containerBackground(.clear, for: .widget)
@@ -53,6 +57,7 @@ struct LockScreenStackWidget: Widget {
 private struct LockScreenStackEntry: TimelineEntry {
     let date: Date
     let layout: LockScreenStackLayout
+    var showsKeywords = false
     let records: [StackWidgetSnapshot.Record]
     /// Raises the widget in a Smart Stack while a memory it shows is about to expire.
     var relevance: TimelineEntryRelevance?
@@ -65,23 +70,33 @@ private struct LockScreenStackProvider: AppIntentTimelineProvider {
 
     func snapshot(for configuration: ConfigureLockScreenStack, in context: Context) async -> LockScreenStackEntry {
         let layout = configuration.layout
-        if context.isPreview { return sampleEntry(layout: layout) }
+        let keywords = configuration.showsKeywords
+        if context.isPreview { return sampleEntry(layout: layout, showsKeywords: keywords) }
         let now = Date.now
+        let capacity = layout.planLayout.capacity(showingKeywords: keywords)
         return LockScreenStackEntry(
-            date: now, layout: layout, records: StackWidgetSnapshot.stored().visibleRecords(at: now, capacity: layout.capacity)
+            date: now, layout: layout, showsKeywords: keywords,
+            records: StackWidgetSnapshot.stored().visibleRecords(at: now, capacity: capacity)
         )
     }
 
     func timeline(for configuration: ConfigureLockScreenStack, in context: Context) async -> Timeline<LockScreenStackEntry> {
         let layout = configuration.layout
-        let timeline = StackWidgetSnapshot.stored().displayTimeline(startingAt: .now, capacity: layout.capacity)
+        let keywords = configuration.showsKeywords
+        let capacity = layout.planLayout.capacity(showingKeywords: keywords)
+        let timeline = StackWidgetSnapshot.stored().displayTimeline(startingAt: .now, capacity: capacity)
         return Timeline(
-            entries: timeline.frames.map { LockScreenStackEntry(date: $0.date, layout: layout, records: $0.records, relevance: .init(score: $0.relevance)) },
+            entries: timeline.frames.map {
+                LockScreenStackEntry(
+                    date: $0.date, layout: layout, showsKeywords: keywords, records: $0.records,
+                    relevance: .init(score: $0.relevance)
+                )
+            },
             policy: timeline.refreshAt.map { .after($0) } ?? .never
         )
     }
 
-    private func sampleEntry(layout: LockScreenStackLayout) -> LockScreenStackEntry {
+    private func sampleEntry(layout: LockScreenStackLayout, showsKeywords: Bool = false) -> LockScreenStackEntry {
         let examples: [StackWidgetSnapshot.Record] = [
             .init(keyword: String(localized: "Departure Gate"), value: "C24"),
             .init(keyword: String(localized: "Seat"), value: "18A"),
@@ -89,7 +104,9 @@ private struct LockScreenStackProvider: AppIntentTimelineProvider {
             .init(keyword: String(localized: "Locker"), value: "B17"),
         ]
         // Three short values show Automatic at its largest: one row.
-        let count = layout == .automatic ? 3 : layout.capacity
-        return LockScreenStackEntry(date: .now, layout: layout, records: Array(examples.prefix(count)))
+        let count = layout == .automatic ? 3 : layout.planLayout.capacity
+        return LockScreenStackEntry(
+            date: .now, layout: layout, showsKeywords: showsKeywords, records: Array(examples.prefix(count))
+        )
     }
 }

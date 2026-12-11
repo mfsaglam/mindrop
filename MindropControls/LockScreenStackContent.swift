@@ -2,17 +2,20 @@ import MindropWidgetData
 import SwiftUI
 
 /// Draws the rectangular Lock Screen widget's plan (`LockScreenStackPlan`, where the layout
-/// rules are). VoiceOver still reads each keyword.
+/// rules are). VoiceOver reads each keyword, shown or not.
 struct LockScreenStackContent: View {
     let records: [StackWidgetSnapshot.Record]
     let layout: LockScreenStackLayout
+    var showsKeywords = false
 
     private let columnSpacing: CGFloat = 10
 
     @Environment(\.stackWidgetDate) private var date
 
     var body: some View {
-        let plan = LockScreenStackPlan(records: records, layout: layout.planLayout, at: date ?? .distantPast)
+        let plan = LockScreenStackPlan(
+            records: records, layout: layout.planLayout, showsKeywords: showsKeywords, at: date ?? .distantPast
+        )
         Group {
             if plan.isEmpty {
                 VStack(alignment: .leading, spacing: 3) {
@@ -66,14 +69,26 @@ struct LockScreenStackContent: View {
         }
     }
 
+    /// The value, and with Show Keywords its keyword before it on the same line: light and
+    /// faded, and the first to be cut short.
     private func cell(_ cell: LockScreenStackPlan.Cell) -> some View {
         let record = cell.record
-        return Text(record.value)
-            .font(.system(size: cell.valueSize, weight: .bold))
-            .monospacedDigit()
-            .lineLimit(cell.lines)
-            .minimumScaleFactor(0.6)
-            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+        return HStack(alignment: .firstTextBaseline, spacing: 4) {
+            if let keywordSize = cell.keywordSize {
+                Text(record.keyword)
+                    .font(.system(size: keywordSize, weight: .regular))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            Text(record.value)
+                .font(.system(size: cell.valueSize, weight: .bold))
+                .monospacedDigit()
+                .lineLimit(cell.lines)
+                .minimumScaleFactor(0.6)
+                .layoutPriority(1)
+        }
+        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(record.keyword.isEmpty ? record.value : record.keyword))
             .accessibilityValue(Text(record.keyword.isEmpty ? "" : record.value))
             .privacySensitive()

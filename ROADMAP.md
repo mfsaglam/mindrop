@@ -259,7 +259,12 @@ geri kalan her şey (düğme, ayraç, boşluk) ondan daha sessizdir.
 
 **Kilit ekranı**
 
-5. **Üç kayda kadar anahtar kelime görünsün.**
+5. ~~**Üç kayda kadar anahtar kelime görünsün.**~~ Yapıldı (11 Aralık 2026), ayar olarak:
+   Edit Widget'ta "Show Keywords", **varsayılan kapalı** (sahibin kararı), yani bugünkü
+   görünüm değişmez. Açıkken ad değerle aynı satırda, yarı boyda ve soluk; Automatic her
+   kayda bir satır verir (en çok üç), Grid yalnız değer gösterir. Kural
+   `LockScreenStackPlan`'da, testli. Mac'te widget'ın gerçek boyutunda çizdirilerek
+   bakıldı (`Design/widget-review/lock-screen-keywords.png`); kilit ekranında görülmedi.
    *Sorun:* widget yalnız değer çiziyor: "C24 18A 412 / B17 09:30". Hangisinin kapı,
    hangisinin koltuk olduğu anlaşılmıyor. Kaydı yeni ekleyen kişi bilir, bir gün sonra
    bakan bilemez.
