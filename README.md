@@ -606,8 +606,10 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   memories past its 16 in the widget file (`FolderWidgetSnapshot.Folder.moreCount`). An
   off-screen memory's expiry adds a timeline entry, so the count drops on time. Sensitive
   memories are left out of the files and are not counted. VoiceOver reads "Not shown: N".
-- **The Home Screen widget's New Memory button is quiet**: a cobalt plus in a faded cobalt
-  circle of 26 points, where a solid 30-point disc was the loudest thing on it. The first
+- **The Home Screen widget's New Memory button is quiet**: a bold plus in the keywords'
+  colour (light cobalt on the dark widget, cobalt on the light one) in a faint circle of
+  it, 26 points, where a solid 30-point disc was the loudest thing on it. The accent's
+  dark cobalt on the dark widget was tried first and read as disabled. The first
   row's last tile leaves it room (`cornerReserve`). Columns are parted by space alone;
   only rows keep a line, since vertical lines shifted from row to row into a brick pattern.
 - **Copy from the Home Screen widget.** Each memory in the Home Screen widget has a copy

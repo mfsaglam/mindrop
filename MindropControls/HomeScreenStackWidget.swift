@@ -245,22 +245,23 @@ private struct HomeScreenStackBackground: View {
 }
 
 /// The plus in the widget's top-right corner: it opens Mindrop on a blank editor with Show
-/// in Stack on (`NewStackMemoryIntent`), while the rest of the widget opens the Stack. Quiet,
-/// so the values are seen first: the accent's symbol on a faint disc of it. The first
-/// row's corner tile keeps clear of it (`reservesTopTrailingCorner`).
+/// in Stack on (`NewStackMemoryIntent`), while the rest of the widget opens the Stack. Small,
+/// so the values are seen first, but bright enough not to read as disabled: the keywords'
+/// colour (light cobalt on the dark widget, cobalt on the light one) on a faint disc of
+/// it. The first row's corner tile keeps clear of it (`reservesTopTrailingCorner`).
 private struct NewMemoryButton: View {
     @Environment(\.widgetRenderingMode) private var renderingMode
 
     var body: some View {
         Button(intent: NewStackMemoryIntent()) {
             Image(systemName: "plus")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(renderingMode == .fullColor ? AnyShapeStyle(.themeAccent) : AnyShapeStyle(.primary))
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(renderingMode == .fullColor ? AnyShapeStyle(.themeKeyword) : AnyShapeStyle(.primary))
                 .widgetAccentable()
                 .frame(width: 26, height: 26)
                 .background {
                     Circle().fill(renderingMode == .fullColor
-                        ? AnyShapeStyle(.themeAccent.opacity(0.18))
+                        ? AnyShapeStyle(.themeKeyword.opacity(0.2))
                         : AnyShapeStyle(.primary.opacity(0.14)))
                 }
                 .frame(width: 44, height: 44)
