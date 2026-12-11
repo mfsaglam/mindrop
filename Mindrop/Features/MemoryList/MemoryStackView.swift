@@ -138,6 +138,10 @@ struct MemoryStackView: View {
         memories: [Memory], records: [StackWidgetSnapshot.Record], size: StackWidgetSize, fadesSome: Bool
     ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
+            // The preview first, then the sizes right under it, with the note on why this one.
+            StackWidgetPreview(memories: memories, size: size)
+                .accessibilityHidden(true)
+
             Picker("Widget Size", selection: Binding {
                 size
             } set: { picked in
@@ -148,9 +152,6 @@ struct MemoryStackView: View {
                 }
             }
             .pickerStyle(.segmented)
-
-            StackWidgetPreview(memories: memories, size: size)
-                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
                 StackWidgetSizeNoteText(note: StackWidgetSize.note(for: size, installed: installedSizes, records: records))

@@ -502,8 +502,9 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   Stack has one order, and a mosaic filling its gaps would scramble it under a drag. A row
   has room for the category symbol even beside a short value. The context menu starts
   with Copy, as a folder card's does.
-- **The Stack screen is where the widget is edited**: a size picker (Small, Medium,
-  Large; Extra Large on iPad), a live preview at that size, then the cards. Cards the
+- **The Stack screen is where the widget is edited**: a live preview at the chosen size,
+  right under it a size picker (Small, Medium, Large; Extra Large on iPad) and the note on
+  why that size, then the cards. The picker moves with the preview's height. Cards the
   widget leaves out at that size are faded, and update as the Stack is reordered. Not
   always the last ones: the mosaic fills a gap a long record leaves with a later short one.
   `StackWidgetSize` (in `MindropWidgetData`, with tests) is the one rule for what a size
