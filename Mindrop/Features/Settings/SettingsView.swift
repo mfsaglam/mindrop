@@ -15,6 +15,10 @@ enum Preference {
     static var makesAutomaticDriveBackups: Bool {
         UserDefaults.standard.object(forKey: automaticDriveBackup) as? Bool ?? automaticDriveBackupDefault
     }
+    static let expiryReminders = "expiryReminders"
+    static var remindsBeforeExpiry: Bool {
+        UserDefaults.standard.object(forKey: expiryReminders) as? Bool ?? true
+    }
 }
 
 struct SettingsView: View {
@@ -25,6 +29,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     #endif
     @AppStorage(Preference.syncsWithICloud) private var syncsWithICloud = true
+    @AppStorage(Preference.expiryReminders) private var remindsBeforeExpiry = true
     #if os(iOS)
     @Environment(SupportModel.self) private var support
     #endif
@@ -64,6 +69,23 @@ struct SettingsView: View {
                     }
                 } footer: {
                     Text("Keeps your memories the same on every device signed in to your iCloud account. Keywords and values are end-to-end encrypted.")
+                }
+
+                Section {
+                    NavigationLink("Export and Import") {
+                        ExportImportView(repository: repository, session: session)
+                            .settingsBackButton()
+                    }
+                } footer: {
+                    Text("Plain files to take your memories to another app, or to bring notes in from Google Keep, Obsidian and others.")
+                }
+
+                Section {
+                    Toggle("Expiry Reminders", isOn: $remindsBeforeExpiry)
+                        .themeTint()
+                        .onChange(of: remindsBeforeExpiry) { session.expiryReminderPreferenceChanged() }
+                } footer: {
+                    Text("A notification an hour before a temporary memory expires. A sensitive memory’s value is never shown.")
                 }
 
                 Section {
@@ -137,6 +159,14 @@ struct SettingsView: View {
                     Text(verbatim: "Debug")
                 }
                 #endif
+
+                // No rows: the version is a line of text under everything else.
+                Section {
+                } footer: {
+                    Text("Version \(Self.appVersion)")
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity)
+                }
             }
             .navigationTitle("Settings")
             .inlineNavigationTitle()
@@ -150,6 +180,15 @@ struct SettingsView: View {
             }
             #endif
         }
+    }
+
+    /// The version and build, as in "1.3 (4)": what a support email or a TestFlight
+    /// report needs.
+    private static var appVersion: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(version) (\(build))"
     }
 }
 

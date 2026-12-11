@@ -316,6 +316,102 @@
         }
       }
     },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Privacy - Location When In Use Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يضيف Mindrop مكانك إلى عنصر، مثل مكان ركن سيارتك، فقط عندما تضغط على «إضافة الموقع الحالي»."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mindrop fügt einer Erinnerung deinen Ort hinzu, etwa wo du geparkt hast, nur wenn du „Aktuellen Ort hinzufügen“ tippst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mindrop adds where you are to a memory, such as where you parked, only when you tap Add Current Location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mindrop añade dónde estás a un recuerdo, como dónde has aparcado, solo cuando tocas Añadir ubicación actual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mindrop ajoute l’endroit où vous êtes à un souvenir, comme l’endroit où vous êtes garé, uniquement quand vous touchez Ajouter la position actuelle."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mindrop किसी याद में आपका स्थान, जैसे आपने कहाँ पार्क किया, केवल तभी जोड़ता है जब आप वर्तमान स्थान जोड़ें पर टैप करते हैं।"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mindrop aggiunge dove ti trovi a un ricordo, ad esempio dove hai parcheggiato, solo quando tocchi Aggiungi posizione attuale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mindropは「現在地を追加」をタップしたときだけ、駐車した場所などの現在地をメモリーに追加します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mindrop은 현재 위치 추가를 탭할 때만 주차한 곳 같은 현재 위치를 메모리에 추가합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mindrop voegt alleen waar je bent toe aan een herinnering, zoals waar je hebt geparkeerd, als je op Huidige locatie toevoegen tikt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Mindrop adiciona onde você está a uma memória, como onde estacionou, somente quando você toca em Adicionar localização atual."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mindrop добавляет ваше местоположение в запись, например где вы припарковались, только когда вы нажимаете «Добавить текущую геопозицию»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mindrop, bulunduğun yeri (örneğin arabanı nereye park ettiğini) yalnızca Mevcut Konumu Ekle'ye dokunduğunda bir kayda ekler."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仅当你轻点“添加当前位置”时，Mindrop 才会将你所在的位置（如停车位置）添加到记忆中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "只有在你點一下「加入目前位置」時，Mindrop 才會將你所在的位置（如停車位置）加入記憶中。"
+          }
+        }
+      }
+    },
     "Scan" : {
       "comment" : "Home Screen quick action title",
       "extractionState" : "manual",

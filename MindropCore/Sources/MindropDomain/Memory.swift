@@ -41,6 +41,18 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
     public var modifiedAt: Date
     /// When the memory was moved to Recently Deleted. Nil while it is not deleted.
     public var deletedAt: Date?
+    /// The values it held before, newest first, at most `previousValueLimit`. Hidden like
+    /// the value itself while a sensitive memory is locked.
+    public package(set) var previousValues: [PreviousValue] = []
+    /// Its other changes, newest first, at most `editLimit`: keyword and expiry
+    /// (`MemoryEdit`). Hidden with `previousValues` while a sensitive memory is locked.
+    public package(set) var edits: [MemoryEdit] = []
+    /// More keywords that find the memory, drawn after the keyword in Spotlight. Empty
+    /// for a quick memory. See `MemoryAliases`.
+    public package(set) var aliases: [String] = []
+    /// The photo kept with the memory, if any. Hidden like the value while a sensitive
+    /// memory is locked, and never handed to Spotlight for one.
+    public package(set) var photo: MemoryPhoto?
 
     public init(
         id: UUID = UUID(),
@@ -85,6 +97,10 @@ public struct Memory: Identifiable, Codable, Sendable, Hashable {
         }
         modifiedAt = try container.decodeIfPresent(Date.self, forKey: .modifiedAt) ?? updatedAt
         deletedAt = try container.decodeIfPresent(Date.self, forKey: .deletedAt)
+        previousValues = (try? container.decodeIfPresent([PreviousValue].self, forKey: .previousValues)) ?? []
+        edits = (try? container.decodeIfPresent([MemoryEdit].self, forKey: .edits)) ?? []
+        aliases = (try? container.decodeIfPresent([String].self, forKey: .aliases)) ?? []
+        photo = try? container.decodeIfPresent(MemoryPhoto.self, forKey: .photo)
     }
 }
 
@@ -94,6 +110,8 @@ public enum MemoryValidationError: Error, Equatable, Sendable {
     /// Spotlight shows a sensitive memory as its keyword and a lock, so without a
     /// keyword it could not be found there at all.
     case sensitiveNeedsKeyword
+    /// More keywords need a keyword to go with: a quick memory has none.
+    case aliasNeedsKeyword
 }
 
 /// Normalisation rules, kept in one place so the app and the share extension agree.
@@ -144,10 +162,11 @@ public extension Memory {
         now: Date,
         expiresAt: Date? = nil,
         isSensitive: Bool = false,
+        aliases: [String] = [],
         id: UUID = UUID()
     ) throws -> Memory {
         let fields = try MemoryNormalizer.validate(keyword: keyword, value: value, isSensitive: isSensitive)
-        return Memory(
+        var memory = Memory(
             id: id,
             keyword: fields.keyword,
             value: fields.value,
@@ -156,6 +175,8 @@ public extension Memory {
             expiresAt: expiresAt,
             isSensitive: isSensitive
         )
+        memory.aliases = try MemoryAliases.validate(aliases, keyword: fields.keyword)
+        return memory
     }
 
     /// Returns a copy with validated new fields, or the receiver unchanged if nothing differs.
@@ -163,13 +184,32 @@ public extension Memory {
     /// An automatic category is dropped, since it described the old text; the memory is
     /// then categorised again. A category the user picked is kept. Changing only the
     /// expiry or whether it is sensitive is not a new edit: the memory keeps its place in
-    /// the list.
-    func updating(keyword: String, value: String, expiresAt: Date?, isSensitive: Bool, now: Date) throws -> Memory {
+    /// the list. A changed value puts the old one on top of `previousValues`. Aliases are
+    /// part of the text: nil keeps them, and an edit that removes the keyword drops them.
+    func updating(
+        keyword: String, value: String, expiresAt: Date?, isSensitive: Bool, aliases: [String]? = nil, now: Date
+    ) throws -> Memory {
         let fields = try MemoryNormalizer.validate(keyword: keyword, value: value, isSensitive: isSensitive)
+        let newAliases = fields.keyword.isEmpty ? [] : try MemoryAliases.validate(aliases ?? self.aliases, keyword: fields.keyword)
         var copy = self
+        var made: [MemoryEdit] = []
+        if fields.keyword != self.keyword {
+            made.append(MemoryEdit(kind: .keyword(from: self.keyword, to: fields.keyword), changedAt: now))
+        }
+        if expiresAt != self.expiresAt {
+            made.append(MemoryEdit(kind: .expiry(from: self.expiresAt, to: expiresAt), changedAt: now))
+        }
+        if !made.isEmpty { copy.edits = Self.edits(edits, adding: made) }
         copy.expiresAt = expiresAt
         copy.isSensitive = isSensitive
+        if newAliases != self.aliases {
+            copy.aliases = newAliases
+            copy.updatedAt = now
+        }
         if fields.keyword != self.keyword || fields.value != self.value {
+            if fields.value != self.value {
+                copy.previousValues = Self.previousValues(previousValues, replacing: self.value, with: fields.value, at: now)
+            }
             copy.keyword = fields.keyword
             copy.value = fields.value
             copy.updatedAt = now
@@ -239,9 +279,12 @@ public extension Memory {
         if other.updatedAt > winner.updatedAt {
             winner.keyword = other.keyword
             winner.value = other.value
+            winner.previousValues = other.previousValues
+            winner.aliases = other.aliases
             winner.updatedAt = other.updatedAt
             if winner.category?.source != .manual { winner.category = other.category }
         }
+        winner.edits = mergedEdits(local.edits, remote.edits)
         winner.createdAt = min(local.createdAt, remote.createdAt)
         winner.linkPreview = !winner.isSensitive && winner.value == local.value ? local.linkPreview : nil
         winner.media = nil
@@ -268,7 +311,9 @@ public extension Memory {
     /// so typing part of a hidden value does not reveal which memory holds it.
     func matches(query: String) -> Bool {
         SearchHighlight.terms(in: query).allSatisfy { term in
-            SearchHighlight.contains(term, in: keyword) || (!isSensitive && SearchHighlight.contains(term, in: value))
+            SearchHighlight.contains(term, in: keyword)
+                || aliases.contains { SearchHighlight.contains(term, in: $0) }
+                || (!isSensitive && SearchHighlight.contains(term, in: value))
         }
     }
 }

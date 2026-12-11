@@ -143,6 +143,7 @@ Per memory:
 | `thumbnailData` | the category's icon | drawn in place of Mindrop's icon, with Mindrop's as a badge |
 | `phoneNumbers`, `supportsPhoneCall` | a phone number in a Contacts or Family & People memory | Spotlight's **Call** button |
 | `userCreated`, `lastUsedDate`, `rankingHint` | always true; last opened; how much it is opened | ranking signals |
+| `associateAppEntity(_:priority:)` | **not shipped** (Debug switch): a `MemoryEntity`; priority 200–300 in the Stack, 21–101 once used, else 1 | measured on device: no change to the Top Hit, and it broke the icon and the tap (below) |
 | `domainIdentifier` | `memory` | lets one call clear everything Mindrop indexed, and lets the launch check find it all |
 | `expirationDate` | the memory's expiry, else `.distantFuture` | **without this, indexed items expire about a month after indexing**; a temporary memory leaves Spotlight at its expiry even if the app is never opened |
 
@@ -200,7 +201,8 @@ Measured on the simulator (iOS 27), where third-party results now appear:
   simulator was restarted** following the install. Category icons appeared straight away.
 - Spotlight matches what was typed literally on some letters: `Kadikoy` does not find
   `Kadıköy` (ı and i are different letters), and the keyboard's curly apostrophe in `mom’s`
-  does not find a keyword saved as `mom's`.
+  does not find a keyword saved as `mom's`. The editor offers the plain spelling as an alias: see
+  [More keywords](#more-keywords-aliases).
 
 ### Search in Mindrop, and highlighting what was searched
 
@@ -235,6 +237,18 @@ memory records when and how often, and reindexes it with `lastUsedDate` and a `r
 (1 use is 20, 3 are 40, 7 are 60, 31 or more are 100). Spotlight documents both as ranking
 inputs; how much they move a result is Spotlight's business.
 
+**The app entity** (`MemoryEntity`, in `MindropEntities`, only in the iPhone, iPad and Mac
+apps) is off in shipping builds (`SpotlightOptions.associatesEntity`, index format 16), after
+the device measurement below. With Debug's switch on, it is attached to every item with a priority (`SpotlightEntity.priority`): the Stack above
+everything, then use (by `rankingHint`), then the rest at 1. Joining or leaving the Stack, and
+each use, reindexes the memory with its new priority. A tapped result may now come back as
+`OpenMemoryIntent` instead of the `CSSearchableItemActionType` activity, and Spotlight's search
+in the app as `SearchMindropIntent`; both paths open the same screens. The share extensions
+cannot attach the entity (its type is registered through the app's App Intents metadata), so
+they index without it and note the memory in the Spotlight state file (`withoutEntity`); the
+app attaches it when it next comes to the foreground (`catchUpSpotlight`) or launches. The
+entity is not schematized, so it does not change how the row is drawn.
+
 A memory deleted before its indexing succeeded is removed from the index rather than
 resurrected. A failed full reindex deliberately does not bump the version, so it runs again
 next launch.
@@ -243,8 +257,12 @@ next launch.
 
 Settings → Debug → **Spotlight Experiments**: how many memories Spotlight holds, Check Now,
 Reindex Everything, and *Empty Spotlight, as After a Restore* to watch the check put it back;
-category icons, Call and Directions; and the keys of the last activity
-Spotlight handed the app. Each change reindexes everything. The choices live in the App
+category icons, Call, Directions and the app entity with its priority; the keys of the last
+activity Spotlight handed the app; **Top Hit Observation**, to record whether a searched
+keyword was the Top Hit; and the **Spotlight Log** (`SpotlightEventLog`, last 300 entries, in
+the App Group so the share extension's indexing shows too): what was indexed, with or without
+the entity and at which priority, uses, and how each result opened (app entity or Spotlight
+item). Share sends it as text. Each change reindexes everything. The choices live in the App
 Group, so the share extension indexes the same way. Release builds always use
 `SpotlightOptions.shipping`.
 
@@ -285,6 +303,58 @@ Run these on a real iPhone, which is the authoritative environment:
 10. A phone number under Contacts → a Call button on the result (restart the iPhone once if it
     does not appear). Tap **Search in App** on the Mindrop section → the list, searching.
 11. Spotlight Experiments → Empty Spotlight → search: nothing. Relaunch Mindrop → found again.
+12. **Top Hit.** Put `gate` / `C24` in the Stack, search `gate` → is Mindrop's result the Top
+    Hit card? Record it under Top Hit Observation. Then turn App Entity and Priority off, search
+    again, record again: the difference is what the entity buys.
+13. Two memories with similar keywords, open one five times, search the shared word → the used
+    one is above the other. The log shows its priority rising.
+14. Save a memory from Safari's share sheet, search it (no entity yet: the log says "app adds
+    it"), open Mindrop, go back to Spotlight → the log shows the entity added; does the result
+    rank as the others do?
+15. Tap a result → the log says which path opened it: the app entity (`OpenMemoryIntent`) or
+    the Spotlight item. Either way the right memory opens, with no flash of the list.
+
+**First measurement, physical iPhone, 9 December 2026** (Debug, entity on, index format 15):
+
+- Results came under the Mindrop section, not as the Top Hit, for most searches.
+- Once, the Top Hit: the query was `yeni bir cumle`, the whole keyword of a memory whose value
+  is `bu keywordlu`. Spotlight also completed the line inline in the search field. Whether the
+  entity's priority played a part is not known yet; run 12 with the switch off to tell.
+- In the Top Hit card the line was cut **from the front**, `…keywordlu · yeni bir cumle`:
+  Spotlight keeps the matched end in view, so with the keyword last the value is what gets
+  cut, in the one place it should be read in full.
+- The card's icon was a generic picture placeholder with a small badge, not the category icon.
+- Tapping a result opened nothing. Cause found in code: Spotlight resolves the entity through
+  `MemoryEntityQuery` before running `OpenMemoryIntent`, with the app launched in the
+  background and no screen; the query waited for a library that only the screen loads, and
+  gave up. It now reads the memories file when no library is loaded, logs every query
+  ("Entity query: 1 of 1 found"), and the intent declares `.foreground`. With that build,
+  tapping still opened nothing while the entity was on.
+
+**Second measurement, same iPhone, the same day**, the same searches with the entity on and off:
+
+| Query | What it matches | Entity on | Entity off |
+|---|---|---|---|
+| `Yeni bir` / `Yeni bir cumle` | the start of a keyword | Top Hit | Top Hit |
+| `Bu bir deneme` | a whole keyword | Top Hit | Top Hit |
+| `keywordlu` | a word inside a value | not Top Hit | not Top Hit |
+| `bu keywor` | the start of the drawn line | – | Top Hit, line in full, Open offered inline |
+
+So the priority made no difference to the Top Hit: Spotlight gives it to a result whose
+keyword, or drawn line, starts with what was typed. With the entity off the Top Hit card is
+framed, shows the category icon and the whole line, and a tap opens the memory; with it on, the
+card lost the icon and the frame, cut the line from the front, and a tap opened nothing. Hence
+the entity is not shipped. Steps 12–15 stay on the checklist to measure it again on a later iOS.
+
+**The note experiment, removed.** Notes' and Calendar's own Top Hits are richer cards (a
+coloured background, the note's body or the event's date); no `CSSearchableItemAttributeSet`
+field styles the card. iOS 27 adds a public `notes` schema to App Intents, so a Debug build
+attached a `MemoryNoteEntity` declared `@AppEntity(schema: .notes.note)` (the value as the
+note's name, the keyword as its content, the Stack as pinned). Measured on the same iPhone on
+9 December 2026: the Top Hit card looked exactly as without any entity, framed, with the
+category icon and the whole line. The schema does not give a third-party result Notes' card,
+so the code was removed (index format 17 clears what it attached). A two-letter query (`bu k`)
+gave the Top Hit to Calendar's card; Mindrop took it from `bu keyword` on.
 
 ### Limits Apple imposes
 
@@ -362,6 +432,10 @@ laid out to be read (`MemoryValueView`, using `ValueLayout`):
 Display only: tapping the value still copies it **exactly as saved**, never the grouped
 form. The category chip, the expiry chip and Edit work as before.
 
+**Copy, Share and the value's own action (Open, Directions) sit in a bar at the bottom of the
+screen**, in reach however long the value; the rest scrolls above them. A film or TV title
+keeps its own layout, with its actions under the title.
+
 ## The look: glass cards
 
 The list and the detail screen are built from native components and Liquid Glass.
@@ -428,14 +502,26 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   Stack has one order, and a mosaic filling its gaps would scramble it under a drag. A row
   has room for the category symbol even beside a short value. The context menu starts
   with Copy, as a folder card's does.
-- **The Stack screen is where the widget is edited**: a size picker (Small, Medium,
-  Large; Extra Large on iPad), a live preview at that size, then the cards. Cards the
+- **The Stack screen is where the widget is edited**: a live preview at the chosen size,
+  right under it a size picker (Small, Medium, Large; Extra Large on iPad) and the note on
+  why that size, then the cards. The picker moves with the preview's height. Cards the
   widget leaves out at that size are faded, and update as the Stack is reordered. Not
   always the last ones: the mosaic fills a gap a long record leaves with a later short one.
   `StackWidgetSize` (in `MindropWidgetData`, with tests) is the one rule for what a size
   shows; the widget extension lays out through it too, so the preview and the widget
   can't disagree. The preview is drawn at the widget's real size on this iPhone and
   centred, as the Home Screen centres it, so it cuts a value where the widget would.
+- **The widget sizes its values to the room it has** (`StackWidgetTypeScale`, in
+  `MindropWidgetData`, with tests). Each tile is one block, the keyword right above its
+  value, centred in the tile. The rows share the height and the value sizes together:
+  short values (codes, seats, times) get the largest step they all fit, from 17 to 64
+  points, and long ones the room left, at most 34 points, never larger than the short
+  ones and at least 55% of them. Every value of a row shares one size, so "B17" and "09:30"
+  side by side read evenly. A large widget with two short records draws them at 56 to 64
+  points, where they used to be 34. A row whose records have no keyword and no expiry
+  draws no keyword line, so its height goes to the values (on the Duo's Stack preview a
+  keywordless pair went from 17 and 17 points to 34 and 20). The estimate counts
+  characters; a value it misjudges still shrinks to fit (`minimumScaleFactor`).
 - **The widget records its own size** (`StackWidgetDisplaySizes`, in `MindropWidgetData`,
   with tests): each time WidgetKit draws it, the gallery's previews included, it writes
   `context.displaySize` for that family to the App Group, and the preview reads it when
@@ -461,6 +547,112 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   out of their sight. New memories still join only when asked: the Stack stays a short,
   chosen list rather than a copy of the most recent saves. Two devices adding at once get
   the same rank, and the UUID breaks the tie, as before.
+- **Tapping a memory in a Stack widget opens that memory.** Each record in the snapshot
+  carries its memory's ID (`StackWidgetSnapshot.Record.id`). In the medium, large and
+  extra large Home Screen widgets every tile is a link to its own memory
+  (`mindrop://memory/<id>`, the Live Activity's link); a widget that shows one memory (the
+  small one, or a Lock Screen widget with one record) opens it from anywhere on it, and one
+  with several opens the Stack outside the tiles (`StackWidgetSnapshot.widgetURL(for:)`).
+  A snapshot written by an older version has no IDs and keeps opening the Stack until
+  Mindrop writes it again. The watch's widget still opens the Stack.
+- **A temporary memory counts down in its last day.** On the Home Screen widget its
+  tile shows the time left opposite the keyword ("5:42:10"); on the Lock Screen, a memory
+  shown alone has it on the right of the value; on the watch, beside the keyword. The system draws
+  the timer (`Text(timerInterval:countsDown:)`), so it runs without new entries; the
+  timeline only adds an entry when a countdown starts (`Record.countdown(at:)`, through
+  `ExpiryCountdown`'s 24 hours, in `MindropWidgetData`, with tests). The Stack screen's
+  preview counts down too. A memory further from its expiry shows no countdown.
+- **Smart Stacks bring it up when something is about to expire.** Every widget entry
+  carries a relevance score (`TimelineEntryRelevance`): 0 when nothing it shows counts
+  down, 50 while a memory it shows is in its last day, 100 in its last hour, when the
+  expiry reminder has fired. So in a Smart Stack on the iPhone, and in the watch's Smart
+  Stack, the Mindrop widget can rotate to the top before a gate or a parking spot
+  expires. Only memories the widget has room to show count; the timeline adds an entry
+  when the last hour starts. The rule is `StackWidgetRelevance`, with tests. The system
+  decides whether to rotate; this was not observed on a device.
+- **The Lock Screen layouts are a rule in the package.** What the rectangular Lock Screen
+  widget draws for each Layout (how many records it reads, their rows, value sizes,
+  separators, the countdown beside a memory shown alone) is `LockScreenStackPlan` in
+  MindropWidgetData, with tests; the widget only draws the plan. `LockScreenLayout` holds
+  the raw values placed widgets store, which the widget's setting shares. Every widget
+  reads the snapshot through `StackWidgetSnapshot.stored()`.
+- **No value is cut short on the Lock Screen.** A fixed layout keeps each value to one
+  line, so a frame with a long value ("Level B2 blue zone 147") falls back to Automatic,
+  which gives it a whole row; Single Focus gives it two lines. Every row's values share one
+  size, the largest at which each fits its cell, so Side by Side's "C24" and "09:30" match
+  and sit on one baseline; a whole-row value is fitted the same way instead of relying on
+  `minimumScaleFactor`. With Show Keywords, a keyword of up to eight characters is drawn
+  whole and the value shrinks to leave it room; if even the smallest value would not fit,
+  the keyword is cut short instead, and a long value's keyword is left out. The sizes are
+  estimated from character counts at the widget's usual width (160 points).
+- **Show Keywords on the Lock Screen, off by default.** The rectangular widget's Edit
+  Widget has a Show Keywords switch beside Layout. Off, it shows values only, as before:
+  the room goes to larger values. On, each value has its keyword before it on the same
+  line, half its size, light and faded, and cut short first ("gate C24"); values are a
+  step smaller to leave the room. Automatic then gives each record a line, three at most;
+  the Grid has no room and keeps values only. A memory without a keyword shows its value
+  alone. VoiceOver reads the keyword either way. The rule is in `LockScreenStackPlan`
+  (`showsKeywords`), with tests; drawn at the widget's real size on the Mac to check it,
+  not yet seen on a Lock Screen.
+- **Single Focus fills the widget.** A short value alone is drawn as large as its width
+  allows, from 20 up to 52 points ("C24" at 52), less when a countdown takes the right of
+  it (44) or Show Keywords puts the keyword above it (40, the keyword at 13 points). A
+  long value takes two lines at 20. `LockScreenStackPlan`, with tests; drawn on the Mac
+  at the widget's size.
+- **A widget says how many memories it leaves out.** When the Stack (or a folder) has more
+  live memories than a widget shows, a faded "+N" ends it: on the Lock Screen at the end
+  of the last row, whose values leave it room; on the Home Screen left of the last
+  memory's copy button, whose tile leaves it room too (`StackWidgetTypeScale`'s
+  `endReserve`). Single Focus shows one memory by choice and has none. The count is the
+  frame's `liveCount` (unexpired records at its date) less what the layout shows
+  (`StackWidgetSize.hiddenCount`, `LockScreenStackPlan.hiddenCount`); a folder adds the
+  memories past its 16 in the widget file (`FolderWidgetSnapshot.Folder.moreCount`). An
+  off-screen memory's expiry adds a timeline entry, so the count drops on time. Sensitive
+  memories are left out of the files and are not counted. VoiceOver reads "Not shown: N".
+- **The Home Screen widget's New Memory button is quiet**: a bold plus in the keywords'
+  colour (light cobalt on the dark widget, cobalt on the light one) in a faint circle of
+  it, 26 points, where a solid 30-point disc was the loudest thing on it. The accent's
+  dark cobalt on the dark widget was tried first and read as disabled. The first
+  row's last tile leaves it room (`cornerReserve`). Columns are parted by space alone;
+  only rows keep a line, since vertical lines shifted from row to row into a brick pattern.
+- **The Home Screen widget's background is one tone.** White in light mode in every theme,
+  and in dark a tone a little darker than the theme's cards (Cobalt `#172033`), where both
+  used to run a faint diagonal gradient. iOS lays its own sheen over a widget, so ours only
+  added noise; side by side on the Simulator the flat, darker surface made the values
+  stand out most. `ThemePalette.widgetLight`/`widgetDark`, contrast-checked by
+  `ThemeTests`. The Live Activity shares it; the watch's Smart Stack keeps its own.
+- **Copy from the Home Screen widget.** Each memory in the Home Screen widget has a copy
+  button in its bottom corner; tapping it puts the value on the clipboard without opening
+  Mindrop (`CopyStackMemoryIntent`, in `MindropIntents`, kept out of Shortcuts). The
+  intent runs in the widget's extension and reads the value from the widget's own copy of
+  the Stack, which never holds a sensitive memory; a memory that has expired or left the
+  Stack since copies nothing (`copyableValue(for:at:)`). It leaves a mark
+  (`StackWidgetCopyMark`) so the button shows a checkmark for two seconds
+  (`displayTimeline(startingAt:capacity:copied:)`, with tests). The widget gallery's
+  examples and the Stack screen's preview have no button; Lock Screen and watch widgets
+  neither. Copying from the widget does not count as a use for Spotlight ranking. In the
+  simulator the copy worked, but the checkmark did not appear: after a tap the system
+  built the marked timeline yet kept drawing the old one. To be checked on a device.
+- **A folder on the Home Screen.** Edit Widget › Show picks the Stack (the default, so
+  widgets placed earlier keep showing it), General or a folder. A folder widget lays out,
+  counts down and copies like the Stack's, has no New Memory button (it would add to the
+  Stack), and its background opens the folder (`mindrop://folder/<id>`); a lone memory
+  opens that memory. An empty folder says so; a deleted one says Folder Not Found. The
+  extension cannot read the library, so on every library change Mindrop writes each
+  folder's newest memories, at most 16, to `widget-folders.json` in the App Group
+  (`WidgetFolders` in MindropCore picks them; `FolderWidgetSnapshot` in
+  MindropWidgetData; both with tests). Sensitive memories are never written, as for the
+  Stack. The choices in the picker are the folders from that file. Only the Home Screen
+  widget has the setting; Lock Screen and watch widgets show the Stack.
+- **Stack at a Glance** is the Lock Screen's smallest Stack widget, apart from the
+  rectangular one so it has no Layout setting. Inline, above the clock, it shows the first
+  memory's value then its keyword ("C24 · gate"), the value's first line only. Circular
+  shows the first memory in Stack order whose value is one line of at most five characters,
+  large, with its keyword under it; with none that short, the Stack's symbol and count;
+  with an empty Stack, a plus that starts a new memory for the Stack. Tapping opens the
+  memory shown, or the Stack. The watch's Stack widget offers the same inline and circular
+  faces plus the corner (the value, its keyword on the curve); they open the Stack. One
+  rule for all of them: `StackWidgetGlance` (`MindropWidgetData`, with tests).
 - **The Stack widget's plus starts the editor with Show in Stack on**
   (`NewStackMemoryIntent`, hidden from Shortcuts): asked for from the Stack, the memory
   lands on top of it. The switch shows it and can turn it off; making the memory sensitive
@@ -609,6 +801,23 @@ Forever (the default), 1 Day, 1 Week, 1 Month, or Until a Date — shared as
 - **Before it expires** the row says "Expires tomorrow", and the detail screen's expiry
   chip offers 1 More Day, 1 More Week or Keep Forever. A memory kept forever gets an expiry
   from the detail screen's Actions menu (Keep: 1 Day, 1 Week, 1 Month).
+- **A reminder an hour before.** A local notification, "hotel · Expires in 1 hour · Room
+  512", with **1 More Day** and **Keep Forever** buttons that change the expiry without
+  opening Mindrop; tapping it opens the memory. A sensitive memory's value is never in it,
+  only its keyword. On for every temporary memory, off with Settings › Expiry Reminders.
+  Permission is asked the first time a temporary memory is saved on the device, not at
+  launch. A memory set to expire within the hour gets none.
+  - Rules in `ExpiryReminder` (MindropCore): which memories, when, what it shows, and what
+    the buttons set. `ExpiryReminderCoordinator` follows the repository and reschedules on
+    every change, iCloud's and the watch's too, keeping the 60 soonest (the system holds
+    64). The adapter is `UserNotificationReminders` in `MindropNotifications`, behind the
+    `ExpiryReminderScheduling` port.
+  - It is the notification centre's delegate from launch, and holds a button's response
+    until the library is loaded, so a button pressed while Mindrop is not running still
+    lands.
+  - Verified on the simulator with a delivered reminder: permission on the first 1-day save,
+    the banner, 1 More Day (a day added to the expiry) and Keep Forever with Mindrop quit.
+    A reminder firing on its own after an hour is covered by tests, not watched.
 - **Not a category.** How long something is kept says nothing about what it is: a hotel
   room code is still a code. Changing only the expiry does not move a memory up the list.
 - Older files decode as kept forever: `expiresAt` is optional.
@@ -616,6 +825,133 @@ Forever (the default), 1 Day, 1 Week, 1 Month, or Until a Date — shared as
 Verified on the simulator: the Keep picker, saving with 1 Week (stored expiry exactly a
 week later), the timer on rows, the Expired section, and Recover. Spotlight dropping the
 item at expiry needs a device, since the simulator's Spotlight drops all third-party items.
+
+## Current location in a value
+
+For "where did I park": **Add Current Location** in the editor's + menu (iPhone) writes
+where the user is below the details, the street address over the exact point:
+
+```
+B2 blue147
+Arayicibasi Sk. 2/1, Kadikoy
+40.98763, 29.02694
+```
+
+- Location access (While Using) is asked the first time it is tapped, and Core Location runs
+  only until a position is found: within 20 m, or the best one after 8 seconds (a minute while
+  the permission prompt is up). Denied access gets an alert with Open Settings; no position, a
+  "Couldn’t Find Your Location" alert. The + shows progress meanwhile.
+- The point is read on the device. The address comes from Apple Maps (reverse geocoding),
+  so the point leaves the device for that, at the user's tap only. No address, no line: the
+  point alone is written.
+- A line that is a latitude and longitude with decimals (`ValueDetector.coordinate`) gets
+  **Directions** to that exact spot, on the detail screen and as Spotlight's Directions
+  button, before any address in the value. Spotlight gets it as it is, with no lookup, so it
+  is on in shipping builds; looking up a typed address stays a Debug experiment. Never for a
+  sensitive memory.
+- The rules (`CurrentPlace`, `Coordinate`, the detector) are in `MindropDomain`, the screen
+  logic in `CurrentPlaceModel` (`MindropFeatures`), Core Location behind the
+  `CurrentPlaceLocating` port; `CoreLocationPlaceLocator` is the app's adapter.
+
+Checked on the simulator: the prompt and its text, the address and point written, Directions
+in the bottom bar opening Maps. Not checked on a device: precision in a car park and indoors.
+
+## A photo with a memory
+
+The photo of the parking sign is often worth more than the text read from it. A memory can
+keep **one photo**:
+
+- The share sheet keeps the shared image; the editor's **Choose Photo** keeps the picked one.
+  Both show it in a **Photo** row with a button to remove it before saving
+  (`PhotoAttachmentSection`, in `MindropSaveUI`).
+- It is shrunk before it is kept (`PhotoEncoding`): at most 1600 px on the longest side, HEIC
+  (JPEG where HEIC is unavailable), stepping down to 1200 and 900 px until it is under
+  700 KB. A phone photo comes out at a few hundred KB. Its metadata, location included, is
+  dropped.
+- The memory holds only which photo and its size (`MemoryPhoto`); the bytes are a file in the
+  App Group's `Photos` folder, behind the `MemoryPhotoStoring` port. `MemoryPhotos` attaches,
+  replaces and removes them, and clears out files no memory names (an hour after they were
+  written, so a save in progress in the share extension keeps its file). A memory in Recently
+  Deleted keeps its photo until it is deleted for good.
+- The detail screen shows it as a link shows its picture: at the top of the value card,
+  in the same 16:9 frame (`DetailHero`, shared with `LinkPreviewView`), the value under
+  it. The frame crops it, so a corner mark says there is more; tapping it shows all of it
+  full screen, pinched or double-tapped to zoom (a double tap zooms in on where it
+  landed), then dragged around without going past the photo's edges; an X closes it. A memory whose card already has a picture
+  (a link preview, a film) keeps the photo under the card. Hidden with the value while a
+  sensitive memory is locked.
+- Spotlight shows a small copy as the result's thumbnail instead of the category icon. Never
+  for a sensitive memory.
+- **iCloud sync:** the bytes travel inside the memory's record, in an encrypted field, so they
+  are end-to-end encrypted like the value (a CKAsset would not be). The 700 KB limit keeps the
+  record under CloudKit's 1 MB. The photo follows the memory's own merge: the version changed
+  last wins. Arriving photos are written before their memory is stored.
+- **Drive backups** carry the photos as bytes. From this version the backup file is a binary
+  property list (version 3) instead of JSON, which would write every byte as text, a third
+  larger. Version 1 and 2 files still open. Restoring writes the backup's photos before its
+  memories.
+- Not yet: a photo on the Mac (the menu bar panel saves text only), the Apple Watch, the
+  widgets and the Live Activity.
+
+Checked on the simulator: Choose Photo, the Photo row, the detail screen and full screen; a
+3000 × 2000 photo kept as a 1600 × 1067 HEIC. Not checked: sync between two devices, and the
+Spotlight thumbnail on a device.
+
+## Live Activity
+
+One memory on the Lock Screen and in the Dynamic Island, on the iPhone: the value large,
+the keyword above it, and for a temporary memory its expiry: in its last day a countdown,
+before that the date ("Expires · Dec 18", the year added when it differs), as a timer
+years away would read "61319:59:59"; "Expired" once it passes. The same 24-hour rule as
+the widgets (`ExpiryCountdown`, in `MindropWidgetData`, with tests); the choice is made
+when the activity is drawn, so one shown a little over a day before keeps the date.
+Tapping it opens the memory. One at a time: a new one replaces the last.
+
+- **By itself, 8 hours before it expires**: the next temporary memory is scheduled to start
+  8 hours before its expiry, even with Mindrop closed (iOS 26's scheduled Live Activities,
+  no server), with an alert showing its keyword and value. Only the soonest is scheduled,
+  and it is planned again on every change, so an edit, One More Day or a delete moves or
+  cancels it. One saved from the share extension or Save to Mindrop is scheduled the next
+  time Mindrop opens. If a temporary memory is already in its last 8 hours when Mindrop
+  comes forward, the soonest starts then. Each memory only once, so one closed from the
+  Lock Screen stays closed. If it starts beside one shown by hand, the older one ends when
+  Mindrop next opens.
+- **By hand**: the Show as Live Activity switch below Show in Stack on the detail screen,
+  for any memory; on while it is showing, switched off to take it off. A toast says
+  "Added as a Live Activity" with where to see it, or "Live Activity removed". The switch is
+  the only place for it; the Actions menu no longer repeats it.
+- **Never a sensitive memory**: the action is not offered, and one made sensitive while on
+  show is taken off.
+- **It follows the memory**: an edit updates it; deleting, expiring or making it sensitive
+  ends it. It ends at the expiry or after the system's 8 hours, whichever is first.
+- Rules in `LiveMemory` and `LiveMemoryCoordinator` (MindropCore, tested); ActivityKit in
+  `ActivityKitLiveMemory` (`MindropLiveActivity`) behind the `LiveMemoryPresenting` port.
+  `MemoryActivityAttributes` in `MindropWidgetData` is shared with the widget extension,
+  which draws it (`MindropControls/MemoryLiveActivity.swift`). The app's Info.plist has
+  `NSSupportsLiveActivities`.
+- Verified on the simulator (iPhone 17): Show on Lock Screen, the compact and expanded
+  Dynamic Island, the Lock Screen card, Remove from Lock Screen recognised after a relaunch,
+  the automatic start for a memory expiring in 3 hours, counting down, and a scheduled one
+  starting on time with Mindrop closed.
+
+## Toasts
+
+After an action, a short message drops from the top of the screen, gone after three seconds
+(four for a failure) or a tap. One at a time: a new one replaces the last. `Toast` and
+`ToastCenter` in `Mindrop/Features/Toasts/`; `RootView` hosts them with `.toastHost()`, so a
+toast raised as a screen closes (delete from the detail screen, a sheet's Save) still shows.
+
+- **Success**, a light green tone and a success haptic: added to the Stack, added as a Live
+  Activity, moved to a folder, a new expiry ("Expires tomorrow"), kept forever, recovered,
+  previous value restored, folder created or renamed, Recently Deleted emptied.
+- **Info**, the theme's own colours and a light tap: removed from the Stack, Live Activity
+  removed, moved to Recently Deleted, folder deleted, deleted for good.
+- **Failure**, a light red tone and an error haptic: "Couldn’t save. Please try again." It
+  replaces the alert of the same words on the library, folder, Stack, detail and Recently
+  Deleted screens; sheets (the editor, a new folder, the Stack picker) keep their alert, as
+  the sheet covers the toast.
+- Opaque, not glass, so the screen below never shows through the words. VoiceOver reads
+  each one.
 
 ## Sensitive memories
 
@@ -722,6 +1058,42 @@ local folder layout and Stack can transfer them to a second device, including an
 Check offline moves, a Stack reorder concurrent with a removal, and memory edits from an older
 build. These checks require two devices signed into the same iCloud account.
 
+### Shared folders
+
+A folder can be shared with other people, for the Wi-Fi, the door code and the main valve
+that a household all need. On the iPhone and iPad: hold a folder, **Share Folder**, and the
+system screen invites people through Messages, Mail or a link. Later the same menu says
+**Manage Sharing**, where people are added or removed and sharing is stopped.
+
+- **Everyone reads and edits.** The people invited open the invitation, the folder appears in
+  their Mindrop and their Spotlight, and they can edit, add and delete its memories. Two
+  edits of the same memory merge like any synced change (the later one wins, History keeps
+  the other). The system screen offers only this: private, read and write.
+- **Sensitive memories stay out.** A sensitive memory cannot be moved into a shared folder,
+  one cannot be created in it, and a memory in it cannot be made sensitive: the switch is
+  off with a line saying why. The menus only offer the folders a memory may move to.
+- **A folder someone shares with you** shows people on its folder icon. Its memories don't
+  move into or out of it; you create them there. Its menu has only **Leave Folder**: its
+  memories go from your devices and Spotlight, and the owner keeps them. The same happens
+  when the owner stops sharing it. Deleting a shared folder you own removes it for everyone.
+- **How it is stored.** The shared folder is one encrypted `SharedFolder` record in the
+  owner's `Memories` zone, the root of a CloudKit share; its memories name it as their
+  parent (`CloudSharedFolder`). Moving a memory in or out changes only its parent, so nothing
+  moves between zones and every field stays end-to-end encrypted, for the people it is
+  shared with as for the owner. `CloudSync` sends the folder records and parents for the
+  owner; `SharedFolderSync`, a second `CKSyncEngine` on the shared database, keeps joined
+  folders for everyone else, behind the `SharedFolderLibrary` port. It forgets a folder's
+  memories before taking them off the device, so leaving never deletes anything from the
+  owner, and the owner's own sync never uploads memories of a joined folder.
+- The rules (`FolderSharing`, `MemoryFolders.refusal(moving:to:)`) are in the package, with
+  tests. Sharing needs iCloud Sync on. The Mac shows and searches joined folders' memories
+  but does not start or accept a share yet.
+
+Not verified: everything that needs two Apple Accounts on two devices: inviting, accepting,
+editing on both sides, leaving and stopping. The simulator here has no iCloud account; it
+shows the menu and the "Couldn’t share the folder" screen. Before release the
+`SharedFolder` record type must be deployed to the production CloudKit schema.
+
 ### iCloud Drive backups
 
 Settings → iCloud Drive Backups supports manual file backups and enables
@@ -729,7 +1101,8 @@ automatic backups by default. Mindrop checks for library changes when it opens a
 local edits. It backs up at most once every 24 hours per device and retains the three latest
 uploaded files in iCloud Drive → Mindrop → Backups. Settings shows the last confirmed upload.
 
-Drive backups include active memories, custom folders, and folder assignments. Mindrop
+Drive backups include active memories, custom folders, folder assignments and kept photos (see
+*A photo with a memory*). Mindrop
 compresses the snapshot, encrypts it with AES-GCM, and stores its key in iCloud Keychain.
 On a fresh installation with no local library, Mindrop downloads and restores the latest
 Drive backup when the file and its key become available. Restore from File brings back
@@ -744,6 +1117,41 @@ account has no previous backups.
 
 For distribution, ensure the iOS and macOS signing profiles include CloudDocuments and
 refresh the app's build version so iCloud Drive picks up its document container metadata.
+
+### Export and import
+
+Settings › **Export and Import** moves memories in and out as plain files, for another app
+or a spreadsheet, where a Drive backup is encrypted and opens only in Mindrop.
+
+- **Export as JSON** writes Mindrop's own file: keyword, value, aliases, folder by name, a
+  category the user picked, dates, and the photo. **Export as CSV** writes keyword, value,
+  aliases, folder, created and expires, for any spreadsheet. Deleted and expired memories
+  stay out.
+- **Sensitive memories stay out** unless **Include Sensitive Memories** is on, which asks for
+  Face ID first and then says the file shows their values to anyone who opens it.
+- **Import Files** takes files or a whole folder:
+  - Mindrop's JSON or CSV, and any spreadsheet's CSV: columns by name (keyword, title or
+    name; value, text, content or note), a semicolon separator and Excel's byte order mark
+    are understood; without a header two columns are keyword and value.
+  - Google Keep: Google Takeout writes a JSON file a note (unzip the archive in Files first).
+    The title is the keyword, a checklist becomes one line an item (☐ ☑), the first label
+    the folder; notes in Keep's trash are left out.
+  - Obsidian, and any Markdown or text notes: pick the vault. Each note becomes a memory
+    under its file name, its first-level folder becomes a Mindrop folder, front matter is
+    left out, its `aliases` become the memory's aliases, and a first heading that repeats the
+    title is dropped. Hidden folders (`.obsidian`, `.trash`) are skipped.
+- **Paste Text** is for Apple Notes and anything else that can be copied: a line
+  "keyword: value" (or keyword, tab, value) is a memory under the keyword, any other line a
+  quick memory. List bullets are dropped.
+- Before anything is saved, a summary says how many memories are new, how many Mindrop
+  already has (same keyword and value), how many cannot be saved (empty, expired, or
+  sensitive without a keyword) and which folders it creates. A folder of the same name is
+  reused. A keyword shorter than four characters becomes the start of the value
+  ("pin: 1234"), so nothing is lost. A folder shared with you takes nothing, and a sensitive
+  memory does not go into a folder you share: those land in General.
+- Everything is added in one write, so Spotlight, iCloud and backups see one change. The
+  rules are `LibraryTransfer` and `ImportFiles` (`MindropCore`) and the formats
+  `PortableMemory` (`MindropDomain`), with tests; the screen is `ExportImportView`.
 
 ## Apple Watch
 
@@ -856,6 +1264,28 @@ its options and Spotlight preview, and a copied row. A signed build could not be
 the development Mac, so the global shortcut, Settings opening from the panel, Open at
 Login and a Spotlight result opening the panel still need checking on a signed build.
 
+## Siri: "What's my gate in Mindrop"
+
+Siri reads a memory aloud, and Shortcuts gets it as text: the Get Memory action
+(`ReadMemoryIntent` in `MindropEntities`), offered with no setup as an App Shortcut.
+
+- **Phrases**: "What's my ‹memory› in Mindrop", "Read ‹memory› from Mindrop", and "Get a
+  memory from Mindrop", where Siri asks which. Translated in `AppShortcuts.xcstrings`.
+- **Names.** `MemoryEntity` is named by the keyword (a quick memory by its first line,
+  never by its value) with the aliases as synonyms. The phrases know the named memories:
+  `SiriMemoryLookup.named`, live memories with a keyword, the 100 most recently touched.
+  The app calls `updateAppShortcutParameters()` after loading and after every change.
+  Typed or spoken names resolve through `SiriMemoryLookup.memories(named:)`: a keyword or
+  alias first, ignoring case and diacritics, with `kapi` matching `kapı`; then keywords
+  that contain it; then the in-app search.
+- **What Siri says** is the value, and the action returns it for the next step. Runs in the
+  background (`supportedModes` `[.background, .foreground(.dynamic)]`): the app does not
+  open.
+- **A sensitive memory is never said aloud.** Where the app can come forward, Siri asks
+  to open it and Mindrop opens on the memory, to unlock; elsewhere (CarPlay, a HomePod)
+  Siri says it is sensitive. The action returns nothing for it.
+- **Not tried on a device yet**: how Siri matches the spoken names, CarPlay and the watch.
+
 ## Save to Mindrop in Shortcuts
 
 `SaveMemoryIntent` is a Shortcuts action that saves a memory without opening Mindrop:
@@ -914,6 +1344,69 @@ is made: the editor, the share sheet, the Mac panel, the watch and the Shortcuts
   The detail screen says "No Keyword", and Edit adds one. A dialog names a quick memory by
   the first line of its value, cut to 40 characters (`Memory.name`). The Spotlight guide
   takes its examples from memories with a keyword only, since it animates typing one.
+
+## Saving a keyword again, and History
+
+`gate`, `room` and `parking` are saved again and again. A second memory under the same
+keyword would put two lines in Spotlight, so saving one asks first.
+
+- **Where it asks.** The editor and Save to Mindrop (the share sheet and the action
+  extension on iPhone and iPad), through `NewMemorySaving` in `MindropCore` and one shared
+  dialog (`replaceKeywordDialog` in `MindropSaveUI`). Siri, Shortcuts, the Apple Watch, the
+  Mac panel and the Mac share sheet (which writes to an inbox the app imports) keep both
+  without asking, as before: no one is there to answer.
+- **What matches.** A memory whose keyword is the same, ignoring case and spacing
+  (`Memory.hasKeyword(matching:)`); the most recently touched one if there are several.
+  An expired memory matches, one in Recently Deleted does not, and a quick memory never
+  does. The same value under the same keyword is not asked about: the memory is just
+  brought up to date.
+- **Replace** keeps the existing memory, its keyword, folder and Spotlight line, and gives
+  it the new value and the new save's expiry. A category the user picked stays; an
+  automatic one is worked out again for the new value, as after any edit. It stays sensitive if it was. The
+  Stack switch adds it to the Stack. **Keep Both** saves a new memory. Cancel goes back to
+  editing.
+- **Previous values.** Every change of a memory's value, by Replace or by an edit, puts the old
+  value on top of `Memory.previousValues`, newest first, at most 10. Restoring one takes it
+  out of the list, so it is never listed twice.
+- **Other changes.** A new keyword ("Keyword: gate → my gate", or added or removed for a
+  quick memory) and a new expiry ("Expiry: Forever → Dec 18, 2026") are kept in
+  `Memory.edits` (`MemoryEdit`), newest first, at most 20. They only say what happened:
+  nothing to copy or restore. Folder moves are not kept: a memory moved into a shared
+  folder would carry its old folder's name to everyone in it.
+- **History on the detail screen.** Both lists as one, newest first
+  (`MemoryDetailModel.history(of:)`, with tests): a value row copies or restores, an edit
+  row only tells. The newest 3 show, then Show All (n), and Show Less after. Hidden with
+  the value while a sensitive memory is locked, and not shown in Recently Deleted.
+- **Stored with the memory.** In the memories file and in backups as fields older files
+  simply lack; in iCloud as the encrypted `previousValues` and `edits` fields (JSON), end
+  to end encrypted like the value, since an old keyword is as private as the keyword.
+  Older app versions ignore them. When two devices merge, previous values go with the
+  newer text and edits are joined, each once (by id). Never in Spotlight.
+
+## More keywords (aliases)
+
+One memory can answer to several keywords: `gate` and `kapı` for someone who searches in
+two languages, or `Kadıköy` and `Kadikoy`.
+
+- **Drawn in the line.** Spotlight matches only `displayName`, so every alias is drawn after
+  the keyword: `C24 · gate · kapı`, or `door code · kapı kodu · 🔒` for a sensitive memory.
+  They also go to `keywords`, split by word like the keyword. Whether a search by an alias
+  reaches Top Hit is not measured yet (the keyword's own start does).
+- **Rules** (`MemoryAliases.validate`): at most 3; trimmed and collapsed like a keyword;
+  each at least 4 characters; repeats and the keyword itself are dropped, ignoring case. A
+  quick memory has none: aliases are saved only with a keyword, and an edit that removes
+  the keyword drops them. A new keyword equal to an alias takes its place.
+- **The editor** lists them under the keyword field, each with a remove button, and offers
+  Add Another Keyword while there is room. A keyword with letters an English keyboard
+  cannot type (`ı`, `ö`, `ş`, `ß`, `’`) gets a suggestion, Also Find with "Kadikoy"
+  (`MemoryAliases.plainSpelling`), since Spotlight does not match one for the other. Save
+  to Mindrop, Siri, Shortcuts, the watch and the Mac panel save no aliases.
+- **The detail screen** shows them under the keyword. In-app search matches them, and so
+  does saving a keyword again: saving under `kapı` offers to replace the `gate` memory.
+  Replace keeps the memory's aliases.
+- **Stored with the memory**: in the file and backups as `aliases`, in iCloud as the
+  encrypted `aliases` field. Changing them is a text edit (`updatedAt`), so they merge
+  with the keyword and value. No index format change: memories saved before have none.
 
 ## The editor's layout
 
@@ -1093,8 +1586,10 @@ sync and Recently Deleted*). Two features reach the network, and never for a sen
 deleted or expired memory: film and TV lookup, when it is turned on (it is on hold; see
 *Film and TV lookup*), sends a title or IMDb ID, an optional year
 and the device language through the developer's Cloudflare proxy to TMDB
-(`Server/tmdb-proxy`, which logs no titles), and link previews fetch a single-URL value's
-page directly, without cookies. The keyword never leaves the device for either. A memory the user marks
+(`Server/tmdb-proxy`, which logs no titles), link previews fetch a single-URL value's
+page directly, without cookies, and Add Current Location sends the point to Apple Maps for
+its street address, only when tapped. A kept photo is shrunk and stripped of its metadata,
+location included, before it is stored, and syncs encrypted like the value. The keyword never leaves the device for either. A memory the user marks
 as sensitive is kept out of Spotlight and hidden in the app until Face ID or the passcode
 (see *Sensitive memories*); its value is stored like any other. Categorisation sends the keyword and the first 200 characters of the value to
 the on-device model only; Apple Intelligence's on-device model does not use the network. The camera is used only while the scanner is open; frames are read on the device and nothing but the tapped text is kept. Storage lives in the App Group container with file
@@ -1115,7 +1610,8 @@ Spotlight receives, search, the switch, older files), Recently Deleted (deleting
 pending, the state file), how a value is laid out
 (card numbers, IBANs, recovery phrases, Wi-Fi labels and scanned Wi-Fi QR codes), and Spotlight's extras (the launch
 check, usage and ranking, category icons, the Call rule, search words and highlights, a
-continued search). The repository exposes `indexingTask` so tests await indexing instead of
+continued search), kept photos (attaching, replacing, orphans, the CloudKit record, backups as
+bytes, shrinking and stripping a camera photo). The repository exposes `indexingTask` so tests await indexing instead of
 guessing at timing.
 
 What the unit tests cannot cover, and what therefore needs the checklist above: whether iOS
@@ -1157,6 +1653,57 @@ system's appearance, so each theme also has a light widget background.
   (`MindropTheme`) names them for `setAlternateIconName(_:)`, and `AppIconTests` check that
   every one has its package and is listed in the project. The theme and the icon are chosen
   apart: iOS shows an alert whenever the icon changes, so a theme must not change it.
+
+## Animations
+
+Empty and error screens get short, quiet Lottie animations, made from SVG poses by a
+generator in `Design/lottie` (outside git) rather than taken from a library. Lottie
+(lottie-ios 4.6, from source, Mindrop's first third-party package) is linked only by the
+iPhone/iPad and Mac apps, never by `MindropCore`, the extensions, the watch or widgets.
+
+- **`MindropAnimation`** (`Mindrop/Features/Animation`) plays one of the files in
+  `Mindrop/Resources/Animations` once, with the Core Animation engine. Its strokes and fills
+  are named `accent` or `neutral` and painted at run time: `accent` is the theme's keyword
+  colour (Cobalt `#B9CAFF`), `neutral` the system's dark grey `#8E8E93`, so one file serves
+  every theme. With Reduce Motion it shows only the settled last frame.
+- **The pilot is the empty Recently Deleted screen**: a card lifts out of the bin and the
+  lid settles above it, 2.8 seconds, once. Checked on the iPhone simulator: it plays, its
+  last frame matches the design's last pose, and Reduce Motion shows that frame at once.
+  Not yet checked: another theme's colour at run time (themes are off), a real device's
+  smoothness, the Mac.
+- **An empty folder or category** (`MemoryListView`'s `emptyState`): a magnifier looks over
+  three empty cards in reading order and settles on the free slot, where a text cursor
+  blinks twice; 2.9 seconds, once. It takes the place of the folder symbol in
+  `ContentUnavailableView`. Seen on the simulator in an empty folder; an empty category
+  shows only when the selected category loses its last memory, since its chip goes with it.
+- **A search with no results** (`NoSearchResults`, in the library and in the Stack's
+  "Choose Memories" sheet): the magnifier looks left and right, then a question mark shows in
+  its lens; 2.2 seconds, once. `ContentUnavailableView.search` takes no other image, so the
+  view repeats its title and description as Mindrop's own strings, in every language.
+- **Error screens**, each in place of its symbol:
+  - *Mindrop can't open your memories* (`CantOpenMemories`, one view for the app, the Mac
+    settings window and the menu bar panel, which adds Quit): a cabinet's memories drawer is
+    pulled, sticks and stays askew.
+  - *Couldn't share the folder* (`FolderSharing`): the folder can't reach the cloud above it.
+  - *Camera Access Is Off* (`ValueScanner`): the scanner's viewfinder can't lock on and the
+    camera is struck through.
+  - *Memory Not Found* (`MemoryDetailView`): a card loses its value and leaves a dashed frame.
+
+  Seen on the simulator: Memory Not Found (a `mindrop://memory/` link to a missing id) and
+  Couldn't share the folder (no iCloud account). The simulator offers no scanner, and the
+  can't-open screen needs a library file that fails to load, so those two were not seen.
+- **The rest:**
+  - *Stack is Empty* (`MemoryStackView`): two cards drop into place and the top one stays an
+    open, dashed slot. The Mac menu bar panel keeps its small symbol: the panel is compact.
+  - *You're a Mindrop Supporter* (`SupportView`): a cursor blinks, opens into a heart, and the
+    heart beats once. 56 points, in place of the heart symbol.
+  - *Waiting on a backup or a share* (`DriveBackupsView`, `PreviousCloudBackupsView`,
+    `FolderSharing` while the share is prepared): cards slide into a box, round and round,
+    in place of the spinner; with Reduce Motion one still pose.
+
+  None of these three was seen on the simulator: the Stack there is not empty, the thanks
+  needs a purchase, and with no iCloud Drive no backup or share starts.
+- **Cost:** the Release app's binary grows by about 4.2 MB (14.7 to 18.8 MB, uncompressed).
 
 ## Mindrop Supporter purchase
 

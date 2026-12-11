@@ -13,10 +13,8 @@ struct ThemeTests {
         #expect(palette.surface == ThemeColor(0x25324A))
         #expect(palette.keyword == ThemeColor(0xB9CAFF))
         #expect(palette.folder == ThemeColor(0xE0E8FF))
-        #expect(palette.widgetLightTop == ThemeColor.white)
-        #expect(palette.widgetLightBottom == ThemeColor(0xF1F4FF))
-        #expect(palette.widgetDarkTop == ThemeColor(0x2A3956))
-        #expect(palette.widgetDarkBottom == ThemeColor(0x192438))
+        #expect(palette.widgetLight == ThemeColor.white)
+        #expect(palette.widgetDark == ThemeColor(0x172033))
     }
 
     @Test("Contrast is computed as WCAG 2 defines it")
@@ -59,13 +57,11 @@ struct ThemeTests {
     @Test("Keywords on the widget are readable in light and dark", arguments: Theme.allCases)
     func widgetIsReadable(theme: Theme) {
         let palette = theme.palette
-        for background in [palette.widgetLightTop, palette.widgetLightBottom] {
-            #expect(palette.accent.contrast(with: background) >= 4.5)
-        }
-        for background in [palette.widgetDarkTop, palette.widgetDarkBottom] {
-            #expect(palette.keyword.contrast(with: background) >= 4.5)
-            #expect(ThemeColor.white.contrast(with: background) >= 7)
-        }
+        #expect(palette.accent.contrast(with: palette.widgetLight) >= 4.5)
+        #expect(palette.keyword.contrast(with: palette.widgetDark) >= 4.5)
+        #expect(ThemeColor.white.contrast(with: palette.widgetDark) >= 7)
+        // Darker than the cards, so the widget reads as calm among the app's surfaces.
+        #expect(palette.widgetDark.contrast(with: .white) > palette.surface.contrast(with: .white))
     }
 
     @Test("Themes stay off: everyone gets Cobalt, whatever was chosen")

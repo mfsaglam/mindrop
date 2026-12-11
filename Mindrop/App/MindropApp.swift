@@ -1,9 +1,16 @@
+import AppIntents
 import CloudKit
 import MindropBackup
 import MindropCloud
 import MindropCore
 import MindropDomain
+import MindropEntities
 import MindropIntents
+#if os(iOS)
+import MindropLiveActivity
+#endif
+import MindropNotifications
+import MindropSaveUI
 import MindropSpotlight
 import SwiftUI
 #if os(macOS)
@@ -109,11 +116,7 @@ struct MindropApp: App {
                 case .ready(let repository):
                     SettingsView(repository: repository, session: session)
                 case .failed:
-                    ContentUnavailableView {
-                        Label("Mindrop can’t open your memories", systemImage: "exclamationmark.triangle")
-                    } description: {
-                        Text("Try closing Mindrop and opening it again.")
-                    }
+                    CantOpenMemories()
                 }
             }
             .frame(minWidth: 480, idealWidth: 540, minHeight: 420, idealHeight: 520)
@@ -180,7 +183,14 @@ final class MindropSession {
     let cloudBackups = SavedCloudBackups()
     @ObservationIgnored private var previewPreparationTask: Task<Void, Never>?
     private var driveBackups: DriveBackupCoordinator?
+    private var expiryReminders: ExpiryReminderCoordinator?
+    /// One memory on the Lock Screen and in the Dynamic Island (README "Live Activity").
+    private(set) var liveMemory: LiveMemoryCoordinator?
+    /// Photos kept with memories: their files, and clearing out the ones no memory names.
+    private(set) var photos: MemoryPhotos?
     private(set) var cloudSync: CloudSync?
+    /// Folders other people share with this account.
+    private(set) var sharedFolders: SharedFolderSync?
     #if os(iOS)
     private let watchLink: WatchLink
     private let stackWidgetPublisher = StackWidgetPublisher()
@@ -257,30 +267,52 @@ final class MindropSession {
             )
             #if os(iOS)
             repository.observe { [weak repository, stackWidgetPublisher, watchLink] event in
-                guard case .stackContentChanged = event, let repository else { return }
-                let snapshot = StackWidgetSnapshot(
-                    records: repository.stackMemories.map(StackWidgetSnapshot.Record.init(memory:))
-                )
-                stackWidgetPublisher.publish(snapshot)
-                watchLink.setStackSnapshot(snapshot)
+                guard let repository else { return }
+                switch event {
+                case .stackContentChanged:
+                    let snapshot = StackWidgetSnapshot(
+                        records: repository.stackMemories.map(StackWidgetSnapshot.Record.init(memory:))
+                    )
+                    stackWidgetPublisher.publish(snapshot)
+                    watchLink.setStackSnapshot(snapshot)
+                case .changed:
+                    stackWidgetPublisher.publish(WidgetFolders.folders(in: repository))
+                }
             }
             #endif
             try repository.load()
+            #if os(iOS)
+            stackWidgetPublisher.publish(WidgetFolders.folders(in: repository))
+            #endif
             #if os(macOS)
             try? repository.importMacShares()
             #endif
+            let photos = MemoryPhotos(repository: repository, store: try FileMemoryPhotoStore.shared())
+            self.photos = photos
             try? repository.purge()
+            photos.follow()
             // Show the list first: reconciling the Spotlight index can take seconds.
             phase = .ready(repository)
+            // App Intents can now find memories: a tapped Spotlight result's entity among them.
+            MemoryEntityLibrary.shared.connect(repository)
+            // Siri's "What's my ‹gate› in Mindrop" knows the memories by name: tell it when
+            // they change.
+            MindropShortcuts.updateAppShortcutParameters()
+            repository.observe { event in
+                guard case .changed = event else { return }
+                MindropShortcuts.updateAppShortcutParameters()
+            }
             preparePreviews(in: repository)
             startCloudSync(for: repository)
             // Registered only now: what loading and purging changed is sent once sync starts.
             repository.observe { [weak self] event in
                 guard case .changed(let change) = event, change.isLocal else { return }
                 self?.cloudSync?.sendLocalChanges()
+                self?.sharedFolders?.sendLocalChanges()
             }
             let driveBackups = DriveBackupCoordinator(
                 repository: repository,
+                photos: photos,
                 store: driveBackup,
                 discovery: MetadataQueryDriveDiscovery(),
                 isAutomatic: { Preference.makesAutomaticDriveBackups },
@@ -288,6 +320,12 @@ final class MindropSession {
             )
             self.driveBackups = driveBackups
             driveBackups.start()
+            startExpiryReminders(for: repository)
+            #if os(iOS)
+            let liveMemory = LiveMemoryCoordinator(repository: repository, presenter: ActivityKitLiveMemory())
+            self.liveMemory = liveMemory
+            liveMemory.start()
+            #endif
             #if os(iOS)
             watchLink.deliver { [weak self] memory in self?.takeFromWatch(memory) }
             #endif
@@ -318,7 +356,14 @@ final class MindropSession {
 
     func refreshOnActivation() {
         refresh(checksDriveBackup: true)
-        if let repository { preparePreviews(in: repository) }
+        // A temporary memory in its last 8 hours goes on the Lock Screen by itself: only an
+        // app on screen may start a Live Activity.
+        liveMemory?.appBecameActive()
+        if let repository {
+            preparePreviews(in: repository)
+            // What the share extension saved meanwhile gets the app entity it could not attach.
+            Task { await repository.catchUpSpotlight() }
+        }
     }
 
     private func preparePreviews(in repository: MemoryRepository) {
@@ -354,8 +399,10 @@ final class MindropSession {
         try? repository?.purge()
         repository?.categorizePending()
         cloudSync?.sendLocalChanges()
+        sharedFolders?.sendLocalChanges()
         Task {
             await cloudSync?.fetchChanges()
+            await sharedFolders?.fetchChanges()
             if checksDriveBackup { refreshDriveBackups() }
         }
     }
@@ -366,13 +413,43 @@ final class MindropSession {
     }
 
     /// On unless the user turned it off in Settings.
-    private static var syncsWithICloud: Bool {
+    static var syncsWithICloud: Bool {
         UserDefaults.standard.object(forKey: Preference.syncsWithICloud) as? Bool ?? true
     }
 
     /// Follows the Settings switch, here and on the Apple Watch.
+    /// A notification an hour before a temporary memory expires (README "Temporary
+    /// memories"). A tapped reminder opens the memory; its 1 More Day and Keep Forever
+    /// buttons change the expiry without opening Mindrop.
+    private func startExpiryReminders(for repository: MemoryRepository) {
+        let reminders = ExpiryReminderCoordinator(
+            repository: repository,
+            scheduler: UserNotificationReminders.shared,
+            isEnabled: { Preference.remindsBeforeExpiry }
+        )
+        expiryReminders = reminders
+        reminders.start()
+        UserNotificationReminders.shared.connect { response, id in
+            if response == .open {
+                MemoryOpenRequest.shared.request(.memory(id))
+            } else {
+                try? reminders.handle(response, memoryID: id)
+            }
+        }
+    }
+
+    func expiryReminderPreferenceChanged() {
+        expiryReminders?.refresh(askingPermission: true)
+    }
+
     func syncPreferenceChanged() {
-        if Self.syncsWithICloud { cloudSync?.start() } else { cloudSync?.stop() }
+        if Self.syncsWithICloud {
+            cloudSync?.start()
+            sharedFolders?.start()
+        } else {
+            cloudSync?.stop()
+            sharedFolders?.stop()
+        }
         #if os(iOS)
         watchLink.setSyncsWithICloud(Self.syncsWithICloud)
         #endif
@@ -398,13 +475,37 @@ final class MindropSession {
     private func startCloudSync(for repository: MemoryRepository) {
         guard let cloudSync = try? CloudSync.live(repository: repository) else { return }
         self.cloudSync = cloudSync
+        let sharedFolders = try? SharedFolderSync.live(repository: repository)
+        self.sharedFolders = sharedFolders
+        cloudSync.isSyncedElsewhere = { [weak sharedFolders] in sharedFolders?.tracks($0) ?? false }
         // Lets iCloud wake the app when another device changes something.
         #if os(macOS)
         NSApplication.shared.registerForRemoteNotifications()
         #else
         UIApplication.shared.registerForRemoteNotifications()
         #endif
-        if Self.syncsWithICloud { cloudSync.start() }
+        if Self.syncsWithICloud {
+            cloudSync.start()
+            sharedFolders?.start()
+        }
+        SharedFolderInvitation.shared.onAccept = { [weak self] metadata in
+            Task { await self?.accept(metadata) }
+        }
+    }
+
+    /// An invitation to someone's shared folder, opened on this device. Accepting it turns
+    /// on nothing else: with iCloud sync off there is nowhere for the folder to come from.
+    private func accept(_ metadata: CKShare.Metadata) async {
+        guard let sharedFolders, Self.syncsWithICloud else {
+            ToastCenter.shared.show(.sharedFolderNeedsSync)
+            return
+        }
+        do {
+            try await sharedFolders.accept(metadata)
+            ToastCenter.shared.show(.joinedSharedFolder(metadata.share[CKShare.SystemFieldKey.title] as? String))
+        } catch {
+            ToastCenter.shared.show(.couldNotJoinSharedFolder)
+        }
     }
 
     /// Opens the memory behind a tapped Spotlight result, without animating in from
@@ -414,19 +515,48 @@ final class MindropSession {
         #if DEBUG
         lastSpotlightActivity = (activity.activityType, (activity.userInfo ?? [:]).keys.map { "\($0)" }.sorted())
         #endif
-        switch SpotlightRouter.destination(activityType: activity.activityType, userInfo: activity.userInfo) {
+        let destination = SpotlightRouter.destination(activityType: activity.activityType, userInfo: activity.userInfo)
+        SpotlightEventLog.shared?.add(Self.logLine(for: destination))
+        switch destination {
         case .memory(let id, let query):
-            var transaction = Transaction()
-            transaction.disablesAnimations = true
-            withTransaction(transaction) {
-                path = [.memory(id)]
-            }
-            spotlightHighlight = query.map { (id, $0) }
+            openMemory(id, query: query)
         case .search(let query):
-            path = usesSplitLibrary ? [.search] : []
-            pendingSearch = query
+            search(query, usesSplitLibrary: usesSplitLibrary)
         case nil:
             break
+        }
+    }
+
+    /// A memory or a search asked for through App Intents: the entity of a tapped Spotlight
+    /// result, or Spotlight's search in Mindrop.
+    func open(_ destination: MemoryOpenRequest.Destination, usesSplitLibrary: Bool = false) {
+        switch destination {
+        case .memory(let id): openMemory(id, query: nil)
+        case .search(let query): search(query, usesSplitLibrary: usesSplitLibrary)
+        }
+    }
+
+    private func openMemory(_ id: UUID, query: String?) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            path = [.memory(id)]
+        }
+        spotlightHighlight = query.map { (id, $0) }
+    }
+
+    private func search(_ query: String, usesSplitLibrary: Bool) {
+        path = usesSplitLibrary ? [.search] : []
+        pendingSearch = query
+    }
+
+    /// For the Debug log, beside the App Intents path `MemoryOpenRequest` logs.
+    static func logLine(for destination: SpotlightRouter.Destination?) -> String {
+        switch destination {
+        case .memory(let id, let query):
+            "Opened through the Spotlight item (CSSearchableItemActionType): \(id.uuidString.prefix(8))\(query.map { ", typed “\($0)”" } ?? "")"
+        case .search(let query): "Search in Mindrop through the Spotlight activity: “\(query)”"
+        case nil: "A Spotlight activity Mindrop could not read"
         }
     }
 
@@ -439,9 +569,25 @@ final class MindropSession {
     /// experiment: it sends them to Apple Maps.
     static var spotlightExtras: SpotlightExtras {
         #if DEBUG
-        SpotlightExtras(categoryIcons: SpotlightIcons.make(), locate: { await AddressLocator.shared.locate($0) })
+        SpotlightExtras(
+            categoryIcons: SpotlightIcons.make(),
+            locate: { await AddressLocator.shared.locate($0) },
+            photoThumbnail: photoThumbnail,
+            associateEntity: { MemoryEntity.associate($0, with: $1) }
+        )
         #else
-        SpotlightExtras(categoryIcons: SpotlightIcons.make())
+        SpotlightExtras(
+            categoryIcons: SpotlightIcons.make(),
+            photoThumbnail: photoThumbnail,
+            associateEntity: { MemoryEntity.associate($0, with: $1) }
+        )
         #endif
+    }
+
+    /// A kept photo, small, as a Spotlight result's thumbnail. Read off the main actor.
+    private static let photoThumbnail: @Sendable (MemoryPhoto) async -> Data? = { photo in
+        await Task.detached(priority: .utility) {
+            (try? FileMemoryPhotoStore.shared())?.data(for: photo.id).flatMap { PhotoEncoding.thumbnail(of: $0) }
+        }.value
     }
 }

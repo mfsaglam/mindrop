@@ -14,6 +14,9 @@ struct SpotlightExperimentsView: View {
     @State private var check: SpotlightCheck?
     @State private var isWorking = false
     @State private var couldNotCheck = false
+    @State private var events: [SpotlightEventLog.Entry] = []
+    @State private var observedKeyword = ""
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Form {
@@ -55,8 +58,60 @@ struct SpotlightExperimentsView: View {
                     .themeTint()
                 Toggle(isOn: $options.offersDirections) { Text(verbatim: "Directions Button") }
                     .themeTint()
+                Toggle(isOn: $options.associatesEntity) { Text(verbatim: "App Entity and Priority") }
+                    .themeTint()
             } footer: {
-                Text(verbatim: "Icons: each result shows its category's icon, with Mindrop's as a badge. Call: a phone number in a Contacts or Family & People memory. Directions: a place's coordinates, found through Apple Maps, so the address leaves the device. Neither button for sensitive memories. iOS may only draw the buttons after a restart.")
+                Text(verbatim: "Icons: each result shows its category's icon, with Mindrop's as a badge. Call: a phone number in a Contacts or Family & People memory. Directions: a place's coordinates, found through Apple Maps, so the address leaves the device. Neither button for sensitive memories. iOS may only draw the buttons after a restart. App Entity: each item carries a memory entity with a priority, Stack 200–300, used 21–101, the rest 1, for Spotlight's Top Hit. Not shipped: on device it did not change the Top Hit, and it took the icon and the tap away.")
+            }
+
+            Section {
+                TextField(text: $observedKeyword) { Text(verbatim: "Keyword you searched") }
+                    .autocorrectionDisabled()
+                HStack {
+                    Button { observe(topHit: true) } label: { Text(verbatim: "Was Top Hit") }
+                    Spacer()
+                    Button { observe(topHit: false) } label: { Text(verbatim: "Not Top Hit") }
+                }
+                .buttonStyle(.borderless)
+                .disabled(observedKeyword.trimmingCharacters(in: .whitespaces).isEmpty)
+            } header: {
+                Text(verbatim: "Top Hit Observation")
+            } footer: {
+                Text(verbatim: "Search a keyword in Spotlight, note whether Mindrop's result was the big card at the top, and record it here. It goes into the log below, between what Mindrop indexed and how the result opened.")
+            }
+
+            Section {
+                if events.isEmpty {
+                    Text(verbatim: "Nothing logged yet.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(events) { entry in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(entry.date, format: .dateTime.hour().minute().second())
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                            Text(verbatim: entry.message)
+                                .font(.footnote)
+                        }
+                    }
+                }
+            } header: {
+                HStack {
+                    Text(verbatim: "Spotlight Log")
+                    Spacer()
+                    Button { reloadEvents() } label: { Text(verbatim: "Refresh") }
+                    ShareLink(item: eventsText) { Text(verbatim: "Share") }
+                        .disabled(events.isEmpty)
+                    Button(role: .destructive) {
+                        SpotlightEventLog.shared?.clear()
+                        reloadEvents()
+                    } label: {
+                        Text(verbatim: "Clear")
+                    }
+                }
+                .textCase(nil)
+            } footer: {
+                Text(verbatim: "Newest first, the last 300. What was indexed, with or without the app entity and at which priority; what the share extension left for the app; uses; and how each Spotlight result opened: through the app entity (OpenMemoryIntent) or the Spotlight item (CSSearchableItemActionType).")
             }
 
             Section {
@@ -84,6 +139,22 @@ struct SpotlightExperimentsView: View {
             run { await repository.reindexSpotlight() }
         }
         .task { await runCheck() }
+        .task(id: scenePhase) { reloadEvents() }
+    }
+
+    private var eventsText: String {
+        events.map { "\($0.date.formatted(.iso8601)) \($0.message)" }.joined(separator: "\n")
+    }
+
+    private func reloadEvents() {
+        events = SpotlightEventLog.shared?.entries ?? []
+    }
+
+    private func observe(topHit: Bool) {
+        let keyword = observedKeyword.trimmingCharacters(in: .whitespaces)
+        SpotlightEventLog.shared?.add("Observed: “\(keyword)” \(topHit ? "was" : "was not") the Top Hit")
+        observedKeyword = ""
+        reloadEvents()
     }
 
     private func runCheck() async {
@@ -97,6 +168,7 @@ struct SpotlightExperimentsView: View {
         Task {
             await work()
             isWorking = false
+            reloadEvents()
         }
     }
 }

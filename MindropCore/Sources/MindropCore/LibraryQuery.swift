@@ -23,6 +23,13 @@ struct LibraryQuery {
         }
     }
 
+    /// The memory saving `keyword` again would replace: the most recently touched one under
+    /// that keyword, ignoring case. An expired one counts (it is the one to bring back up to
+    /// date); one in Recently Deleted does not.
+    func memory(withKeyword keyword: String) -> Memory? {
+        memories.first { !$0.isDeleted && $0.hasKeyword(matching: keyword) }
+    }
+
     /// Expired memories matching the query, most recently expired first.
     func expiredResults(for query: String, folderID: UUID? = nil) -> [Memory] {
         memories

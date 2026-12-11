@@ -7,6 +7,7 @@ import SwiftUI
 struct SplitLibraryView: View {
     private enum SidebarSheet: Hashable, Identifiable {
         case folderEditor(FolderEditorView.Mode)
+        case folderSharing(UUID)
         case settings
 
         var id: Self { self }
@@ -22,6 +23,7 @@ struct SplitLibraryView: View {
     @State private var recentlyDeletedPullFeedback = FolderPullFeedback()
     @State private var sheet: SidebarSheet?
     @State private var pendingFolderDeletion: MemoryFolder?
+    @State private var pendingLeave: MemoryFolder?
     @State private var isConfirmingEmptyTrash = false
     @State private var changeFailed = false
 
@@ -89,13 +91,16 @@ struct SplitLibraryView: View {
                 // A context menu, not a Menu: holding still shows Rename and Delete, and
                 // moving the finger picks the folder up to reorder it.
                 Button { select(route) } label: {
-                    LibrarySidebarLabel(title: Text(folder.name), symbol: "folder", count: counts[folder.id, default: 0])
+                    LibrarySidebarLabel(title: Text(folder.name), symbol: folder.symbol, count: counts[folder.id, default: 0])
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
                     FolderMenuActions(
+                        folder: folder,
                         rename: { sheet = .folderEditor(.rename(folder.id)) },
-                        delete: { pendingFolderDeletion = folder }
+                        delete: { pendingFolderDeletion = folder },
+                        share: { sheet = .folderSharing(folder.id) },
+                        leave: { pendingLeave = folder }
                     )
                 }
                 .listRowInsets(.vertical, 0)
@@ -134,12 +139,17 @@ struct SplitLibraryView: View {
         .sheet(item: $sheet) { item in
             switch item {
             case .folderEditor(let mode): FolderEditorView(folders: repository.folders, mode: mode)
+            case .folderSharing(let id):
+                if let folder = repository.folders.custom.first(where: { $0.id == id }) {
+                    FolderSharingView(folder: folder, session: session)
+                }
             case .settings: SettingsView(repository: repository, session: session)
             }
         }
         .folderDeletionAlert(for: $pendingFolderDeletion) { folder in
             do { try repository.deleteFolder(folder.id) } catch { changeFailed = true }
         }
+        .folderLeaveAlert(for: $pendingLeave) { session.leave($0) }
         .emptyTrashAlert(isPresented: $isConfirmingEmptyTrash, repository: repository) { _ in changeFailed = true }
         .alert("Couldn’t save", isPresented: $changeFailed) {
             Button("OK", role: .cancel) {}

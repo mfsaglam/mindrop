@@ -133,6 +133,7 @@ struct FolderEditorView: View {
             case .rename(let id): try folders.rename(id, to: name)
             }
             dismiss()
+            ToastCenter.shared.show(mode == .create ? .folderCreated : .folderRenamed)
         } catch {
             saveFailed = true
         }
@@ -140,31 +141,54 @@ struct FolderEditorView: View {
 }
 
 struct FolderMenuActions: View {
+    let folder: MemoryFolder
     let rename: () -> Void
     let delete: () -> Void
+    /// Shares the folder, or manages its sharing. Nil where sharing is not offered.
+    var share: (() -> Void)?
+    var leave: () -> Void = {}
 
     var body: some View {
-        Button("Rename", systemImage: "pencil", action: rename)
-        Button("Delete Folder", systemImage: "trash", role: .destructive, action: delete)
+        if folder.sharing == .participant {
+            // Its name and its life are the owner's.
+            Button("Leave Folder", systemImage: "person.2.slash", role: .destructive, action: leave)
+        } else {
+            Button("Rename", systemImage: "pencil", action: rename)
+            if let share {
+                if folder.sharing == .owner {
+                    Button("Manage Sharing", systemImage: "person.2", action: share)
+                } else {
+                    Button("Share Folder", systemImage: "person.crop.circle.badge.plus", action: share)
+                }
+            }
+            Button("Delete Folder", systemImage: "trash", role: .destructive, action: delete)
+        }
     }
 }
 
+extension MemoryFolder {
+    /// A shared folder shows people on its folder.
+    var symbol: String { sharing == nil ? "folder" : "folder.badge.person.crop" }
+}
+
+/// The folders the memories may move to: never into or out of a folder someone shares
+/// with you, and a sensitive memory never into a shared folder.
 struct MoveToFolderMenu: View {
     let folders: MemoryFolders
     let sourceFolderID: UUID
+    let memories: [Memory]
     let move: (UUID) -> Void
 
     var body: some View {
+        let destinations = ([MemoryFolders.generalID] + folders.custom.map(\.id)).filter {
+            $0 != sourceFolderID && folders.refusal(moving: memories, to: $0) == nil
+        }
         Menu("Move to Folder", systemImage: "folder") {
-            if sourceFolderID != MemoryFolders.generalID {
-                Button("General") { move(MemoryFolders.generalID) }
-            }
-            ForEach(folders.custom) { folder in
-                if sourceFolderID != folder.id {
-                    Button(folder.name) { move(folder.id) }
-                }
+            ForEach(destinations, id: \.self) { id in
+                Button { move(id) } label: { folders.title(for: id) }
             }
         }
+        .disabled(destinations.isEmpty)
     }
 }
 
@@ -183,13 +207,14 @@ struct FolderSelectionMenu: View {
         }.map(\.id)
 
         Menu {
-            MoveToFolderMenu(folders: repository.folders, sourceFolderID: folderID) { destination in
-                perform { try repository.move(ids: selection.map(\.id), to: destination) }
+            MoveToFolderMenu(folders: repository.folders, sourceFolderID: folderID, memories: selection) { destination in
+                perform(.moved(to: repository.folders.name(for: destination))) {
+                    try repository.move(ids: selection.map(\.id), to: destination)
+                }
             }
-            .disabled(repository.folders.custom.isEmpty)
 
             Button {
-                perform { try repository.setStackMembership(stackAdditions, included: true) }
+                perform(.addedToStack) { try repository.setStackMembership(stackAdditions, included: true) }
             } label: {
                 Label {
                     if !stackAdditions.isEmpty, stackAdditions.count < selection.count {
@@ -225,10 +250,11 @@ struct FolderSelectionMenu: View {
         .disabled(selection.isEmpty)
     }
 
-    private func perform(_ action: () throws -> Void) {
+    private func perform(_ toast: Toast, _ action: () throws -> Void) {
         do {
             try action()
             onSuccess()
+            ToastCenter.shared.show(toast)
         } catch {
             onFailure()
         }
@@ -236,6 +262,11 @@ struct FolderSelectionMenu: View {
 }
 
 extension MemoryFolders {
+    /// The folder's name for a message, "General" for the default folder.
+    func name(for id: UUID) -> String {
+        custom.first { $0.id == id }?.name ?? String(localized: "General")
+    }
+
     func title(for id: UUID) -> Text {
         if let folder = custom.first(where: { $0.id == id }) {
             Text(folder.name)
@@ -287,8 +318,12 @@ extension View {
         ) { folder in
             Button("Cancel", role: .cancel) {}
             Button("Delete Folder", role: .destructive) { onDelete(folder) }
-        } message: { _ in
-            Text("The folder will be removed. Its memories will move to Recently Deleted, where you can recover them for 30 days.")
+        } message: { folder in
+            if folder.sharing == .owner {
+                Text("The folder will be removed, also for the people it’s shared with. Its memories will move to Recently Deleted, where you can recover them for 30 days.")
+            } else {
+                Text("The folder will be removed. Its memories will move to Recently Deleted, where you can recover them for 30 days.")
+            }
         }
     }
 }

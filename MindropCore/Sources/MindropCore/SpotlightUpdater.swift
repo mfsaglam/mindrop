@@ -18,6 +18,7 @@ final class SpotlightUpdater {
     func follow(_ change: MemoryChange) {
         var toIndex = change.saved
         if synchronizer.indexesCategory { toIndex += change.recategorized }
+        if synchronizer.indexesStack { toIndex += change.restacked }
         toIndex.removeAll(where: \.isDeleted)
         let toRemove = change.removedIDs
         guard !toIndex.isEmpty || !toRemove.isEmpty else { return }

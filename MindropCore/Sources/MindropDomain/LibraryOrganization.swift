@@ -46,13 +46,24 @@ package struct LibraryChange<Value: Codable & Equatable & Sendable>: Codable, Eq
     }
 }
 
+/// Whether a folder is shared with other people through iCloud, and from which side.
+public enum FolderSharing: String, Codable, Sendable {
+    /// This account shares it: its memories stay in this account's iCloud.
+    case owner
+    /// Someone else shares it with this account, which reads and edits its memories.
+    case participant
+}
+
 package struct LibraryFolderDetails: Codable, Equatable, Sendable {
     package let name: String
     package let order: Int
+    /// Nil for a folder that is not shared. Older versions ignore it.
+    package let sharing: FolderSharing?
 
-    package init(name: String, order: Int) {
+    package init(name: String, order: Int, sharing: FolderSharing? = nil) {
         self.name = name
         self.order = order
+        self.sharing = sharing
     }
 }
 

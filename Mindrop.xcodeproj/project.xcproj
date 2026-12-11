@@ -28,6 +28,12 @@
     {
       "kind": "local",
       "path": "MindropCore",
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/airbnb/lottie-ios.git",
+      "version": {
+        "up-to-next-major-version": "4.6.1",
+      },
     },
   ],
   "files": [
@@ -64,16 +70,19 @@
         }, {
           "target": "MindropMacShare",
           "inclusions": [
+            "Resources/PrivacyInfo.xcprivacy",
             "Resources/mindrop_icon.icon",
           ],
         }, {
           "target": "MindropShare",
           "inclusions": [
+            "Resources/PrivacyInfo.xcprivacy",
             "Resources/mindrop_icon.icon",
           ],
         }, {
           "target": "MindropAction",
           "inclusions": [
+            "Resources/PrivacyInfo.xcprivacy",
             "Resources/mindrop_icon.icon",
           ],
         }, {
@@ -82,16 +91,19 @@
             "Features/MemoryList/StackWidgetGrid.swift",
             "Features/Themes/ThemeStyle.swift",
             "Resources/StackWidgetColors.xcassets",
+            "Resources/PrivacyInfo.xcprivacy",
             "Resources/mindrop_icon.icon",
           ],
         }, {
           "target": "MindropWatch",
           "inclusions": [
+            "Resources/PrivacyInfo.xcprivacy",
             "Resources/mindrop_icon.icon",
           ],
         }, {
           "target": "MindropWatchWidgets",
           "inclusions": [
+            "Resources/PrivacyInfo.xcprivacy",
             "Resources/StackWidgetColors.xcassets",
           ],
         },
@@ -221,6 +233,9 @@
           "product-name": "MindropCore",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "product-name": "MindropEntities",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "MindropIntents",
           "build-phase": { "build-phase": "frameworks" },
         }, {
@@ -235,6 +250,10 @@
         }, {
           "product-name": "MindropWidgetData",
           "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "lottie-ios",
+          "product-name": "Lottie",
+          "build-phase": { "build-phase": "frameworks" },
         },
       ],
       "build-settings": {
@@ -243,7 +262,7 @@
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
         "CODE_SIGN_ENTITLEMENTS": "Mindrop/Mindrop.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "3",
+        "CURRENT_PROJECT_VERSION": "4",
         "DEVELOPMENT_TEAM[config=Release]": "RPQ3VF2JBZ",
         "ENABLE_PREVIEWS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
@@ -252,6 +271,8 @@
         "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",
         "INFOPLIST_KEY_NSCameraUsageDescription": "Mindrop uses the camera to scan text and QR codes into a memory.",
         "INFOPLIST_KEY_NSFaceIDUsageDescription": "Mindrop uses Face ID to show the values you marked as sensitive.",
+        "INFOPLIST_KEY_NSLocationWhenInUseUsageDescription": "Mindrop adds where you are to a memory, such as where you parked, only when you tap Add Current Location.",
+        "INFOPLIST_KEY_NSSupportsLiveActivities": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations": "UIInterfaceOrientationPortrait",
@@ -260,7 +281,7 @@
           "$(inherited)",
           "@executable_path/Frameworks",
         ],
-        "MARKETING_VERSION": "1.3",
+        "MARKETING_VERSION": "1.4",
         "PRODUCT_BUNDLE_IDENTIFIER": "mfsaglam.Mindrop",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "REGISTER_APP_GROUPS": "YES",
@@ -293,6 +314,9 @@
           "product-name": "MindropCore",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "product-name": "MindropEntities",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "MindropIntents",
           "build-phase": { "build-phase": "frameworks" },
         }, {
@@ -301,13 +325,17 @@
         }, {
           "product-name": "MindropTheme",
           "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "lottie-ios",
+          "product-name": "Lottie",
+          "build-phase": { "build-phase": "frameworks" },
         },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "mindrop_icon",
         "CODE_SIGN_ENTITLEMENTS": "Mindrop/MindropMac.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "4",
+        "CURRENT_PROJECT_VERSION": "5",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_OUTGOING_NETWORK_CONNECTIONS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
@@ -320,7 +348,7 @@
           "@executable_path/../Frameworks",
         ],
         "MACOSX_DEPLOYMENT_TARGET": "26.0",
-        "MARKETING_VERSION": "1.1",
+        "MARKETING_VERSION": "1.2",
         "PRODUCT_BUNDLE_IDENTIFIER": "mfsaglam.Mindrop",
         "PRODUCT_NAME": "Mindrop",
         "SDKROOT": "macosx",
@@ -348,7 +376,7 @@
         "APPLICATION_EXTENSION_API_ONLY": "YES",
         "CODE_SIGN_ENTITLEMENTS": "MindropShare/MindropMacShare.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "3",
+        "CURRENT_PROJECT_VERSION": "5",
         "ENABLE_APP_SANDBOX": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "MindropShare/Mac-Info.plist",
@@ -359,7 +387,7 @@
           "@executable_path/../../../../Frameworks",
         ],
         "MACOSX_DEPLOYMENT_TARGET": "26.0",
-        "MARKETING_VERSION": "1.1",
+        "MARKETING_VERSION": "1.2",
         "PRODUCT_BUNDLE_IDENTIFIER": "mfsaglam.Mindrop.MacShare",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SDKROOT": "macosx",
@@ -389,7 +417,7 @@
       "build-settings": {
         "CODE_SIGN_ENTITLEMENTS": "MindropShare/MindropShare.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "1",
+        "CURRENT_PROJECT_VERSION": "4",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "MindropShare/Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "Mindrop",
@@ -399,7 +427,7 @@
           "@executable_path/Frameworks",
           "@executable_path/../../Frameworks",
         ],
-        "MARKETING_VERSION": "1.0",
+        "MARKETING_VERSION": "1.4",
         "PRODUCT_BUNDLE_IDENTIFIER": "mfsaglam.Mindrop.Share",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "REGISTER_APP_GROUPS": "YES",
@@ -430,7 +458,7 @@
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "CODE_SIGN_ENTITLEMENTS": "MindropAction/MindropAction.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "1",
+        "CURRENT_PROJECT_VERSION": "4",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "MindropAction/Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "Mindrop",
@@ -440,7 +468,7 @@
           "@executable_path/Frameworks",
           "@executable_path/../../Frameworks",
         ],
-        "MARKETING_VERSION": "1.0",
+        "MARKETING_VERSION": "1.4",
         "PRODUCT_BUNDLE_IDENTIFIER": "mfsaglam.Mindrop.Action",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "REGISTER_APP_GROUPS": "YES",
@@ -473,7 +501,7 @@
       "build-settings": {
         "CODE_SIGN_ENTITLEMENTS": "MindropControls/MindropControls.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "1",
+        "CURRENT_PROJECT_VERSION": "4",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "MindropControls/Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "Mindrop",
@@ -483,7 +511,7 @@
           "@executable_path/Frameworks",
           "@executable_path/../../Frameworks",
         ],
-        "MARKETING_VERSION": "1.0",
+        "MARKETING_VERSION": "1.4",
         "PRODUCT_BUNDLE_IDENTIFIER": "mfsaglam.Mindrop.Controls",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "REGISTER_APP_GROUPS": "YES",
@@ -523,7 +551,7 @@
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
         "CODE_SIGN_ENTITLEMENTS": "MindropWatch/MindropWatch.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "1",
+        "CURRENT_PROJECT_VERSION": "4",
         "ENABLE_PREVIEWS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "MindropWatch/Info.plist",
@@ -534,7 +562,7 @@
           "$(inherited)",
           "@executable_path/Frameworks",
         ],
-        "MARKETING_VERSION": "1.0",
+        "MARKETING_VERSION": "1.4",
         "PRODUCT_BUNDLE_IDENTIFIER": "mfsaglam.Mindrop.watchkitapp",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "REGISTER_APP_GROUPS": "YES",
@@ -565,7 +593,7 @@
         "APPLICATION_EXTENSION_API_ONLY": "YES",
         "CODE_SIGN_ENTITLEMENTS": "MindropWatchWidgets/MindropWatchWidgets.entitlements",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "1",
+        "CURRENT_PROJECT_VERSION": "4",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "MindropWatchWidgets/Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "Mindrop",
@@ -575,7 +603,7 @@
           "@executable_path/Frameworks",
           "@executable_path/../../Frameworks",
         ],
-        "MARKETING_VERSION": "1.0",
+        "MARKETING_VERSION": "1.4",
         "PRODUCT_BUNDLE_IDENTIFIER": "mfsaglam.Mindrop.watchkitapp.Widgets",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "REGISTER_APP_GROUPS": "YES",

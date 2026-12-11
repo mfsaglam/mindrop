@@ -41,6 +41,7 @@ public final class MemoryRepository {
         self.stack = stack
         self.store = store
         self.now = now
+        synchronizer.isInStack = { [weak stack] id in stack?.contains(id) ?? false }
         let spotlight = SpotlightUpdater(synchronizer: synchronizer)
         let categorization = categorizer.map(MemoryCategorization.init(categorizer:))
         self.spotlight = spotlight
@@ -116,6 +117,12 @@ public final class MemoryRepository {
         await spotlight.synchronizer.resume(allMemories: memories.filter { !$0.isDeleted })
     }
 
+    /// On returning to the foreground, after `load`: gives what the share extension saved
+    /// the app entity it could not attach itself.
+    public func catchUpSpotlight() async {
+        await spotlight.synchronizer.catchUp(allMemories: memories.filter { !$0.isDeleted })
+    }
+
     /// Records that the user opened or copied a memory: Spotlight ranks by it.
     public func recordUse(of memory: Memory) {
         spotlight.recordUse(of: memory)
@@ -176,6 +183,9 @@ public final class MemoryRepository {
 
     public var stackMemories: [Memory] { query.stackMemories }
 
+    /// The memory saving `keyword` again would replace, if any.
+    public func memory(withKeyword keyword: String) -> Memory? { query.memory(withKeyword: keyword) }
+
     public func stackCandidates(matching query: String) -> [Memory] {
         self.query.stackCandidates(matching: query)
     }
@@ -191,11 +201,11 @@ public final class MemoryRepository {
     @discardableResult
     public func create(
         keyword: String, value: String, expiresAt: Date? = nil, isSensitive: Bool = false,
-        folderID: UUID = MemoryFolders.generalID, addsToStack: Bool = false
+        aliases: [String] = [], folderID: UUID = MemoryFolders.generalID, addsToStack: Bool = false
     ) throws -> Memory {
         try insert(
             keyword: keyword, value: value, expiresAt: expiresAt, isSensitive: isSensitive,
-            folderID: folderID, addsToStack: addsToStack
+            aliases: aliases, folderID: folderID, addsToStack: addsToStack
         )
     }
 
@@ -216,7 +226,7 @@ public final class MemoryRepository {
     }
 
     private func insert(
-        keyword: String, value: String, expiresAt: Date?, isSensitive: Bool,
+        keyword: String, value: String, expiresAt: Date?, isSensitive: Bool, aliases: [String] = [],
         folderID: UUID = MemoryFolders.generalID, addsToStack: Bool = false
     ) throws -> Memory {
         let memory = try Memory.make(
@@ -224,9 +234,11 @@ public final class MemoryRepository {
             value: value,
             now: now(),
             expiresAt: expiresAt,
-            isSensitive: isSensitive
+            isSensitive: isSensitive,
+            aliases: aliases
         )
         if addsToStack, !isEligibleForStack(memory) { throw MemoryStack.SelectionError.unavailableMemory }
+        if isSensitive, folders.sharing(of: folderID) != nil { throw MemoryFolders.ValidationError.sensitiveInSharedFolder }
         let isCustom = folderID != MemoryFolders.generalID
         if isCustom { try folders.assign(memory.id, to: folderID) }
         do {
@@ -243,6 +255,23 @@ public final class MemoryRepository {
         return memory
     }
 
+    /// Adds memories made elsewhere (`LibraryTransfer`) in one write, each in the folder
+    /// `placements` names, General otherwise. The caller has validated them.
+    package func add(_ added: [Memory], placements: [UUID: UUID]) throws {
+        guard !added.isEmpty else { return }
+        for (folderID, ids) in Dictionary(grouping: placements.keys, by: { placements[$0]! }) {
+            try folders.assign(ids, to: folderID)
+        }
+        do {
+            let stored = try store.update { ($0 + added).sorted(by: Self.isOrderedBefore) }
+            if let stored { memories = stored }
+        } catch {
+            try? folders.assign(Array(placements.keys), to: MemoryFolders.generalID)
+            throw error
+        }
+        publish(MemoryChange(saved: added))
+    }
+
     /// Saves an edit of the text, keeping the memory's expiry and sensitivity.
     @discardableResult
     public func update(_ memory: Memory, keyword: String, value: String) throws -> Memory {
@@ -256,15 +285,20 @@ public final class MemoryRepository {
         keyword: String,
         value: String,
         expiresAt: Date?,
-        isSensitive: Bool
+        isSensitive: Bool,
+        aliases: [String]? = nil
     ) throws -> Memory {
         let position = memories.firstIndex(where: { $0.id == memory.id })
         let current = position.map { memories[$0] } ?? memory
+        if isSensitive, !current.isSensitive, folders.sharing(ofFolderHolding: current.id) != nil {
+            throw MemoryFolders.ValidationError.sensitiveInSharedFolder
+        }
         let edited = try current.updating(
             keyword: keyword,
             value: value,
             expiresAt: expiresAt,
             isSensitive: isSensitive,
+            aliases: aliases,
             now: now()
         )
         guard edited != current, let position else {
@@ -302,6 +336,29 @@ public final class MemoryRepository {
             expiresAt: current.expiresAt,
             isSensitive: isSensitive
         )
+    }
+
+    /// Records the photo kept with a memory, or with `nil` that it has none. The file is
+    /// written before and removed after, by `MemoryPhotos`. Not an edit of the text: the
+    /// memory keeps its place in the list. Synced and reindexed, for Spotlight's thumbnail.
+    @discardableResult
+    public func setPhoto(_ photo: MemoryPhoto?, for memory: Memory) throws -> Memory? {
+        // Read under the same coordination so a concurrent share save survives.
+        var changed: Memory?
+        let updated = try store.update { stored in
+            guard let position = stored.firstIndex(where: { $0.id == memory.id }),
+                  stored[position].photo != photo
+            else { return nil }
+            var stored = stored
+            stored[position].photo = photo
+            stored[position].modifiedAt = now()
+            changed = stored[position]
+            return stored.sorted(by: Self.isOrderedBefore)
+        }
+        guard let updated, let changed else { return nil }
+        memories = updated
+        publish(MemoryChange(saved: [changed]))
+        return changed
     }
 
     // MARK: - Derived data
@@ -477,9 +534,10 @@ public final class MemoryRepository {
     public func move(ids: [UUID], to folderID: UUID) throws {
         guard !ids.isEmpty else { return }
         let selection = Set(ids)
-        let movable = memories.filter { selection.contains($0.id) && !$0.isDeleted }.map(\.id)
+        let movable = memories.filter { selection.contains($0.id) && !$0.isDeleted }
         guard !movable.isEmpty else { return }
-        try folders.assign(movable, to: folderID)
+        if let refusal = folders.refusal(moving: movable, to: folderID) { throw refusal }
+        try folders.assign(movable.map(\.id), to: folderID)
     }
 
     /// Removes a custom folder and sends its memories through the usual recoverable deletion flow.
@@ -492,9 +550,10 @@ public final class MemoryRepository {
             let eligible = Set(results(for: "").filter { !$0.isSensitive }.map(\.id))
             guard eligible.isSuperset(of: ids) else { throw MemoryStack.SelectionError.unavailableMemory }
         }
+        let changed = Set(ids.filter { stack.contains($0) != included })
         try stack.setMembership(ids, included: included)
         observers.send(.stackContentChanged)
-        publish(.library)
+        publish(MemoryChange(restacked: memories.filter { changed.contains($0.id) }))
     }
 
     public func reorderStack(_ orderedIDs: [UUID]) throws {
@@ -647,10 +706,52 @@ extension MemoryRepository: CategorizationTarget {
     }
 }
 
+// MARK: - Folders shared with this account
+
+@available(watchOS 10.0, *)
+extension MemoryRepository: SharedFolderLibrary {
+    package func joinFolder(_ id: UUID, named name: String) throws {
+        try folders.join(id, named: name)
+    }
+
+    @discardableResult
+    package func applyShared(_ remote: [(memory: Memory, folderID: UUID)], removedIDs: [UUID]) throws -> [UUID: Memory] {
+        let result = try applyRemote(remote.map(\.memory), deletedIDs: removedIDs)
+        let byFolder = Dictionary(grouping: remote, by: \.folderID)
+        for (folderID, members) in byFolder {
+            let moving = members.map(\.memory.id).filter { folders.folderID(for: $0) != folderID }
+            if !moving.isEmpty { try folders.assign(moving, to: folderID) }
+        }
+        return result
+    }
+
+    @discardableResult
+    package func leaveFolder(_ id: UUID, memberIDs: [UUID] = []) throws -> [UUID] {
+        let known = Set(memberIDs)
+        let members = memories.filter { known.contains($0.id) || folders.placements[$0.id]?.value == id }.map(\.id)
+        if !members.isEmpty { try applyRemote([], deletedIDs: members) }
+        try folders.leave(id)
+        return members
+    }
+}
+
 // MARK: - iCloud sync
 
 @available(watchOS 10.0, *)
 extension MemoryRepository: CloudSyncLibrary {
+    public func sharedFolder(holding memoryID: UUID) -> (id: UUID, sharing: FolderSharing)? {
+        let folderID = folders.folderID(for: memoryID)
+        return folders.sharing(of: folderID).map { (folderID, $0) }
+    }
+
+    public var ownedSharedFolders: [UUID: String] {
+        Dictionary(uniqueKeysWithValues: folders.custom.filter { $0.sharing == .owner }.map { ($0.id, $0.name) })
+    }
+
+    public func setSharing(_ sharing: FolderSharing?, forFolder folderID: UUID) throws {
+        try folders.setSharing(sharing, for: folderID)
+    }
+
     /// Takes in what iCloud sent: changed memories, merged with this device's own version
     /// (`Memory.merged`), and memories deleted for good elsewhere. Returns what is now
     /// stored for each changed id. Reported as a change that is not local.
@@ -724,6 +825,12 @@ extension MemoryRepository: CloudSyncLibrary {
         try folders.applyRemote(definitions: definitions, placements: placements)
         let previousStack = stack.positions
         try stack.applyRemote(positions)
-        if stack.positions != previousStack { observers.send(.stackContentChanged) }
+        if stack.positions != previousStack {
+            observers.send(.stackContentChanged)
+            let restacked = memories.filter { memory in
+                (previousStack[memory.id]?.isIncluded == true) != stack.contains(memory.id)
+            }
+            if !restacked.isEmpty { publish(MemoryChange(isLocal: false, restacked: restacked)) }
+        }
     }
 }

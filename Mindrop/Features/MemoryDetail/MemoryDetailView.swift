@@ -18,10 +18,8 @@ struct MemoryDetailView: View {
     @State private var copied: CopiedPart?
     @State private var copyCount = 0
     @State private var contentWidth: CGFloat = 0
+    @State private var showsAllHistory = false
     @State private var unsavedPreview: (request: LinkPreview.Request, metadata: MemoryLinkPreview)?
-    /// Whether Copy and Share below the value are on screen. A long value can push them
-    /// off; then they are pinned to the bottom instead.
-    @State private var inlineActionsVisible = true
     /// The memory Delete asks about; empty while no alert is up.
     @State private var pendingDeletion: [Memory] = []
     @State private var isConfirmingMatchRemoval = false
@@ -36,6 +34,7 @@ struct MemoryDetailView: View {
     private enum CopiedPart {
         case value
         case wiFiPassword
+        case previousValue
     }
 
     private struct HeaderArtwork {
@@ -50,6 +49,8 @@ struct MemoryDetailView: View {
     @Environment(\.self) private var environment
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.sensitiveAccess) private var sensitiveAccess
+    @Environment(\.liveMemory) private var liveMemory
+    @Environment(\.toasts) private var toasts
     @Environment(\.detailArtworkLoader) private var artworkLoader
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
@@ -78,7 +79,11 @@ struct MemoryDetailView: View {
             } else {
                 // Reachable from a Spotlight result whose memory has since been deleted.
                 ContentUnavailableView {
-                    Label("Memory Not Found", systemImage: "info.circle")
+                    Label {
+                        Text("Memory Not Found")
+                    } icon: {
+                        MindropAnimation(name: "not-found", stillFrame: 119)
+                    }
                 } description: {
                     Text("This memory is no longer saved in Mindrop.")
                 }
@@ -115,8 +120,9 @@ struct MemoryDetailView: View {
             ? loadedHeader?.artwork
             : cachedHeaderArtwork(for: artworkSources)
         let showsMediaTitle = !artworkSources.isEmpty
-        // A long value can push Copy and Share off the screen: then they stay in reach at the bottom.
-        let pinsActions = canShow && url == nil && !showsMediaTitle && !inlineActionsVisible
+        // Copy, Share and the value's own action stay at the bottom of the screen, in reach
+        // however long the value. A film or TV title keeps its own layout.
+        let pinsActions = canShow && !showsMediaTitle
         return ScrollView {
             VStack(spacing: 0) {
                 if let headerArtwork, let media {
@@ -137,6 +143,13 @@ struct MemoryDetailView: View {
 
                         valueCard(for: memory, url: url, preview: preview?.card)
 
+                        // A link or a film card has a picture of its own: the photo follows
+                        // the card. Otherwise it is the card's picture (`valueCard`).
+                        // Hidden with the value while a sensitive memory is locked.
+                        if canShow, let photo = memory.photo, hasCardPicture(memory, url: url, preview: preview?.card) {
+                            MemoryPhotoView(memory: memory, photo: photo)
+                        }
+
                         if !memory.isDeleted, !memory.isSensitive, !memory.isExpired(at: now),
                            case .suggestions(let titles) = memory.media {
                             let undo = model.undoableDismissal(for: memory)
@@ -145,30 +158,14 @@ struct MemoryDetailView: View {
                             }
                         }
                     } secondary: {
-                        if canShow {
-                            Group {
-                                if let url {
-                                    let action = LinkPreview.OpenAction(
-                                        originalURL: url,
-                                        kind: memory.isSensitive ? .web : MemoryLink(url: preview?.destination ?? url),
-                                        directions: preview?.directions
-                                    )
-                                    linkActions(for: memory, action: action)
-                                } else {
-                                    actions(for: memory)
-                                        .onScrollVisibilityChange(threshold: 0.3) { visible in
-                                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) {
-                                                inlineActionsVisible = visible
-                                            }
-                                        }
-                                }
-                            }
-                            .frame(width: actionWidth, alignment: .leading)
-                        }
-
                         if model.isEligibleForStack(memory) {
                             stackToggle(for: memory)
                                 .frame(width: actionWidth, alignment: .leading)
+                        }
+
+                        // Hidden with the value while a sensitive memory is locked.
+                        if canShow {
+                            history(for: memory)
                         }
 
                         info(for: memory)
@@ -185,7 +182,18 @@ struct MemoryDetailView: View {
         .scrollBounceBehavior(headerArtwork == nil ? .automatic : .always, axes: .vertical)
         .safeAreaBar(edge: .bottom) {
             if pinsActions {
-                actions(for: memory)
+                Group {
+                    if let url {
+                        let action = LinkPreview.OpenAction(
+                            originalURL: url,
+                            kind: memory.isSensitive ? .web : MemoryLink(url: preview?.destination ?? url),
+                            directions: preview?.directions
+                        )
+                        linkActions(for: memory, action: action)
+                    } else {
+                        actions(for: memory)
+                    }
+                }
                     .frame(width: actionWidth, alignment: .leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal)
@@ -234,7 +242,10 @@ struct MemoryDetailView: View {
             }
         }
         .memoryDeletionAlert(for: $pendingDeletion) { _ in
-            if model.delete(memory) { dismiss() }
+            if model.delete(memory) {
+                toasts.show(.movedToRecentlyDeleted)
+                dismiss()
+            }
         }
         .confirmationDialog(
             removeMatchTitle(for: memory), isPresented: $isConfirmingMatchRemoval, titleVisibility: .visible
@@ -273,27 +284,23 @@ struct MemoryDetailView: View {
             guard !Task.isCancelled else { return }
             withAnimation { copied = nil }
         }
-        .alert("Couldn’t save", isPresented: $model.changeFailed) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Please try again.")
-        }
+        .failureToast($model.changeFailed)
     }
 
     /// What else can be done with the memory: file it, give it an expiry, take off a wrong
     /// film or TV match, or delete it.
     private func actionsMenu(for memory: Memory) -> some View {
         Menu {
-            MoveToFolderMenu(folders: model.folders, sourceFolderID: model.folderID(of: memory)) { folderID in
-                model.move(memory, to: folderID)
+            MoveToFolderMenu(folders: model.folders, sourceFolderID: model.folderID(of: memory), memories: [memory]) { folderID in
+                if model.move(memory, to: folderID) { toasts.show(.moved(to: folderName(folderID))) }
             }
             .disabled(!model.canMove(memory))
 
             if model.canSetLifetime(of: memory) {
                 Menu("Keep", systemImage: "timer") {
-                    Button("1 Day") { model.setLifetime(.day, for: memory, now: .now) }
-                    Button("1 Week") { model.setLifetime(.week, for: memory, now: .now) }
-                    Button("1 Month") { model.setLifetime(.month, for: memory, now: .now) }
+                    Button("1 Day") { setLifetime(.day, for: memory) }
+                    Button("1 Week") { setLifetime(.week, for: memory) }
+                    Button("1 Month") { setLifetime(.month, for: memory) }
                 }
             }
 
@@ -338,13 +345,80 @@ struct MemoryDetailView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Under History: the values it held, which can be copied or restored, and its other
+    /// changes (keyword, expiry), newest first; the newest few until Show All.
+    @ViewBuilder
+    private func history(for memory: Memory) -> some View {
+        let history = model.history(of: memory)
+        if !history.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("History")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(model.visibleHistory(history, showsAll: showsAllHistory)) { entry in
+                    switch entry {
+                    case .value(let old):
+                        previousValueRow(old, for: memory)
+                    case .edit(let edit):
+                        HistoryEditRow(edit: edit)
+                    }
+                }
+                if history.count > MemoryDetailModel.historyPreviewCount {
+                    Button {
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) { showsAllHistory.toggle() }
+                    } label: {
+                        Text(showsAllHistory ? "Show Less" : "Show All (\(history.count))")
+                            .font(.subheadline.weight(.medium))
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.tint)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func previousValueRow(_ old: PreviousValue, for memory: Memory) -> some View {
+        Menu {
+            Button("Copy", systemImage: "document.on.document") {
+                Clipboard.copy(old.value, from: memory)
+                confirmCopy(.previousValue)
+            }
+            Button("Restore", systemImage: "arrow.uturn.backward") {
+                if model.restore(old, for: memory) { toasts.show(.previousValueRestored) }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(old.value)
+                    .lineLimit(2)
+                    .foregroundStyle(.primary)
+                Text("Replaced \(old.replacedAt, format: .relative(presentation: .named))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+    }
+
+    /// Show in Stack, and below it Show as Live Activity where it is offered.
     private func stackToggle(for memory: Memory) -> some View {
-        Toggle("Show in Stack", isOn: Binding(
-            get: { model.isInStack(memory) },
-            set: { model.setInStack($0, for: memory) }
-        ))
-        .toggleStyle(.switch)
-        .themeTint()
+        VStack(alignment: .leading, spacing: 14) {
+            Toggle("Show in Stack", isOn: Binding(
+                get: { model.isInStack(memory) },
+                set: { included in
+                    guard model.setInStack(included, for: memory) else { return }
+                    toasts.show(included ? .addedToStack : .removedFromStack)
+                }
+            ))
+            .toggleStyle(.switch)
+            .themeTint()
+
+            liveActivityToggle(for: memory)
+        }
     }
 
     private func mediaActionFirst(
@@ -530,6 +604,13 @@ struct MemoryDetailView: View {
                 categoryMenu(for: memory)
                 #endif
             }
+            // Also findable by these, as Spotlight draws them after the keyword.
+            if memory.hasKeyword, !memory.aliases.isEmpty {
+                HighlightedText(memory.aliases.joined(separator: " · "), query: highlight)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
             #if os(macOS)
             VStack(alignment: .leading, spacing: 5) {
                 Text("Category")
@@ -619,6 +700,13 @@ struct MemoryDetailView: View {
             .transition(.opacity)
     }
 
+    /// Whether the value card draws a picture of its own (a film, a link preview), so a
+    /// photo goes under the card rather than at its top.
+    private func hasCardPicture(_ memory: Memory, url: URL?, preview: LinkPreview.Card?) -> Bool {
+        if case .matched = memory.media { return true }
+        return preview != nil && url != nil
+    }
+
     private func valueCard(for memory: Memory, url: URL?, preview: LinkPreview.Card?) -> some View {
         let category = memory.category?.category
         return Group {
@@ -648,6 +736,12 @@ struct MemoryDetailView: View {
                     .accessibilityHint("Double tap to copy to the clipboard")
                 } else {
                     VStack(alignment: .leading, spacing: 18) {
+                        // On top, as a link's picture is; the value under it.
+                        if let photo = memory.photo {
+                            MemoryPhotoView(memory: memory, photo: photo)
+                                .padding(.bottom, -6)
+                        }
+
                         // Shown laid out, copied exactly as saved.
                         Button {
                             copy(memory)
@@ -873,6 +967,40 @@ struct MemoryDetailView: View {
         .controlSize(.large)
     }
 
+    private func showOnLockScreen(_ memory: Memory, _ liveMemory: LiveMemoryCoordinator) {
+        liveMemory.show(memory)
+        toasts.show(.liveActivityAdded)
+    }
+
+    private func removeFromLockScreen(_ liveMemory: LiveMemoryCoordinator) {
+        liveMemory.hide()
+        toasts.show(.liveActivityRemoved)
+    }
+
+    private func setLifetime(_ lifetime: MemoryLifetime, for memory: Memory) {
+        let now = Date.now
+        guard model.setLifetime(lifetime, for: memory, now: now), let expiresAt = lifetime.expiry(from: now) else { return }
+        toasts.show(.expires(expiresAt))
+    }
+
+    private func folderName(_ id: UUID) -> String {
+        model.folders.custom.first { $0.id == id }?.name ?? String(localized: "General")
+    }
+
+    /// Shows the memory as a Live Activity, or takes it off. Not offered for a sensitive
+    /// memory: the Lock Screen is anyone's.
+    @ViewBuilder
+    private func liveActivityToggle(for memory: Memory) -> some View {
+        if let liveMemory, liveMemory.isShown(memory) || liveMemory.canShow(memory) {
+            Toggle("Show as Live Activity", isOn: Binding(
+                get: { liveMemory.isShown(memory) },
+                set: { $0 ? showOnLockScreen(memory, liveMemory) : removeFromLockScreen(liveMemory) }
+            ))
+            .toggleStyle(.switch)
+            .themeTint()
+        }
+    }
+
     /// The exact expiry date and the remaining time to expire or be deleted.
     @ViewBuilder
     private func expiry(for memory: Memory, now: Date) -> some View {
@@ -949,8 +1077,11 @@ struct MemoryDetailView: View {
         }
     }
 
+    /// A new expiry, kept forever, or an expired memory recovered.
     private func setExpiry(_ expiresAt: Date?, for memory: Memory) {
-        model.setExpiry(expiresAt, for: memory)
+        let wasExpired = memory.isExpired(at: .now)
+        guard model.setExpiry(expiresAt, for: memory) else { return }
+        toasts.show(expiresAt.map(Toast.expires) ?? (wasExpired ? .recovered : .keptForever))
     }
 
     #if os(iOS)
@@ -1026,4 +1157,11 @@ struct MemoryDetailView: View {
         withAnimation { copied = part }
         AccessibilityNotification.Announcement(String(localized: "Copied")).post()
     }
+}
+
+extension EnvironmentValues {
+    /// The Live Activity's coordinator, on the iPhone once the library is loaded.
+    @Entry var liveMemory: LiveMemoryCoordinator? = nil
+    /// Photos kept with memories, once the library is loaded.
+    @Entry var memoryPhotos: MemoryPhotos? = nil
 }

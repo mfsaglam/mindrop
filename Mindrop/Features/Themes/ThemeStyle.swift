@@ -18,8 +18,8 @@ nonisolated enum ThemeRole {
     case keyword
     /// Folder symbols: light on dark surfaces, the accent on light ones.
     case folder
-    case widgetTop
-    case widgetBottom
+    /// The Home Screen widget's background: white in light, the theme's dark tone in dark.
+    case widget
 }
 
 nonisolated extension Theme {
@@ -33,8 +33,7 @@ nonisolated extension Theme {
         case .accent: palette.accent
         case .keyword: dark ? palette.keyword : palette.accent
         case .folder: dark ? palette.folder : palette.accent
-        case .widgetTop: dark ? palette.widgetDarkTop : palette.widgetLightTop
-        case .widgetBottom: dark ? palette.widgetDarkBottom : palette.widgetLightBottom
+        case .widget: dark ? palette.widgetDark : palette.widgetLight
         }
         return Color(value)
     }

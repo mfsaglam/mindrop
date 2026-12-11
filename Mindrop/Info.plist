@@ -13,35 +13,12 @@
 			</array>
 		</dict>
 	</array>
+	<key>CKSharingSupported</key>
+	<true/>
 	<key>CoreSpotlightContinuation</key>
 	<true/>
 	<key>MindropTMDBProxyURL</key>
 	<string>$(MINDROP_TMDB_PROXY_URL)</string>
-	<key>UIApplicationShortcutItems</key>
-	<array>
-		<dict>
-			<key>UIApplicationShortcutItemType</key>
-			<string>mfsaglam.Mindrop.newMemory</string>
-			<key>UIApplicationShortcutItemTitle</key>
-			<string>New Memory</string>
-			<key>UIApplicationShortcutItemIconSymbolName</key>
-			<string>plus</string>
-		</dict>
-		<dict>
-			<key>UIApplicationShortcutItemType</key>
-			<string>mfsaglam.Mindrop.scan</string>
-			<key>UIApplicationShortcutItemTitle</key>
-			<string>Scan</string>
-			<key>UIApplicationShortcutItemIconSymbolName</key>
-			<string>text.viewfinder</string>
-		</dict>
-	</array>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>remote-notification</string>
-	</array>
-	<key>UILaunchScreen</key>
-	<dict/>
 	<key>NSUbiquitousContainers</key>
 	<dict>
 		<key>iCloud.mfsaglam.Mindrop</key>
@@ -54,17 +31,42 @@
 			<string>One</string>
 		</dict>
 	</dict>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>plus</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>New Memory</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>mfsaglam.Mindrop.newMemory</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>text.viewfinder</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Scan</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>mfsaglam.Mindrop.scan</string>
+		</dict>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict/>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>
-			<key>UTTypeIdentifier</key>
-			<string>mfsaglam.mindrop.backup</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>
 			</array>
 			<key>UTTypeDescription</key>
 			<string>Mindrop Backup</string>
+			<key>UTTypeIdentifier</key>
+			<string>mfsaglam.mindrop.backup</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>

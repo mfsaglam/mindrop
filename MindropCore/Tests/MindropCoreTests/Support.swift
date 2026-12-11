@@ -18,6 +18,10 @@ final class SpotlightIndexerSpy: SpotlightIndexing, @unchecked Sendable {
 
     var operations: [Operation] { lock.withLock { _operations } }
 
+    /// Whether this stands in for the app's indexer, which attaches the app entity, or a
+    /// share extension's, which cannot.
+    var attachesEntities = false
+
     /// What Spotlight would hold now, by identifier.
     var held: [String: SpotlightAttributes] { lock.withLock { _held } }
 
@@ -92,12 +96,13 @@ func makeRepository(
     categorizer: (any MemoryCategorizing)? = nil,
     folders: MemoryFolders = MemoryFolders(),
     stack: MemoryStack = MemoryStack(),
+    options: SpotlightOptions = .shipping,
     now: @escaping @Sendable () -> Date = { Date(timeIntervalSince1970: 1_000) }
 ) throws -> (MemoryRepository, InMemoryMemoryStore, SpotlightIndexerSpy) {
     let store = store ?? InMemoryMemoryStore(memories)
     let repository = MemoryRepository(
         store: store,
-        synchronizer: SpotlightSynchronizer(indexer: indexer, stateStore: syncState, options: { .shipping }, now: now),
+        synchronizer: SpotlightSynchronizer(indexer: indexer, stateStore: syncState, options: { options }, now: now),
         categorizer: categorizer,
         folders: folders,
         stack: stack,
@@ -259,4 +264,104 @@ final class SupportStoreFake: SupportPurchasing, @unchecked Sendable {
     func isSupporter() async -> Bool { lock.withLock { _status } }
 
     func supporterChanges() -> AsyncStream<Bool> { changes }
+}
+
+/// Records what the expiry reminder coordinator asks of the system's notifications.
+@MainActor
+final class ExpiryReminderSchedulerSpy: ExpiryReminderScheduling {
+    private(set) var pending: [ExpiryReminder] = []
+    private(set) var permissionRequests = 0
+
+    func requestPermission() async { permissionRequests += 1 }
+    func replace(with reminders: [ExpiryReminder]) async { pending = reminders }
+}
+
+/// Stands in for ActivityKit: one Live Activity at a time, closable "by the person".
+@MainActor
+final class LiveMemoryPresenterSpy: LiveMemoryPresenting {
+    var isAvailable = true
+    var shown: LiveMemoryContent?
+    var scheduled: LiveMemoryContent?
+    private(set) var started: [LiveMemoryContent] = []
+    private(set) var scheduleCalls = 0
+
+    func show(_ content: LiveMemoryContent) async {
+        shown = content
+        started.append(content)
+    }
+    func update(_ content: LiveMemoryContent) async { shown = content }
+    func end() async { shown = nil }
+    func schedule(_ content: LiveMemoryContent?) async {
+        scheduled = content
+        scheduleCalls += 1
+    }
+
+    /// The system starting the scheduled one while Mindrop is closed.
+    func startScheduled() {
+        shown = scheduled
+        scheduled = nil
+    }
+}
+
+/// Stands in for Core Location: answers with `result`, or holds the answer until `finish`.
+actor CurrentPlaceLocatorFake: CurrentPlaceLocating {
+    private let result: Result<CurrentPlace, CurrentPlaceError>
+    private let waits: Bool
+    private var hasStarted = false
+    private var startWaiters: [CheckedContinuation<Void, Never>] = []
+    private var gate: CheckedContinuation<Void, Never>?
+
+    init(result: Result<CurrentPlace, CurrentPlaceError>, waits: Bool = false) {
+        self.result = result
+        self.waits = waits
+    }
+
+    func currentPlace() async throws(CurrentPlaceError) -> CurrentPlace {
+        hasStarted = true
+        startWaiters.forEach { $0.resume() }
+        startWaiters = []
+        if waits { await withCheckedContinuation { gate = $0 } }
+        return try result.get()
+    }
+
+    /// Returns once a look has begun.
+    func started() async {
+        guard !hasStarted else { return }
+        await withCheckedContinuation { startWaiters.append($0) }
+    }
+
+    func finish() {
+        gate?.resume()
+        gate = nil
+    }
+}
+
+/// Kept photos in memory, with a clock for when each was written.
+final class InMemoryPhotoStore: MemoryPhotoStoring, @unchecked Sendable {
+    private let lock = NSLock()
+    private var files: [UUID: (data: Data, writtenAt: Date)] = [:]
+    var failsWrites = false
+    let now: @Sendable () -> Date
+
+    init(now: @escaping @Sendable () -> Date = { Date(timeIntervalSince1970: 1_000) }) {
+        self.now = now
+    }
+
+    struct WriteFailure: Error {}
+
+    var ids: Set<UUID> { lock.withLock { Set(files.keys) } }
+
+    func data(for photoID: UUID) -> Data? { lock.withLock { files[photoID]?.data } }
+
+    func write(_ data: Data, for photoID: UUID) throws {
+        if failsWrites { throw WriteFailure() }
+        let date = now()
+        lock.withLock { files[photoID] = (data, date) }
+    }
+
+    func remove(_ photoIDs: [UUID]) {
+        lock.withLock { for id in photoIDs { files[id] = nil } }
+    }
+
+    func storedPhotos() -> [UUID: Date] { lock.withLock { files.mapValues(\.writtenAt) } }
 }

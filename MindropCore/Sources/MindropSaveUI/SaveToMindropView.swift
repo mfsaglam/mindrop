@@ -38,10 +38,15 @@ public struct SaveToMindropView: View {
     @State private var isSensitive = false
     @State private var isSaving = false
     @State private var showsSaveError = false
+    /// Asks Replace or Keep Both when the keyword is already used. Created on first save,
+    /// once the library is loaded.
+    @State private var saving: NewMemorySaving?
     /// The keyword field was left with a keyword in it, so a short one is pointed out.
     @State private var hasLeftKeyword = false
     #if os(iOS)
     @State private var imageLines = ImageLinesState.none
+    /// The shared image, shrunk, kept with the memory unless removed.
+    @State private var photo: EncodedPhoto?
     #endif
     @FocusState private var focusedField: Field?
 
@@ -76,6 +81,9 @@ public struct SaveToMindropView: View {
                 }
             }
             .task { await load() }
+            .modifier(OptionalReplaceDialog(saving: saving) { answer in
+                Task { await finish { try await saving?.complete(answer) } }
+            })
     }
 
     private var platformContent: some View {
@@ -132,6 +140,9 @@ public struct SaveToMindropView: View {
             }
             #if os(iOS)
             ImageLinesSection(state: imageLines, value: $value)
+            if let photo {
+                PhotoAttachmentSection(data: photo.data) { withAnimation { self.photo = nil } }
+            }
             #endif
             Section {
                 TextField(text: $keyword) { localized("Keyword (Optional)") }
@@ -173,7 +184,9 @@ public struct SaveToMindropView: View {
         #if os(iOS)
         if let image = shared.image {
             imageLines = .reading
+            async let encoded = Task.detached(priority: .userInitiated) { PhotoEncoding.encode(image) }.value
             imageLines = .read(await ImageTextReader.lines(in: image))
+            photo = await encoded
         }
         #endif
     }
@@ -193,20 +206,49 @@ public struct SaveToMindropView: View {
             try MacShareInbox.save(Memory.make(
                 keyword: keyword, value: value, now: .now, expiresAt: expiresAt, isSensitive: isSensitive
             ))
-            #else
-            let repository = try MemoryRepository.live()
-            try repository.load()
-            try await repository.createAwaitingIndex(
-                keyword: keyword,
-                value: value,
-                expiresAt: expiresAt,
-                isSensitive: isSensitive
-            )
-            #endif
             onFinish()
+            #else
+            let saving = try self.saving ?? {
+                let repository = try MemoryRepository.live()
+                try repository.load()
+                let photos = MemoryPhotos(repository: repository, store: try FileMemoryPhotoStore.shared())
+                return NewMemorySaving(repository: repository, photos: photos)
+            }()
+            self.saving = saving
+            let draft = NewMemoryDraft(
+                keyword: keyword, value: value, expiresAt: expiresAt, isSensitive: isSensitive, photo: photo
+            )
+            // Nil while Replace or Keep Both is asked; the dialog finishes it.
+            if try await saving.save(draft) != nil { onFinish() } else { isSaving = false }
+            #endif
         } catch {
             showsSaveError = true
             isSaving = false
+        }
+    }
+
+    /// After Replace or Keep Both: closes, or shows the error.
+    private func finish(_ outcome: () async throws -> NewMemorySaving.Outcome?) async {
+        isSaving = true
+        do {
+            if try await outcome() != nil { onFinish() } else { isSaving = false }
+        } catch {
+            showsSaveError = true
+            isSaving = false
+        }
+    }
+}
+/// The Replace or Keep Both dialog, once there is a library to ask about. The Mac share
+/// sheet saves to an inbox the app imports, so it never asks.
+private struct OptionalReplaceDialog: ViewModifier {
+    let saving: NewMemorySaving?
+    let onAnswer: (NewMemorySaving.Answer) -> Void
+
+    func body(content: Content) -> some View {
+        if let saving {
+            content.replaceKeywordDialog(for: saving, onAnswer: onAnswer)
+        } else {
+            content
         }
     }
 }

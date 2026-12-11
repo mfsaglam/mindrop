@@ -286,20 +286,34 @@ enum DriveBackupCodec {
         ))
     }
 
+    /// Version 3: binary property lists inside and out, so photos and the sealed bytes are
+    /// stored as bytes. JSON (versions 1 and 2) writes every byte as text, a third larger.
     static func seal(_ library: DriveBackupLibrary, id: UUID, createdAt: Date, keyID: UUID, key: SymmetricKey) throws -> Data {
-        let header = Header(version: 2, keyID: keyID)
-        let payload = try JSONEncoder().encode(Snapshot(id: id, createdAt: createdAt, library: library))
+        let header = Header(version: 3, keyID: keyID)
+        let payload = try binary.encode(Snapshot(id: id, createdAt: createdAt, library: library))
         let compressed = try (payload as NSData).compressed(using: .lzfse) as Data
         guard let combined = try AES.GCM.seal(compressed, using: key, authenticating: header.authenticationData).combined else {
             throw DriveBackupError.invalidFile
         }
-        return try JSONEncoder().encode(Envelope(header: header, sealed: combined))
+        return try binary.encode(Envelope(header: header, sealed: combined))
+    }
+
+    private static var binary: PropertyListEncoder {
+        let encoder = PropertyListEncoder()
+        encoder.outputFormat = .binary
+        return encoder
     }
 
     static func open(_ data: Data, key: (UUID) throws -> SymmetricKey) throws -> DriveBackupSnapshot {
         let decoder = JSONDecoder()
-        let envelope = try decoder.decode(Envelope.self, from: data)
-        guard (1...2).contains(envelope.header.version) else { throw DriveBackupError.invalidFile }
+        let envelope: Envelope
+        if let binary = try? PropertyListDecoder().decode(Envelope.self, from: data) {
+            guard binary.header.version == 3 else { throw DriveBackupError.invalidFile }
+            envelope = binary
+        } else {
+            envelope = try decoder.decode(Envelope.self, from: data)
+            guard (1...2).contains(envelope.header.version) else { throw DriveBackupError.invalidFile }
+        }
         let key = try key(envelope.header.keyID)
         let cleartext = try AES.GCM.open(
             AES.GCM.SealedBox(combined: envelope.sealed), using: key, authenticating: envelope.header.authenticationData
@@ -311,7 +325,9 @@ enum DriveBackupCodec {
             snapshot = Snapshot(id: legacy.id, createdAt: legacy.createdAt, library: .init(memories: memories, folders: []))
         } else {
             let payload = try (cleartext as NSData).decompressed(using: .lzfse) as Data
-            snapshot = try decoder.decode(Snapshot.self, from: payload)
+            snapshot = envelope.header.version == 3
+                ? try PropertyListDecoder().decode(Snapshot.self, from: payload)
+                : try decoder.decode(Snapshot.self, from: payload)
         }
         let library = snapshot.library
         let memoryIDs = Set(library.memories.map(\.id))

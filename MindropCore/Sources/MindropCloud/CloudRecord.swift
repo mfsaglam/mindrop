@@ -14,12 +14,14 @@ public enum CloudRecord {
     static let recordType = "Memory"
     public static let zoneID = CKRecordZone.ID(zoneName: "Memories")
 
-    static func recordID(for id: UUID) -> CKRecord.ID {
+    static func recordID(for id: UUID, in zoneID: CKRecordZone.ID = zoneID) -> CKRecord.ID {
         CKRecord.ID(recordName: id.uuidString, zoneID: zoneID)
     }
 
+    /// The memory a record stands for, in this account's zone or in someone else's zone
+    /// shared with it, which has the same name and another owner.
     static func memoryID(of recordID: CKRecord.ID) -> UUID? {
-        guard recordID.zoneID == zoneID else { return nil }
+        guard recordID.zoneID.zoneName == zoneID.zoneName else { return nil }
         return UUID(uuidString: recordID.recordName)
     }
 
@@ -35,10 +37,25 @@ public enum CloudRecord {
         static let expiresAt = "expiresAt"
         static let deletedAt = "deletedAt"
         static let isSensitive = "isSensitive"
+        /// JSON of `[PreviousValue]`, encrypted like the value itself.
+        static let previousValues = "previousValues"
+        /// JSON of `[MemoryEdit]`: keyword and expiry changes. Encrypted: old keywords
+        /// are as private as the keyword.
+        static let edits = "edits"
+        /// The memory's aliases, encrypted like the keyword.
+        static let aliases = "aliases"
+        /// JSON of `MemoryPhoto`: which photo, and its size. Encrypted.
+        static let photo = "photo"
+        /// The photo's bytes, encrypted like the value. Under 1 MB with the rest, so the
+        /// photo needs no asset, which CloudKit would not encrypt end to end.
+        static let photoData = "photoData"
     }
 
     /// Writes every field of the memory into the record, clearing the ones it lacks.
-    static func fill(_ record: CKRecord, from memory: Memory) {
+    ///
+    /// `photoData` is the kept photo's file. Nil while it is missing here: the record then
+    /// names the photo without its bytes, and devices keep the file they have.
+    static func fill(_ record: CKRecord, from memory: Memory, photoData: Data? = nil) {
         record.encryptedValues[Field.keyword] = memory.keyword
         record.encryptedValues[Field.value] = memory.value
         record.encryptedValues[Field.category] = memory.category?.category.rawValue
@@ -50,6 +67,21 @@ public enum CloudRecord {
         record[Field.expiresAt] = memory.expiresAt
         record[Field.deletedAt] = memory.deletedAt
         record[Field.isSensitive] = memory.isSensitive
+        record.encryptedValues[Field.previousValues] = memory.previousValues.isEmpty
+            ? nil
+            : try? JSONEncoder.mindrop.encode(memory.previousValues)
+        record.encryptedValues[Field.edits] = memory.edits.isEmpty
+            ? nil
+            : try? JSONEncoder.mindrop.encode(memory.edits)
+        record.encryptedValues[Field.aliases] = memory.aliases.isEmpty ? nil : memory.aliases
+        let photoInfo: Data? = memory.photo.flatMap { try? JSONEncoder.mindrop.encode($0) }
+        record.encryptedValues[Field.photo] = photoInfo
+        record.encryptedValues[Field.photoData] = memory.photo == nil ? nil : photoData
+    }
+
+    /// The kept photo's bytes, when the record carries them.
+    static func photoData(from record: CKRecord) -> Data? {
+        record.encryptedValues[Field.photoData] as? Data
     }
 
     /// Nil for a record that is not a complete memory, such as one written by a newer
@@ -74,7 +106,7 @@ public enum CloudRecord {
                 version: record[Field.categoryVersion] as? Int
             )
         }
-        return Memory(
+        var memory = Memory(
             id: id,
             keyword: keyword,
             value: value,
@@ -86,6 +118,18 @@ public enum CloudRecord {
             modifiedAt: record[Field.modifiedAt] as? Date ?? updatedAt,
             deletedAt: record[Field.deletedAt] as? Date
         )
+        // Older versions write none. Unreadable history is dropped, never the memory.
+        memory.aliases = record.encryptedValues[Field.aliases] as? [String] ?? []
+        if let data = record.encryptedValues[Field.photo] as? Data {
+            memory.photo = try? JSONDecoder.mindrop.decode(MemoryPhoto.self, from: data)
+        }
+        if let data = record.encryptedValues[Field.previousValues] as? Data {
+            memory.previousValues = (try? JSONDecoder.mindrop.decode([PreviousValue].self, from: data)) ?? []
+        }
+        if let data = record.encryptedValues[Field.edits] as? Data {
+            memory.edits = (try? JSONDecoder.mindrop.decode([MemoryEdit].self, from: data)) ?? []
+        }
+        return memory
     }
 
     /// The record's identity and change tag, without its contents. Kept per memory so the

@@ -30,4 +30,8 @@ public enum AppGroup {
     public static let memoriesFileName = "memories.json"
     public static let syncStateFileName = "spotlight-sync.json"
     public static let cloudSyncStateFileName = "cloud-sync.json"
+    /// What the sync of folders shared with this account has seen.
+    public static let sharedFolderSyncStateFileName = "shared-folder-sync.json"
+    /// Kept photos, one file each (`FileMemoryPhotoStore`).
+    public static let photosFolderName = "Photos"
 }

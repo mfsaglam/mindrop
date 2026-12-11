@@ -13,6 +13,7 @@ import SwiftUI
 public struct MemoryOptionsSection: View {
     let keyword: String
     let value: String
+    let aliases: [String]
     @Binding var isSensitive: Bool
     @Binding var option: MemoryLifetime.Option
     @Binding var date: Date
@@ -20,23 +21,29 @@ public struct MemoryOptionsSection: View {
     /// that has already passed, so editing an expired memory does not move it.
     let earliestDate: Date
     let sensitiveToggleTint: Color?
+    /// The memory is, or will be, in a shared folder, where it cannot be sensitive.
+    let isInSharedFolder: Bool
 
     public init(
         keyword: String,
         value: String,
+        aliases: [String] = [],
         isSensitive: Binding<Bool>,
         option: Binding<MemoryLifetime.Option>,
         date: Binding<Date>,
         earliestDate: Date = .now,
-        sensitiveToggleTint: Color? = nil
+        sensitiveToggleTint: Color? = nil,
+        isInSharedFolder: Bool = false
     ) {
         self.keyword = keyword
         self.value = value
+        self.aliases = aliases
         _isSensitive = isSensitive
         _option = option
         _date = date
         self.earliestDate = earliestDate
         self.sensitiveToggleTint = sensitiveToggleTint
+        self.isInSharedFolder = isInSharedFolder
     }
 
     /// The line Spotlight will show, as it is built for the index. Nil until there are
@@ -44,7 +51,8 @@ public struct MemoryOptionsSection: View {
     /// value alone.
     private var spotlightLine: String? {
         guard let fields = try? MemoryNormalizer.validate(keyword: keyword, value: value) else { return nil }
-        let draft = Memory(keyword: fields.keyword, value: fields.value, createdAt: .now, updatedAt: .now)
+        var draft = Memory(keyword: fields.keyword, value: fields.value, createdAt: .now, updatedAt: .now)
+        draft.aliases = (try? MemoryAliases.validate(aliases, keyword: fields.keyword)) ?? []
         return SpotlightAttributesFactory.make(for: draft).displayName
     }
 
@@ -60,6 +68,8 @@ public struct MemoryOptionsSection: View {
                 }
             }
             .tint(sensitiveToggleTint)
+            // Left on for a memory that already is, so it can still be turned off.
+            .disabled(isInSharedFolder && !isSensitive)
             Picker(selection: $option) {
                 localized("Forever").tag(MemoryLifetime.Option.forever)
                 localized("1 Day").tag(MemoryLifetime.Option.day)
@@ -76,7 +86,9 @@ public struct MemoryOptionsSection: View {
             }
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
-                if isSensitive, !hasKeyword {
+                if isInSharedFolder, !isSensitive {
+                    localized("In a shared folder, so the people it’s shared with see it too, and it can’t be sensitive.")
+                } else if isSensitive, !hasKeyword {
                     localized("A sensitive memory needs a keyword: Spotlight shows only the keyword, and Mindrop hides the value until you unlock it.")
                 } else if isSensitive {
                     localized("Spotlight shows only the keyword, and Mindrop hides the value until you unlock it.")

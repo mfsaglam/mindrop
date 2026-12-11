@@ -58,8 +58,8 @@ struct DriveBackupsView: View {
                 }
                 if isWorking || status?.uploadPending == true {
                     HStack {
-                        ProgressView()
-                            .controlSize(.small)
+                        // Cards slide into a box, round and round.
+                        MindropAnimation(name: "backup-loader", stillFrame: 98, size: 32, loops: true)
                         Text(isWorking ? "Preparing Backup or Restore…" : "Waiting for iCloud Drive to upload…")
                     }
                 }
@@ -167,7 +167,7 @@ struct DriveBackupsView: View {
         defer { isWorking = false }
         do {
             try await drive.authorizeCurrentAccount()
-            let library = try repository.driveBackupLibrary()
+            let library = try session.photos?.driveBackupLibrary() ?? repository.driveBackupLibrary()
             if library.isEmpty {
                 message = String(localized: "Save a memory before creating a backup.")
             } else {
@@ -193,6 +193,7 @@ struct DriveBackupsView: View {
 
     private func apply(_ restore: DriveBackupSnapshot) {
         do {
+            session.photos?.storePhotos(of: restore)
             let count = try repository.restoreDriveBackup(restore)
             message = count == 0
                 ? String(localized: "Backup restored.")

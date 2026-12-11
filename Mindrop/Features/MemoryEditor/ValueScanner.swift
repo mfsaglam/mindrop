@@ -47,7 +47,11 @@ struct ValueScanner: View {
                         }
                 default:
                     ContentUnavailableView {
-                        Label("Camera Access Is Off", systemImage: "text.viewfinder")
+                        Label {
+                            Text("Camera Access Is Off")
+                        } icon: {
+                            MindropAnimation(name: "camera-off", stillFrame: 131)
+                        }
                     } description: {
                         Text("Mindrop uses the camera to scan text and QR codes. You can turn on camera access in Settings.")
                     } actions: {

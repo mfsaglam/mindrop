@@ -42,7 +42,12 @@ struct MemoryStackView: View {
             .overlay {
                 if memories.isEmpty {
                     let emptyState = ContentUnavailableView {
-                        Label("Stack is Empty", systemImage: "square.stack")
+                        Label {
+                            Text("Stack is Empty")
+                        } icon: {
+                            // Two cards drop into place; the top one stays open, a dashed slot.
+                            MindropAnimation(name: "empty-stack", stillFrame: 125)
+                        }
                     } description: {
                         Text("Choose memories from your folders to keep them together here.")
                     } actions: {
@@ -81,11 +86,7 @@ struct MemoryStackView: View {
             .sheet(isPresented: $showsPicker) {
                 StackMemoryPicker(repository: repository)
             }
-            .alert("Couldn’t save", isPresented: $changeFailed) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Please try again.")
-            }
+            .failureToast($changeFailed)
     }
 
     #if os(iOS)
@@ -142,6 +143,10 @@ struct MemoryStackView: View {
         memories: [Memory], records: [StackWidgetSnapshot.Record], size: StackWidgetSize, fadesSome: Bool
     ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
+            // The preview first, then the sizes right under it, with the note on why this one.
+            StackWidgetPreview(memories: memories, size: size)
+                .accessibilityHidden(true)
+
             Picker("Widget Size", selection: Binding {
                 size
             } set: { picked in
@@ -152,9 +157,6 @@ struct MemoryStackView: View {
                 }
             }
             .pickerStyle(.segmented)
-
-            StackWidgetPreview(memories: memories, size: size)
-                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
                 StackWidgetSizeNoteText(note: StackWidgetSize.note(for: size, installed: installedSizes, records: records))
@@ -246,7 +248,9 @@ struct MemoryStackView: View {
     }
 
     private func remove(_ id: UUID) {
-        change { try repository.setStackMembership([id], included: false) }
+        if change({ try repository.setStackMembership([id], included: false) }) {
+            ToastCenter.shared.show(.removedFromStack)
+        }
     }
 
     private func move(_ id: UUID, by offset: Int) {
@@ -256,11 +260,14 @@ struct MemoryStackView: View {
         change { try repository.reorderStack(order) }
     }
 
-    private func change(_ action: () throws -> Void) {
+    @discardableResult
+    private func change(_ action: () throws -> Void) -> Bool {
         do {
             try action()
+            return true
         } catch {
             changeFailed = true
+            return false
         }
     }
 }
@@ -288,7 +295,7 @@ struct StackMemoryPicker: View {
                     if query.isEmpty {
                         ContentUnavailableView("No Memories to Add", systemImage: "square.stack")
                     } else {
-                        ContentUnavailableView.search(text: query)
+                        NoSearchResults(query: query)
                     }
                 }
             }
@@ -349,6 +356,7 @@ struct StackMemoryPicker: View {
         do {
             try repository.setStackMembership(selected, included: true)
             dismiss()
+            ToastCenter.shared.show(.addedToStack)
         } catch {
             let available = Set(repository.stackCandidates(matching: "").map(\.id))
             selected.removeAll { !available.contains($0) }
@@ -418,6 +426,8 @@ struct StackWidgetPreview: View {
                     )
                 }
             }
+            // Counts down as the widget does.
+            .environment(\.stackWidgetDate, .now)
             // Clear, drawn in lines: the widget as a clear or tinted Home Screen shows it.
             // Filled folders and cards around it, a line-drawn grid tells it apart without a
             // colour of its own. The frame keeps the size readable, which is what it previews.

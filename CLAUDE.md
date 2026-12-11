@@ -39,12 +39,15 @@ depends only on targets above it, and the compiler enforces it:
 
 | Target | Holds | May import |
 |---|---|---|
-| `MindropDomain` | `Memory`, categories, lifetime, `ValueLayout`, `ValueDetector`, `MediaInput`, media/link-preview models, library revisions | Foundation only |
-| `MindropCore` | `MemoryRepository`, `MemoryStore`, folders, Stack, Spotlight synchronisation and attributes, `DriveBackupCoordinator`, `MediaLookup`, the ports, backup data types | + Observation, os, CryptoKit |
+| `MindropDomain` | `Memory`, categories, lifetime, `ValueLayout`, `ValueDetector`, `MediaInput`, media/link-preview models, library revisions, `PortableMemory` (export and import formats) | Foundation only |
+| `MindropCore` | `MemoryRepository`, `MemoryStore`, folders, Stack, Spotlight synchronisation and attributes, `DriveBackupCoordinator`, `MediaLookup`, `LibraryTransfer` (plain export and import), the ports, backup data types | + Observation, os, CryptoKit |
 | `MindropSpotlight` | `CoreSpotlightIndexer`, `SpotlightRouter`, `MemoryRepository.live` | + CoreSpotlight |
-| `MindropCloud` | `CloudSync`, CloudKit records, CloudKit backups | + CloudKit |
+| `MindropCloud` | `CloudSync`, `SharedFolderSync` (folders shared with this account), CloudKit records and shares, CloudKit backups | + CloudKit |
 | `MindropBackup` | `DriveMemoryBackup` (iCloud Drive, Keychain key), `MetadataQueryDriveDiscovery` | + Security |
+| `MindropNotifications` | `UserNotificationReminders` (expiry reminders, their buttons) | + UserNotifications |
+| `MindropLiveActivity` | `ActivityKitLiveMemory` (one memory on the Lock Screen, iPhone only) | + ActivityKit, `MindropWidgetData` |
 | `MindropFeatures` | Screen models: `MemoryDetailModel`, `MemoryListModel`, `MenuBarModel` (the Mac panel), `SupportModel` (Mindrop Supporter) | + Observation, `MindropTheme` (no SwiftUI) |
+| `MindropEntities` | `MemoryEntity`, `OpenMemoryIntent`, `SearchMindropIntent`, `MemoryOpenRequest`, `MemoryEntityLibrary` | + AppIntents, CoreSpotlight |
 
 Beside them, small targets that extensions link on their own: `MindropSaveUI`,
 `MindropIntents`, `MindropWidgetData` and `MindropTheme` (the theme palettes and the rule
@@ -52,7 +55,11 @@ for which one is drawn, shared by the app and the Home Screen widget; Foundation
 `MindropStore` is an adapter like `MindropCloud` but its own product, linked only by the
 iPhone and iPad app: `StoreKitSupportPurchasing`, buying Mindrop Supporter with StoreKit.
 
-The `MindropCore` *product* bundles all six, so Xcode targets link one product and import
+`MindropEntities` is its own product, linked only by the iPhone/iPad and Mac apps: the
+entity query reads the library, and the entity's type is registered through the app's App
+Intents metadata, so extensions index without it and the app adds it (`withoutEntity`).
+
+The `MindropCore` *product* bundles all eight, so Xcode targets link one product and import
 the modules they use. The app target has `MemberImportVisibility` on: a file must import
 every module whose members it touches. Cross-target internals use `package` access, which
 stays invisible to the app and extensions.
@@ -69,7 +76,8 @@ rules, never away from them.
 2. **Ports for every outside service.** Existing ports: `MemoryStore`, `SpotlightIndexing`,
    `SpotlightSyncStateStore`, `CloudSyncStateStore`, `MemoryCategorizing`,
    `CloudSyncLibrary`, `DriveBackupStoring`, `DriveBackupDiscovering`, `MediaCatalog`,
-   `MediaTitleRefining`, `SupportPurchasing`. Outside services still without one (link metadata, the Watch
+   `MediaTitleRefining`, `SupportPurchasing`, `ExpiryReminderScheduling`, `LiveMemoryPresenting`,
+   `CurrentPlaceLocating`, `MemoryPhotoStoring`, `SharedFolderLibrary`. Outside services still without one (link metadata, the Watch
    link) get a port the same way, with an in-memory fake in `MindropCore/Tests/MindropCoreTests/Support.swift`.
 3. **Business rules live in the package, not in the app target.** The app target has no
    test target; logic left there is untested. Views render state and forward intent; a
@@ -121,5 +129,6 @@ Work on these is welcome; do them as separate, behaviour-preserving changes with
    `RootView`'s Mac branch and the Mac branches of the detail, Stack and Recently Deleted
    views compile but nothing opens them. Reuse what the panel's later stages need (search,
    folders, detail) and delete the rest; don't build new Mac features on them.
-6. **No CI for code.** `.github/workflows` only deploys the website; add a macOS job that
-   runs the package tests.
+6. ~~No CI for code~~ — done: `.github/workflows/tests.yml` runs the package tests on
+   macOS for pushes to `main` and `develop` and for pull requests that touch `MindropCore`.
+   The app targets are not built in CI yet.

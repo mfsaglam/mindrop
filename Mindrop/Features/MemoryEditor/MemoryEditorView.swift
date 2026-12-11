@@ -1,5 +1,6 @@
 import MindropCore
 import MindropDomain
+import MindropFeatures
 import MindropSaveUI
 import PhotosUI
 import SwiftUI
@@ -8,6 +9,7 @@ struct MemoryEditorView: View {
     private enum Field: Hashable {
         case keyword
         case details
+        case alias(Int)
     }
 
     enum Mode {
@@ -32,11 +34,16 @@ struct MemoryEditorView: View {
     @Environment(\.mindropTheme) private var theme
     @State private var keyword: String
     @State private var value: String
+    /// More keywords, drawn after the keyword in Spotlight. Kept while the keyword is
+    /// cleared, but saved only with one.
+    @State private var aliases: [String]
     @State private var lifetime: MemoryLifetime.Option
     @State private var untilDate: Date
     @State private var isSensitive: Bool
     @State private var addsToStack: Bool
     @State private var saveError: String?
+    /// Asks Replace or Keep Both when a new memory's keyword is already used.
+    @State private var saving: NewMemorySaving
     /// The keyword field was left with a keyword in it, so a short one is pointed out.
     @State private var hasLeftKeyword = false
     @State private var keywordWarningID: UUID?
@@ -45,10 +52,22 @@ struct MemoryEditorView: View {
     @State private var showsValueWarning = false
     #if os(iOS)
     @State private var isScanning = false
+    #if os(iOS)
+    @State private var place = CurrentPlaceModel(locator: CoreLocationPlaceLocator())
+    /// Why the location could not be added, for its alert.
+    @State private var locationProblem: CurrentPlaceModel.Outcome?
+    #endif
     #endif
     @State private var isChoosingPhoto = false
     @State private var photo: PhotosPickerItem?
     @State private var imageLines = ImageLinesState.none
+    #if os(iOS)
+    @Environment(\.memoryPhotos) private var memoryPhotos
+    /// The photo kept with the memory as it is saved now.
+    @State private var savedPhoto: Data?
+    /// What Save does to the kept photo.
+    @State private var photoChange = PhotoChange.none
+    #endif
     @FocusState private var focusedField: Field?
 
     init(
@@ -63,6 +82,7 @@ struct MemoryEditorView: View {
         self.folderID = folderID
         self.onCreate = onCreate
         self.onClose = onClose
+        _saving = State(initialValue: NewMemorySaving(repository: repository))
         switch mode {
         case .create:
             _keyword = State(initialValue: "")
@@ -74,6 +94,7 @@ struct MemoryEditorView: View {
         // An existing expiry shows as its date, so saving a text edit leaves it exactly
         // where it was.
         _isSensitive = State(initialValue: mode.memory?.isSensitive ?? false)
+        _aliases = State(initialValue: mode.memory?.aliases ?? [])
         // On when the Stack widget's plus opened the editor; the switch still shows it.
         _addsToStack = State(initialValue: addsToStack && mode.memory == nil)
         let expiresAt = mode.memory?.expiresAt
@@ -86,7 +107,16 @@ struct MemoryEditorView: View {
     private var isKeywordTooShort: Bool { MemoryNormalizer.isTooShort(keyword: keyword) }
     /// Spotlight shows a sensitive memory by its keyword alone.
     private var sensitiveNeedsKeyword: Bool { isSensitive && normalizedKeyword.isEmpty }
-    private var keywordIsMissing: Bool { isKeywordTooShort || sensitiveNeedsKeyword }
+    /// The aliases to save: none without a keyword.
+    private var activeAliases: [String] { normalizedKeyword.isEmpty ? [] : aliases }
+    private var hasShortAlias: Bool { activeAliases.contains { MemoryNormalizer.isTooShort(keyword: $0) } }
+    private var keywordIsMissing: Bool { isKeywordTooShort || hasShortAlias || sensitiveNeedsKeyword }
+    /// `Kadikoy` for `Kadıköy`, offered while it is not a keyword already.
+    private var plainSpellingSuggestion: String? {
+        guard aliases.count < MemoryAliases.limit, let plain = MemoryAliases.plainSpelling(of: keyword) else { return nil }
+        let taken = ([normalizedKeyword] + aliases.map(MemoryNormalizer.normalizeKeyword)).map { $0.lowercased() }
+        return taken.contains(plain.lowercased()) ? nil : plain
+    }
     private var isValueEmpty: Bool { MemoryNormalizer.normalizeValue(value).isEmpty }
     private var isCreating: Bool {
         if case .create = mode { true } else { false }
@@ -117,11 +147,22 @@ struct MemoryEditorView: View {
             }
             #endif
             .photosPicker(isPresented: $isChoosingPhoto, selection: $photo, matching: .images)
+            #if os(iOS)
+            .task {
+                if let memory = mode.memory { savedPhoto = memoryPhotos?.data(for: memory) }
+            }
+            #endif
             .task(id: photo) {
                 guard let photo else { return }
                 imageLines = .reading
                 if let data = try? await photo.loadTransferable(type: Data.self) {
+                    #if os(iOS)
+                    async let encoded = Task.detached(priority: .userInitiated) { PhotoEncoding.encode(data) }.value
                     imageLines = .read(await ImageTextReader.lines(in: data))
+                    if let encoded = await encoded { withAnimation { photoChange = .keep(encoded) } }
+                    #else
+                    imageLines = .read(await ImageTextReader.lines(in: data))
+                    #endif
                 } else {
                     imageLines = .read([])
                 }
@@ -154,6 +195,9 @@ struct MemoryEditorView: View {
             .onChange(of: isSensitive) { _, sensitive in
                 if sensitive { addsToStack = false }
             }
+            .replaceKeywordDialog(for: saving) { answer in
+                Task { await finishCreating { try await saving.complete(answer) } }
+            }
             .alert("Couldn’t save", isPresented: .constant(saveError != nil)) {
                 Button("OK") { saveError = nil }
             } message: {
@@ -162,7 +206,7 @@ struct MemoryEditorView: View {
     }
 
     private var keywordHint: some View {
-        let showsLengthHint = isKeywordTooShort && (highlightsKeywordWarning || hasLeftKeyword)
+        let showsLengthHint = (isKeywordTooShort || hasShortAlias) && (highlightsKeywordWarning || hasLeftKeyword)
         let showsSensitiveHint = sensitiveNeedsKeyword && highlightsKeywordWarning
         let message: LocalizedStringKey = if showsLengthHint {
             "Use a keyword with at least 4 characters so Spotlight can find it."
@@ -176,6 +220,42 @@ struct MemoryEditorView: View {
             .shakeOnInvalidSave(trigger: keywordWarningID, reduceMotion: reduceMotion)
     }
 
+    /// More keywords under the keyword, once there is one: a field each, the plain
+    /// spelling as a suggestion, and a button for another, up to `MemoryAliases.limit`.
+    @ViewBuilder
+    private var aliasRows: some View {
+        if !normalizedKeyword.isEmpty {
+            ForEach(Array(aliases.enumerated()), id: \.offset) { index, _ in
+                HStack {
+                    TextField("Another Keyword", text: Binding(
+                        get: { aliases.indices.contains(index) ? aliases[index] : "" },
+                        set: { if aliases.indices.contains(index) { aliases[index] = $0 } }
+                    ))
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    #endif
+                    .autocorrectionDisabled()
+                    .focused($focusedField, equals: .alias(index))
+                    Button("Remove", systemImage: "minus.circle.fill") {
+                        if aliases.indices.contains(index) { aliases.remove(at: index) }
+                    }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                }
+            }
+            if let plain = plainSpellingSuggestion {
+                Button("Also Find with “\(plain)”", systemImage: "character") { aliases.append(plain) }
+            }
+            if aliases.count < MemoryAliases.limit {
+                Button("Add Another Keyword", systemImage: "plus") {
+                    aliases.append("")
+                    focusedField = .alias(aliases.count - 1)
+                }
+            }
+        }
+    }
+
     private func valueWarningOutline(cornerRadius: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: cornerRadius)
             .strokeBorder(showsValueWarning ? Color.pink : Color.clear, lineWidth: 2)
@@ -186,11 +266,15 @@ struct MemoryEditorView: View {
         MemoryOptionsSection(
             keyword: keyword,
             value: value,
+            aliases: activeAliases,
             isSensitive: $isSensitive,
             option: $lifetime,
             date: $untilDate,
             earliestDate: mode.memory?.expiresAt.map { min($0, .now) } ?? .now,
-            sensitiveToggleTint: theme.color(.accent)
+            sensitiveToggleTint: theme.color(.accent),
+            isInSharedFolder: repository.folders.sharing(
+                of: mode.memory.map { repository.folders.folderID(for: $0.id) } ?? folderID
+            ) != nil
         )
     }
 
@@ -216,6 +300,8 @@ struct MemoryEditorView: View {
                             .autocorrectionDisabled()
                             .focused($focusedField, equals: .keyword)
                             .onSubmit { focusedField = .details }
+                        aliasRows
+                            .controlSize(.small)
                         keywordHint
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -302,6 +388,9 @@ struct MemoryEditorView: View {
                     }
                 }
                 ImageLinesSection(state: imageLines, value: $value)
+                if let shownPhoto {
+                    PhotoAttachmentSection(data: shownPhoto) { withAnimation { photoChange = .remove } }
+                }
                 Section {
                     TextField("Keyword (Optional)", text: $keyword)
                         #if os(iOS)
@@ -311,6 +400,7 @@ struct MemoryEditorView: View {
                         .autocorrectionDisabled()
                         .focused($focusedField, equals: .keyword)
                         .onSubmit(save)
+                    aliasRows
                 } footer: {
                     keywordHint
                 }
@@ -352,14 +442,50 @@ struct MemoryEditorView: View {
             } label: {
                 Label("Choose Photo", systemImage: "photo")
             }
+            Button {
+                Task { await addCurrentLocation() }
+            } label: {
+                Label("Add Current Location", systemImage: "location")
+            }
         } label: {
-            Image(systemName: "plus")
-                .font(.title3)
-                .foregroundStyle(.secondary)
-                .frame(minWidth: 28, minHeight: 28)
-                .contentShape(.rect)
+            Group {
+                if place.isLocating {
+                    ProgressView()
+                } else {
+                    Image(systemName: "plus")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(minWidth: 28, minHeight: 28)
+            .contentShape(.rect)
         }
+        .disabled(place.isLocating)
         .accessibilityLabel(Text("Fill In Details"))
+        .alert(
+            locationProblem == .denied ? Text("Location Access Is Off") : Text("Couldn’t Find Your Location"),
+            isPresented: Binding(get: { locationProblem != nil }, set: { if !$0 { locationProblem = nil } })
+        ) {
+            if locationProblem == .denied, let settings = URL(string: UIApplication.openSettingsURLString) {
+                Button("Open Settings") { UIApplication.shared.open(settings) }
+            }
+            Button("OK", role: .cancel) {}
+        } message: {
+            locationProblem == .denied
+                ? Text("Turn on Location for Mindrop in Settings to add where you are.")
+                : Text("Please try again.")
+        }
+    }
+
+    /// Writes the street address and the exact point below the details, for "parking".
+    private func addCurrentLocation() async {
+        guard let outcome = await place.add(to: value) else { return }
+        if case .added(let text) = outcome {
+            value = text
+            if keyword.isEmpty { focusedField = .keyword }
+        } else {
+            locationProblem = outcome
+        }
     }
 
     #endif
@@ -408,25 +534,75 @@ struct MemoryEditorView: View {
             let expiresAt = MemoryLifetime(lifetime, until: untilDate).expiry(from: .now)
             switch mode {
             case .create:
-                try repository.create(
+                let draft = NewMemoryDraft(
                     keyword: keyword, value: value, expiresAt: expiresAt, isSensitive: isSensitive,
-                    folderID: folderID, addsToStack: addsToStack
+                    aliases: activeAliases, folderID: folderID, addsToStack: addsToStack
                 )
-                onCreate?()
+                Task { await finishCreating { try await saving.save(draft) } }
+                return
             case .edit(let memory):
-                try repository.update(
+                let edited = try repository.update(
                     memory,
                     keyword: keyword,
                     value: value,
                     expiresAt: expiresAt,
-                    isSensitive: isSensitive
+                    isSensitive: isSensitive,
+                    aliases: activeAliases
                 )
+                #if os(iOS)
+                try applyPhotoChange(to: edited)
+                #endif
             }
             close()
         } catch {
             saveError = String(describing: error)
         }
     }
+
+    /// Closes once a new memory is saved; stays open while Replace or Keep Both is asked.
+    private func finishCreating(_ outcome: () async throws -> NewMemorySaving.Outcome?) async {
+        do {
+            guard let outcome = try await outcome() else { return }
+            #if os(iOS)
+            switch outcome {
+            case .created(let memory), .replaced(let memory):
+                // The memory is saved: a photo that cannot be kept does not undo it.
+                try? applyPhotoChange(to: memory)
+            }
+            #endif
+            onCreate?()
+            close()
+        } catch {
+            saveError = String(describing: error)
+        }
+    }
+
+    #if os(iOS)
+    /// What Save does to the kept photo: nothing, keep a newly chosen one, or take it off.
+    enum PhotoChange {
+        case none
+        case keep(EncodedPhoto)
+        case remove
+    }
+
+    /// The photo the row shows: the one chosen now, otherwise the one already kept.
+    private var shownPhoto: Data? {
+        switch photoChange {
+        case .none: savedPhoto
+        case .keep(let photo): photo.data
+        case .remove: nil
+        }
+    }
+
+    private func applyPhotoChange(to memory: Memory) throws {
+        guard let memoryPhotos else { return }
+        switch photoChange {
+        case .none: break
+        case .keep(let photo): try memoryPhotos.attach(photo, to: memory)
+        case .remove: try memoryPhotos.remove(from: memory)
+        }
+    }
+    #endif
 
     private func close() {
         if let onClose { onClose() } else { dismiss() }

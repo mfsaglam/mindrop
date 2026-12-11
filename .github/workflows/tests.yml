@@ -1,0 +1,40 @@
+name: Package tests
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'MindropCore/**'
+      - '.github/workflows/tests.yml'
+  pull_request:
+    paths:
+      - 'MindropCore/**'
+      - '.github/workflows/tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package-tests:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      # The full Xcode toolchain, not the Command Line Tools: MindropSaveUI's string
+      # catalog needs xcstringstool (CLAUDE.md, "Build and test"). The newest release
+      # Xcode on the runner, betas left out.
+      - name: Select Xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|rc' | sort -V | tail -1)
+          echo "Using $xcode"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Show toolchain
+        run: swift --version
+      - name: Run package tests
+        run: swift test --package-path MindropCore

@@ -9,7 +9,9 @@ struct MindropControls: WidgetBundle {
         NewMemoryControl()
         ScanValueControl()
         LockScreenStackWidget()
+        LockScreenGlanceWidget()
         HomeScreenStackWidget()
+        MemoryLiveActivity()
     }
 }
 

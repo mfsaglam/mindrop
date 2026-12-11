@@ -37,6 +37,12 @@ public enum StackWidgetSize: String, CaseIterable, Codable, Sendable {
         return StackWidgetMosaic(records: read, rowCount: rowCount * columnCount).rows.flatMap { $0.map(\.index) }
     }
 
+    /// How many of `liveCount` memories the widget leaves out when it reads `records`: those
+    /// past its capacity and those the mosaic finds no room for.
+    public func hiddenCount(reading records: [StackWidgetSnapshot.Record], liveCount: Int) -> Int {
+        max(liveCount - shownIndices(of: records).count, 0)
+    }
+
     /// Whether the size shows every record without cutting a value short. An estimate from
     /// character counts: the widget's text shrinks a little before it is cut, which the
     /// budgets below allow for.

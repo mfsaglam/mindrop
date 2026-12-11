@@ -115,16 +115,19 @@ public final class MemoryListModel {
 
     // MARK: - Changes
 
-    public func addToStack(_ memory: Memory) {
+    @discardableResult
+    public func addToStack(_ memory: Memory) -> Bool {
         perform { try repository.setStackMembership([memory.id], included: true) }
     }
 
-    public func move(_ memory: Memory, to folderID: UUID) {
+    @discardableResult
+    public func move(_ memory: Memory, to folderID: UUID) -> Bool {
         perform { try repository.move(memory, to: folderID) }
     }
 
     /// Brings an expired memory back for good, not on a new timer.
-    public func recover(_ memory: Memory) {
+    @discardableResult
+    public func recover(_ memory: Memory) -> Bool {
         perform { try repository.setExpiry(nil, for: memory) }
     }
 
@@ -135,7 +138,8 @@ public final class MemoryListModel {
     }
 
     /// Deletes a custom folder, its memories going to Recently Deleted.
-    public func deleteFolder(_ folder: MemoryFolder) {
+    @discardableResult
+    public func deleteFolder(_ folder: MemoryFolder) -> Bool {
         perform { try repository.deleteFolder(folder.id) }
     }
 

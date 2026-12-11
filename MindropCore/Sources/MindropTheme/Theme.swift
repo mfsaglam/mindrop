@@ -17,31 +17,31 @@ public enum Theme: String, CaseIterable, Codable, Sendable {
             ThemePalette(
                 gradientStart: 0x263554, background: 0x101522, surface: 0x25324A,
                 accent: 0x3456D1, keyword: 0xB9CAFF, folder: 0xE0E8FF,
-                widgetLightBottom: 0xF1F4FF, widgetDarkTop: 0x2A3956, widgetDarkBottom: 0x192438
+                widgetDark: 0x172033
             )
         case .graphite:
             ThemePalette(
                 gradientStart: 0x2B2D33, background: 0x0E0F12, surface: 0x24262C,
                 accent: 0x3456D1, keyword: 0xB9CAFF, folder: 0xE3E5EA,
-                widgetLightBottom: 0xF2F3F5, widgetDarkTop: 0x2E3036, widgetDarkBottom: 0x1C1D21
+                widgetDark: 0x191A1E
             )
         case .ocean:
             ThemePalette(
                 gradientStart: 0x1C4049, background: 0x08191D, surface: 0x1A3A42,
                 accent: 0x0E7480, keyword: 0x9BE4EA, folder: 0xD6F6F8,
-                widgetLightBottom: 0xEDF7F8, widgetDarkTop: 0x1F4750, widgetDarkBottom: 0x132D33
+                widgetDark: 0x11282E
             )
         case .plum:
             ThemePalette(
                 gradientStart: 0x3B2A55, background: 0x150E21, surface: 0x30244A,
                 accent: 0x6E45C9, keyword: 0xD5C4FF, folder: 0xEEE6FF,
-                widgetLightBottom: 0xF4F0FC, widgetDarkTop: 0x3D2D5A, widgetDarkBottom: 0x251A38
+                widgetDark: 0x211732
             )
         case .amber:
             ThemePalette(
                 gradientStart: 0x4A3020, background: 0x1B110A, surface: 0x3D281B,
                 accent: 0xA8501A, keyword: 0xFFCFA6, folder: 0xFFEBDA,
-                widgetLightBottom: 0xFBF2EA, widgetDarkTop: 0x4C3323, widgetDarkBottom: 0x2E1F14
+                widgetDark: 0x291C12
             )
         }
     }
@@ -61,16 +61,16 @@ public struct ThemePalette: Hashable, Sendable {
     public let keyword: ThemeColor
     /// Folder symbols on dark surfaces.
     public let folder: ThemeColor
-    /// The light widget's background runs from white to this.
-    public let widgetLightTop = ThemeColor(0xFFFFFF)
-    public let widgetLightBottom: ThemeColor
-    public let widgetDarkTop: ThemeColor
-    public let widgetDarkBottom: ThemeColor
+    /// The light widget's background: white in every theme, as the system's own widgets.
+    public let widgetLight = ThemeColor(0xFFFFFF)
+    /// The dark widget's background, one tone, a little darker than the theme's cards: the
+    /// system lays its own sheen over a widget, so a gradient of ours only added noise.
+    public let widgetDark: ThemeColor
 
     init(
         gradientStart: UInt32, background: UInt32, surface: UInt32,
         accent: UInt32, keyword: UInt32, folder: UInt32,
-        widgetLightBottom: UInt32, widgetDarkTop: UInt32, widgetDarkBottom: UInt32
+        widgetDark: UInt32
     ) {
         self.gradientStart = ThemeColor(gradientStart)
         self.background = ThemeColor(background)
@@ -78,9 +78,7 @@ public struct ThemePalette: Hashable, Sendable {
         self.accent = ThemeColor(accent)
         self.keyword = ThemeColor(keyword)
         self.folder = ThemeColor(folder)
-        self.widgetLightBottom = ThemeColor(widgetLightBottom)
-        self.widgetDarkTop = ThemeColor(widgetDarkTop)
-        self.widgetDarkBottom = ThemeColor(widgetDarkBottom)
+        self.widgetDark = ThemeColor(widgetDark)
     }
 }
 

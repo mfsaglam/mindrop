@@ -20,28 +20,41 @@ import os
 public final class CloudSync {
     nonisolated public static let containerIdentifier = CloudRecord.containerIdentifier
 
-    private let library: any CloudSyncLibrary
+    let library: any CloudSyncLibrary
+    /// Memories synced elsewhere, through a folder someone shares with this account
+    /// (`SharedFolderSync.tracks`). Never sent to this account's own iCloud.
+    public var isSyncedElsewhere: (UUID) -> Bool = { _ in false }
+    /// Kept photos travel inside their memory's record.
+    private let photos: (any MemoryPhotoStoring)?
     private let stateStore: CloudSyncStateStore
-    private let containerIdentifier: String
-    private var state: CloudSyncState
+    let containerIdentifier: String
+    private(set) var state: CloudSyncState
     private var engine: CKSyncEngine?
     private let log = Logger(subsystem: "mfsaglam.Mindrop", category: "icloud")
 
     public convenience init(
-        repository: MemoryRepository, stateStore: CloudSyncStateStore, containerIdentifier: String = containerIdentifier
+        repository: MemoryRepository, photos: (any MemoryPhotoStoring)? = nil, stateStore: CloudSyncStateStore,
+        containerIdentifier: String = containerIdentifier
     ) {
-        self.init(library: repository, stateStore: stateStore, containerIdentifier: containerIdentifier)
+        self.init(library: repository, photos: photos, stateStore: stateStore, containerIdentifier: containerIdentifier)
     }
 
-    package init(library: any CloudSyncLibrary, stateStore: CloudSyncStateStore, containerIdentifier: String = containerIdentifier) {
+    package init(
+        library: any CloudSyncLibrary, photos: (any MemoryPhotoStoring)? = nil, stateStore: CloudSyncStateStore,
+        containerIdentifier: String = containerIdentifier
+    ) {
         self.library = library
+        self.photos = photos
         self.stateStore = stateStore
         self.containerIdentifier = containerIdentifier
         self.state = (try? stateStore.load()) ?? CloudSyncState()
     }
 
     public static func live(repository: MemoryRepository) throws -> CloudSync {
-        CloudSync(repository: repository, stateStore: try FileCloudSyncStateStore.shared())
+        CloudSync(
+            repository: repository, photos: try? FileMemoryPhotoStore.shared(),
+            stateStore: try FileCloudSyncStateStore.shared()
+        )
     }
 
     public var isRunning: Bool { engine != nil }
@@ -77,10 +90,17 @@ public final class CloudSync {
     /// file transaction and must only read the in-memory library here.
     public func sendLocalChanges() {
         guard let engine else { return }
-        let pending = state.pendingChanges(for: library.memories)
+        // A folder someone else shares lives in their iCloud, synced by `SharedFolderSync`.
+        let own = library.memories.filter {
+            library.sharedFolder(holding: $0.id)?.sharing != .participant && !isSyncedElsewhere($0.id)
+        }
+        let pending = state.pendingChanges(for: own, parent: ownedSharedFolder(holding:))
+        let folders = state.pendingSharedFolders(library.ownedSharedFolders)
         var changes: [CKSyncEngine.PendingRecordZoneChange] =
             pending.saves.map { .saveRecord(CloudRecord.recordID(for: $0)) }
             + pending.deletes.map { .deleteRecord(CloudRecord.recordID(for: $0)) }
+            + folders.saves.map { .saveRecord(CloudSharedFolder.recordID(for: $0)) }
+            + folders.deletes.map { .deleteRecord(CloudSharedFolder.recordID(for: $0)) }
         if state.library?.inbox.isEmpty != false {
             let known = state.library?.known ?? [:]
             changes += library.libraryRevisions.compactMap { id, revision in
@@ -141,7 +161,8 @@ public final class CloudSync {
             take(
                 records: changes.modifications.map(\.record),
                 deletedIDs: changes.deletions.compactMap { CloudRecord.memoryID(of: $0.recordID) },
-                deletedLibraryIDs: changes.deletions.compactMap { CloudLibraryRecord.ID($0.recordID) }
+                deletedLibraryIDs: changes.deletions.compactMap { CloudLibraryRecord.ID($0.recordID) },
+                deletedRecordIDs: changes.deletions.map(\.recordID)
             )
             sendLocalChanges()
 
@@ -158,7 +179,8 @@ public final class CloudSync {
     /// exactly what iCloud has is in step; one that kept something of its own stays pending
     /// and is sent back.
     private func take(
-        records: [CKRecord], deletedIDs: [UUID], deletedLibraryIDs: [CloudLibraryRecord.ID] = []
+        records: [CKRecord], deletedIDs: [UUID], deletedLibraryIDs: [CloudLibraryRecord.ID] = [],
+        deletedRecordIDs: [CKRecord.ID] = []
     ) {
         let libraryRecords = records.compactMap { record -> (CloudLibraryRecord.ID, CloudLibrarySyncState.Received)? in
             guard let (id, value) = CloudLibraryRecord.read(record) else { return nil }
@@ -178,6 +200,23 @@ public final class CloudSync {
             applyLibraryInbox()
         }
 
+        let sharedFolders = records.compactMap { record in CloudSharedFolder.read(record).map { (record, $0) } }
+        let deletedSharedFolders = deletedRecordIDs.compactMap(CloudSharedFolder.folderID(of:))
+        if !sharedFolders.isEmpty || !deletedSharedFolders.isEmpty {
+            mutateState { state in
+                var sharing = state.sharing ?? CloudSharingSyncState()
+                for (record, folder) in sharedFolders {
+                    sharing.names[folder.id] = folder.name
+                    sharing.systemFields[folder.id] = CloudRecord.systemFields(of: record)
+                }
+                for id in deletedSharedFolders {
+                    sharing.names[id] = nil
+                    sharing.systemFields[id] = nil
+                }
+                state.sharing = sharing
+            }
+        }
+
         let incoming = records.compactMap { record -> (CKRecord, Memory)? in
             guard let memory = CloudRecord.memory(from: record) else { return nil }
             // Fetching the same server version again must not undo a pending local deletion.
@@ -186,6 +225,7 @@ public final class CloudSync {
             return (record, memory)
         }
         guard !incoming.isEmpty || !deletedIDs.isEmpty else { return }
+        storePhotos(of: incoming)
         let applied: [UUID: Memory]
         do {
             applied = try library.applyRemote(incoming.map(\.1), deletedIDs: deletedIDs)
@@ -199,10 +239,12 @@ public final class CloudSync {
             for (record, memory) in incoming {
                 state.systemFields[memory.id] = CloudRecord.systemFields(of: record)
                 if applied[memory.id] == memory { state.known[memory.id] = memory.modifiedAt }
+                state.setParent(CloudSharedFolder.folderID(parentOf: record), of: memory.id)
             }
             for id in deletedIDs {
                 state.known[id] = nil
                 state.systemFields[id] = nil
+                state.sharing?.parents[id] = nil
             }
         }
     }
@@ -233,20 +275,40 @@ public final class CloudSync {
                     library.known[id] = value.revision
                     continue
                 }
+                if let folder = CloudSharedFolder.read(record) {
+                    var sharing = state.sharing ?? CloudSharingSyncState()
+                    sharing.names[folder.id] = folder.name
+                    sharing.systemFields[folder.id] = CloudRecord.systemFields(of: record)
+                    state.sharing = sharing
+                    continue
+                }
                 guard let id = CloudRecord.memoryID(of: record.recordID) else { continue }
                 state.systemFields[id] = CloudRecord.systemFields(of: record)
                 state.known[id] = record["modifiedAt"] as? Date
+                state.setParent(CloudSharedFolder.folderID(parentOf: record), of: id)
             }
             for recordID in sent.deletedRecordIDs {
+                if let folderID = CloudSharedFolder.folderID(of: recordID) {
+                    state.sharing?.names[folderID] = nil
+                    state.sharing?.systemFields[folderID] = nil
+                    continue
+                }
                 guard let id = CloudRecord.memoryID(of: recordID) else { continue }
                 state.known[id] = nil
                 state.systemFields[id] = nil
+                state.sharing?.parents[id] = nil
             }
             // Already gone from iCloud, which is what was wanted.
             for (recordID, error) in sent.failedRecordDeletes where error.code == .unknownItem {
+                if let folderID = CloudSharedFolder.folderID(of: recordID) {
+                    state.sharing?.names[folderID] = nil
+                    state.sharing?.systemFields[folderID] = nil
+                    continue
+                }
                 guard let id = CloudRecord.memoryID(of: recordID) else { continue }
                 state.known[id] = nil
                 state.systemFields[id] = nil
+                state.sharing?.parents[id] = nil
             }
             state.library = library
         }
@@ -255,6 +317,15 @@ public final class CloudSync {
             let recordID = failure.record.recordID
             let memoryID = CloudRecord.memoryID(of: recordID)
             let libraryID = CloudLibraryRecord.ID(recordID)
+            if let folderID = CloudSharedFolder.folderID(of: recordID) {
+                // Saved first by another of this account's devices: send the name on top.
+                mutateState { $0.sharing?.systemFields[folderID] = nil; $0.sharing?.names[folderID] = nil }
+                if failure.error.code == .serverRecordChanged, let server = failure.error.serverRecord {
+                    mutateState { $0.sharing?.systemFields[folderID] = CloudRecord.systemFields(of: server) }
+                }
+                engine?.state.add(pendingRecordZoneChanges: [.saveRecord(recordID)])
+                continue
+            }
             guard memoryID != nil || libraryID != nil else { continue }
             switch failure.error.code {
             case .serverRecordChanged:
@@ -290,14 +361,47 @@ public final class CloudSync {
     /// the save is dropped.
     private func record(for recordID: CKRecord.ID) -> CKRecord? {
         if let id = CloudLibraryRecord.ID(recordID) { return libraryRecord(for: id) }
+        if let folderID = CloudSharedFolder.folderID(of: recordID) { return sharedFolderRecord(for: folderID) }
         guard let id = CloudRecord.memoryID(of: recordID), let memory = library.memory(id: id) else {
             engine?.state.remove(pendingRecordZoneChanges: [.saveRecord(recordID)])
             return nil
         }
         let record = state.systemFields[id].flatMap(CloudRecord.record(fromSystemFields:))
             ?? CKRecord(recordType: CloudRecord.recordType, recordID: recordID)
-        CloudRecord.fill(record, from: memory)
+        CloudRecord.fill(record, from: memory, photoData: memory.photo.flatMap { photos?.data(for: $0.id) })
+        record.parent = CloudSharedFolder.parent(for: ownedSharedFolder(holding: id), in: recordID.zoneID)
         return record
+    }
+
+    /// The folder this account shares that holds the memory, if it is in one.
+    private func ownedSharedFolder(holding memoryID: UUID) -> UUID? {
+        guard let folder = library.sharedFolder(holding: memoryID), folder.sharing == .owner else { return nil }
+        return folder.id
+    }
+
+    private func sharedFolderRecord(for folderID: UUID) -> CKRecord? {
+        let recordID = CloudSharedFolder.recordID(for: folderID)
+        guard let name = library.ownedSharedFolders[folderID] else {
+            engine?.state.remove(pendingRecordZoneChanges: [.saveRecord(recordID)])
+            return nil
+        }
+        let record = state.sharing?.systemFields[folderID].flatMap(CloudRecord.record(fromSystemFields:))
+            ?? CKRecord(recordType: CloudSharedFolder.recordType, recordID: recordID)
+        CloudSharedFolder.fill(record, name: name)
+        return record
+    }
+
+    /// Writes the photos that arrived before their memories are stored, so a memory never
+    /// names a photo that is not on disk. One already here is not written again; one that
+    /// ends up unused is cleared out by `MemoryPhotos`.
+    private func storePhotos(of incoming: [(CKRecord, Memory)]) {
+        guard let photos else { return }
+        for (record, memory) in incoming {
+            guard let photo = memory.photo, photos.data(for: photo.id) == nil,
+                  let data = CloudRecord.photoData(from: record)
+            else { continue }
+            try? photos.write(data, for: photo.id)
+        }
     }
 
     private func libraryRecord(for id: CloudLibraryRecord.ID) -> CKRecord? {
@@ -317,7 +421,7 @@ public final class CloudSync {
         }
     }
 
-    private func mutateState(_ change: (inout CloudSyncState) -> Void) {
+    func mutateState(_ change: (inout CloudSyncState) -> Void) {
         change(&state)
         do {
             try stateStore.save(state)

@@ -280,6 +280,161 @@
           }
         }
       }
+    },
+    "What's my ${memory} in ${applicationName}" : {
+      "comment" : "What the user says to Siri to hear a memory. ${memory} is its keyword or an alias; ${applicationName} is replaced by Mindrop.",
+      "localizations" : {
+        "ar" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "ما هو ${memory} في ${applicationName}",
+              "اقرأ ${memory} من ${applicationName}",
+              "اعرض معلومة من ${applicationName}"
+            ]
+          }
+        },
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Was ist mein ${memory} in ${applicationName}",
+              "Lies ${memory} aus ${applicationName}",
+              "Hol einen Eintrag aus ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "What's my ${memory} in ${applicationName}",
+              "Read ${memory} from ${applicationName}",
+              "Get a memory from ${applicationName}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Cuál es mi ${memory} en ${applicationName}",
+              "Lee ${memory} de ${applicationName}",
+              "Consulta una entrada de ${applicationName}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Quel est mon ${memory} dans ${applicationName}",
+              "Lis ${memory} dans ${applicationName}",
+              "Consulte une entrée dans ${applicationName}"
+            ]
+          }
+        },
+        "hi" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} में मेरा ${memory} क्या है",
+              "${applicationName} से ${memory} पढ़ें",
+              "${applicationName} से एंट्री देखें"
+            ]
+          }
+        },
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Qual è il mio ${memory} in ${applicationName}",
+              "Leggi ${memory} da ${applicationName}",
+              "Recupera una voce da ${applicationName}"
+            ]
+          }
+        },
+        "ja" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}で${memory}を教えて",
+              "${applicationName}の${memory}を読み上げて",
+              "${applicationName}から情報を取得"
+            ]
+          }
+        },
+        "ko" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}에서 ${memory} 알려 줘",
+              "${applicationName}에서 ${memory} 읽어 줘",
+              "${applicationName}에서 정보 가져와 줘"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Wat is mijn ${memory} in ${applicationName}",
+              "Lees ${memory} uit ${applicationName}",
+              "Haal een item op uit ${applicationName}"
+            ]
+          }
+        },
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Qual é meu ${memory} no ${applicationName}",
+              "Leia ${memory} do ${applicationName}",
+              "Consulte uma entrada no ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Какой мой ${memory} в ${applicationName}",
+              "Прочитай ${memory} из ${applicationName}",
+              "Покажи запись из ${applicationName}"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} ile ${memory} ne",
+              "${applicationName} ile ${memory} oku",
+              "${applicationName} ile bir kayıt getir"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}里我的${memory}是什么",
+              "读出${applicationName}里的${memory}",
+              "从${applicationName}获取信息"
+            ]
+          }
+        },
+        "zh-Hant" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}裡我的${memory}是什麼",
+              "讀出${applicationName}裡的${memory}",
+              "從${applicationName}取得資訊"
+            ]
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
