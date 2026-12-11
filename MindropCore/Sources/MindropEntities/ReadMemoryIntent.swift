@@ -10,7 +10,7 @@ import MindropDomain
 @available(iOS 26.0, macOS 26.0, *)
 public struct ReadMemoryIntent: AppIntent {
     public static let title: LocalizedStringResource = "Get Memory"
-    public static let description = IntentDescription("Get what a memory holds, or hear it from Siri.")
+    public static let description = IntentDescription("Get what a memory holds.")
     /// Answers without opening the app; only a sensitive memory brings it forward.
     public static var supportedModes: IntentModes { [.background, .foreground(.dynamic)] }
 
