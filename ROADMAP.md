@@ -369,19 +369,26 @@ rengini temadan alır.
 3. **Boş Son Silinenler.** Çöp kutusunun kapağı hafifçe kalkar, içinden bir kart yükselir,
    kapak kartın üstüne oturur; son karede kart görünür kalır. "Hata geri alınabilir"
    mesajını taşır. *Üretildi* (pilot).
-4. **Boş Stack.** Üç kart yukarıdan düşüp üst üste dizilir; en üstteki kesik çizgili kalır
-   ve davet eder.
-5. **Kayıtlar açılamadı.** Bir çekmece açılmaya çalışır, takılır, hafifçe sallanıp durur.
-   Kırmızı alarm yok, sakin bir ton.
-6. **Klasör paylaşılamadı.** İki kişi arasındaki çizgi buluta doğru uzanır, yetişemez,
-   geri çekilir.
-7. **Kamera izni kapalı.** Vizör köşeleri odaklanmaya çalışır, mercek bir göz kapağı gibi
-   kapanır.
-8. **Kayıt bulunamadı.** Bir Spotlight satırı kesik çizgili bir hatta dönüşüp solar.
-9. **Destekçi teşekkürü.** İmleç bir kalbe dönüşür, tema renklerinde birkaç parça saçılır.
-   Tek sefer oynar.
-10. **Yedekleme beklemesi.** Kartlar sırayla bir kutuya akar. Döngülü tek animasyon;
-    11. yerde de kullanılır.
+4. **Boş Stack.** İki gri kart yukarıdan düşüp arka arkaya dizilir; önde vurgu renginde
+   kesik çizgili bir yer çizilir ve davet eder (kullanıcının dolduracağı boş yer vurgu
+   rengindedir). *Üretildi.*
+5. **Kayıtlar açılamadı.** İki çekmeceli bir dolap. Üst çekmece çekilir, takılır, hafifçe
+   sallanır ve yamuk kalır. Kırmızı alarm yok, sakin bir ton. *Üretildi*; yedisi içinde
+   en zayıfı, çekme hareketi zor fark ediliyor.
+6. **Klasör paylaşılamadı.** Klasörden çıkan çizgi buluta uzanır, yetişemez, geri çekilir.
+   İki kişi yerine klasör ve bulut çizildi, çünkü ekran iCloud'dan söz ediyor. *Üretildi.*
+7. **Kamera izni kapalı.** Vizör köşeleri iki kez odaklanmayı dener, mercek kaybolur,
+   kameranın üstünden bir çizgi geçer (sistemin üstü çizili kamera simgesiyle aynı dil).
+   *Üretildi.*
+8. **Kayıt bulunamadı.** Dolu kart çizgi çizgi kesik bir çerçeveye dönüşür ve griye döner;
+   içinde tek bir anahtar kelime çizgisi kalır, yoksa son kare boş klasörle karışır.
+   *Üretildi.*
+9. **Destekçi teşekkürü.** İmleç bir kez yanıp söner, kalbe açılır, kalp bir kez atar;
+   altı küçük nokta dağılıp solar. Parçalar iki tonda kalır, beş renk konfeti gibi
+   duruyordu. Tek sefer oynar. *Üretildi.*
+10. **Yedekleme beklemesi.** Kartlar sırayla açık bir kutuya iner. Döngülü tek animasyon;
+    11. yerde de kullanılır. Hareketi Azalt açıkken kartın yarı yarıya kutuya girdiği kare
+    gösterilir. *Üretildi*; kutu 96 pt'de saplı bir tencereye benziyor, böyle bırakıldı.
 
 12. yer (tek satır metinler) animasyon almaz; oraya en fazla 1. animasyonun durağan son
 karesi konur.
@@ -410,7 +417,8 @@ ekranı da onunla tek yere iner.
 üretici pozları, zaman çizelgesini ve Lottie JSON'u tek kaynaktan yazar ve denetler,
 `index.html` hepsini tarayıcıda oynatan galeridir. Büyüteç, imleç ve kart tek yerde
 tanımlıdır. Her animasyon önce durağan pozlarla, sonra hareketiyle onaylanır; hareketin
-hissine izleyerek karar verilir. 11 Aralık 2026'da 1, 2 ve 3 üretildi (3 ila 7 KB).
+hissine izleyerek karar verilir. 11 Aralık 2026'da onu da üretildi (3 ila 15 KB); liste
+ve uygulamadaki yerleri `Design/lottie/README.md` içinde.
 Hiçbiri henüz uygulamadaki oynatıcıda (lottie-ios) denenmedi; tema rengi değiştirme de
 yalnız tarayıcıda görüldü.
 
