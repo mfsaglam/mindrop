@@ -1060,6 +1060,11 @@ build. These checks require two devices signed into the same iCloud account.
 
 ### Shared folders
 
+**On hold since 1.4** (11 December 2026): `SharedFolders.isOffered` is `false`, so Share Folder
+is not offered and invitations are not accepted (a toast says the folder couldn't be joined).
+A folder already shared keeps Manage Sharing and Leave Folder. Everything below stays as built,
+for a later release.
+
 A folder can be shared with other people, for the Wi-Fi, the door code and the main valve
 that a household all need. On the iPhone and iPad: hold a folder, **Share Folder**, and the
 system screen invites people through Messages, Mail or a link. Later the same menu says

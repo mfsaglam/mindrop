@@ -25,6 +25,13 @@ future feature: keep `MediaLookup`, its ports, `TMDBClient`, the media views and
 compiling and tested, but don't turn the switch on or build new features on it until the
 owner says so.
 
+**Shared folders are on hold** (owner's decision, 11 December 2026). `SharedFolders.isOffered`
+(`Mindrop/Features/MemoryList/FolderActions.swift`) is `false`: no folder can be newly shared and
+no invitation is accepted; a folder already shared can still be managed or left. The sync
+(`SharedFolderSync`, `CloudSharedFolder`), the rules and their tests stay. Turning it on needs
+the owner's go-ahead, a test with two Apple Accounts, and the `SharedFolder` record type in the
+production CloudKit schema.
+
 The TMDB proxy is a Cloudflare Worker in `Server/tmdb-proxy` (plain JavaScript, no
 dependencies but Wrangler). Its tests need Node.js 22 or later: `npm test` there. Never put
 the TMDB token in its config or code; it is the `TMDB_TOKEN` Wrangler secret.

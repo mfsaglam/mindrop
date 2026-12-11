@@ -140,6 +140,14 @@ struct FolderEditorView: View {
     }
 }
 
+/// Shared folders are on hold until a later release: the code, the sync and the rules stay,
+/// but no folder can be newly shared and no invitation is accepted while this is false.
+/// A folder already shared (from a TestFlight build) can still have its sharing managed and
+/// stopped, and a joined one can still be left.
+enum SharedFolders {
+    static let isOffered = false
+}
+
 struct FolderMenuActions: View {
     let folder: MemoryFolder
     let rename: () -> Void
@@ -154,7 +162,7 @@ struct FolderMenuActions: View {
             Button("Leave Folder", systemImage: "person.2.slash", role: .destructive, action: leave)
         } else {
             Button("Rename", systemImage: "pencil", action: rename)
-            if let share {
+            if let share, SharedFolders.isOffered || folder.sharing == .owner {
                 if folder.sharing == .owner {
                     Button("Manage Sharing", systemImage: "person.2", action: share)
                 } else {

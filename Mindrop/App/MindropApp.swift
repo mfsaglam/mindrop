@@ -496,6 +496,10 @@ final class MindropSession {
     /// An invitation to someone's shared folder, opened on this device. Accepting it turns
     /// on nothing else: with iCloud sync off there is nowhere for the folder to come from.
     private func accept(_ metadata: CKShare.Metadata) async {
+        guard SharedFolders.isOffered else {
+            ToastCenter.shared.show(.couldNotJoinSharedFolder)
+            return
+        }
         guard let sharedFolders, Self.syncsWithICloud else {
             ToastCenter.shared.show(.sharedFolderNeedsSync)
             return
