@@ -116,8 +116,9 @@ yere geliyor mu). Sonuç README'nin Spotlight bölümüne, ölçüldüğü gibi 
    Sesle okuma yapıldı (10 Aralık 2026): "What's my ‹gate› in Mindrop" ve Shortcuts'ta
    Get Memory (`ReadMemoryIntent`, `MindropEntities`). Entity keyword'le adlanıyor, alias'lar
    eşanlamlı; keyword'lü son 100 kayıt ifadelere giriyor. Hassas kayıt sesli okunmuyor,
-   Mindrop o kayıtta açılıyor. Cihazda denenmedi. Kalan: Spotlight'ta uygulama açmadan
-   Copy (kısa basış menüsünde; satır butonu prototipi reddedildi) ve semantik eşleme.
+   Mindrop o kayıtta açılıyor. Cihazda denenmedi. Kalan: semantik eşleme. Spotlight'ta
+   uygulama açmadan Copy denendi ve yapılamadı (kısa basış menüsünde de, satır butonu
+   prototipinde de; sahibin teyidi, 11 Aralık 2026): bu maddeden çıktı.
 4. ~~**CI.**~~ Yapıldı (9 Aralık 2026): `.github/workflows/tests.yml` paket testlerini
    `main` ve `develop` push'larında ve PR'larda macOS'ta koşturur. Uygulama hedeflerinin
    build'i henüz CI'da yok.
@@ -312,14 +313,20 @@ altında (git'e girmez).
 
 **Bittiğinde.** `docs/assets/devices/` altındaki üç cihaz görseli (ana ekran, kilit ekranı,
 saat) eski bir tasarımı gösteriyor: eşit iki sütun, artı düğmesi yok, kilit ekranında
-anahtar kelime var. Yeni tasarımla yeniden çekilir.
+anahtar kelime var. Yeni tasarımla yeniden çekilir (açık, sonra yapılacak).
 
-**Henüz bakılmayanlar.** Koyu görünüm, renkli ve saydam ana ekran, saat widget'ı, StandBy.
-Çözümler de henüz denenmedi; yukarıdaki boyutlar ve oranlar ilk çizimde değişebilir.
+**Bakılanlar (11 Aralık 2026).** Koyu görünüm simülatörde; renkli ve saydam ana ekran
+sahibin cihazında, sorunsuz; iPhone Duo (kapalı, yarı açık, açık) ve iPad (dikey, yatay)
+Stack önizlemesinde. **Sonraya bırakılanlar:** saat widget'ı ve StandBy.
+
+**Bilerek olduğu gibi kalan.** Büyük boyda yanında başka kayıtlar olan uzun bir değer, en
+küçük yazı boyuna (17 pt) inip yine sığmazsa kesilir. DESIGN.md'deki "uzun değeri kesmek
+yerine daha az kayıt göster" ilkesine bugünkü kod uymuyor; sahibin kararıyla şimdilik
+değişmiyor (11 Aralık 2026).
 
 ### Stack ya da klasör Live Activity olarak
 
-10 Aralık 2026'da konuşuldu, sonraya bırakıldı. Bugün Live Activity tek kayıt gösteriyor
+10 Aralık 2026'da konuşuldu, sonraya bırakıldı; 11 Aralık 2026'da yeniden ertelendi. Bugün Live Activity tek kayıt gösteriyor
 (P1-6). Fikir: Stack'i ya da bir klasörü tek bir Live Activity olarak göstermek; uzun
 basınca içindeki kayıtlar görünür.
 
