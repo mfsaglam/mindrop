@@ -547,8 +547,8 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   tile shows the time left opposite the keyword ("5:42:10"); on the Lock Screen, a memory
   shown alone has it under the value; on the watch, beside the keyword. The system draws
   the timer (`Text(timerInterval:countsDown:)`), so it runs without new entries; the
-  timeline only adds an entry when a countdown starts (`Record.countdown(at:)`,
-  `countdownWindow` of 24 hours, in `MindropWidgetData`, with tests). The Stack screen's
+  timeline only adds an entry when a countdown starts (`Record.countdown(at:)`, through
+  `ExpiryCountdown`'s 24 hours, in `MindropWidgetData`, with tests). The Stack screen's
   preview counts down too. A memory further from its expiry shows no countdown.
 - **Stack at a Glance** is the Lock Screen's smallest Stack widget, apart from the
   rectangular one so it has no Layout setting. Inline, above the clock, it shows the first
@@ -801,8 +801,12 @@ Spotlight thumbnail on a device.
 ## Live Activity
 
 One memory on the Lock Screen and in the Dynamic Island, on the iPhone: the value large,
-the keyword above it, and for a temporary memory a countdown to its expiry ("Expired"
-once it passes). Tapping it opens the memory. One at a time: a new one replaces the last.
+the keyword above it, and for a temporary memory its expiry: in its last day a countdown,
+before that the date ("Expires · Dec 18", the year added when it differs), as a timer
+years away would read "61319:59:59"; "Expired" once it passes. The same 24-hour rule as
+the widgets (`ExpiryCountdown`, in `MindropWidgetData`, with tests); the choice is made
+when the activity is drawn, so one shown a little over a day before keeps the date.
+Tapping it opens the memory. One at a time: a new one replaces the last.
 
 - **By itself, 8 hours before it expires**: the next temporary memory is scheduled to start
   8 hours before its expiry, even with Mindrop closed (iOS 26's scheduled Live Activities,

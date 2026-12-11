@@ -101,11 +101,19 @@ struct StackWidgetCountdownTests {
         #expect(Record(keyword: "room", value: "412").countdown(at: now) == nil)
     }
 
+    @Test("Years away, the Live Activity gets no countdown; a day away, it does")
+    func farExpiry() {
+        let now = Date(timeIntervalSinceReferenceDate: 10_000)
+        #expect(ExpiryCountdown.interval(until: now.addingTimeInterval(7 * 365 * 86_400), at: now) == nil)
+        let tomorrow = now.addingTimeInterval(ExpiryCountdown.window)
+        #expect(ExpiryCountdown.interval(until: tomorrow, at: now) == now...tomorrow)
+    }
+
     @Test("The timeline is drawn again when a visible memory's countdown starts")
     func timelineStartsCountdown() {
         let now = Date(timeIntervalSinceReferenceDate: 10_000)
         let expiry = now.addingTimeInterval(3 * 86_400)
-        let start = expiry.addingTimeInterval(-Record.countdownWindow)
+        let start = expiry.addingTimeInterval(-ExpiryCountdown.window)
         let snapshot = StackWidgetSnapshot(records: [.init(keyword: "trip", value: "PNR", expiresAt: expiry)])
 
         let timeline = snapshot.displayTimeline(startingAt: now, capacity: 1)

@@ -22,20 +22,15 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
             id.map(MemoryWidgetURL.memory) ?? StackWidgetSnapshot.stackURL
         }
 
-        /// How long before its expiry a widget starts counting a memory down.
-        public static let countdownWindow: TimeInterval = 24 * 60 * 60
-
-        /// What a widget counts down at `date`: to the expiry, in its last day. The system
-        /// draws the timer (`Text(timerInterval:)`), so it runs without new entries.
+        /// What a widget counts down at `date` (`ExpiryCountdown`). The system draws the
+        /// timer, so it runs without new entries.
         public func countdown(at date: Date) -> ClosedRange<Date>? {
-            guard let expiresAt, expiresAt > date,
-                  expiresAt.timeIntervalSince(date) <= Self.countdownWindow else { return nil }
-            return date...expiresAt
+            expiresAt.flatMap { ExpiryCountdown.interval(until: $0, at: date) }
         }
 
         /// When the countdown starts: a moment the widget must be drawn again.
         var countdownStart: Date? {
-            expiresAt?.addingTimeInterval(-Self.countdownWindow)
+            expiresAt.map(ExpiryCountdown.start(for:))
         }
     }
 
