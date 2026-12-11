@@ -510,6 +510,15 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   shows; the widget extension lays out through it too, so the preview and the widget
   can't disagree. The preview is drawn at the widget's real size on this iPhone and
   centred, as the Home Screen centres it, so it cuts a value where the widget would.
+- **The widget sizes its values to the room it has** (`StackWidgetTypeScale`, in
+  `MindropWidgetData`, with tests). Each tile is one block, the keyword right above its
+  value, centred in the tile. The rows share the height and the value sizes together:
+  short values (codes, seats, times) get the largest step they all fit, from 17 to 64
+  points, and long ones the room left, at most 34 points, never larger than the short
+  ones and at least 55% of them. Every value of a row shares one size, so "B17" and "09:30"
+  side by side read evenly. A large widget with two short records draws them at 56 to 64
+  points, where they used to be 34. The estimate counts characters; a value it misjudges
+  still shrinks to fit (`minimumScaleFactor`).
 - **The widget records its own size** (`StackWidgetDisplaySizes`, in `MindropWidgetData`,
   with tests): each time WidgetKit draws it, the gallery's previews included, it writes
   `context.displaySize` for that family to the App Group, and the preview reads it when

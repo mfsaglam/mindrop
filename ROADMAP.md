@@ -227,14 +227,20 @@ geri kalan her şey (düğme, ayraç, boşluk) ondan daha sessizdir.
 
 **Ana ekran**
 
-1. **Az kayıtta değer büyüsün, adıyla bir arada dursun.**
+1. ~~**Az kayıtta değer büyüsün, adıyla bir arada dursun.**~~ Yapıldı (11 Aralık 2026),
+   2 ile birlikte: `StackWidgetTypeScale` (MindropWidgetData, testli) satır yüksekliklerini
+   ve yazı boyutlarını birlikte seçer. Kısa değerler sığdıkları en büyük kademeyi alır
+   (17–64 pt), uzunlar kalan yeri: en çok 34 pt, kısalardan büyük değil, en az onların
+   %55'i. Ad ve değer tek blok, hücrede ortalı. Simülatörde orta boy widget ve Stack
+   ekranındaki orta ve büyük önizlemede görüldü; iki kayıtlı büyük widget yalnız testte.
    *Sorun:* büyük widget'ta iki kayıt varken anahtar kelime hücrenin en üstünde, değer en
    altında kalıyor; arası boş ve yazı büyümüyor. En görünür kusur bu: widget boş duruyor
    ve göz adı değerle eşleştirmek için yol kat ediyor.
    *Çözüm:* anahtar kelime ile değer tek blok olur, aralarındaki esnek boşluk kalkar, blok
    hücrede dikeyde ortalanır. Yazı boyutu kayıt sayısına ve hücre yüksekliğine göre seçilir:
    iki kayıtlı büyük widget'ta değer bugünkünün kabaca iki katı çizilir.
-2. **Bir satırdaki değerler aynı boyda olsun.**
+2. ~~**Bir satırdaki değerler aynı boyda olsun.**~~ Yapıldı (11 Aralık 2026), 1 ile aynı
+   kural: satırdaki her değer aynı kademeyi kullanır.
    *Sorun:* her hücre kendi başına küçülüyor (`minimumScaleFactor`). Galerideki büyük
    örnekte "B17", yanındaki "09:30"dan belirgin biçimde büyük; satır dağınık okunuyor.
    *Çözüm:* boyutu hücre değil satır belirler. Satırın en uzun değerine göre tek bir kademe

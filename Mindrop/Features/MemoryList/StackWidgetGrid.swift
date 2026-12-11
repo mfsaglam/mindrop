@@ -21,9 +21,9 @@ extension StackWidgetSize {
 /// The mosaic shared by the Home Screen widgets and the Stack preview in Mindrop: each
 /// record takes a third, half or whole row by its value's length (`StackWidgetMosaic`),
 /// so values are read at a glance and long ones are not cut off. Only rows that hold
-/// records are drawn: filling a widget, they share its height by `rowWeights`, so short
-/// values stay compact and long ones get the lines they need, and a lone record is shown
-/// as the small widget shows it.
+/// records are drawn: filling a widget, they share its height and their value sizes by
+/// `StackWidgetTypeScale`, so few records are drawn large and long ones get the lines
+/// they need, and a lone record is shown as the small widget shows it.
 struct StackWidgetGrid: View {
     let records: [StackWidgetSnapshot.Record]
     var fillsAvailableHeight = false
@@ -73,7 +73,6 @@ struct StackWidgetGrid: View {
                 .padding(16)
             }
         } else {
-            let weights = mosaic.rowWeights
             let columns = stride(from: 0, to: mosaic.rows.count, by: max(rowCount, 1)).map { start in
                 start..<min(start + rowCount, mosaic.rows.count)
             }
@@ -85,7 +84,6 @@ struct StackWidgetGrid: View {
                     let range = columns[column]
                     self.column(
                         Array(mosaic.rows[range]),
-                        weights: Array(weights[range]),
                         // The button sits over the last column's first row.
                         reservesCorner: reservesTopTrailingCorner && column == columns.count - 1
                     )
@@ -95,30 +93,44 @@ struct StackWidgetGrid: View {
         }
     }
 
+    /// Filling a widget, the column's rows share its height and their value sizes by
+    /// `StackWidgetTypeScale`: short values as large as they all fit, long ones in the room
+    /// left, never larger.
     @ViewBuilder
-    private func column(_ rows: [[StackWidgetMosaic.Tile]], weights: [Double], reservesCorner: Bool) -> some View {
+    private func column(_ rows: [[StackWidgetMosaic.Tile]], reservesCorner: Bool) -> some View {
         if fillsAvailableHeight {
-            WeightedRows(weights: weights) {
-                ForEach(rows.indices, id: \.self) { index in
-                    row(rows[index], at: index, reservesCorner: reservesCorner)
+            GeometryReader { proxy in
+                let plan = StackWidgetTypeScale.plan(
+                    for: rows,
+                    width: proxy.size.width,
+                    height: proxy.size.height,
+                    trailingReserve: rows.joined().contains { copies($0.record) } ? StackWidgetCopyButton.clearance : 0
+                )
+                WeightedRows(weights: plan.heights) {
+                    ForEach(rows.indices, id: \.self) { index in
+                        row(rows[index], at: index, valueSize: plan.valueSizes[index], reservesCorner: reservesCorner)
+                    }
                 }
             }
         } else {
             VStack(spacing: 0) {
                 ForEach(rows.indices, id: \.self) { index in
-                    row(rows[index], at: index, reservesCorner: reservesCorner)
+                    let isLong = rows[index].contains { $0.width == .full }
+                    row(rows[index], at: index, valueSize: isLong ? 20 : 28, reservesCorner: reservesCorner)
                         .frame(minHeight: 64)
                 }
             }
         }
     }
 
-    private func row(_ tiles: [StackWidgetMosaic.Tile], at index: Int, reservesCorner: Bool) -> some View {
+    /// Every value of a row is drawn at one size, so the row reads evenly.
+    private func row(_ tiles: [StackWidgetMosaic.Tile], at index: Int, valueSize: Double, reservesCorner: Bool) -> some View {
         ProportionalRow(fractions: tiles.map { StackWidgetMosaic.fraction(of: $0, in: tiles) }) {
             ForEach(tiles.indices, id: \.self) { offset in
                 linked(to: tiles[offset].record) {
                     StackWidgetTile(
                         tile: tiles[offset],
+                        valueSize: valueSize,
                         reservesTopTrailingCorner: reservesCorner && index == 0 && offset == tiles.count - 1,
                         valueLineLimit: fillsAvailableHeight ? nil : 3,
                         reservesCopyButton: copies(tiles[offset].record)
@@ -160,8 +172,6 @@ extension StackWidgetGrid {
     }
 }
 
-/// The Stack's first record on its own, as the small widget shows it: a short value as
-/// large as the space allows, the first line of a long one large and the rest below it.
 extension EnvironmentValues {
     /// The moment a widget entry is drawn for, or now in the Stack screen's preview. Nil
     /// shows no countdown.
@@ -213,6 +223,9 @@ struct StackWidgetCountdown: View {
     }
 }
 
+/// The Stack's first record on its own, as the small widget shows it: a short value as
+/// large as the space allows, the first line of a long one large and the rest below it,
+/// centred with its keyword as one block.
 struct StackWidgetSingleRecord: View {
     let record: StackWidgetSnapshot.Record
     var reservesTopTrailingCorner = false
@@ -235,7 +248,6 @@ struct StackWidgetSingleRecord: View {
                     .lineLimit(2)
             }
             .padding(.trailing, reservesTopTrailingCorner ? StackWidgetGrid.cornerButtonClearance : 0)
-            Spacer(minLength: 0)
             Text(firstLine)
                 .font(Self.valueFont(width))
                 .monospacedDigit()
@@ -250,7 +262,7 @@ struct StackWidgetSingleRecord: View {
             }
         }
         .padding(.trailing, reservesCopyButton ? StackWidgetCopyButton.clearance : 0)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
@@ -263,9 +275,11 @@ struct StackWidgetSingleRecord: View {
     }
 }
 
-/// One record of the mosaic: a small keyword above a value sized by the tile's width.
+/// One record of the mosaic: a small keyword right above its value, the two centred in
+/// the tile as one block. The row picks the value's size.
 private struct StackWidgetTile: View {
     let tile: StackWidgetMosaic.Tile
+    let valueSize: Double
     var reservesTopTrailingCorner = false
     /// Lines a whole-row value may take; none fills whatever height the row is given.
     var valueLineLimit: Int?
@@ -284,9 +298,8 @@ private struct StackWidgetTile: View {
                     .minimumScaleFactor(0.85)
             }
             .padding(.trailing, reservesTopTrailingCorner ? StackWidgetGrid.cornerButtonClearance : 0)
-            Spacer(minLength: 0)
             Text(tile.record.value)
-                .font(valueFont)
+                .font(.system(size: valueSize, weight: .bold))
                 .monospacedDigit()
                 .lineLimit(tile.width == .full ? valueLineLimit : 1)
                 .minimumScaleFactor(tile.width == .full ? 0.8 : 0.5)
@@ -295,16 +308,8 @@ private struct StackWidgetTile: View {
         .multilineTextAlignment(.leading)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-    }
-
-    private var valueFont: Font {
-        switch tile.width {
-        case .third: .largeTitle.bold()
-        case .half: .title.bold()
-        case .full: .title3.bold()
-        }
     }
 }
 
