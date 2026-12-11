@@ -167,3 +167,46 @@ struct StackWidgetRelevanceTests {
         #expect(snapshot.displayTimeline(startingAt: now, capacity: 2).frames.first?.relevance == 100)
     }
 }
+
+@Suite("Stack widget: copy")
+struct StackWidgetCopyTests {
+    typealias Record = StackWidgetSnapshot.Record
+
+    @Test("Copies a memory still in the Stack and not expired; nothing for one that left")
+    func copyableValue() {
+        let now = Date(timeIntervalSinceReferenceDate: 10_000)
+        let gate = Record(id: UUID(), keyword: "gate", value: "C24", expiresAt: now.addingTimeInterval(60))
+        let room = Record(id: UUID(), keyword: "room", value: "412")
+        let snapshot = StackWidgetSnapshot(records: [gate, room])
+
+        #expect(snapshot.copyableValue(for: room.id!, at: now) == "412")
+        #expect(snapshot.copyableValue(for: gate.id!, at: now) == "C24")
+        #expect(snapshot.copyableValue(for: gate.id!, at: now.addingTimeInterval(60)) == nil)
+        #expect(snapshot.copyableValue(for: UUID(), at: now) == nil)
+    }
+
+    @Test("The copied memory wears a checkmark for two seconds, then the widget is drawn again")
+    func checkmark() {
+        let now = Date(timeIntervalSinceReferenceDate: 10_000)
+        let room = Record(id: UUID(), keyword: "room", value: "412")
+        let snapshot = StackWidgetSnapshot(records: [room])
+        let mark = StackWidgetCopyMark(id: room.id!, copiedAt: now)
+
+        let frames = snapshot.displayTimeline(startingAt: now, capacity: 1, copied: mark).frames
+        #expect(frames.map(\.date) == [now, now.addingTimeInterval(StackWidgetCopyMark.duration)])
+        #expect(frames.map(\.copiedID) == [room.id, nil])
+    }
+
+    @Test("An old mark, or one for a memory the widget does not show, changes nothing")
+    func staleMark() {
+        let now = Date(timeIntervalSinceReferenceDate: 10_000)
+        let room = Record(id: UUID(), keyword: "room", value: "412")
+        let gate = Record(id: UUID(), keyword: "gate", value: "C24")
+        let snapshot = StackWidgetSnapshot(records: [room, gate])
+
+        let old = StackWidgetCopyMark(id: room.id!, copiedAt: now.addingTimeInterval(-5))
+        #expect(snapshot.displayTimeline(startingAt: now, capacity: 1, copied: old).frames.map(\.copiedID) == [nil])
+        let hidden = StackWidgetCopyMark(id: gate.id!, copiedAt: now)
+        #expect(snapshot.displayTimeline(startingAt: now, capacity: 1, copied: hidden).frames.map(\.copiedID) == [nil])
+    }
+}

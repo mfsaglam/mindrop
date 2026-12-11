@@ -39,6 +39,8 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
     public struct Frame: Sendable {
         public let date: Date
         public let records: [Record]
+        /// The shown memory just copied from the widget, which wears a checkmark.
+        public var copiedID: UUID? = nil
 
         /// The Smart Stack score for this moment (`StackWidgetRelevance`).
         public var relevance: Float {
@@ -81,6 +83,12 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
         try? JSONDecoder().decode(Self.self, from: data)
     }
 
+    /// The value a widget copies for the memory `id`, while it is still in the Stack and
+    /// not expired at `date`; nil once it has left, so a stale widget copies nothing.
+    public func copyableValue(for id: UUID, at date: Date) -> String? {
+        records.first { $0.id == id && ($0.expiresAt.map { $0 > date } ?? true) }?.value
+    }
+
     public func visibleRecords(at date: Date, capacity: Int) -> [Record] {
         Array(records.lazy.filter { record in
             record.expiresAt.map { $0 > date } ?? true
@@ -90,13 +98,21 @@ public struct StackWidgetSnapshot: Codable, Equatable, Sendable {
     /// Only an on-screen record can change the widget: when it expires, when its
     /// countdown starts and when its last hour starts. Prepare the next states now so that a replacement already exists
     /// when the record expires.
-    public func displayTimeline(startingAt date: Date, capacity: Int) -> (frames: [Frame], refreshAt: Date?) {
+    ///
+    /// A memory just copied from the widget (`copied`) wears a checkmark until the mark
+    /// ends, when the widget is drawn again without it.
+    public func displayTimeline(
+        startingAt date: Date, capacity: Int, copied: StackWidgetCopyMark? = nil
+    ) -> (frames: [Frame], refreshAt: Date?) {
         var date = date
         var frames: [Frame] = []
         for _ in 0..<24 {
             let visible = visibleRecords(at: date, capacity: capacity)
-            frames.append(Frame(date: date, records: visible))
-            let changes = visible.flatMap(\.redrawDates)
+            let marked = copied.flatMap { mark in
+                mark.isShown(at: date) && visible.contains { $0.id == mark.id } ? mark : nil
+            }
+            frames.append(Frame(date: date, records: visible, copiedID: marked?.id))
+            let changes = visible.flatMap(\.redrawDates) + [marked?.endsAt].compactMap { $0 }
             guard let next = changes.filter({ $0 > date }).min() else { return (frames, nil) }
             date = next
         }

@@ -558,6 +558,18 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   expires. Only memories the widget has room to show count; the timeline adds an entry
   when the last hour starts. The rule is `StackWidgetRelevance`, with tests. The system
   decides whether to rotate; this was not observed on a device.
+- **Copy from the Home Screen widget.** Each memory in the Home Screen widget has a copy
+  button in its bottom corner; tapping it puts the value on the clipboard without opening
+  Mindrop (`CopyStackMemoryIntent`, in `MindropIntents`, kept out of Shortcuts). The
+  intent runs in the widget's extension and reads the value from the widget's own copy of
+  the Stack, which never holds a sensitive memory; a memory that has expired or left the
+  Stack since copies nothing (`copyableValue(for:at:)`). It leaves a mark
+  (`StackWidgetCopyMark`) so the button shows a checkmark for two seconds
+  (`displayTimeline(startingAt:capacity:copied:)`, with tests). The widget gallery's
+  examples and the Stack screen's preview have no button; Lock Screen and watch widgets
+  neither. Copying from the widget does not count as a use for Spotlight ranking. In the
+  simulator the copy worked, but the checkmark did not appear: after a tap the system
+  built the marked timeline yet kept drawing the old one. To be checked on a device.
 - **Stack at a Glance** is the Lock Screen's smallest Stack widget, apart from the
   rectangular one so it has no Layout setting. Inline, above the clock, it shows the first
   memory's value then its keyword ("C24 · gate"), the value's first line only. Circular

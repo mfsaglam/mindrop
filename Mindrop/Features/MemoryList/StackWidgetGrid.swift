@@ -1,4 +1,6 @@
 #if os(iOS)
+import AppIntents
+import MindropIntents
 import MindropTheme
 import MindropWidgetData
 import SwiftUI
@@ -61,12 +63,15 @@ struct StackWidgetGrid: View {
     var body: some View {
         let mosaic = StackWidgetMosaic(records: records, rowCount: rowCount * columnCount)
         if mosaic.records.count == 1, let record = mosaic.records.first {
-            StackWidgetSingleRecord(
-                record: record,
-                reservesTopTrailingCorner: reservesTopTrailingCorner,
-                valueLineLimit: fillsAvailableHeight ? nil : 4
-            )
-            .padding(16)
+            linked(to: record) {
+                StackWidgetSingleRecord(
+                    record: record,
+                    reservesTopTrailingCorner: reservesTopTrailingCorner,
+                    valueLineLimit: fillsAvailableHeight ? nil : 4,
+                    reservesCopyButton: copies(record)
+                )
+                .padding(16)
+            }
         } else {
             let weights = mosaic.rowWeights
             let columns = stride(from: 0, to: mosaic.rows.count, by: max(rowCount, 1)).map { start in
@@ -115,7 +120,8 @@ struct StackWidgetGrid: View {
                     StackWidgetTile(
                         tile: tiles[offset],
                         reservesTopTrailingCorner: reservesCorner && index == 0 && offset == tiles.count - 1,
-                        valueLineLimit: fillsAvailableHeight ? nil : 3
+                        valueLineLimit: fillsAvailableHeight ? nil : 3,
+                        reservesCopyButton: copies(tiles[offset].record)
                     )
                 }
                 .overlay(alignment: .leading) {
@@ -139,9 +145,18 @@ extension StackWidgetGrid {
     private func linked(to record: StackWidgetSnapshot.Record, @ViewBuilder _ tile: () -> some View) -> some View {
         if linksRecords {
             Link(destination: record.url, label: tile)
+                .overlay(alignment: .bottomTrailing) {
+                    if let id = record.id { StackWidgetCopyButton(id: id) }
+                }
         } else {
             tile()
         }
+    }
+
+    /// In the widget, each memory has a copy button in its bottom corner; the gallery's
+    /// examples, which are no memory, and the app's preview have none.
+    private func copies(_ record: StackWidgetSnapshot.Record) -> Bool {
+        linksRecords && record.id != nil
     }
 }
 
@@ -151,6 +166,8 @@ extension EnvironmentValues {
     /// The moment a widget entry is drawn for, or now in the Stack screen's preview. Nil
     /// shows no countdown.
     @Entry var stackWidgetDate: Date?
+    /// The memory just copied from the widget, whose copy button shows a checkmark.
+    @Entry var stackWidgetCopiedID: UUID?
 }
 
 /// A record's keyword, and in its last day the time left until it expires
@@ -201,6 +218,8 @@ struct StackWidgetSingleRecord: View {
     var reservesTopTrailingCorner = false
     /// Lines a long value may take; none fills whatever height it is given.
     var valueLineLimit: Int? = nil
+    /// Keeps the value clear of the widget's copy button in the bottom corner.
+    var reservesCopyButton = false
 
     @Environment(\.widgetRenderingMode) private var renderingMode
 
@@ -230,6 +249,7 @@ struct StackWidgetSingleRecord: View {
                     .minimumScaleFactor(0.85)
             }
         }
+        .padding(.trailing, reservesCopyButton ? StackWidgetCopyButton.clearance : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .combine)
     }
@@ -249,6 +269,8 @@ private struct StackWidgetTile: View {
     var reservesTopTrailingCorner = false
     /// Lines a whole-row value may take; none fills whatever height the row is given.
     var valueLineLimit: Int?
+    /// Keeps the value clear of the widget's copy button in the bottom corner.
+    var reservesCopyButton = false
 
     @Environment(\.widgetRenderingMode) private var renderingMode
 
@@ -268,6 +290,7 @@ private struct StackWidgetTile: View {
                 .monospacedDigit()
                 .lineLimit(tile.width == .full ? valueLineLimit : 1)
                 .minimumScaleFactor(tile.width == .full ? 0.8 : 0.5)
+                .padding(.trailing, reservesCopyButton ? StackWidgetCopyButton.clearance : 0)
         }
         .multilineTextAlignment(.leading)
         .padding(.horizontal, 12)
@@ -282,6 +305,41 @@ private struct StackWidgetTile: View {
         case .half: .title.bold()
         case .full: .title3.bold()
         }
+    }
+}
+
+/// Copies a memory's value from the widget without opening Mindrop
+/// (`CopyStackMemoryIntent`).
+/// For a moment after, it shows a checkmark (`StackWidgetCopyMark`).
+struct StackWidgetCopyButton: View {
+    let id: UUID
+
+    /// Room the value leaves for the button beside it.
+    static let clearance: CGFloat = 22
+
+    @Environment(\.stackWidgetCopiedID) private var copiedID
+
+    var body: some View {
+        let copied = copiedID == id
+        Button(intent: CopyStackMemoryIntent(memoryID: id)) {
+            Image(systemName: "doc.on.doc")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .opacity(copied ? 0 : 1)
+                .frame(width: 36, height: 36)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .overlay {
+            if copied {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(.themeKeyword)
+                    .widgetAccentable()
+                    .allowsHitTesting(false)
+            }
+        }
+        .accessibilityLabel(copied ? Text("Copied") : Text("Copy"))
     }
 }
 

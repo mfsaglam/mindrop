@@ -14,6 +14,7 @@ struct HomeScreenStackWidget: Widget {
                 .containerBackground(for: .widget) { HomeScreenStackBackground(theme: entry.theme) }
                 .environment(\.mindropTheme, entry.theme)
                 .environment(\.stackWidgetDate, entry.date)
+                .environment(\.stackWidgetCopiedID, entry.copiedID)
         }
         .configurationDisplayName("Stack")
         .description("Keep memories from your Stack on the Home Screen.")
@@ -27,6 +28,8 @@ private struct HomeScreenStackEntry: TimelineEntry {
     let records: [StackWidgetSnapshot.Record]
     /// Raises the widget in a Smart Stack while a memory it shows is about to expire.
     var relevance: TimelineEntryRelevance?
+    /// The memory just copied from this widget (`StackWidgetCopyMark`).
+    var copiedID: UUID?
     /// Read with the records, so a theme chosen in Mindrop shows at the next reload.
     var theme = ThemeSetting.current
 }
@@ -49,9 +52,17 @@ private struct HomeScreenStackProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<HomeScreenStackEntry>) -> Void) {
         recordDisplaySize(context)
         let layout = StackWidgetSize(context.family)
-        let timeline = storedSnapshot().displayTimeline(startingAt: .now, capacity: layout.capacity)
+        let timeline = storedSnapshot().displayTimeline(
+            startingAt: .now, capacity: layout.capacity,
+            copied: StackWidgetCopyMark.read(from: StackWidgetCopyMark.fileURL)
+        )
         completion(Timeline(
-            entries: timeline.frames.map { HomeScreenStackEntry(date: $0.date, records: $0.records, relevance: .init(score: $0.relevance)) },
+            entries: timeline.frames.map {
+                HomeScreenStackEntry(
+                    date: $0.date, records: $0.records,
+                    relevance: .init(score: $0.relevance), copiedID: $0.copiedID
+                )
+            },
             policy: timeline.refreshAt.map { .after($0) } ?? .never
         ))
     }
@@ -128,8 +139,13 @@ private struct HomeScreenStackContent: View {
     @ViewBuilder
     private func populatedLayout(_ layout: StackWidgetSize, first: StackWidgetSnapshot.Record) -> some View {
         if layout == .small {
-            StackWidgetSingleRecord(record: first, reservesTopTrailingCorner: true)
-                .padding(contentMargins)
+            StackWidgetSingleRecord(
+                record: first, reservesTopTrailingCorner: true, reservesCopyButton: first.id != nil
+            )
+            .padding(contentMargins)
+            .overlay(alignment: .bottomTrailing) {
+                if let id = first.id { StackWidgetCopyButton(id: id).padding(4) }
+            }
         } else {
             StackWidgetGrid(
                 records: records,

@@ -191,8 +191,12 @@ görüntü yazar (`StackWidgetSnapshot`), widget'lar yalnız onu okur. Öncelik 
    girişi puan taşır; gösterdiği bir kayıt son gününde 50, son saatinde 100, yoksa 0.
    Zaman çizelgesi son saatin başında bir giriş ekler. Kural `StackWidgetRelevance`,
    testli. Yığının widget'ı gerçekten öne çevirdiği cihazda gözlenmedi.
-5. **Widget'tan kopyalama.** Hücrede kopyala düğmesi. Widget'tan çalışan bir intent'in
-   panoya yazmasına sistem izin vermeyebilir; önce küçük bir deneyle doğrulanır.
+5. ~~**Widget'tan kopyalama.**~~ Yapıldı (11 Aralık 2026): ana ekran widget'ında her
+   kaydın alt köşesinde kopyala düğmesi; uygulama açılmadan değer panoya yazılır. Deney:
+   simülatörde widget uzantısından çalışan intent panoya yazabildi. Kopyalanan kayıtta iki
+   saniye onay işareti çıkması kodlandı ve kuralı testli, ama simülatörde görünmedi
+   (dokunuştan sonra sistem işaretli zaman çizelgesini aldı, eskisini çizmeye devam etti);
+   cihazda denenecek. Kilit ekranı ve saatte düğme yok.
 6. **Klasör ya da sabit kayıt widget'ı.** Ana ekran widget'ı ayarsız, kilit ekranındaki
    yalnız yerleşim soruyor. Uzantı kütüphaneyi görmediği için klasörlerin de anlık
    görüntüye yazılması gerekir.

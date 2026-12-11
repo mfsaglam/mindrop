@@ -62,7 +62,7 @@ let package = Package(
             dependencies: ["MindropDomain", "MindropCore", "MindropSpotlight"],
             resources: [.process("Localizable.xcstrings")]
         ),
-        .target(name: "MindropIntents"),
+        .target(name: "MindropIntents", dependencies: ["MindropWidgetData"]),
         .target(name: "MindropWidgetData"),
         .target(name: "MindropTheme"),
         .testTarget(
