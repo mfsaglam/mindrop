@@ -290,7 +290,7 @@ struct StackMemoryPicker: View {
                     if query.isEmpty {
                         ContentUnavailableView("No Memories to Add", systemImage: "square.stack")
                     } else {
-                        ContentUnavailableView.search(text: query)
+                        NoSearchResults(query: query)
                     }
                 }
             }

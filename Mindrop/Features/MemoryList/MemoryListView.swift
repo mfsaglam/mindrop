@@ -553,7 +553,7 @@ struct MemoryListView: View {
                 Text("Nothing in this category.")
             }
         } else if !query.isEmpty {
-            ContentUnavailableView.search(text: query)
+            NoSearchResults(query: query)
         } else if folderID != MemoryFolders.generalID
                     || !model.libraryIsEmpty {
             ContentUnavailableView {

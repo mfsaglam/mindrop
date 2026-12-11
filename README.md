@@ -1676,6 +1676,10 @@ iPhone/iPad and Mac apps, never by `MindropCore`, the extensions, the watch or w
   blinks twice; 2.9 seconds, once. It takes the place of the folder symbol in
   `ContentUnavailableView`. Seen on the simulator in an empty folder; an empty category
   shows only when the selected category loses its last memory, since its chip goes with it.
+- **A search with no results** (`NoSearchResults`, in the library and in the Stack's
+  "Choose Memories" sheet): the magnifier looks left and right, then a question mark shows in
+  its lens; 2.2 seconds, once. `ContentUnavailableView.search` takes no other image, so the
+  view repeats its title and description as Mindrop's own strings, in every language.
 - **Cost:** the Release app's binary grows by about 4.2 MB (14.7 to 18.8 MB, uncompressed).
 
 ## Mindrop Supporter purchase
