@@ -35,14 +35,22 @@ public struct LockScreenStackPlan: Equatable, Sendable {
         public let lines: Int
         /// The keyword's size beside the value; none draws the value alone.
         public let keywordSize: Double?
+        /// The keyword is drawn whole and the value shrinks to leave it room. False for a
+        /// long keyword, or when even the smallest value would not fit beside it: then the
+        /// keyword is cut short and the value stays whole.
+        public let keepsKeywordWhole: Bool
 
-        init(record: StackWidgetSnapshot.Record, valueSize: Double, lines: Int = 1, showsKeyword: Bool = false) {
+        init(
+            record: StackWidgetSnapshot.Record, valueSize: Double, lines: Int = 1,
+            showsKeyword: Bool = false, keepsKeywordWhole: Bool = true
+        ) {
             self.record = record
             self.valueSize = valueSize
             self.lines = lines
-            self.keywordSize = showsKeyword && !record.keyword.isEmpty
-                ? max(LockScreenStackPlan.smallestKeywordSize, (valueSize * 0.5).rounded())
-                : nil
+            let shows = showsKeyword && !record.keyword.isEmpty
+            self.keywordSize = shows ? max(LockScreenStackPlan.smallestKeywordSize, (valueSize * 0.5).rounded()) : nil
+            self.keepsKeywordWhole = shows && keepsKeywordWhole
+                && record.keyword.count <= LockScreenStackPlan.wholeKeywordLength
         }
     }
 
@@ -81,6 +89,7 @@ public struct LockScreenStackPlan: Equatable, Sendable {
         showsKeywords: Bool = false,
         at date: Date
     ) {
+        let layout = Self.fitting(layout, to: records)
         if showsKeywords, layout != .grid {
             self.init(keywordedRecords: records, layout: layout, at: date)
             return
@@ -109,13 +118,9 @@ public struct LockScreenStackPlan: Equatable, Sendable {
         case .priority:
             rows = Self.featured(records)
         case .grid:
-            if StackWidgetMosaic.Width(value: first.value) == .full {
-                rows = Self.featured(records)
-            } else {
-                rows = [Self.columns(records.prefix(2), valueSize: 22, separated: false)]
-                    + (records.count > 2 ? [Self.columns(records.dropFirst(2).prefix(2), valueSize: 22, separated: false)] : [])
-                style = .compact(spacing: 4)
-            }
+            rows = [Self.columns(records.prefix(2), valueSize: 22, separated: false)]
+                + (records.count > 2 ? [Self.columns(records.dropFirst(2).prefix(2), valueSize: 22, separated: false)] : [])
+            style = .compact(spacing: 4)
         case .automatic:
             let mosaic = StackWidgetMosaic(records: records, rowCount: StackWidgetMosaic.lockScreenRowCount).rows
             rows = mosaic.enumerated().map { index, tiles in
@@ -176,10 +181,73 @@ public struct LockScreenStackPlan: Equatable, Sendable {
     }
 
     private init(rows: [Row], style: Style, separatesColumns: Bool, countdown: ClosedRange<Date>?) {
-        self.rows = rows
+        // Automatic's short values are sized by its own width rule; a whole-row value, and
+        // every other layout's row, is fitted here.
+        self.rows = rows.map { row in
+            style == .fill && row.columns > 1 ? row : Self.fitted(row)
+        }
         self.style = style
         self.separatesColumns = separatesColumns
         self.countdown = countdown
+    }
+
+    /// The widget's width and how it is shared, in points: about 160 on current iPhones,
+    /// a little inset, two columns 10 apart.
+    static let width: Double = 160
+    static let inset: Double = 5
+    static let columnSpacing: Double = 10
+    /// An em's share a character of a bold value takes, measured on short codes.
+    static let characterWidth = 0.56
+
+    /// A fixed layout can't show a long value: its cells keep to one line, so "Level B2 blue
+    /// zone 147" would be cut short. With one among its records, a frame falls back to
+    /// Automatic, which gives a long value a whole row. Single Focus gives it two lines.
+    static func fitting(_ layout: LockScreenLayout, to records: [StackWidgetSnapshot.Record]) -> LockScreenLayout {
+        guard layout != .automatic, layout != .focus, records.count > 1,
+              records.contains(where: { StackWidgetMosaic.Width(value: $0.value) == .full })
+        else { return layout }
+        return .automatic
+    }
+
+    /// The longest keyword always drawn whole; a longer one is cut short.
+    public static let wholeKeywordLength = 8
+    static let smallestValueSize: Double = 12
+
+    /// Every value of a row at one size: its own, or smaller where one of them would not
+    /// fit its cell on a line beside its keyword, so the cells of a row match and sit on one
+    /// baseline.
+    static func fitted(_ row: Row) -> Row {
+        guard row.cells.allSatisfy({ $0.lines == 1 }), let base = row.cells.map(\.valueSize).min() else { return row }
+        let full = width - 2 * inset
+        let cellWidth = row.columns > 1 ? (full - columnSpacing) / 2 : full
+        func fits(_ size: Double) -> Bool {
+            row.cells.allSatisfy { Self.width(of: $0, at: size) <= cellWidth }
+        }
+        let sizes = stride(from: base, through: smallestValueSize, by: -1)
+        let fitting = sizes.first(where: fits)
+        let shared = fitting ?? smallestValueSize
+        return Row(
+            cells: row.cells.map {
+                // Without room, a long value's keyword would be cut to a letter: it goes.
+                Cell(
+                    record: $0.record, valueSize: shared, lines: 1,
+                    showsKeyword: $0.keywordSize != nil
+                        && (fitting != nil || StackWidgetMosaic.Width(value: $0.record.value) != .full),
+                    keepsKeywordWhole: fitting != nil
+                )
+            },
+            separated: row.separated, columns: row.columns
+        )
+    }
+
+    /// About how wide a cell draws at `size`: its value, and its keyword (up to
+    /// `wholeKeywordLength` characters) at the keyword's size, light, with the gap between.
+    static func width(of cell: Cell, at size: Double) -> Double {
+        let value = Double(max(cell.record.value.count, 1)) * characterWidth * size
+        guard cell.keepsKeywordWhole else { return value }
+        let keywordSize = max(smallestKeywordSize, (size * 0.5).rounded())
+        let keyword = Double(min(cell.record.keyword.count, wholeKeywordLength)) * 0.5 * keywordSize
+        return value + keyword + 4
     }
 
     /// The first record large, the next two below it.

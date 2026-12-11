@@ -274,14 +274,18 @@ geri kalan her şey (düğme, ayraç, boşluk) ondan daha sessizdir.
    *Bedeli:* adlı düzen üç kayıt alır, adsız Automatic beş. Varsayılanın hangisi olacağı
    ürün kararı; widget ayarına "Anahtar kelimeleri göster" seçeneği eklemek ikisini de
    açık tutar. Önceki karar adı bilerek göstermemekti; bu madde o kararı değiştirir.
-6. **Uzun değer kesilmesin.**
+6. ~~**Uzun değer kesilmesin.**~~ Yapıldı (11 Aralık 2026): uzun değerli kare Automatic'e
+   düşer (Single Focus iki satır verir); tam satır değerin boyu da plan tarafından sığacak
+   şekilde seçilir. Ad açıkken yer yoksa uzun değerin adı çizilmez. `LockScreenStackPlan`,
+   testli; Mac'te gerçek boyutta çizdirildi (`Design/widget-review/lock-screen-long-values.png`).
    *Sorun:* sabit yerleşimler değerin uzunluğuna bakmıyor. "Level B2 blue zone 147"
    Side by Side'da "Level…", Grid'de "Level B2…", Priority'de "Level B2 bl…" kalıyor.
    Kesilmiş bir değer işe yaramaz. Yalnız Automatic uzun değere tam satır veriyor.
    *Çözüm:* sabit yerleşimler de Automatic'in genişlik kuralını kullanır; bir değer
    hücresine sığmıyorsa o kare için Automatic yerleşime düşülür. Yukarıdaki 7 ile aynı iş:
    kural pakete taşınınca hem testlenir hem buraya uygulanır.
-7. **Side by Side'da hücreler hizalansın.**
+7. ~~**Side by Side'da hücreler hizalansın.**~~ Yapıldı (11 Aralık 2026): her satırın
+   değerleri, hepsinin sığdığı tek boyu kullanır ve taban çizgisine hizalanır.
    *Sorun:* küçülen değer yukarıda kalıyor, yanındaki büyük değerle aynı çizgide durmuyor.
    *Çözüm:* iki hücre tek boyut kullanır ve taban çizgisine hizalanır (ana ekrandaki 2 ile
    aynı ilke).

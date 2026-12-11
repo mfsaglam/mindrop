@@ -47,7 +47,7 @@ struct LockScreenStackContent: View {
                 if row.separated {
                     separator.frame(height: 1)
                 }
-                HStack(alignment: fills ? .center : .top, spacing: columnSpacing) {
+                HStack(alignment: fills ? .center : .firstTextBaseline, spacing: columnSpacing) {
                     ForEach(row.cells.indices, id: \.self) { column in
                         cell(row.cells[column])
                     }
@@ -69,8 +69,8 @@ struct LockScreenStackContent: View {
         }
     }
 
-    /// The value, and with Show Keywords its keyword before it on the same line: light and
-    /// faded, and the first to be cut short.
+    /// The value, and with Show Keywords its keyword before it on the same line, light and
+    /// faded. The plan says whether the keyword is drawn whole or cut short first.
     private func cell(_ cell: LockScreenStackPlan.Cell) -> some View {
         let record = cell.record
         return HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -79,6 +79,7 @@ struct LockScreenStackContent: View {
                     .font(.system(size: keywordSize, weight: .regular))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .fixedSize(horizontal: cell.keepsKeywordWhole, vertical: false)
             }
             Text(record.value)
                 .font(.system(size: cell.valueSize, weight: .bold))

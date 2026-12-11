@@ -573,6 +573,15 @@ and [`MemorySheetDarkRowBackground`](Mindrop/Resources/Assets.xcassets/MemoryShe
   MindropWidgetData, with tests; the widget only draws the plan. `LockScreenLayout` holds
   the raw values placed widgets store, which the widget's setting shares. Every widget
   reads the snapshot through `StackWidgetSnapshot.stored()`.
+- **No value is cut short on the Lock Screen.** A fixed layout keeps each value to one
+  line, so a frame with a long value ("Level B2 blue zone 147") falls back to Automatic,
+  which gives it a whole row; Single Focus gives it two lines. Every row's values share one
+  size, the largest at which each fits its cell, so Side by Side's "C24" and "09:30" match
+  and sit on one baseline; a whole-row value is fitted the same way instead of relying on
+  `minimumScaleFactor`. With Show Keywords, a keyword of up to eight characters is drawn
+  whole and the value shrinks to leave it room; if even the smallest value would not fit,
+  the keyword is cut short instead, and a long value's keyword is left out. The sizes are
+  estimated from character counts at the widget's usual width (160 points).
 - **Show Keywords on the Lock Screen, off by default.** The rectangular widget's Edit
   Widget has a Show Keywords switch beside Layout. Off, it shows values only, as before:
   the room goes to larger values. On, each value has its keyword before it on the same

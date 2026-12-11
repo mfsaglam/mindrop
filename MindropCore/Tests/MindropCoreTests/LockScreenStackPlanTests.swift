@@ -72,10 +72,40 @@ struct LockScreenStackPlanTests {
         #expect(grid.style == .compact(spacing: 4))
     }
 
-    @Test("A Grid led by a long value shows it on its own line above two others")
-    func gridLedByLongValue() {
-        let plan = LockScreenStackPlan(records: [parking, gate, seat, room], layout: .grid, at: now)
-        #expect(shape(plan) == [[parking.value], ["C24", "18A"]])
+    @Test("A long value in a fixed layout falls back to Automatic, which gives it a whole row")
+    func longValueFallsBack() {
+        let automatic = LockScreenStackPlan(records: [parking, gate, seat], layout: .automatic, at: now)
+        for layout in [LockScreenLayout.stacked, .sideBySide, .priority, .grid] {
+            let records = Array([parking, gate, seat, room].prefix(layout.capacity))
+            let plan = LockScreenStackPlan(records: records, layout: layout, at: now)
+            #expect(plan == LockScreenStackPlan(records: records, layout: .automatic, at: now))
+            #expect(plan.style == .fill)
+        }
+        #expect(shape(automatic).first == [parking.value])
+        // Single Focus keeps it, on two lines.
+        let focus = LockScreenStackPlan(records: [parking], layout: .focus, at: now)
+        #expect(focus.rows[0].cells[0].lines == 2)
+    }
+
+    @Test("Side by Side draws both values at one size, the one the wider fits")
+    func sideBySideShares() {
+        let time = Record(keyword: "boarding", value: "09:30")
+        let plan = LockScreenStackPlan(records: [gate, time], layout: .sideBySide, at: now)
+        let sizes = sizes(plan)[0]
+        #expect(sizes[0] == sizes[1])
+        #expect(sizes[0] < 30)
+        // Short codes keep the layout's own size.
+        #expect(self.sizes(LockScreenStackPlan(records: [gate, seat], layout: .sideBySide, at: now)) == [[30, 30]])
+    }
+
+    @Test("With keywords a row also leaves the keyword room, so neither is cut to nothing")
+    func keywordsFit() {
+        let long = Record(keyword: "departure gate", value: "C24")
+        let time = Record(keyword: "boarding", value: "09:30")
+        let plan = LockScreenStackPlan(records: [long, time], layout: .sideBySide, showsKeywords: true, at: now)
+        #expect(sizes(plan)[0][0] == sizes(plan)[0][1])
+        #expect(sizes(plan)[0][0] < 18)
+        #expect(sizes(plan)[0][0] >= 12)
     }
 
     @Test("Automatic fills the height: one row of short values large, two rows smaller")
@@ -141,5 +171,24 @@ struct LockScreenStackPlanTests {
         let bare = Record(keyword: "", value: "C24")
         let plan = LockScreenStackPlan(records: [bare, seat], layout: .stacked, showsKeywords: true, at: now)
         #expect(keywords(plan) == [[nil], [11]])
+    }
+
+    @Test("A long value is fitted to its row whole; without room its keyword gives way, not the value")
+    func longValueStaysWhole() {
+        let plan = LockScreenStackPlan(records: [gate, seat, parking], layout: .automatic, at: now)
+        let long = plan.rows[1].cells[0]
+        #expect(long.record == parking)
+        #expect(long.valueSize < 15)
+        #expect(long.valueSize >= 12)
+
+        let keyworded = LockScreenStackPlan(records: [gate, seat, parking], layout: .automatic, showsKeywords: true, at: now)
+        #expect(keyworded.rows[2].cells[0].keywordSize == nil)
+        #expect(keyworded.rows[0].cells[0].keepsKeywordWhole)
+
+        // A short value keeps its keyword, cut short, when the pair is too wide.
+        let boarding = Record(keyword: "boarding", value: "09:30")
+        let side = LockScreenStackPlan(records: [gate, boarding], layout: .sideBySide, showsKeywords: true, at: now)
+        #expect(side.rows[0].cells[1].keywordSize != nil)
+        #expect(!side.rows[0].cells[1].keepsKeywordWhole)
     }
 }
