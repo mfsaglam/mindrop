@@ -5,11 +5,11 @@ This file is the iPhone listing; the Mac listing and its screenshots are in [Mac
 Character limits are Apple's; the counts in brackets are what the text below actually uses
 (`python3` can recount them).
 
-**Status (7 December 2026):** the marketing refresh draft ([brief](marketing-refresh-prompt.md)).
-The owner approved it as a first draft; revisions are expected. Nothing has been entered in
-App Store Connect.
+**Status (11 December 2026):** the English (U.S.) description, What's New and review notes for
+1.4 are entered in App Store Connect. The store has only the English (U.S.) listing; the Turkish
+text here has never been entered.
 
-Listing locales: **English (U.S.)** as primary, **Turkish**. Every other language falls back
+Listing locales: **English (U.S.)** as primary; **Turkish** is planned, not entered yet. Every other language falls back
 to the primary listing, while the app itself still runs in all 15 languages.
 
 Privacy claims here follow the README's *Privacy* section and [privacy.html](../docs/privacy.html):
@@ -48,7 +48,7 @@ capture,remember,save,find,keyword,lookup,memo,thought,jot,info,search,stack,wid
 Capture ideas and info, then find them in Spotlight when you need them. Some things are too valuable to lose.
 ```
 
-**Description** — limit 4000 [2,488]. "Free, with no ads" keeps the approved Supporter
+**Description** — limit 4000 [3,282]. "Free, with no ads" keeps the approved Supporter
 facts word for word (6 December 2026).
 
 ```
@@ -68,23 +68,31 @@ CAPTURE IN SECONDS
 • Save text, a link or the text in a screenshot from any app through the share sheet.
 • Scan text or a QR code with the camera.
 • Or use Siri, Shortcuts, the Action button, Control Center or your Apple Watch.
+• Keep a photo with a memory, or add where you are, such as where you parked.
 • Keep it for a day, a week, a month or for good. A temporary memory leaves Spotlight on its own when it expires.
 
 FIND IT WHEN YOU NEED IT
-• Spotlight is the search. Type the keyword, or a word from what you saved.
+• Spotlight is the search. Type the keyword, or a word from what you saved. Give a memory more keywords, and any of them finds it.
+• Or ask Siri: "What's my gate in Mindrop?"
 • Tap a value to copy it, open a saved link, or show a saved Wi-Fi network as a QR code.
 • Mindrop suggests a category on your device, Ideas among them for your own thoughts and plans. Folders keep a trip or a project together.
 
 KEEP IT AT HAND
-• Your Stack keeps today's details at the top of Mindrop, on your Home Screen and Lock Screen, and on your watch face.
+• Your Stack keeps today's details at the top of Mindrop, on your Home Screen and Lock Screen, and on your watch face. A widget can show a folder instead.
+• Show a memory as a Live Activity on the Lock Screen and in the Dynamic Island, and get a reminder an hour before a temporary memory expires.
+
+SHARE IT
+• Share a folder with the people you live or travel with: the Wi-Fi, the door code, the trip plans. Everyone can add and edit, and it shows up in their Spotlight too.
 
 DON'T LOSE IT
 • With iCloud Sync, your memories, folders and Stack stay up to date on your iPhone, iPad and Mac. Synced memories are end-to-end encrypted.
 • Encrypted backups go to your iCloud Drive automatically, and the three latest are kept.
 • Deleted something by mistake? Recently Deleted keeps it for 30 days.
+• Save a keyword again and choose Replace or Keep Both. Earlier values stay in the memory's History.
+• Export your memories as plain files, or bring them in from a spreadsheet, Google Keep or Markdown notes.
 
 PRIVATE WHEN IT MATTERS
-• Mark a memory Sensitive. Spotlight shows only its keyword, and the value opens with Face ID, Touch ID or your passcode. Sensitive values stay off widgets.
+• Mark a memory Sensitive. Spotlight shows only its keyword, and the value opens with Face ID, Touch ID or your passcode. Sensitive values stay off widgets, the Lock Screen and Siri, and out of shared folders.
 
 FREE, WITH NO ADS
 • Every feature is free. No account, no sign-in, no ads, no tracking.
@@ -139,7 +147,7 @@ yakala,kaydet,hatırla,ara,anahtar,kelime,notlar,fikirler,bilgi,yığın,widget,
 Fikirleri ve bilgileri yakala, gerektiğinde Spotlight'ta bul. Bazı şeyler kaybedilmeyecek kadar değerli.
 ```
 
-**Description** — limit 4000 [2,557]
+**Description** — limit 4000 [3,477]
 
 ```
 Fikirleri ve bilgileri yakala, gerektiğinde bul. Bazı şeyler kaybedilmeyecek kadar değerli.
@@ -158,23 +166,31 @@ SANİYELER İÇİNDE YAKALA
 • Herhangi bir uygulamadan Paylaş sayfasıyla metin, bağlantı ya da bir ekran görüntüsündeki metni kaydet.
 • Kamerayla metin ya da QR kod tara.
 • Ya da Siri, Kestirmeler, Eylem düğmesi, Denetim Merkezi veya Apple Watch'unu kullan.
+• Bir kayıtla birlikte fotoğraf sakla ya da bulunduğun yeri ekle; örneğin arabayı nereye park ettiğini.
 • Bir gün, bir hafta, bir ay ya da süresiz sakla. Süreli kayıt, süresi dolunca Spotlight'tan kendiliğinden çıkar.
 
 GEREKTİĞİNDE BUL
-• Arama Spotlight'ta. Anahtar kelimeyi ya da kaydettiğin şeyden bir kelimeyi yaz.
+• Arama Spotlight'ta. Anahtar kelimeyi ya da kaydettiğin şeyden bir kelimeyi yaz. Bir kayda ek anahtar kelimeler ver; hangisini yazarsan yaz bulunur.
+• Ya da Siri'ye sor: "What's my gate in Mindrop?"
 • Değere dokunup kopyala, kayıtlı bağlantıyı aç ya da kayıtlı bir Wi-Fi ağını QR kod olarak göster.
 • Mindrop cihazında bir kategori önerir; kendi düşüncelerin ve planların için Fikirler de aralarında. Klasörler bir seyahati ya da bir projeyi bir arada tutar.
 
 EL ALTINDA TUT
-• Yığın, günün bilgilerini Mindrop'un en üstünde, Ana Ekran'da, Kilit Ekranı'nda ve saat kadranında tutar.
+• Yığın, günün bilgilerini Mindrop'un en üstünde, Ana Ekran'da, Kilit Ekranı'nda ve saat kadranında tutar. Bir widget onun yerine bir klasörü de gösterebilir.
+• Bir kaydı Kilit Ekranı'nda ve Dynamic Island'da Canlı Etkinlik olarak göster; geçici bir kaydın süresi dolmadan bir saat önce hatırlatma al.
+
+PAYLAŞ
+• Bir klasörü birlikte yaşadığın ya da yolculuk ettiğin kişilerle paylaş: Wi-Fi, kapı şifresi, seyahat planı. Herkes ekleyip düzenleyebilir, kayıtlar onların Spotlight'ında da çıkar.
 
 KAYBETME
 • iCloud ile eşzamanlama açıkken kayıtların, klasörlerin ve Yığın iPhone, iPad ve Mac'inde güncel kalır. Eşzamanlanan kayıtlar uçtan uca şifrelenir.
 • Şifreli yedekler kendiliğinden iCloud Drive'ına gider; en yeni üçü saklanır.
 • Yanlışlıkla mı sildin? Son Silinenler onu 30 gün saklar.
+• Bir anahtar kelimeyi yeniden kaydederken Değiştir ya da İkisini de Tut seçeneğini seç. Önceki değerler kaydın Geçmiş bölümünde kalır.
+• Kayıtlarını düz dosyalar olarak dışa aktar ya da bir tablodan, Google Keep'ten veya Markdown notlarından içe aktar.
 
 GEREKTİĞİNDE GİZLİ
-• Bir kaydı Hassas olarak işaretle. Spotlight yalnızca anahtar kelimesini gösterir; değer Face ID, Touch ID ya da parolanla açılır. Hassas değerler widget'larda görünmez.
+• Bir kaydı Hassas olarak işaretle. Spotlight yalnızca anahtar kelimesini gösterir; değer Face ID, Touch ID ya da parolanla açılır. Hassas değerler widget'larda, Kilit Ekranı'nda ve Siri'de görünmez, ortak klasörlere de giremez.
 
 ÜCRETSİZ, REKLAMSIZ
 • Tüm özellikler ücretsiz. Hesap yok, giriş yok, reklam yok, takip yok.
@@ -254,6 +270,14 @@ To test: open the app, pull down to add a memory, type the details and, optional
 In-app purchase: Mindrop Supporter (mfsaglam.Mindrop.plus) is a one-time, non-consumable purchase in Settings > Become a Supporter. It only unlocks extra themes and alternate app icons; every other feature is free without it. Restore Purchase is on the same screen.
 
 iCloud Sync uses the reviewer's own iCloud account if signed in, and the app works fully without it.
+
+New in 1.4:
+- Location: in the editor, tap + and choose Add Current Location. Location access (While Using) is requested only then; the address and coordinates are written into the memory. Mindrop does not use location for anything else.
+- Photo: in the editor, tap + and choose Choose Photo. The photo is kept with the memory.
+- Shared folders need iCloud Sync and a second Apple Account to accept the invitation. To see it: create a folder, touch and hold it, and choose Share Folder; the system sharing screen opens.
+- Live Activity: open a memory and turn on Show as Live Activity.
+- Siri: save a memory with the keyword "gate", then say "What's my gate in Mindrop".
+- Export and import: Settings > Export and Import.
 ```
 
 Website pages and App Store URLs are documented in [website.md](website.md).
